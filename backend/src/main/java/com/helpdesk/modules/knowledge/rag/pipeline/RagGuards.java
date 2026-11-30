@@ -18,8 +18,19 @@ public class RagGuards {
             Map.entry("manufacturerFaultConfirmed", "Cửa hàng đã xác nhận sản phẩm lỗi do nhà sản xuất chưa?"),
             Map.entry("returnApproved", "Cửa hàng đã xác nhận đơn thuộc diện đổi trả chưa?"), Map.entry("returnReason", "Bạn muốn đổi trả vì lý do gì?"),
             Map.entry("purchaseChannel", "Bạn mua trực tuyến hay tại cửa hàng?"), Map.entry("elapsedDays", "Bạn mua và nhận hàng vào ngày nào?"),
+            Map.entry("productValue", "Giá mua của sản phẩm là bao nhiêu?"),
+            Map.entry("productType", "Bạn muốn đổi trả sản phẩm nào?"),
+            Map.entry("productCondition", "Khi mua, sản phẩm là hàng mới hay hàng cũ?"),
+            Map.entry("packagingCondition", "Máy, hộp và phụ kiện hiện còn trong tình trạng nào?"),
+            Map.entry("invoiceDate", "Ngày xuất hóa đơn của bạn là ngày nào?"),
+            Map.entry("deliveryArea", "Bạn nhận hàng ở khu vực nào, cách cửa hàng khoảng bao xa?"),
+            Map.entry("confirmationTime", "Đơn hàng được xác nhận vào thời điểm nào?"),
             Map.entry("giftOrder", "Đây có phải đơn mua để tặng người khác không?"));
     private static final Pattern NUMBERS = Pattern.compile("[0-9]+(?:[.,][0-9]+)*");
+    static boolean hasMarkup(String text) {
+        String remaining = text.replaceAll("[<>]=?(?=\\s*\\d)", "");
+        return remaining.contains("<") || remaining.contains(">");
+    }
     public static String fold(String text) {
         return Normalizer.normalize(text == null ? "" : text, Normalizer.Form.NFKD)
                 .replaceAll("\\p{M}|\\p{Cf}", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT);
@@ -58,27 +69,31 @@ public class RagGuards {
             Source source = in.sources().stream().filter(s -> s.id().equals(sourceId)).findFirst().orElseThrow(() -> new GateFailure(error));
             int start = integer(f, "start", error), end = integer(f, "end", error);
             if (start < 0 || end <= start || end > source.text().length() || !source.text().substring(start, end).equals(value)) fail(error);
-            facts.add(new Fact(id, field, value, sourceId, start, end));
+            Fact fact = new Fact(id, field, value, sourceId, start, end);
+            RagQueryFacts.preserveFactNegation(source, fact);
+            facts.add(fact);
         }
         var intents = new ArrayList<Intent>();
         var ids = new HashSet<String>();
         for (JsonNode i : array(root, "intents", 3, error)) {
             object(i, error, "id", "code", "query", "factRefs");
             String id = text(i, "id", 40, error), code = text(i, "code", 40, error), query = text(i, "query", 1000, error);
-            if (!id.matches("i[1-3]") || !ids.add(id)) fail(error);
+            if (!id.equals("i" + (intents.size() + 1)) || !ids.add(id)) fail(error);
             IntentCode intentCode;
             try { intentCode = IntentCode.valueOf(code); } catch (IllegalArgumentException ex) { throw new GateFailure(error); }
             checkRewrite(original, query, error);
             List<String> refs = strings(i, "factRefs", 20, 40, error);
             if (!factIds.containsAll(refs)) fail(error);
             String referenced = facts.stream().filter(f -> refs.contains(f.id())).map(Fact::value).collect(java.util.stream.Collectors.joining(" "));
-            if (!numericClaims(referenced).containsAll(numericClaims(query))) fail(error);
+            if (!numericClaims(referenced).containsAll(numericClaims(RagQueryFacts.withoutSourceModels(query, original)))) fail(error);
+            RagQueryFacts.validate(query, facts.stream().filter(f -> refs.contains(f.id())).toList());
             intents.add(new Intent(id, intentCode, query, refs));
         }
         List<String> missing = missing(root, error), ambiguities = strings(root, "ambiguities", 3, 250, error);
         if (unsafe(String.join(" ", ambiguities))) fail(error);
         BigDecimal confidence = confidence(root, error);
-        if (decision == Decision.READY && (intents.isEmpty() || !ambiguities.isEmpty())) fail(error);
+        if (decision == Decision.READY && (intents.isEmpty() || !missing.isEmpty())) fail(error);
+        if (decision != Decision.READY && !intents.isEmpty()) fail(error);
         if (decision == Decision.READY && confidence.compareTo(new BigDecimal("0.8")) < 0) fail("LOW_CONFIDENCE");
         return new Plan(decision, normalized, List.copyOf(intents), List.copyOf(facts), missing, ambiguities, confidence);
     }
@@ -107,7 +122,7 @@ public class RagGuards {
         for (JsonNode part : parts) {
             object(part, error, "intentId", "text", "supports");
             String intent = text(part, "intentId", 40, error), answer = text(part, "text", 4000, error);
-            if (!expected.contains(intent) || unsafe(answer) || answer.contains("<") || answer.contains(">") || Pattern.compile("(?i)https?://|!\\[|\\]\\(").matcher(answer).find()) fail(error);
+            if (!expected.contains(intent) || unsafe(answer) || hasMarkup(answer) || Pattern.compile("(?i)https?://|!\\[|\\]\\(").matcher(answer).find()) fail(error);
             covered.add(intent);
             List<String> quotes = new ArrayList<>();
             List<Support> validatedSupports = new ArrayList<>();
@@ -145,12 +160,12 @@ public class RagGuards {
         return switch (field) {
             case "orderValue" -> v.matches("[0-9]+(?:[.,][0-9]+)*\\s*(?:trieu|nghin|ngan|k|dong|vnd|d)");
             case "elapsedDays" -> v.matches("[0-9]+\\s*(?:ngay|days?)");
-            case "membershipTier" -> v.matches("smem|svip|snew|smember|s-member|khach vang lai|khach le");
+            case "membershipTier" -> Pattern.compile("\\b(smem|svip|snew|smember|s-member)\\b|khach (vang lai|le|thuong)").matcher(v).find();
             case "received" -> v.matches(".*(?:da nhan|chua nhan|khong nhan).*?");
             case "bulkyItem" -> v.contains("cong kenh") || v.matches(".*[0-9]+\\s*(kg|cm).*?");
             case "manufacturerFaultConfirmed" -> v.contains("loi") && (v.contains("xac nhan") || v.contains("nha san xuat"));
             case "returnApproved" -> v.contains("doi tra") && (v.contains("xac nhan") || v.contains("duyet") || v.contains("thuoc dien"));
-            case "purchaseChannel" -> v.matches("online|truc tuyen|mua tu xa|tai cua hang|cua hang");
+            case "purchaseChannel" -> Pattern.compile("\\b(online|truc tuyen|mua tu xa|tai cua hang|cua hang)\\b").matcher(v).find();
             case "giftOrder" -> v.contains("tang") || v.contains("qua");
             case "returnReason" -> !unsafe(value) && value.length() >= 4;
             default -> false;
@@ -174,7 +189,7 @@ public class RagGuards {
     }
     private boolean hasNegation(String s) { return Pattern.compile("\\b(chua|khong)\\b").matcher(fold(s)).find(); }
     private Set<String> numbers(String value) { Set<String> result = new HashSet<>(); NUMBERS.matcher(value).results().forEach(m -> result.add(m.group())); return result; }
-    private List<String> missing(JsonNode n, String error) { List<String> fields = strings(n, "missingFields", 10, 40, error); if (!FIELDS.containsAll(fields)) fail(error); return fields; }
+    private List<String> missing(JsonNode n, String error) { List<String> fields = strings(n, "missingFields", 10, 40, error); if (!QUESTIONS.keySet().containsAll(fields)) fail(error); return fields; }
     private Decision enumeration(JsonNode n, String name, Set<String> allowed, String error) { String value = text(n, name, 30, error); if (!allowed.contains(value)) fail(error); return Decision.valueOf(value); }
     private void object(JsonNode n, String error, String... fields) { if (n == null || !n.isObject() || n.size() != fields.length) fail(error); for (String f : fields) if (!n.has(f)) fail(error); }
     private String text(JsonNode n, String key, int max, String error) { JsonNode v = n.get(key); if (v == null || !v.isTextual() || v.asText().isBlank() || v.asText().length() > max) fail(error); return v.asText(); }

@@ -18,6 +18,14 @@ import java.util.concurrent.*;
 import static org.assertj.core.api.Assertions.*;
 
 class TwoStageRagIntegrationTest extends AbstractMySqlIntegrationTest {
+    @Test void runtimeConfigReportsBothStagesWithoutCallingProvidersOrExposingSecrets() {
+        var response = http.exchange("/api/v1/ai/rag/config", HttpMethod.GET, new HttpEntity<>(agent()), JsonNode.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().path("preprocessModel").asText()).isEqualTo("mock:mock-query-v1");
+        assertThat(response.getBody().path("answerModel").asText()).isEqualTo("mock:mock-answer-v1");
+        assertThat(response.getBody().size()).isEqualTo(2);
+        assertThat(http.getForEntity("/api/v1/ai/rag/config", JsonNode.class).getStatusCode().is4xxClientError()).isTrue();
+    }
     @Autowired TestRestTemplate http;
     @Autowired JdbcTemplate jdbc;
     @Autowired RagRequestStore store;

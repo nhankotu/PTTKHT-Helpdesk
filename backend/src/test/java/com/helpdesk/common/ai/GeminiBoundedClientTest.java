@@ -9,6 +9,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.assertj.core.api.Assertions.*;
 
 class GeminiBoundedClientTest {
+    @Test void incompleteEnvelopeHasASafeDiagnosticWithoutProviderText() throws Exception {
+        var client = client(200, "{\"candidates\":[{\"finishReason\":\"MAX_TOKENS\",\"content\":{\"parts\":[{\"text\":\"secret-provider-body\"}]}}]}");
+        assertThatThrownBy(() -> client.generateBoundedJson("system", "data", "test", 1000, 100))
+                .hasMessage("INCOMPLETE_OUTPUT").hasMessageNotContaining("secret-provider-body");
+        assertThat(calls).hasValue(1);
+    }
     HttpServer server;
     AtomicInteger calls = new AtomicInteger();
     @AfterEach void stop() { if (server != null) server.stop(0); }

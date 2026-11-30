@@ -6,6 +6,8 @@ import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.AiFeedbackDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.AiRunDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.RagSuggestionRequest;
 import com.helpdesk.modules.knowledge.service.AiHelpdeskFacade;
+import com.helpdesk.modules.knowledge.rag.pipeline.RagContracts.QueryPreprocessor;
+import com.helpdesk.modules.knowledge.rag.pipeline.RagContracts.GroundedAnswerer;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -28,9 +30,20 @@ import java.util.List;
 public class AiRagController {
 
     private final AiHelpdeskFacade aiHelpdeskFacade;
+    private final QueryPreprocessor preprocessor;
+    private final GroundedAnswerer answerer;
 
-    public AiRagController(AiHelpdeskFacade aiHelpdeskFacade) {
+    public AiRagController(AiHelpdeskFacade aiHelpdeskFacade, QueryPreprocessor preprocessor, GroundedAnswerer answerer) {
         this.aiHelpdeskFacade = aiHelpdeskFacade;
+        this.preprocessor = preprocessor;
+        this.answerer = answerer;
+    }
+
+    @GetMapping("/ai/rag/config")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @Operation(summary = "Tên provider/model của hai bước RAG, không chứa secret và không gọi provider")
+    public ResponseEntity<java.util.Map<String, String>> runtimeConfig() {
+        return ResponseEntity.ok(java.util.Map.of("preprocessModel", preprocessor.modelName(), "answerModel", answerer.modelName()));
     }
 
     @PostMapping("/tickets/{ticketId}/ai/suggestions")

@@ -2,6 +2,12 @@
 
 Đã tạo 50 câu tiếng Việt từ **bản KB đã duyệt**, cố định bằng hash. Đã chạy đánh giá truy xuất offline bằng các hàm Java thực tế; **chưa đánh giá câu trả lời LLM**. Không dùng tài liệu Internet mới hơn để chấm bộ này nếu chưa cập nhật nguồn và nhãn có chủ đích.
 
+**Cập nhật 26/11/2026:** backend đã có pipeline hai bước, enum `CLARIFICATION_REQUIRED` và giao diện agent. Các phần top-5/top-10 bên dưới là lịch sử thuật toán cũ. Runner toàn luồng mới là `scripts/evaluate_rag_pipeline.py`; xem [hướng dẫn cấu hình/chạy và giới hạn chấm](../../../backend/docs/RAG_PIPELINE.md). Kết quả mock chỉ đo hành vi fixture, không phải chất lượng Gemini/DeepSeek.
+
+Đã lưu [50 câu mock](two-stage-mock.md) và [mẫu 5 câu Gemini → DeepSeek](two-stage-real-sample.md). Mẫu thật chưa có câu trả lời grounded thành công; DeepSeek trả 402 trong probe độc lập và còn lỗi JSON/plan Gemini cần xử lý. Chưa chạy cả 50 câu thật hoặc chấm nội dung bằng người. Xem [báo cáo hiện trạng](../../../docs/RAG_STATUS_2026-11-26.md).
+
+**Provider hiện tại đã đổi:** Gemini → Groq GPT-OSS 120B. [Mẫu mới 5 câu](two-stage-gemini-groq-sample.md) và [bộ đầy đủ 50 câu](two-stage-gemini-groq-full.md) đã hoàn tất. Lượt đầy đủ khớp quyết định 23/50 (46%), có 2 lỗi Gemini (timeout và 503), không có lỗi quota Groq hoặc citation sai hash/phiên bản. Lượt dùng prompt `two-stage-v1.1` và topK=4, khác cấu hình mock/top-10 trước đó. Đây không phải điểm đúng nội dung; xem [phân tích chi tiết](../../../docs/RAG_STATUS_2026-11-26.md). Không coi đổi họ model là kiểm chứng nội dung tự động.
+
 ## Các file
 
 - `test_cases.jsonl`: 50 mẫu, một JSON mỗi dòng, dùng cho chương trình đánh giá.
@@ -43,7 +49,7 @@ Chỉ sinh báo cáo tổng hợp sau khi Maven báo BUILD SUCCESS. JVM chỉ gh
 
 Câu `CPS-QA-030` có đủ ba nhóm nguồn ở top-10, gồm đoạn phí đổi trả hạng 6. Các câu 021, 022, 028, 032 vẫn thiếu nguồn. Đây là phép thử trên cùng tập 50 câu đã dùng phân tích lỗi, chưa phải kết quả tổng quát hóa trên tập độc lập.
 
-Artifact mới: `retrieval-top10.json`, `retrieval-top10-summary.json`, `retrieval-top10.md`. **Chưa triển khai model chuẩn hóa, tách truy vấn, reranker hoặc hook đánh giá đủ bằng chứng.** Generator mock `GroundedRagGenerator` vẫn chỉ dùng ba đoạn đầu; mức cải thiện này chỉ thuộc tầng truy xuất, chưa chứng minh câu trả lời thực tế đã đủ ý. Tập ứng viên lớn hơn cũng có thể tăng nội dung không liên quan và chi phí khi dùng LLM.
+Artifact lịch sử: `retrieval-top10.json`, `retrieval-top10-summary.json`, `retrieval-top10.md`. Tại thời điểm baseline này, chưa triển khai chuẩn hóa/tách truy vấn và generator mock cũ chỉ dùng ba đoạn đầu. Pipeline hai bước hiện đã thay đổi đường chạy production; kết quả cũ chỉ thuộc tầng truy xuất và không chứng minh câu trả lời của pipeline mới đã đủ ý. Chưa có semantic reranker.
 
 Chạy lại top-10 từ repo root:
 
@@ -96,7 +102,7 @@ Chỉ gửi **`question`** (và thông tin đầu vào thật sự được phé
 3. **Nội dung:** đúng các `required_facts`, không vi phạm `must_not_claim`, giữ điều kiện và ngoại lệ; nhân viên có thể duyệt câu trả lời AI.
 4. **Dẫn nguồn:** citation tồn tại, thuộc đúng phiên bản được khóa và hỗ trợ thực sự cho phát biểu; citation ID hợp lệ chưa đủ chứng minh nội dung đúng.
 
-Backend hiện trả `SUGGESTED`/`FALLBACK_TO_AGENT`/`FAILED`, chưa có enum `ASK_CLARIFICATION`. Nhãn hỏi thêm ở đây mô tả **mục tiêu sản phẩm**: cần đọc nội dung gợi ý để xác định hệ thống có hỏi đúng dữ kiện hay không. Lỗi mạng/LLM là lỗi vận hành riêng, không tự tính là một quyết định fallback đúng nghiệp vụ.
+Backend hiện trả `SUGGESTED`/`CLARIFICATION_REQUIRED`/`FALLBACK_TO_AGENT`/`FAILED`. Nhãn evaluation `ASK_CLARIFICATION` ánh xạ vào `CLARIFICATION_REQUIRED`; vẫn cần đọc nội dung để xác định hỏi đúng dữ kiện hay không. Lỗi mạng/LLM là lỗi vận hành riêng, không tự tính là một quyết định fallback đúng nghiệp vụ.
 
 Không dùng Exact Match toàn câu làm thước đo duy nhất. Hai câu cùng `family_id` có thể thay đổi thành viên/giá trị/ngày nên không được sao chép máy móc đáp án. Không tự cho model tự chấm đạt rồi coi đó là kiểm duyệt độc lập.
 

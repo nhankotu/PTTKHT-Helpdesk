@@ -1,0 +1,52 @@
+{
+  "mode": "real",
+  "total": 5,
+  "decision_correct": 2,
+  "decision_accuracy": 0.4,
+  "operational_errors": 3,
+  "outcomes": {
+    "FAILED": 3,
+    "CLARIFICATION_REQUIRED": 1,
+    "FALLBACK_TO_AGENT": 1
+  },
+  "fallback_reasons": {
+    "AI_SERVICE_ERROR": 3,
+    "QUERY_NEEDS_CLARIFICATION": 1,
+    "OUT_OF_AUTO_SCOPE": 1
+  },
+  "citation_group_recall": 0.0,
+  "all_citation_groups_found": 0,
+  "citation_invalid": 0,
+  "citation_verification_errors": 0,
+  "latency_ms_median": 1384,
+  "latency_ms_p95": 5620,
+  "latency_note": "Scenario wall time includes intake, generation and citation preview HTTP calls. server_pipeline_latency_ms in each row is the backend pipeline measurement.",
+  "manual_content_review_required": true,
+  "token_usage": {
+    "reported_stages": 2,
+    "unknown_usage_stages": 3,
+    "reported_input_tokens": 1190,
+    "reported_output_tokens": 174,
+    "total_input_tokens": null,
+    "total_output_tokens": null,
+    "cost": null,
+    "note": "Unknown token usage is not zero. Cost requires provider billing/rates; no cost estimate is inferred."
+  },
+  "token_usage_note": "Read-only Docker audit matched to API request keys and run IDs; unknown stages are explicit.",
+  "limitations": [
+    "Mock does not measure model quality.",
+    "Citation coverage measures cited evidence, not retrieval candidate recall.",
+    "Decision accuracy is not answer correctness. Review required_facts, must_not_claim and clarification_fields manually."
+  ],
+  "created_at": "2026-11-26T15:12:26.715028+00:00",
+  "source_versions": {
+    "CPS-DOI-TRA": 1,
+    "CPS-GIAO-HANG": 2
+  },
+  "api_base": "http://localhost:8080/api/v1",
+  "evaluation_run": "20261126T151217Z-bf38138c",
+  "runtime_config": {
+    "answerModel": "openai-compatible:deepseek-flash",
+    "preprocessModel": "gemini:gemini-3.5-flash-lite"
+  }
+}

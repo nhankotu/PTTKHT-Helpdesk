@@ -74,3 +74,4 @@ app:
       api-key: ${AI_OPENAI_API_KEY:}
       allow-no-key: ${AI_OPENAI_ALLOW_NO_KEY:false}
       token-limit-field: ${AI_OPENAI_TOKEN_LIMIT_FIELD:max_completion_tokens}
+      thinking-mode: ${AI_OPENAI_THINKING_MODE:}
