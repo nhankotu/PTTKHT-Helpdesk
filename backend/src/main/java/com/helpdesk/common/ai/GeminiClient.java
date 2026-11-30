@@ -55,9 +55,9 @@ public class GeminiClient {
                 "generationConfig", Map.of("temperature", 0.0, "responseMimeType", "application/json", "maxOutputTokens", outputTokens));
         JsonNode outer = boundedTransport.post(aiProperties.resolvedGeminiBaseUrl() + "/models/" + model + ":generateContent", "X-goog-api-key", aiProperties.geminiApiKey().trim(), body, timeoutMs);
                     JsonNode candidate = outer.path("candidates").path(0);
-                    if (!"STOP".equals(candidate.path("finishReason").asText())) throw new IllegalStateException("AI incomplete output");
+                    if (!"STOP".equals(candidate.path("finishReason").asText())) throw new com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.ModelFailure(com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.FailureCode.INCOMPLETE_OUTPUT, null);
                     JsonNode parts = candidate.path("content").path("parts");
-                    if (!parts.isArray() || parts.size() != 1 || !parts.get(0).path("text").isTextual()) throw new IllegalStateException("AI invalid output");
+                    if (!parts.isArray() || parts.size() != 1 || !parts.get(0).path("text").isTextual()) throw new com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.ModelFailure(com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.FailureCode.UNSUPPORTED_RESPONSE, null);
                     String raw = parts.get(0).path("text").textValue();
         JsonNode result = boundedTransport.parse(raw);
         return new com.helpdesk.common.ai.structured.StructuredModelAdapter.Reply(result,

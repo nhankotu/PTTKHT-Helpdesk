@@ -12,6 +12,12 @@ public final class RagContracts {
     public record Usage(String provider, String model, long latencyMs, Long inputTokens, Long outputTokens) {}
     public static final class Trace {
         private final java.util.Map<String, Usage> stages = new java.util.LinkedHashMap<>();
+        private final java.util.Map<String, Object> failures = new java.util.LinkedHashMap<>();
+        public synchronized void failure(String stage, com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.ModelFailure error) {
+            var metadata = new java.util.LinkedHashMap<String, Object>(); metadata.put("code", error.code().name());
+            if (error.httpStatus() != null) metadata.put("httpStatus", error.httpStatus());
+            failures.put(stage, java.util.Map.copyOf(metadata));
+        }
         private Plan validatedPlan;
         private java.util.List<java.util.Map<String, String>> sourceHashes = List.of();
         private List<Evidence> context = List.of();
@@ -24,6 +30,7 @@ public final class RagContracts {
         }
         public synchronized java.util.Map<String, Object> audit() {
             var result = new java.util.LinkedHashMap<String, Object>(); result.put("stages", snapshot());
+            if (!failures.isEmpty()) result.put("failures", java.util.Map.copyOf(failures));
             if (validatedPlan != null) { result.put("queryPlan", validatedPlan); result.put("sources", sourceHashes); }
             result.put("context", context.stream().map(e -> java.util.Map.of("chunkId", e.chunkId(), "versionId", e.versionId(), "versionHash", e.versionHash(), "chunkHash", RagGuards.hash(e.content()))).toList());
             return java.util.Map.copyOf(result);
@@ -54,8 +61,11 @@ public final class RagContracts {
     }
     public static class GateFailure extends RuntimeException {
         private final String reason;
-        public GateFailure(String reason) { super(reason); this.reason = reason; }
+        private final String detail;
+        public GateFailure(String reason) { this(reason, null); }
+        public GateFailure(String reason, String detail) { super(reason); this.reason = reason; this.detail = detail; }
         public String reason() { return reason; }
+        public String detail() { return detail; }
     }
     public interface QueryPreprocessor { JsonNode prepare(Input input); default String modelName() { return "query-v1"; } }
     public interface GroundedAnswerer { JsonNode answer(Input input, Plan plan, List<Evidence> evidence); default String modelName() { return "answer-v1"; } }

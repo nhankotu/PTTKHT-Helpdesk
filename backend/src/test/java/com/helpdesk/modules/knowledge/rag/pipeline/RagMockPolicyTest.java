@@ -13,6 +13,17 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class RagMockPolicyTest {
+    @Test void mockCanQuoteEveryReviewedSectionWithoutViolatingItsOwnOutputContract() throws Exception {
+        var registry = new PolicyRegistry(json);
+        var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of()), new AiProperties("mock", null, null, null, null), registry, "", "", "", "");
+        var input = new Input(1L, 2L, "Chính sách tham khảo", List.of(new Source("question", "Chính sách tham khảo")));
+        var plan = new Plan(Decision.READY, input.question(), List.of(new Intent("i1", IntentCode.OTHER_POLICY, input.question(), List.of())), List.of(), List.of(), List.of(), BigDecimal.ONE);
+        for (Evidence section : pool()) {
+            var output = adapters.groundedAnswerer().answer(input, plan, List.of(section));
+            assertThatCode(() -> new RagGuards().draft(input, plan, List.of(section), output))
+                .as("article=%s chunk=%s", section.articleCode(), section.chunkIndex()).doesNotThrowAnyException();
+        }
+    }
     ObjectMapper json = new ObjectMapper();
     List<Evidence> pool() throws Exception {
         Path file = Path.of("../data/cellphones/kb/articles.jsonl");
@@ -58,6 +69,35 @@ class RagMockPolicyTest {
         verify(fake, times(1)).generate(any());
         assertThat(input.trace().snapshot().get("model2").inputTokens()).isEqualTo(40L);
     }
+    @Test void askForMissingInputsOnlyWhenTheyAffectThePolicyLookup() throws Exception {
+        var registry = new PolicyRegistry(json);
+        var queries = Map.of(
+            "Đơn công ty của tôi có thể thanh toán tiền mặt khi xuất hóa đơn không?", List.of("orderValue"),
+            "Đơn công ty 7 triệu của tôi thanh toán thế nào khi xuất hóa đơn?", List.of(),
+            "Nhập lại laptop thì bị trừ bao nhiêu phần trăm?", List.of("productCondition", "elapsedDays"),
+            "Nhập lại laptop cũ trong thời gian tiêu chuẩn bị trừ bao nhiêu phần trăm?", List.of(),
+            "Cho mình hỏi thời gian đổi mới phụ kiện?", List.of("productValue", "productCondition"),
+            "Quy định giao nhanh tại Hồ Chí Minh là gì?", List.of(),
+            "Máy tính bảng của em bị hỏng, bên mình đổi ngay được không?", List.of("productCondition", "elapsedDays"),
+            "Điện thoại mới của tôi sau 3 ngày bị hỏng, có được đổi ngay không?", List.of());
+        for (var entry : queries.entrySet()) {
+            String q = entry.getKey();
+            var plan = new Plan(Decision.READY, q, List.of(new Intent("i1", IntentCode.OTHER_POLICY, q, List.of())),
+                    List.of(), List.of(), List.of(), BigDecimal.ONE);
+            assertThat(registry.missing(new Input(1L, 2L, q, List.of(new Source("question", q))), plan))
+                    .as(q).isEqualTo(entry.getValue());
+        }
+    }
+
+    @Test void onlineReturnShippingRequiresBothPoliciesEvenWithOneIntent() throws Exception {
+        var registry = new PolicyRegistry(json);
+        var plan = new Plan(Decision.READY, "Mua trực tuyến rồi gửi trả, ai chịu cước?",
+                List.of(new Intent("i1", IntentCode.RETURN_SHIPPING, "phí gửi trả", List.of())),
+                List.of(), List.of(), List.of(), BigDecimal.ONE);
+        assertThat(registry.required(plan, pool())).extracting(e -> e.articleCode()+"#"+e.chunkIndex())
+                .containsExactly("CPS-DOI-TRA#4","CPS-GIAO-HANG#9");
+    }
+
     @Test void evidenceCannotBeSwappedBetweenIntents() throws Exception {
         var registry=new PolicyRegistry(json);
         var adapters=new RagModelAdapters(json,new ModelAdapterRegistry(List.of()),new AiProperties("mock",null,null,null,null),registry,"","","","");

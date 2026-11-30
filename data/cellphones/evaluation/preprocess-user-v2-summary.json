@@ -1,0 +1,69 @@
+{
+  "started_at": "2026-11-27T14:57:09.029657900Z",
+  "prompt_sha256": "5b3b39518786c939d6aa0d67a7ff5daa8f81cd383c95cfc871037948b09e42f5",
+  "input_sha256": "38c826b35a32be089087dcbe88e4559d9dff0675a09bfcbd4a169eb50c3a4c05",
+  "model": "gemini-3.5-flash-lite",
+  "stage": 1,
+  "stage2_executed": false,
+  "groq_calls": 0,
+  "timeout_ms": 5000,
+  "max_output_tokens": 2500,
+  "start_interval_ms": 8000,
+  "planned_cases": 27,
+  "automatic_retries": 0,
+  "completed_cases": 27,
+  "completed_at": "2026-11-27T15:00:38.614874Z",
+  "complete": true,
+  "decisions": {
+    "READY": 18,
+    "OUT_OF_SCOPE": 8,
+    "PROVIDER_ERROR": 1
+  },
+  "guard_accepted": 17,
+  "ready_and_guard_accepted": 9,
+  "operational_errors": 1,
+  "input_tokens_reported": 41472,
+  "output_tokens_reported": 4479,
+  "usage_unknown_cases": 1,
+  "cases_with_invalid_fact_spans": [
+    "CPS-QA-012",
+    "CPS-QA-013",
+    "CPS-QA-014",
+    "CPS-QA-015",
+    "CPS-QA-016",
+    "CPS-QA-021",
+    "CPS-QA-030",
+    "CPS-QA-047"
+  ],
+  "guard_failure_locations": {
+    "plan (RagGuards.java:60)": 5,
+    "plan (RagGuards.java:56)": 3,
+    "checkRewrite (RagGuards.java:170)": 1
+  },
+  "out_of_scope_ids": [
+    "CPS-QA-004",
+    "CPS-QA-010",
+    "CPS-QA-018",
+    "CPS-QA-019",
+    "CPS-QA-020",
+    "CPS-QA-026",
+    "CPS-QA-033",
+    "CPS-QA-036"
+  ],
+  "ready_but_guard_rejected_ids": [
+    "CPS-QA-012",
+    "CPS-QA-013",
+    "CPS-QA-014",
+    "CPS-QA-015",
+    "CPS-QA-016",
+    "CPS-QA-021",
+    "CPS-QA-030",
+    "CPS-QA-037",
+    "CPS-QA-047"
+  ],
+  "guard_source_sha256": "63d9cbf00218067aa222e23de5cd45c1a556fe3d80a70a6d909fe1b9310de7ef",
+  "previous_operational_attempts": 3,
+  "total_attempts_including_initial": 30,
+  "previous_unknown_usage_cases": 3,
+  "semantic_review_note": "Guard acceptance is not prompt compliance or end-to-end accuracy. Q001 uses received status in query without a fact; Q040 uses purchaseChannel online without a fact. Q004 still OUT_OF_SCOPE. No stage-2 model was used for this manual review."
+}

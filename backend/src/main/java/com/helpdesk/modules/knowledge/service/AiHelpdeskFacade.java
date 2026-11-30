@@ -144,7 +144,7 @@ public class AiHelpdeskFacade {
             AiFallbackReason reason = draft.reason() == null ? null : AiFallbackReason.valueOf(draft.reason());
             String storedQuery=question.length()>8000 ? "[INPUT_LIMIT_EXCEEDED sha256="+com.helpdesk.modules.knowledge.rag.pipeline.RagGuards.hash(question)+" chars="+question.length()+"]" : question;
             AiRun saved = aiRunRepository.save(new AiRun(ticketId, requestedBy, AiTaskType.RAG_SUGGESTION,
-                    execution.modelName(), "two-stage-v1", storedQuery, draft.text(), draft.confidence(), outcome, reason, execution.latencyMs(), Instant.now(clock)));
+                    execution.modelName(), com.helpdesk.modules.knowledge.rag.pipeline.RagModelAdapters.PROMPT_VERSION, storedQuery, draft.text(), draft.confidence(), outcome, reason, execution.latencyMs(), Instant.now(clock)));
             int order = 1;
             for (Evidence citation : draft.citations()) {
                 var parts=draft.parts().stream().filter(p -> p.supports().stream().anyMatch(s -> s.chunkId()==citation.chunkId())).toList();
