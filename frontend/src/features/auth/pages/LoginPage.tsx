@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Alert, Button, Input } from "antd";
 import {
@@ -38,10 +38,9 @@ export function LoginPage() {
   const busy = restoring || mutation.isPending;
   return (
     <div className="auth-form-container">
-      <span className="auth-form-kicker">Chào mừng bạn trở lại</span>
-      <h1>Đăng nhập</h1>
+      <h1>Đăng nhập thành viên</h1>
       <p className="auth-description">
-        Tiếp tục kết nối, cùng nhau giải quyết.
+        Sử dụng email đã đăng ký với CellphoneHUST.
       </p>
       <form
         noValidate
@@ -125,10 +124,6 @@ export function LoginPage() {
           {restoring ? "Đang kiểm tra phiên..." : "Đăng nhập"}{" "}
           <ArrowRightOutlined aria-hidden="true" />
         </Button>
-        <div className="auth-form-bottom">
-          <span>Một tài khoản cho mọi kết nối</span>
-          <p>Dành cho khách hàng và đội ngũ hỗ trợ.</p>
-        </div>
       </form>
     </div>
   );

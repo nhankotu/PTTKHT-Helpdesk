@@ -4,7 +4,7 @@
 
 @theme {
   --font-sans: "Be Vietnam Pro", sans-serif;
-  --color-brand: #115e59;
+  --color-brand: #bd1235;
 }
 
 :root {
@@ -16,7 +16,7 @@
   -webkit-font-smoothing: antialiased;
   --ink: #182c30;
   --muted: #637579;
-  --brand: #115e59;
+  --brand: #bd1235;
   --mint: #ddf3ea;
 }
 * {

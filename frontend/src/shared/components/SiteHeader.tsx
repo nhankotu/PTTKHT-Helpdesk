@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, Drawer } from "antd";
 import {
@@ -14,6 +14,7 @@ export function SiteHeader() {
   const { user, restoring, logout } = useAuth();
   const nav = (
     <>
+      <Link to="/cua-hang" onClick={() => setOpen(false)}>Cửa hàng</Link>
       <a href="/#platform" onClick={() => setOpen(false)}>
         Nền tảng
       </a>
@@ -64,7 +65,7 @@ export function SiteHeader() {
         </div>
       </div>
       <Drawer
-        title="Khám phá Helpdesk"
+        title="Khám phá CellphoneHUST"
         open={open}
         onClose={() => setOpen(false)}
         size={300}

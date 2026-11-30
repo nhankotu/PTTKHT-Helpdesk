@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ConfigProvider, App as AntApp } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,7 +19,7 @@ export function Providers({ children }: { children: ReactNode }) {
         cssVar: {},
         hashed: true,
         token: {
-          colorPrimary: "#115e59",
+          colorPrimary: "#bd1235",
           colorText: "#182c30",
           colorTextSecondary: "#637579",
           colorBorder: "#dce4e1",
