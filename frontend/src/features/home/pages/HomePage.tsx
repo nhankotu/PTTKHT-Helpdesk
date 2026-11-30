@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Alert, Button } from "antd";
 import {
   ArrowRightOutlined,
@@ -91,7 +91,7 @@ export function HomePage() {
                 <p className="hero-description">
                   Biến mỗi cuộc hội thoại thành một trải nghiệm hỗ trợ tốt hơn.
                   Kết nối khách hàng và đội ngũ của bạn trên một nền tảng
-                  Helpdesk tích hợp AI.
+                  CellphoneHUST tích hợp AI.
                 </p>
                 <div className="hero-actions">
                   <a
@@ -226,7 +226,7 @@ export function HomePage() {
                 <br />
                 tốt hơn bắt đầu từ đây.
               </h2>
-              <p>Tạo tài khoản khách hàng để bắt đầu với Helpdesk.</p>
+              <p>Tạo tài khoản khách hàng để bắt đầu với CellphoneHUST.</p>
             </div>
             <div>
               {user ? (
@@ -247,7 +247,7 @@ export function HomePage() {
       <footer className="site-footer page-container">
         <Brand />
         <p>Kết nối yêu cầu. Đồng hành giải quyết.</p>
-        <span>© {new Date().getFullYear()} Helpdesk</span>
+        <span>© {new Date().getFullYear()} CellphoneHUST</span>
       </footer>
     </>
   );

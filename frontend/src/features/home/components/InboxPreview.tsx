@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import {
   AppstoreOutlined,
   BellOutlined,
@@ -53,7 +53,7 @@ export function InboxPreview() {
   return (
     <div
       className="preview-scene"
-      aria-label="Bản xem trước giao diện Helpdesk"
+      aria-label="Bản xem trước giao diện CellphoneHUST"
     >
       <div
         className="preview-channel-tabs"
