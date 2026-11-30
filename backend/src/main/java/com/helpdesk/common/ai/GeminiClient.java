@@ -9,14 +9,12 @@ import org.springframework.web.client.RestClient;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * HTTP Client gọi Google Gemini Developer API:
- * - generateContent (chế độ JSON cấu trúc + tùy chọn strict responseSchema, tách biệt system_instruction)
- * - embedContent (tạo vector embedding 768 chiều với taskType RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY)
+ * HTTP Client gọi Google Gemini Developer API (generateContent) với chế độ JSON cấu trúc.
+ * Tách biệt rõ system_instruction và user contents để chống Prompt Injection.
  */
 @Component
 public class GeminiClient {
@@ -24,10 +22,12 @@ public class GeminiClient {
     private final AiProperties aiProperties;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
+    private final com.helpdesk.common.ai.structured.BoundedJsonHttpTransport boundedTransport;
 
     public GeminiClient(AiProperties aiProperties, ObjectMapper objectMapper) {
         this.aiProperties = aiProperties;
         this.objectMapper = objectMapper;
+        this.boundedTransport = new com.helpdesk.common.ai.structured.BoundedJsonHttpTransport(objectMapper);
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
@@ -42,30 +42,38 @@ public class GeminiClient {
         return aiProperties.resolvedGeminiModel();
     }
 
-    public String getEmbeddingModelName() {
-        return aiProperties.resolvedGeminiEmbeddingModel();
+    /** One HTTP attempt, bounded body/output/time; no JSON repair or transport retry. */
+    public JsonNode generateBoundedJson(String system, String data, String model, int timeoutMs, int outputTokens) {
+        return generateBoundedReply(system, data, model, timeoutMs, outputTokens).json();
     }
 
-    public int getEmbeddingDims() {
-        return aiProperties.resolvedGeminiEmbeddingDims();
+    public com.helpdesk.common.ai.structured.StructuredModelAdapter.Reply generateBoundedReply(String system, String data, String model, int timeoutMs, int outputTokens) {
+        if (aiProperties.geminiApiKey() == null || aiProperties.geminiApiKey().isBlank()) throw new IllegalStateException("AI key missing");
+        if (!model.matches("[A-Za-z0-9._-]{1,100}") || timeoutMs < 100) throw new IllegalArgumentException("Invalid model budget");
+        Map<String, Object> body = Map.of("system_instruction", Map.of("parts", List.of(Map.of("text", system))),
+                "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", data)))),
+                "generationConfig", Map.of("temperature", 0.0, "responseMimeType", "application/json", "maxOutputTokens", outputTokens));
+        JsonNode outer = boundedTransport.post(aiProperties.resolvedGeminiBaseUrl() + "/models/" + model + ":generateContent", "X-goog-api-key", aiProperties.geminiApiKey().trim(), body, timeoutMs);
+                    JsonNode candidate = outer.path("candidates").path(0);
+                    if (!"STOP".equals(candidate.path("finishReason").asText())) throw new com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.ModelFailure(com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.FailureCode.INCOMPLETE_OUTPUT, null);
+                    JsonNode parts = candidate.path("content").path("parts");
+                    if (!parts.isArray() || parts.size() != 1 || !parts.get(0).path("text").isTextual()) throw new com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.ModelFailure(com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.FailureCode.UNSUPPORTED_RESPONSE, null);
+                    String raw = parts.get(0).path("text").textValue();
+        JsonNode result = boundedTransport.parse(raw);
+        return new com.helpdesk.common.ai.structured.StructuredModelAdapter.Reply(result,
+                usage(outer.path("usageMetadata").path("promptTokenCount")), usage(outer.path("usageMetadata").path("candidatesTokenCount")));
     }
+
+    private Long usage(JsonNode value) { return value.isIntegralNumber() && value.canConvertToLong() && value.longValue() >= 0 ? value.longValue() : null; }
 
     public JsonNode generateJson(String systemInstruction, String userPrompt) {
-        return generateJson(systemInstruction, userPrompt, null);
-    }
-
-    public JsonNode generateJson(String systemInstruction, String userPrompt, Map<String, Object> responseSchema) {
-        String apiKey = requireApiKey();
+        String apiKey = aiProperties.geminiApiKey();
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException("GEMINI_API_KEY chưa được cấu hình.");
+        }
 
         String url = aiProperties.resolvedGeminiBaseUrl()
                 + "/models/" + aiProperties.resolvedGeminiModel() + ":generateContent";
-
-        Map<String, Object> generationConfig = new LinkedHashMap<>();
-        generationConfig.put("temperature", 0.1);
-        generationConfig.put("responseMimeType", "application/json");
-        if (responseSchema != null && !responseSchema.isEmpty()) {
-            generationConfig.put("responseSchema", responseSchema);
-        }
 
         Map<String, Object> requestBody = Map.of(
                 "system_instruction", Map.of(
@@ -75,67 +83,21 @@ public class GeminiClient {
                         "role", "user",
                         "parts", List.of(Map.of("text", userPrompt))
                 )),
-                "generationConfig", generationConfig
+                "generationConfig", Map.of(
+                        "temperature", 0.1,
+                        "responseMimeType", "application/json"
+                )
         );
 
         String rawResponse = restClient.post()
                 .uri(url)
                 .contentType(MediaType.APPLICATION_JSON)
-                .header("X-goog-api-key", apiKey)
+                .header("X-goog-api-key", apiKey.trim())
                 .body(requestBody)
                 .retrieve()
                 .body(String.class);
 
         return extractJsonPayload(rawResponse);
-    }
-
-    public double[] embed(String text, String taskType, String title) {
-        String apiKey = requireApiKey();
-        String url = aiProperties.resolvedGeminiBaseUrl()
-                + "/models/" + aiProperties.resolvedGeminiEmbeddingModel() + ":embedContent";
-
-        Map<String, Object> requestBody = new LinkedHashMap<>();
-        requestBody.put("content", Map.of(
-                "parts", List.of(Map.of("text", text != null ? text : ""))
-        ));
-        if (taskType != null && !taskType.isBlank()) {
-            requestBody.put("taskType", taskType);
-        }
-        if ("RETRIEVAL_DOCUMENT".equals(taskType) && title != null && !title.isBlank()) {
-            requestBody.put("title", title);
-        }
-        requestBody.put("outputDimensionality", aiProperties.resolvedGeminiEmbeddingDims());
-
-        String rawResponse = restClient.post()
-                .uri(url)
-                .contentType(MediaType.APPLICATION_JSON)
-                .header("X-goog-api-key", apiKey)
-                .body(requestBody)
-                .retrieve()
-                .body(String.class);
-
-        return extractEmbeddingVector(rawResponse);
-    }
-
-    double[] extractEmbeddingVector(String rawResponse) {
-        if (rawResponse == null || rawResponse.isBlank()) {
-            throw new IllegalStateException("Gemini Embedding trả về phản hồi rỗng.");
-        }
-        try {
-            JsonNode values = objectMapper.readTree(rawResponse).path("embedding").path("values");
-            if (!values.isArray() || values.isEmpty()) {
-                throw new IllegalStateException("Không tìm thấy mảng embedding.values trong phản hồi Gemini.");
-            }
-            double[] vec = new double[values.size()];
-            for (int i = 0; i < values.size(); i++) {
-                vec[i] = values.get(i).asDouble();
-            }
-            return vec;
-        } catch (IllegalStateException ex) {
-            throw ex;
-        } catch (Exception ex) {
-            throw new IllegalStateException("Lỗi parse vector từ Gemini Embedding: " + ex.getMessage(), ex);
-        }
     }
 
     JsonNode extractJsonPayload(String rawResponse) {
@@ -155,14 +117,6 @@ public class GeminiClient {
         } catch (Exception ex) {
             throw new IllegalStateException("Không thể parse JSON từ phản hồi Gemini: " + ex.getMessage(), ex);
         }
-    }
-
-    private String requireApiKey() {
-        String apiKey = aiProperties.geminiApiKey();
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("GEMINI_API_KEY chưa được cấu hình.");
-        }
-        return apiKey.trim();
     }
 
     private String stripMarkdownFences(String text) {
