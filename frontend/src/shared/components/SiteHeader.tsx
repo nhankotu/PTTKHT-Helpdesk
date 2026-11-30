@@ -12,9 +12,16 @@ import { useAuth } from "../../features/auth/hooks/useAuth";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { user, restoring, logout } = useAuth();
+  const canViewReports =
+    user?.roles?.includes("ADMIN") || user?.roles?.includes("SUPERVISOR");
   const nav = (
     <>
       <Link to="/cua-hang" onClick={() => setOpen(false)}>Cửa hàng</Link>
+      {canViewReports && (
+        <Link to="/admin/reports" onClick={() => setOpen(false)}>
+          Báo cáo quản trị
+        </Link>
+      )}
       <a href="/#platform" onClick={() => setOpen(false)}>
         Nền tảng
       </a>

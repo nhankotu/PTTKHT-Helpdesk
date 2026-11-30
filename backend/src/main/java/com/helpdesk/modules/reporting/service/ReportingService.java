@@ -37,7 +37,7 @@ public class ReportingService {
     private static final int MIN_DAYS = 1;
     private static final int MAX_DAYS = 365;
     private static final int DEFAULT_DAYS = 30;
-    private static final int RECENT_ALERTS_LIMIT = 10;
+    private static final int RECENT_ALERTS_LIMIT = 30;
     private static final String DISPLAY_TIMEZONE = "Asia/Ho_Chi_Minh";
 
     private static final List<String> ALL_STATUSES = List.of(
