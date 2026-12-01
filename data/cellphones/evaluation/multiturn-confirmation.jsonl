@@ -1,0 +1,8 @@
+{"case": "TIER", "turn": 1, "ticket": 329, "run": 373, "expected": "ANSWER", "action": "FAILED", "reason": "AI_SERVICE_ERROR", "passed": false, "chunks": [], "excerpts": [], "clarification": null}
+{"case": "TIER", "turn": 2, "ticket": 329, "run": 374, "expected": "ANSWER", "action": "FAILED", "reason": "AI_SERVICE_ERROR", "passed": false, "chunks": [], "excerpts": [], "clarification": null}
+{"case": "AMOUNT", "turn": 1, "ticket": 330, "run": 375, "expected": "ANSWER", "action": "FAILED", "reason": "AI_SERVICE_ERROR", "passed": false, "chunks": [], "excerpts": [], "clarification": null}
+{"case": "AMOUNT", "turn": 2, "ticket": 330, "run": 376, "expected": "ANSWER", "action": "ASK_CLARIFICATION", "reason": "QUERY_NEEDS_CLARIFICATION", "passed": false, "chunks": [], "excerpts": [], "clarification": "Bạn thuộc hạng thành viên nào?"}
+{"case": "CANCEL", "turn": 1, "ticket": 331, "run": 377, "expected": "ANSWER", "action": "FAILED", "reason": "AI_SERVICE_ERROR", "passed": false, "chunks": [], "excerpts": [], "clarification": null}
+{"case": "CANCEL", "turn": 2, "ticket": 331, "run": 378, "expected": "ANSWER", "action": "FAILED", "reason": "AI_SERVICE_ERROR", "passed": false, "chunks": [], "excerpts": [], "clarification": null}
+{"case": "ELIG", "turn": 1, "ticket": 332, "run": 379, "expected": "ASK_CLARIFICATION", "action": "ASK_CLARIFICATION", "reason": "QUERY_NEEDS_CLARIFICATION", "passed": true, "chunks": [], "excerpts": [], "clarification": "Bạn muốn đổi trả sản phẩm nào? Khi mua, sản phẩm là hàng mới hay hàng cũ? Bạn mua và nhận hàng vào ngày nào?"}
+{"case": "ELIG", "turn": 2, "ticket": 332, "run": 380, "expected": "ANSWER", "action": "FAILED", "reason": "AI_SERVICE_ERROR", "passed": false, "chunks": [], "excerpts": [], "clarification": null}

@@ -23,7 +23,9 @@ public interface TicketPublicContextPort {
         }
     }
 
-    record PublicMessage(String sourceId, String body) {}
+    record PublicMessage(String sourceId, String body, boolean customer) {
+        public PublicMessage(String sourceId, String body) { this(sourceId, body, true); }
+    }
 
     TicketPublicContext requirePublicContext(Long ticketId);
 }

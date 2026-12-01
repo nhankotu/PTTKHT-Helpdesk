@@ -21,9 +21,15 @@ public class PolicyRegistry {
         Map<Long, Evidence> required = new LinkedHashMap<>();
         String question = RagGuards.fold(plan.normalizedQuestion());
         for (Intent intent : plan.intents()) {
-            if (intent.code() == IntentCode.OTHER_POLICY) continue;
             List<JsonNode> bindings = new ArrayList<>();
             rules.path(intent.code().name()).forEach(bindings::add);
+            if (intent.code() == IntentCode.OTHER_POLICY) {
+                String lookup = RagGuards.fold(intent.query());
+                if (lookup.contains("giao") && (lookup.contains("lien tinh") || lookup.contains("toan quoc"))
+                        && lookup.matches(".*\\blap\\b.*")) {
+                    rules.required("DELIVERY_AND_INSTALLATION").forEach(bindings::add);
+                }
+            }
             if (intent.code() == IntentCode.ONLINE_RETURN && (question.contains("tieu chuan") || question.contains("thoi han") || question.contains("thoi gian doi") || question.contains("han doi"))) {
                 bindings.add(rules.required("RETURN_WINDOW_TABLE"));
             }
@@ -92,8 +98,47 @@ public class PolicyRegistry {
         if (plan.intents().stream().anyMatch(i -> i.code() == IntentCode.SHIPPING_FEE)
                 && !question.contains("chinh sach") && !question.contains("bang phi")
                 && (question.contains("bao nhieu") || question.contains("tinh ship"))) {
+            if (confirmedNonBulky(input, plan)) present.add("bulkyItem");
+            if (!present.contains("membershipTier") && confirmedMembership(input, plan)) present.add("membershipTier");
             return List.of("orderValue", "membershipTier", "bulkyItem").stream().filter(f -> !present.contains(f)).toList();
         }
         return List.of();
+    }
+
+    private static final java.util.regex.Pattern MEMBERSHIP =
+            java.util.regex.Pattern.compile("\\b(khach thuong|khach vang lai|khach le|smem|svip|snew)\\b");
+
+    private boolean confirmedMembership(Input input, Plan plan) {
+        String normalized = RagGuards.fold(plan.normalizedQuestion());
+        for (int i = input.sources().size() - 1; i >= 0; i--) {
+            Source source = input.sources().get(i);
+            if (!source.id().startsWith("message:") && !source.id().equals("question")) continue;
+            String[] clauses = RagGuards.fold(source.text()).split("(?<=[,!;?\\n])|(?<=\\.)(?!\\d)");
+            for (int j = clauses.length - 1; j >= 0; j--) {
+                var match = MEMBERSHIP.matcher(clauses[j]);
+                if (!match.find()) continue;
+                String tier = match.group();
+                return !match.find() && normalized.contains(tier) && !clauses[j].contains("?")
+                        && !clauses[j].matches(".*\\b(neu|lieu|gia su|khong|chua)\\b.*");
+            }
+        }
+        return false;
+    }
+
+    private boolean confirmedNonBulky(Input input, Plan plan) {
+        if (!RagGuards.fold(input.question() + " " + plan.normalizedQuestion()).contains("khong cong kenh")) return false;
+        // A corrected price can leave an earlier shipping condition valid. Check the
+        // latest customer clause about size, never an agent question or a hypothetical.
+        for (int i = input.sources().size() - 1; i >= 0; i--) {
+            Source source = input.sources().get(i);
+            if (!source.id().startsWith("message:") && !source.id().equals("question")) continue;
+            String[] clauses = RagGuards.fold(source.text()).split("(?<=[!?;\\n])|(?<=\\.)(?!\\d)");
+            for (int j = clauses.length - 1; j >= 0; j--) {
+                String clause = clauses[j];
+                if (clause.contains("cong kenh")) return clause.contains("khong cong kenh")
+                        && !clause.matches(".*\\b(neu|gia su|lieu)\\b.*") && !clause.contains("?");
+            }
+        }
+        return false;
     }
 }

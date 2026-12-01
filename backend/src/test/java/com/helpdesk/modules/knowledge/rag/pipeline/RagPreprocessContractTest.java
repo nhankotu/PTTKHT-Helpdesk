@@ -22,6 +22,35 @@ class RagPreprocessContractTest {
         root.withArray("facts").addObject().put("id", "f1").put("field", field).put("value", value).put("sourceId", "question");
         ((ObjectNode) root.path("intents").get(0)).withArray("factRefs").add("f1");
     }
+    @Test void staffQuestionCannotSupplyCustomerFactAcrossTurns() throws Exception {
+        String q = "Tôi chưa rõ.";
+        var context = new Input(1L, 2L, q, List.of(new Source("message:10", "Hỏi phí ship"),
+                new Source("staff:message:11", "Đơn 500k phải không?"), new Source("message:12", q)));
+        assertThat(context.hasCustomerHistory()).isTrue();
+        var reply = raw(q, "phí giao hàng");
+        fact(reply, "orderValue", "500k");
+        ((ObjectNode)reply.path("facts").get(0)).put("sourceId", "staff:message:11");
+        assertThatThrownBy(() -> guards.plan(context, RagFactOffsets.resolve(context, reply)))
+                .isInstanceOf(GateFailure.class);
+        assertThatThrownBy(() -> guards.plan(context, raw("Đơn 500k, phí bao nhiêu?", "phí giao hàng")))
+                .isInstanceOf(GateFailure.class);
+    }
+    @Test void giftPolicyTitleNeedsNoPersonalFactButSpecificClaimsStillDo() throws Exception {
+        String q = "Mua làm quà tặng cần trả trước bao nhiêu?";
+        var reply = raw(q, "chính sách thanh toán trước cho đơn hàng quà tặng");
+        var intent = (ObjectNode)reply.path("intents").get(0);
+        intent.put("code", "GIFT_PREPAYMENT");
+        assertThat(guards.plan(input(q), reply).intents().get(0).query()).isEqualTo("chính sách thanh toán trước");
+        intent.put("query", "đơn quà tặng của khách đã thanh toán trước");
+        assertThatThrownBy(() -> guards.plan(input(q), reply)).isInstanceOf(GateFailure.class);
+    }
+    @Test void acceptsSpokenCurrencyWithScaleAndCurrencyUnit() throws Exception {
+        String q = "Đơn của tôi là 8 triệu đồng.";
+        var reply = raw(q, "thanh toán hóa đơn công ty");
+        fact(reply, "orderValue", "8 triệu đồng");
+        assertThat(guards.plan(input(q), RagFactOffsets.resolve(input(q), reply)).facts())
+                .extracting(Fact::value).containsExactly("8 triệu đồng");
+    }
     @Test void computesUtf16OffsetsWithoutMutatingModelReply() throws Exception {
         String q = "📦 Máy online của tôi"; var raw = raw(q, "chính sách máy mua online"); fact(raw, "purchaseChannel", "online");
         var resolved = RagFactOffsets.resolve(input(q), raw);

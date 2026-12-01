@@ -1,0 +1,2 @@
+{"case": "GIFT", "turn": 1, "ticket": 245, "run": 274, "expected": "ASK_CLARIFICATION", "action": "ASK_CLARIFICATION", "reason": "QUERY_NEEDS_CLARIFICATION", "passed": true, "chunks": [], "excerpts": [], "clarification": "Giá trị đơn hàng của bạn là bao nhiêu? Bạn thuộc hạng thành viên nào? Đơn hàng có sản phẩm cồng kềnh không?"}
+{"case": "GIFT", "turn": 2, "ticket": 245, "run": 275, "expected": "ANSWER", "action": "FALLBACK", "reason": "QUERY_PLAN_INVALID", "passed": false, "chunks": [], "excerpts": [], "clarification": null}
