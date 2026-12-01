@@ -97,7 +97,38 @@ class RagMockPolicyTest {
         assertThat(registry.required(plan, pool())).extracting(e -> e.articleCode()+"#"+e.chunkIndex())
                 .containsExactly("CPS-DOI-TRA#4","CPS-GIAO-HANG#9");
     }
+    @Test void deliveryAndInstallationLookupIncludesCoverageAndAppointmentSections() throws Exception {
+        var registry = new PolicyRegistry(json);
+        String q = "Giao toàn quốc và lắp đặt máy lạnh được không?";
+        var plan = new Plan(Decision.READY, q, List.of(new Intent("i1", IntentCode.OTHER_POLICY, q, List.of())),
+                List.of(), List.of(), List.of(), BigDecimal.ONE);
+        assertThat(registry.required(plan, pool())).extracting(e -> e.articleCode()+"#"+e.chunkIndex())
+                .containsExactly("CPS-GIAO-HANG#6", "CPS-GIAO-HANG#7");
+    }
 
+    @Test void correctedPriceRetainsOnlyCustomerConfirmedSize() throws Exception {
+        var registry = new PolicyRegistry(json);
+        String latest = "Tôi sửa giá thành 420.000đ.";
+        String normalized = "Khách thường đặt đơn 420.000đ, không cồng kềnh. Phí ship bao nhiêu?";
+        var plan = new Plan(Decision.READY, normalized, List.of(new Intent("i1", IntentCode.SHIPPING_FEE, "phí ship", List.of())),
+                List.of(new Fact("f1", "orderValue", "420.000đ", "question", 0, 8),
+                        new Fact("f2", "membershipTier", "Khách thường", "message:1", 0, 12)),
+                List.of(), List.of(), BigDecimal.ONE);
+        var firstTurn = new Input(1L, 2L, normalized, List.of(new Source("question", normalized)));
+        assertThat(registry.missing(firstTurn, plan)).isEmpty();
+        var priceOnly = new Plan(plan.decision(), normalized, plan.intents(), List.of(plan.facts().get(0)),
+                List.of(), List.of(), BigDecimal.ONE);
+        var correction = new Input(1L, 2L, latest, List.of(new Source("question",latest),
+                new Source("message:1", "Khách thường đặt đơn 220.000đ, không cồng kềnh. Phí ship bao nhiêu?"),
+                new Source("message:3", latest)));
+        assertThat(registry.missing(correction, priceOnly)).isEmpty();
+        for (var entry : Map.of("Hàng không cồng kềnh.", true, "Nếu hàng không cồng kềnh?", false,
+                "Hàng không cồng kềnh. Xin sửa, hàng cồng kềnh.", false).entrySet()) {
+            var input = new Input(1L, 2L, latest, List.of(new Source("message:1", entry.getKey()),
+                    new Source("staff:message:2", "Hàng không cồng kềnh."), new Source("message:3", latest)));
+            assertThat(registry.missing(input, plan).isEmpty()).isEqualTo(entry.getValue());
+        }
+    }
     @Test void evidenceCannotBeSwappedBetweenIntents() throws Exception {
         var registry=new PolicyRegistry(json);
         var adapters=new RagModelAdapters(json,new ModelAdapterRegistry(List.of()),new AiProperties("mock",null,null,null,null),registry,"","","","");
