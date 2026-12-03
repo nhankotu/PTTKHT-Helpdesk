@@ -15,11 +15,11 @@ export function PageShell({
   children,
 }: PageShellProps) {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
       <SiteHeader />
       <main
         id="main-content"
-        className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6"
+        className="mx-auto max-w-[1440px] min-w-0 px-4 py-6 sm:px-6"
       >
         {(title || extra) && (
           <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">

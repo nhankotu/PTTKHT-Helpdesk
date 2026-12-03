@@ -385,3 +385,89 @@ export interface AiRunDto {
   citations: AiCitationDto[];
   feedback: AiFeedbackDto | null;
 }
+
+export interface RoutingRuleDto {
+  id: number;
+  categoryId: number;
+  teamId: number;
+  confidenceThreshold: number;
+  autoAssignEnabled: boolean;
+  isActive: boolean;
+}
+
+export interface ReviewQueueItemDto {
+  ticketId: number;
+  ticketCode: string;
+  subject: string;
+  priority: TicketPriority;
+  status: TicketStatus;
+  version: number;
+  createdAt: string;
+  latestClassification: ClassificationResultDto | null;
+}
+
+export interface AssignmentResultDto {
+  ticketId: number;
+  status: TicketStatus;
+  categoryId: number | null;
+  teamId: number | null;
+  assignedAgentId: number | null;
+  assignmentSource: "AUTO" | "MANUAL";
+  version: number;
+  assignedAt: string;
+}
+
+export interface SlaTargetDto {
+  id: number;
+  metric: SlaMetric;
+  targetSeconds: number;
+  warningRatio: number;
+}
+
+export interface SlaPolicyDto {
+  id: number;
+  name: string;
+  priority: TicketPriority;
+  version: number;
+  isActive: boolean;
+  createdAt: string;
+  targets: SlaTargetDto[];
+}
+
+export interface ChannelAccountDto {
+  id: number;
+  channelId: number;
+  channelCode: ChannelCode;
+  accountCode: string;
+  displayName: string;
+  configMetadata: string | null;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface ChannelWithAccountsDto {
+  id: number;
+  code: ChannelCode;
+  name: string;
+  active: boolean;
+  accounts: ChannelAccountDto[];
+}
+
+export type InboundProcessStatus =
+  | "RECEIVED"
+  | "PROCESSED"
+  | "DUPLICATE"
+  | "FAILED";
+
+export interface InboundEventSummaryDto {
+  id: number;
+  channelAccountId: number;
+  externalEventId: string;
+  idempotencyKey: string | null;
+  processStatus: InboundProcessStatus;
+  ticketId: number | null;
+  messageId: number | null;
+  errorCode: string | null;
+  receivedAt: string;
+  processedAt: string | null;
+}

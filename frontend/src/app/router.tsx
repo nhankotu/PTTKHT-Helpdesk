@@ -24,6 +24,18 @@ function Root() {
       document.title = "Không gian xử lý Ticket | CellphoneHUST";
     if (pathname.startsWith("/notifications"))
       document.title = "Thông báo SLA | CellphoneHUST";
+    if (pathname.startsWith("/kb"))
+      document.title = "Kho tri thức | CellphoneHUST";
+    if (pathname.startsWith("/admin/kb"))
+      document.title = "Duyệt kho tri thức | CellphoneHUST";
+    if (pathname.startsWith("/admin/routing"))
+      document.title = "Phân công & Luật định tuyến | CellphoneHUST";
+    if (pathname.startsWith("/admin/sla"))
+      document.title = "Chính sách & Cảnh báo SLA | CellphoneHUST";
+    if (pathname.startsWith("/admin/users-teams"))
+      document.title = "Tài khoản & Nhóm hỗ trợ | CellphoneHUST";
+    if (pathname.startsWith("/admin/settings"))
+      document.title = "Cấu hình danh mục & Kênh | CellphoneHUST";
     if (pathname.startsWith("/admin/reports") || pathname.startsWith("/reports"))
       document.title = "Báo cáo quản trị (UC08) | CellphoneHUST";
     if (hash)
@@ -110,6 +122,52 @@ export const router = createBrowserRouter([
           Component: (
             await import("../features/notifications/pages/NotificationsPage")
           ).NotificationsPage,
+        }),
+      },
+      {
+        path: "/kb",
+        lazy: async () => ({
+          Component: (
+            await import("../features/kb/pages/KnowledgeBasePage")
+          ).KnowledgeBasePage,
+        }),
+      },
+      {
+        path: "/admin/kb",
+        lazy: async () => ({
+          Component: (await import("../features/kb/pages/KbReviewPage"))
+            .KbReviewPage,
+        }),
+      },
+      {
+        path: "/admin/routing",
+        lazy: async () => ({
+          Component: (
+            await import("../features/admin/pages/AdminRoutingPage")
+          ).AdminRoutingPage,
+        }),
+      },
+      {
+        path: "/admin/sla",
+        lazy: async () => ({
+          Component: (await import("../features/admin/pages/AdminSlaPage"))
+            .AdminSlaPage,
+        }),
+      },
+      {
+        path: "/admin/users-teams",
+        lazy: async () => ({
+          Component: (
+            await import("../features/admin/pages/AdminUsersTeamsPage")
+          ).AdminUsersTeamsPage,
+        }),
+      },
+      {
+        path: "/admin/settings",
+        lazy: async () => ({
+          Component: (
+            await import("../features/admin/pages/AdminSettingsPage")
+          ).AdminSettingsPage,
         }),
       },
       {

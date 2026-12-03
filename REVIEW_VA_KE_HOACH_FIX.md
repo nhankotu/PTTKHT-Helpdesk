@@ -306,3 +306,24 @@
 1. **Xử lý thay đổi local hiện tại:** Bạn có đồng ý tạo nhánh backup giữ nguyên toàn bộ sửa đổi/file mới trong `docs/TV5-UC08-Bao-cao*` trước khi kéo `main` lên `origin/main` (`bb79eb5`) và hợp nhất UC08 từ `origin/nhanth` (`936348e`) không?
 2. **Code `/agent/tickets`:** Giao diện `/agent/tickets` được nhắc trong `RAG_PIPELINE.md` và `RAG_STATUS_2026-11-26.md` hiện có nằm trên máy thành viên khác để push lên Git không, hay cần triển khai mới trong Sprint FE-1?
 3. **Phạm vi 3 màn hình bán hàng mở rộng (`DAU_VIEC_GIAO_DIEN.md`):** Nhóm có yêu cầu làm thêm *Đặt hàng, Đơn hàng của tôi, Quản trị SP & đơn hàng* trong đợt này không, hay tập trung hoàn tất 100% phạm vi **Helpdesk UC00–UC08** + nối cổng hỗ trợ/KB từ `/cua-hang`?
+
+---
+
+## 6. Kết quả Triển khai & Kiểm thử Thực tế (Nhánh `fix/stabilize-backend-and-ui`)
+
+- **Phạm vi RAG Freeze:** Đã xác nhận `git diff origin/main` trên toàn bộ mã nguồn, cấu hình, prompt, migration (`V3–V5`), `scripts/**` và `data/cellphones/**` thuộc RAG **trống hoàn toàn** (chỉ chạy kiểm thử, không chỉnh sửa).
+- **Các commit đã hoàn thành trên `fix/stabilize-backend-and-ui`:**
+  1. `165673c` (`Phase 0`): Tạo nhánh backup `backup/local-uc08-docs` (`6f7f5af`), đồng bộ `main` -> `origin/main` (`bb79eb5`), dọn thư mục prototype `helpdesk/`, merge có chọn lọc UC08 từ `origin/nhanth` (`936348e`) mà vẫn giữ nguyên RAG multi-turn từ PR #5.
+  2. `ecd07d3` (`Phase 1 & 2`): Vá toàn bộ lỗi `[BLOCKER]`, `[HIGH]`, `[MEDIUM]`, `[NIT]` trên Backend (`V6__security_outbox_hardening.sql`, IDOR `getWebRequestStatus`, HMAC-SHA256 + anti-replay `±300s`, fail-fast `JWT_SECRET`, tách TX `OutboxDispatcherWorker` + `RoutingService` + `OutboundChannelAdapter`, RBAC/team-scope & MIME whitelist `AttachmentService`, `KB` draft ownership, `TokenRevocation` + `RefreshToken` DB, `ShedLock` + batch SLA scanner, `AttachmentSummaryDto`, xử lý `PropertyReferenceException` -> `400`, fix N+1 `TicketService`/`AdminPlatformService`, chặn `INTERNAL` + `targetStatus`, thống nhất `ADMIN` availability & `senderType`).
+  3. `82e0ed7` (`Phase 3 Part A`): Hoàn thiện shared foundation frontend, Sprint FE-1 (`/agent/tickets`, `/agent/tickets/:ticketId` 3 cột + AI RAG 2 bước không tự gửi + SLA/events, `/notifications` kèm unread badge) và Sprint FE-2 (`/ho-tro`, `/yeu-cau-cua-toi`, `/yeu-cau-cua-toi/:ticketId` kèm CSAT/attachments, `/gio-hang`, nối `/cua-hang/:productId` với KB công khai).
+  4. `Phase 3 Part B & Docs`: Hoàn thiện Sprint FE-3 (`/kb`, `/admin/kb`, `/admin/routing`, `/admin/sla`, `/admin/users-teams`, `/admin/settings`, drilldown từ `/admin/reports`), bổ sung Vitest & Playwright E2E đa vai trò, cập nhật `DAU_VIEC_GIAO_DIEN.md`.
+- **Kết quả chạy kiểm thử đã xác minh thực tế:**
+  - **Backend Unit / WebMvc / ArchUnit / RAG invariants (`.\mvnw.cmd test "-Dtest=!*IntegrationTest"`):** **131/131 pass** (`0 failures, 0 errors, 0 skips`), kèm `.\mvnw.cmd test-compile` thành công cho cả 38 file test (bao gồm `*IntegrationTest`).
+  - **Python RAG script tests (`python -m unittest discover -s scripts -p "test_*.py"`):** **47/47 pass**.
+  - **Frontend Lint (`npm run lint` - oxlint):** **0 errors**.
+  - **Frontend Build (`npm run build` - tsc + Vite):** **BUILD SUCCESS**.
+  - **Frontend Unit (`npm test` - Vitest):** **11 test files, 27/27 tests pass**.
+  - **Frontend E2E (`npx playwright test e2e/helpdesk-workflows.spec.ts` với Chrome headless, mock `/api/v1/**`):** **3/3 luồng đa vai trò pass** (Customer, Agent, Admin/Supervisor + kiểm tra responsive 1440px/390px và `0` lỗi runtime JS).
+- **Giới hạn môi trường & phần cần chạy bổ sung khi có hạ tầng:**
+  - Máy hiện tại không chạy Docker Engine nên bộ `*IntegrationTest` (MySQL Testcontainers) mới được xác minh biên dịch (`test-compile`), chưa thực thi trực tiếp với MySQL container.
+  - Đánh giá live LLM (`evaluate_rag_pipeline.py` / `evaluate_rag_dialogues.py` với Gemini/Groq API key thật) và Load/Soak test trên cụm 2 replica backend + 50.000 ticket cần chạy trên môi trường staging/docker-compose có DB và key thật.
