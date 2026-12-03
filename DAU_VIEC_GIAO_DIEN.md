@@ -22,7 +22,7 @@ Trạng thái theo bản local ngày 30/11/2026. Ô đã tích là màn hình đ
 
 ## Quản trị viên (Admin) và giám sát viên (Supervisor)
 
-- [ ] **Trang tổng quan quản trị** — Cần hiển thị số lượng ticket, mức đáp ứng thời hạn và điểm hài lòng theo thời gian hoặc nhóm.
+- [x] **Trang tổng quan quản trị** — Đã triển khai tại `/admin/reports` (và `/reports`) với 3 khối KPI Ticket, SLA (kèm bảng 30 cảnh báo gần nhất & xem nhanh chi tiết ticket) và CSAT theo kỳ `days` và phạm vi nhóm.
 - [ ] **Trang quản lý tài khoản và nhóm** — Cần danh sách nhân viên, biểu mẫu tạo hoặc khóa tài khoản, gán vai trò và thêm thành viên vào nhóm.
 - [ ] **Trang phân công yêu cầu** — Cần hàng đợi ticket chờ xử lý, thao tác giao cho nhóm hoặc nhân viên và quản lý quy tắc phân công.
 - [ ] **Trang cấu hình Helpdesk** — Cần các mục quản lý danh mục yêu cầu, kênh tiếp nhận và thời hạn phản hồi, giải quyết (SLA).

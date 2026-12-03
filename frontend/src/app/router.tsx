@@ -13,6 +13,8 @@ function Root() {
   useEffect(() => {
     document.title = `${pathname === "/login" ? "Đăng nhập" : pathname === "/register" ? "Tạo tài khoản" : "Kết nối và hỗ trợ"} | CellphoneHUST`;
     if (pathname.startsWith("/cua-hang")) document.title = "CellphoneHUST | Cửa hàng công nghệ";
+    if (pathname.startsWith("/admin/reports") || pathname.startsWith("/reports"))
+      document.title = "Báo cáo quản trị (UC08) | CellphoneHUST";
     if (hash)
       requestAnimationFrame(() =>
         document.getElementById(hash.slice(1))?.scrollIntoView(),
@@ -42,6 +44,22 @@ export const router = createBrowserRouter([
       {
         path: "/cua-hang/:productId?",
         lazy: async () => ({ Component: (await import("../features/store/StorePage")).StorePage }),
+      },
+      {
+        path: "/admin/reports",
+        lazy: async () => ({
+          Component: (
+            await import("../features/reports/pages/ReportsOverviewPage")
+          ).ReportsOverviewPage,
+        }),
+      },
+      {
+        path: "/reports",
+        lazy: async () => ({
+          Component: (
+            await import("../features/reports/pages/ReportsOverviewPage")
+          ).ReportsOverviewPage,
+        }),
       },
       {
         element: <AuthLayout />,
