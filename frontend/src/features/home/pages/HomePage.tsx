@@ -64,18 +64,53 @@ export function HomePage() {
               />
             ) : null}
             {user && (
-              <div className="welcome-panel" role="status">
-                <span className="welcome-avatar">
-                  <UserOutlined aria-hidden="true" />
-                </span>
-                <div>
-                  <h2>Xin chào, {user.fullName}</h2>
-                  <p>Bạn đã đăng nhập thành công với tài khoản {user.email}.</p>
+              <>
+                <div className="welcome-panel" role="status">
+                  <span className="welcome-avatar">
+                    <UserOutlined aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2>Xin chào, {user.fullName}</h2>
+                    <p>
+                      Bạn đã đăng nhập thành công với tài khoản {user.email}.
+                    </p>
+                  </div>
+                  <span className="welcome-badge">
+                    <CheckCircleFilled aria-hidden="true" /> Đã kết nối
+                  </span>
                 </div>
-                <span className="welcome-badge">
-                  <CheckCircleFilled aria-hidden="true" /> Đã kết nối
-                </span>
-              </div>
+                <div className="mb-6 flex flex-wrap gap-2">
+                  <Link to="/ho-tro" className="button-link small">
+                    Gửi yêu cầu hỗ trợ
+                  </Link>
+                  {user.roles?.includes("CUSTOMER") && (
+                    <Link to="/yeu-cau-cua-toi" className="button-link small">
+                      Yêu cầu của tôi
+                    </Link>
+                  )}
+                  {(user.roles?.includes("AGENT") ||
+                    user.roles?.includes("SUPERVISOR") ||
+                    user.roles?.includes("ADMIN")) && (
+                    <>
+                      <Link to="/agent/tickets" className="button-link small">
+                        Không gian xử lý Ticket
+                      </Link>
+                      <Link to="/notifications" className="button-link small">
+                        Thông báo SLA
+                      </Link>
+                      <Link to="/kb" className="button-link small">
+                        Kho tri thức
+                      </Link>
+                    </>
+                  )}
+                  {(user.roles?.includes("SUPERVISOR") ||
+                    user.roles?.includes("ADMIN")) && (
+                    <Link to="/admin/reports" className="button-link small">
+                      Báo cáo quản trị
+                    </Link>
+                  )}
+                </div>
+              </>
             )}
             <div className="hero-grid">
               <div className="hero-copy">

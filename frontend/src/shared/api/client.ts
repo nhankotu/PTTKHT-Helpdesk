@@ -101,3 +101,30 @@ export function apiErrorMessage(error: unknown) {
   }
   return "Chưa thể hoàn tất thao tác. Vui lòng thử lại.";
 }
+
+export function isOptimisticLockError(error: unknown): boolean {
+  if (!axios.isAxiosError(error) || error.response?.status !== 409) {
+    return false;
+  }
+  const data: unknown = error.response.data;
+  return (
+    !!data &&
+    typeof data === "object" &&
+    "errorCode" in data &&
+    data.errorCode === "OPTIMISTIC_LOCK_CONFLICT"
+  );
+}
+
+export function extractCurrentVersion(error: unknown): number | null {
+  if (!axios.isAxiosError(error)) return null;
+  const data: unknown = error.response?.data;
+  if (
+    data &&
+    typeof data === "object" &&
+    "currentVersion" in data &&
+    typeof data.currentVersion === "number"
+  ) {
+    return data.currentVersion;
+  }
+  return null;
+}

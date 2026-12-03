@@ -12,7 +12,18 @@ function Root() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     document.title = `${pathname === "/login" ? "Đăng nhập" : pathname === "/register" ? "Tạo tài khoản" : "Kết nối và hỗ trợ"} | CellphoneHUST`;
-    if (pathname.startsWith("/cua-hang")) document.title = "CellphoneHUST | Cửa hàng công nghệ";
+    if (pathname.startsWith("/cua-hang"))
+      document.title = "CellphoneHUST | Cửa hàng công nghệ";
+    if (pathname.startsWith("/gio-hang"))
+      document.title = "Giỏ hàng | CellphoneHUST";
+    if (pathname.startsWith("/ho-tro"))
+      document.title = "Trung tâm hỗ trợ | CellphoneHUST";
+    if (pathname.startsWith("/yeu-cau-cua-toi"))
+      document.title = "Yêu cầu của tôi | CellphoneHUST";
+    if (pathname.startsWith("/agent/tickets"))
+      document.title = "Không gian xử lý Ticket | CellphoneHUST";
+    if (pathname.startsWith("/notifications"))
+      document.title = "Thông báo SLA | CellphoneHUST";
     if (pathname.startsWith("/admin/reports") || pathname.startsWith("/reports"))
       document.title = "Báo cáo quản trị (UC08) | CellphoneHUST";
     if (hash)
@@ -43,7 +54,63 @@ export const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       {
         path: "/cua-hang/:productId?",
-        lazy: async () => ({ Component: (await import("../features/store/StorePage")).StorePage }),
+        lazy: async () => ({
+          Component: (await import("../features/store/StorePage")).StorePage,
+        }),
+      },
+      {
+        path: "/gio-hang",
+        lazy: async () => ({
+          Component: (await import("../features/store/CartPage")).CartPage,
+        }),
+      },
+      {
+        path: "/ho-tro",
+        lazy: async () => ({
+          Component: (
+            await import("../features/customer/pages/SupportCenterPage")
+          ).SupportCenterPage,
+        }),
+      },
+      {
+        path: "/yeu-cau-cua-toi",
+        lazy: async () => ({
+          Component: (
+            await import("../features/customer/pages/CustomerTicketsPage")
+          ).CustomerTicketsPage,
+        }),
+      },
+      {
+        path: "/yeu-cau-cua-toi/:ticketId",
+        lazy: async () => ({
+          Component: (
+            await import("../features/customer/pages/CustomerTicketDetailPage")
+          ).CustomerTicketDetailPage,
+        }),
+      },
+      {
+        path: "/agent/tickets",
+        lazy: async () => ({
+          Component: (
+            await import("../features/agent/pages/AgentTicketsPage")
+          ).AgentTicketsPage,
+        }),
+      },
+      {
+        path: "/agent/tickets/:ticketId",
+        lazy: async () => ({
+          Component: (
+            await import("../features/agent/pages/AgentTicketDetailPage")
+          ).AgentTicketDetailPage,
+        }),
+      },
+      {
+        path: "/notifications",
+        lazy: async () => ({
+          Component: (
+            await import("../features/notifications/pages/NotificationsPage")
+          ).NotificationsPage,
+        }),
       },
       {
         path: "/admin/reports",

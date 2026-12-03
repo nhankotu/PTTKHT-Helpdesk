@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { SiteHeader } from "./SiteHeader";
+
+interface PageShellProps {
+  title?: string;
+  subtitle?: string;
+  extra?: ReactNode;
+  children: ReactNode;
+}
+
+export function PageShell({
+  title,
+  subtitle,
+  extra,
+  children,
+}: PageShellProps) {
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <SiteHeader />
+      <main
+        id="main-content"
+        className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6"
+      >
+        {(title || extra) && (
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+            <div>
+              {title && (
+                <h1 className="m-0 text-2xl font-bold tracking-tight text-slate-900">
+                  {title}
+                </h1>
+              )}
+              {subtitle && (
+                <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
+              )}
+            </div>
+            {extra && <div className="flex flex-wrap items-center gap-2">{extra}</div>}
+          </div>
+        )}
+        {children}
+      </main>
+    </div>
+  );
+}

@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Image } from "antd";
+import { useQuery } from "@tanstack/react-query";
+import { Image, Tag } from "antd";
 import { CustomerServiceOutlined, ShoppingOutlined } from "@ant-design/icons";
+import { customerApi } from "../customer/api/customer.api";
+import type { KbArticleDetailDto } from "../../shared/api/types";
 import { normalize, price, type Product } from "./catalog";
 
 type Comment = { id: string; text: string; time: string };
@@ -105,41 +108,105 @@ function lookup(product: Product, question: string) {
   return "Chưa có thông tin cho câu hỏi này trong hồ sơ sản phẩm.";
 }
 
+type QaCitation = {
+  articleCode: string;
+  title: string;
+  excerpt: string;
+};
+
+function findKbCitations(
+  articles: KbArticleDetailDto[],
+  question: string,
+): QaCitation[] {
+  const words = normalize(question)
+    .split(/\s+/)
+    .filter((w) => w.length >= 2);
+  if (!words.length) return [];
+
+  const matches: QaCitation[] = [];
+  for (const art of articles) {
+    const pub =
+      art.versions.find(
+        (v) => v.id === art.currentPublishedVersionId || v.status === "PUBLISHED",
+      ) ?? null;
+    if (!pub) continue;
+    const hay = normalize(`${pub.title} ${pub.summary ?? ""} ${pub.content}`);
+    if (words.some((w) => hay.includes(w))) {
+      matches.push({
+        articleCode: art.articleCode,
+        title: pub.title,
+        excerpt: (pub.summary ?? pub.content).slice(0, 180),
+      });
+    }
+    if (matches.length >= 3) break;
+  }
+  return matches;
+}
+
 function Questions({ product }: { product: Product }) {
   const [draft, setDraft] = useState("");
   const [history, setHistory] = useState<
-    { question: string; answer: string }[]
+    { question: string; answer: string; citations: QaCitation[] }[]
   >([]);
+
+  const kbQuery = useQuery({
+    queryKey: ["customer", "kb", "public", "store-qa"],
+    queryFn: ({ signal }) => customerApi.listPublicKb(0, 50, signal),
+    staleTime: 60_000,
+    retry: false,
+  });
+
   function ask(question: string) {
     if (!question.trim()) return;
+    const trimmed = question.trim();
+    const specAnswer = lookup(product, trimmed);
+    const citations = findKbCitations(kbQuery.data?.content ?? [], trimmed);
+    const answer =
+      specAnswer !== "Chưa có thông tin cho câu hỏi này trong hồ sơ sản phẩm."
+        ? specAnswer
+        : citations.length > 0
+          ? `Theo Kho tri thức công khai (${citations[0].articleCode}): ${citations[0].excerpt}`
+          : specAnswer;
+
     setHistory((prev) => [
       ...prev,
-      { question: question.trim(), answer: lookup(product, question) },
+      { question: trimmed, answer, citations },
     ]);
     setDraft("");
   }
   return (
     <section className="pd-panel pd-questions" id="hoi-dap">
       <h2>
-        <CustomerServiceOutlined /> Hỏi đáp AI
+        <CustomerServiceOutlined /> Hỏi đáp & Tra cứu KB
       </h2>
       <p>
-        Bản thử tra cứu từ thông số của {product.name}. Chưa kết nối mô hình AI.
+        Kết hợp thông số {product.name} và Kho tri thức công khai CellphoneHUST.
       </p>
       <div className="pd-prompts">
-        {["Trong hộp có gì?", product.specs[0][0] + " của sản phẩm?"].map(
-          (q) => (
-            <button key={q} onClick={() => ask(q)}>
-              {q}
-            </button>
-          ),
-        )}
+        {[
+          "Trong hộp có gì?",
+          product.specs[0][0] + " của sản phẩm?",
+          "Chính sách bảo hành và đổi trả?",
+        ].map((q) => (
+          <button key={q} onClick={() => ask(q)}>
+            {q}
+          </button>
+        ))}
       </div>
       <div aria-live="polite">
         {history.map((turn, i) => (
           <div className="pd-turn" key={i}>
             <strong>{turn.question}</strong>
             <p>{turn.answer}</p>
+            {turn.citations.length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {turn.citations.map((c) => (
+                  <Tag key={c.articleCode} color="blue">
+                    {c.articleCode}: {c.title}
+                  </Tag>
+                ))}
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -155,12 +222,20 @@ function Questions({ product }: { product: Product }) {
           value={draft}
           maxLength={500}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Hỏi về cấu hình, giá hoặc phụ kiện…"
+          placeholder="Hỏi về cấu hình, bảo hành hoặc phụ kiện…"
         />
         <button className="ts-action" disabled={!draft.trim()}>
           Gửi câu hỏi
         </button>
       </form>
+      <div className="mt-3">
+        <Link
+          to={`/ho-tro?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}
+          className="text-sm font-medium text-[#bd1235] hover:underline"
+        >
+          Chưa rõ thông tin? Gửi yêu cầu hỗ trợ ngay →
+        </Link>
+      </div>
     </section>
   );
 }

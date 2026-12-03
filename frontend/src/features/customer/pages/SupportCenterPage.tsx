@@ -1,0 +1,434 @@
+import { useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  Alert,
+  Button,
+  Card,
+  Drawer,
+  Input,
+  Result,
+  Select,
+  Skeleton,
+  Space,
+  Tag,
+  message,
+} from "antd";
+import {
+  BookOutlined,
+  CustomerServiceOutlined,
+  SearchOutlined,
+  SendOutlined,
+} from "@ant-design/icons";
+import { PageShell } from "../../../shared/components/PageShell";
+import { apiErrorMessage } from "../../../shared/api/client";
+import { referenceApi } from "../../../shared/api/reference.api";
+import type {
+  KbArticleDetailDto,
+  KbVersionDto,
+  WebIntakeResponse,
+} from "../../../shared/api/types";
+import { formatDateTime } from "../../../shared/utils/format";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { customerApi } from "../api/customer.api";
+
+function getPublishedVersion(article: KbArticleDetailDto): KbVersionDto | null {
+  return (
+    article.versions.find(
+      (v) =>
+        v.id === article.currentPublishedVersionId || v.status === "PUBLISHED",
+    ) ?? null
+  );
+}
+
+export function SupportCenterPage() {
+  const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const initialSubject = searchParams.get("subject") ?? "";
+
+  const [kbSearch, setKbSearch] = useState("");
+  const [selectedArticle, setSelectedArticle] =
+    useState<KbArticleDetailDto | null>(null);
+
+  const [subject, setSubject] = useState(initialSubject);
+  const [categoryId, setCategoryId] = useState<number | undefined>();
+  const [description, setDescription] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [submittedResult, setSubmittedResult] =
+    useState<WebIntakeResponse | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
+
+  const kbQuery = useQuery({
+    queryKey: ["customer", "kb", "public"],
+    queryFn: ({ signal }) => customerApi.listPublicKb(0, 50, signal),
+    staleTime: 60_000,
+  });
+
+  const categoriesQuery = useQuery({
+    queryKey: ["reference", "categories", "active"],
+    queryFn: ({ signal }) => referenceApi.listCategories(true, signal),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const filteredKb = useMemo(() => {
+    const q = kbSearch.trim().toLowerCase();
+    return (kbQuery.data?.content ?? [])
+      .map((art) => ({ article: art, version: getPublishedVersion(art) }))
+      .filter((item): item is { article: KbArticleDetailDto; version: KbVersionDto } => {
+        if (!item.version) return false;
+        if (!q) return true;
+        return (
+          item.article.articleCode.toLowerCase().includes(q) ||
+          item.version.title.toLowerCase().includes(q) ||
+          (item.version.summary ?? "").toLowerCase().includes(q) ||
+          item.version.content.toLowerCase().includes(q)
+        );
+      });
+  }, [kbQuery.data, kbSearch]);
+
+  const submitMutation = useMutation({
+    mutationFn: () =>
+      customerApi.submitWebRequest(idempotencyKeyRef.current, {
+        subject: subject.trim(),
+        description: description.trim(),
+        categoryId: categoryId ?? null,
+        contact: user
+          ? null
+          : {
+              fullName: fullName.trim(),
+              email: email.trim(),
+              phone: phone.trim() || undefined,
+            },
+        attachmentIds: [],
+      }),
+    onSuccess: (res) => {
+      setFormError(null);
+      setSubmittedResult(res);
+      void message.success("Đã tiếp nhận yêu cầu hỗ trợ của bạn.");
+    },
+    onError: (err) => {
+      setFormError(apiErrorMessage(err));
+    },
+  });
+
+  function handleResetForm() {
+    idempotencyKeyRef.current = crypto.randomUUID();
+    setSubject("");
+    setCategoryId(undefined);
+    setDescription("");
+    setSubmittedResult(null);
+    setFormError(null);
+  }
+
+  function invalidateDraftKeyIfErrored() {
+    if (formError) {
+      idempotencyKeyRef.current = crypto.randomUUID();
+      setFormError(null);
+    }
+  }
+
+  const isGuest = !user;
+  const guestValid = !isGuest || (fullName.trim().length > 0 && email.trim().length > 0);
+  const canSubmit =
+    subject.trim().length > 0 &&
+    description.trim().length > 0 &&
+    guestValid;
+
+  const selectedVersion = selectedArticle
+    ? getPublishedVersion(selectedArticle)
+    : null;
+
+  return (
+    <PageShell
+      title="Trung tâm hỗ trợ & Tra cứu hướng dẫn"
+      subtitle="Tìm nhanh hướng dẫn tự xử lý hoặc gửi yêu cầu trực tiếp tới đội ngũ CellphoneHUST."
+      extra={
+        user?.roles?.includes("CUSTOMER") ? (
+          <Link to="/yeu-cau-cua-toi">
+            <Button type="primary">Xem yêu cầu của tôi</Button>
+          </Link>
+        ) : null
+      }
+    >
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Public KB */}
+        <div className="lg:col-span-6">
+          <Card
+            title={
+              <Space>
+                <BookOutlined />
+                <span>Bài viết hướng dẫn công khai</span>
+              </Space>
+            }
+          >
+            <Input
+              allowClear
+              className="mb-4"
+              prefix={<SearchOutlined />}
+              placeholder="Tìm theo từ khóa (bảo hành, đổi trả, giao hàng, thanh toán)..."
+              value={kbSearch}
+              onChange={(e) => setKbSearch(e.target.value)}
+            />
+
+            {kbQuery.isPending ? (
+              <Skeleton active paragraph={{ rows: 5 }} />
+            ) : kbQuery.error ? (
+              <Alert
+                type="error"
+                showIcon
+                title={apiErrorMessage(kbQuery.error)}
+              />
+            ) : filteredKb.length === 0 ? (
+              <p className="py-6 text-center text-sm text-slate-500">
+                Không tìm thấy bài hướng dẫn nào khớp từ khóa.
+              </p>
+            ) : (
+              <div className="flex max-h-[560px] flex-col gap-3 overflow-y-auto pr-1">
+                {filteredKb.map(({ article, version }) => (
+                  <button
+                    key={article.id}
+                    type="button"
+                    onClick={() => setSelectedArticle(article)}
+                    className="w-full rounded-lg border border-slate-200 bg-white p-3 text-left transition hover:border-[#bd1235] hover:bg-rose-50/30"
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <Tag color="blue">{article.articleCode}</Tag>
+                      <span className="text-xs text-slate-400">
+                        v{version.versionNumber}
+                      </span>
+                    </div>
+                    <div className="font-semibold text-slate-900">
+                      {version.title}
+                    </div>
+                    {version.summary && (
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                        {version.summary}
+                      </p>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+
+        {/* Right: Web Intake Form */}
+        <div className="lg:col-span-6">
+          <Card
+            title={
+              <Space>
+                <CustomerServiceOutlined />
+                <span>Gửi yêu cầu hỗ trợ mới</span>
+              </Space>
+            }
+          >
+            {submittedResult ? (
+              <Result
+                status="success"
+                title="Yêu cầu hỗ trợ đã được tiếp nhận!"
+                subTitle={`Mã yêu cầu: ${submittedResult.ticketCode ?? `#${submittedResult.requestId}`} · Trạng thái: ${submittedResult.processStatus}`}
+                extra={[
+                  submittedResult.ticketId &&
+                  user?.roles?.includes("CUSTOMER") ? (
+                    <Link
+                      key="track"
+                      to={`/yeu-cau-cua-toi/${submittedResult.ticketId}`}
+                    >
+                      <Button type="primary">Theo dõi yêu cầu</Button>
+                    </Link>
+                  ) : null,
+                  <Button key="new" onClick={handleResetForm}>
+                    Gửi yêu cầu khác
+                  </Button>,
+                ]}
+              />
+            ) : (
+              <form
+                noValidate
+                className="space-y-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (canSubmit && !submitMutation.isPending) {
+                    submitMutation.mutate();
+                  }
+                }}
+              >
+                {formError && (
+                  <Alert type="error" showIcon title={formError} />
+                )}
+
+                {isGuest && (
+                  <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2 text-xs font-semibold text-slate-700">
+                      Thông tin liên hệ (Khách vãng lai)
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="intake-fullname"
+                        className="mb-1 block text-xs font-medium text-slate-700"
+                      >
+                        Họ và tên *
+                      </label>
+                      <Input
+                        id="intake-fullname"
+                        value={fullName}
+                        onChange={(e) => {
+                          invalidateDraftKeyIfErrored();
+                          setFullName(e.target.value);
+                        }}
+                        placeholder="Nguyễn Văn A"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="intake-email"
+                        className="mb-1 block text-xs font-medium text-slate-700"
+                      >
+                        Email nhận phản hồi *
+                      </label>
+                      <Input
+                        id="intake-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => {
+                          invalidateDraftKeyIfErrored();
+                          setEmail(e.target.value);
+                        }}
+                        placeholder="khach@example.com"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="intake-phone"
+                        className="mb-1 block text-xs font-medium text-slate-700"
+                      >
+                        Số điện thoại (tùy chọn)
+                      </label>
+                      <Input
+                        id="intake-phone"
+                        value={phone}
+                        onChange={(e) => {
+                          invalidateDraftKeyIfErrored();
+                          setPhone(e.target.value);
+                        }}
+                        placeholder="0912345678"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label
+                    htmlFor="intake-subject"
+                    className="mb-1 block text-sm font-medium text-slate-700"
+                  >
+                    Tiêu đề yêu cầu *
+                  </label>
+                  <Input
+                    id="intake-subject"
+                    maxLength={300}
+                    value={subject}
+                    onChange={(e) => {
+                      invalidateDraftKeyIfErrored();
+                      setSubject(e.target.value);
+                    }}
+                    placeholder="Ví dụ: Cần hỗ trợ kiểm tra bảo hành hoặc đổi trả sản phẩm"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="intake-category"
+                    className="mb-1 block text-sm font-medium text-slate-700"
+                  >
+                    Danh mục vấn đề
+                  </label>
+                  <Select
+                    id="intake-category"
+                    allowClear
+                    className="w-full"
+                    placeholder="Chọn danh mục (hệ thống tự động phân loại nếu để trống)"
+                    value={categoryId}
+                    onChange={(val) => {
+                      invalidateDraftKeyIfErrored();
+                      setCategoryId(val);
+                    }}
+                    options={(categoriesQuery.data ?? []).map((c) => ({
+                      value: c.id,
+                      label: c.name,
+                    }))}
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="intake-description"
+                    className="mb-1 block text-sm font-medium text-slate-700"
+                  >
+                    Mô tả chi tiết *
+                  </label>
+                  <Input.TextArea
+                    id="intake-description"
+                    rows={5}
+                    maxLength={10000}
+                    value={description}
+                    onChange={(e) => {
+                      invalidateDraftKeyIfErrored();
+                      setDescription(e.target.value);
+                    }}
+                    placeholder="Mô tả chi tiết vấn đề, mã đơn hàng (nếu có) và mong muốn hỗ trợ..."
+                  />
+                </div>
+
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  size="large"
+                  block
+                  icon={<SendOutlined />}
+                  disabled={!canSubmit}
+                  loading={submitMutation.isPending}
+                >
+                  Gửi yêu cầu hỗ trợ
+                </Button>
+              </form>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      <Drawer
+        title={selectedVersion?.title ?? "Chi tiết bài hướng dẫn"}
+        open={selectedArticle !== null}
+        onClose={() => setSelectedArticle(null)}
+        size={560}
+      >
+        {selectedArticle && selectedVersion && (
+          <div className="space-y-4">
+            <Space>
+              <Tag color="blue">{selectedArticle.articleCode}</Tag>
+              <Tag color="green">Phiên bản v{selectedVersion.versionNumber}</Tag>
+              {selectedVersion.publishedAt && (
+                <span className="text-xs text-slate-500">
+                  Cập nhật: {formatDateTime(selectedVersion.publishedAt)}
+                </span>
+              )}
+            </Space>
+            {selectedVersion.summary && (
+              <p className="rounded bg-slate-100 p-3 text-sm font-medium text-slate-700">
+                {selectedVersion.summary}
+              </p>
+            )}
+            <div className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+              {selectedVersion.content}
+            </div>
+          </div>
+        )}
+      </Drawer>
+    </PageShell>
+  );
+}

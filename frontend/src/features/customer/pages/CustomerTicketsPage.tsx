@@ -1,0 +1,190 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, Button, Card, Segmented, Space, Table, Tag } from "antd";
+import type { ColumnsType } from "antd/es/table";
+import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import { PageShell } from "../../../shared/components/PageShell";
+import { RequireRole } from "../../../shared/components/RequireRole";
+import { apiErrorMessage } from "../../../shared/api/client";
+import type {
+  CustomerTicketDetailDto,
+  TicketStatus,
+} from "../../../shared/api/types";
+import {
+  TICKET_STATUS_META,
+  formatDateTime,
+} from "../../../shared/utils/format";
+import { customerApi } from "../api/customer.api";
+
+function CustomerTicketsContent() {
+  const [statusFilter, setStatusFilter] = useState<"ALL" | TicketStatus>("ALL");
+  const [page, setPage] = useState(0);
+  const size = 20;
+
+  const ticketsQuery = useQuery({
+    queryKey: ["customer", "tickets", statusFilter, page],
+    queryFn: ({ signal }) =>
+      customerApi.listMyTickets(
+        statusFilter === "ALL" ? undefined : statusFilter,
+        page,
+        size,
+        signal,
+      ),
+  });
+
+  const columns: ColumnsType<CustomerTicketDetailDto> = [
+    {
+      title: "Mã yêu cầu",
+      dataIndex: "ticketCode",
+      key: "ticketCode",
+      width: 150,
+      render: (code: string, record) => (
+        <Link
+          to={`/yeu-cau-cua-toi/${record.id}`}
+          className="font-semibold text-[#bd1235] hover:underline"
+        >
+          {code}
+        </Link>
+      ),
+    },
+    {
+      title: "Tiêu đề",
+      dataIndex: "subject",
+      key: "subject",
+      ellipsis: true,
+      render: (subject: string, record) => (
+        <Link to={`/yeu-cau-cua-toi/${record.id}`} className="text-slate-900">
+          {subject}
+        </Link>
+      ),
+    },
+    {
+      title: "Trạng thái",
+      dataIndex: "status",
+      key: "status",
+      width: 150,
+      render: (st: TicketStatus) => (
+        <Tag color={TICKET_STATUS_META[st]?.color ?? "default"}>
+          {TICKET_STATUS_META[st]?.label ?? st}
+        </Tag>
+      ),
+    },
+    {
+      title: "Nhân viên hỗ trợ",
+      dataIndex: "assignedAgentName",
+      key: "assignedAgentName",
+      width: 160,
+      render: (name: string | null) => name ?? "Đang điều phối",
+    },
+    {
+      title: "Đánh giá CSAT",
+      key: "csat",
+      width: 150,
+      render: (_, record) => {
+        if (!record.csat.eligible) return "—";
+        if (record.csat.submitted) {
+          return <Tag color="gold">{record.csat.score} ★ Đã đánh giá</Tag>;
+        }
+        return <Tag color="processing">Chờ đánh giá</Tag>;
+      },
+    },
+    {
+      title: "Cập nhật",
+      dataIndex: "updatedAt",
+      key: "updatedAt",
+      width: 150,
+      render: (val: string) => formatDateTime(val),
+    },
+    {
+      title: "",
+      key: "open",
+      width: 100,
+      align: "right",
+      render: (_, record) => (
+        <Link to={`/yeu-cau-cua-toi/${record.id}`}>
+          <Button size="small" type="primary">
+            Chi tiết
+          </Button>
+        </Link>
+      ),
+    },
+  ];
+
+  return (
+    <PageShell
+      title="Yêu cầu hỗ trợ của tôi"
+      subtitle="Theo dõi tiến độ xử lý, trao đổi với tư vấn viên và đánh giá chất lượng phục vụ."
+      extra={
+        <Space wrap>
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={() => void ticketsQuery.refetch()}
+            loading={ticketsQuery.isFetching}
+          >
+            Làm mới
+          </Button>
+          <Link to="/ho-tro">
+            <Button type="primary" icon={<PlusOutlined />}>
+              Gửi yêu cầu mới
+            </Button>
+          </Link>
+        </Space>
+      }
+    >
+      <Card className="mb-4">
+        <div className="overflow-x-auto">
+          <Segmented
+            value={statusFilter}
+            onChange={(val) => {
+              setStatusFilter(val as "ALL" | TicketStatus);
+              setPage(0);
+            }}
+            options={[
+              { label: "Tất cả", value: "ALL" },
+              { label: "Mới tạo", value: "NEW" },
+              { label: "Đang xử lý", value: "IN_PROGRESS" },
+              { label: "Chờ phản hồi", value: "WAITING_CUSTOMER" },
+              { label: "Đã giải quyết", value: "RESOLVED" },
+              { label: "Đã đóng", value: "CLOSED" },
+            ]}
+          />
+        </div>
+      </Card>
+
+      {ticketsQuery.error && (
+        <Alert
+          className="mb-4"
+          type="error"
+          showIcon
+          title={apiErrorMessage(ticketsQuery.error)}
+        />
+      )}
+
+      <Card>
+        <Table<CustomerTicketDetailDto>
+          rowKey="id"
+          columns={columns}
+          dataSource={ticketsQuery.data?.content ?? []}
+          loading={ticketsQuery.isPending}
+          scroll={{ x: 880 }}
+          locale={{ emptyText: "Bạn chưa có yêu cầu hỗ trợ nào." }}
+          pagination={{
+            current: page + 1,
+            pageSize: size,
+            total: ticketsQuery.data?.totalElements ?? 0,
+            onChange: (next) => setPage(next - 1),
+          }}
+        />
+      </Card>
+    </PageShell>
+  );
+}
+
+export function CustomerTicketsPage() {
+  return (
+    <RequireRole allowedRoles={["CUSTOMER"]}>
+      <CustomerTicketsContent />
+    </RequireRole>
+  );
+}

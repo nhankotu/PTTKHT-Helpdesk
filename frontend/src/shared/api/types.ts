@@ -1,0 +1,387 @@
+export type RoleCode = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
+
+export type TicketStatus =
+  | "NEW"
+  | "ASSIGNED"
+  | "IN_PROGRESS"
+  | "WAITING_CUSTOMER"
+  | "RESOLVED"
+  | "CLOSED"
+  | "CANCELLED";
+
+export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+
+export type MessageVisibility = "PUBLIC" | "INTERNAL";
+
+export type MessageSenderType =
+  | "CUSTOMER"
+  | "AGENT"
+  | "SUPERVISOR"
+  | "AI_BOT"
+  | "SYSTEM";
+
+export type MessageDirection = "INBOUND" | "OUTBOUND" | "INTERNAL";
+
+export type MessageDeliveryStatus =
+  | "PENDING"
+  | "SENT"
+  | "DELIVERED"
+  | "FAILED";
+
+export type ChannelCode = "WEB" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO";
+
+export type SlaMetric = "FIRST_RESPONSE" | "RESOLUTION";
+
+export type SlaTrackingStatus =
+  | "RUNNING"
+  | "PAUSED"
+  | "MET"
+  | "BREACHED"
+  | "STOPPED";
+
+export type SlaEventType = "WARNING" | "BREACH";
+
+export type KbAccessScope = "PUBLIC" | "INTERNAL_ONLY";
+
+export type KbVersionStatus =
+  | "DRAFT"
+  | "IN_REVIEW"
+  | "PUBLISHED"
+  | "REJECTED"
+  | "ARCHIVED";
+
+export type AiTaskType =
+  | "CLASSIFICATION"
+  | "RAG_SUGGESTION"
+  | "RAG_AUTO_REPLY";
+
+export type AiRunOutcome =
+  | "ANSWERED"
+  | "FALLBACK"
+  | "FAILED"
+  | "CLASSIFICATION_OK";
+
+export type AiFallbackReason =
+  | "LOW_CONFIDENCE"
+  | "NO_EVIDENCE"
+  | "AI_ERROR"
+  | "VALIDATION_ERROR"
+  | "POLICY_RESTRICTED"
+  | "TIMEOUT";
+
+export type AiFeedbackDecision = "ACCEPTED" | "EDITED" | "REJECTED";
+
+export type ClassificationOutcome =
+  | "APPLIED"
+  | "REVIEW_REQUIRED"
+  | "SKIPPED"
+  | "FAILED";
+
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+}
+
+export interface CategoryDto {
+  id: number;
+  code: string;
+  name: string;
+  isActive: boolean;
+}
+
+export interface TeamDto {
+  id: number;
+  code: string;
+  name: string;
+  supervisorId: number;
+  supervisorName: string;
+  memberCount: number;
+  isActive: boolean;
+}
+
+export interface AttachmentSummaryDto {
+  id: number;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export interface AttachmentDto {
+  id: number;
+  messageId: number;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface CsatSummaryDto {
+  eligible: boolean;
+  submitted: boolean;
+  score: number | null;
+  comment: string | null;
+  submittedAt: string | null;
+}
+
+export interface CustomerTicketDetailDto {
+  id: number;
+  ticketCode: string;
+  subject: string;
+  description: string;
+  status: TicketStatus;
+  channelId: number;
+  categoryId: number | null;
+  assignedAgentName: string | null;
+  resolutionCode: string | null;
+  resolvedAt: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  version: number;
+  csat: CsatSummaryDto;
+}
+
+export interface CustomerMessageDto {
+  id: number;
+  senderType: MessageSenderType;
+  senderDisplayName: string;
+  direction: MessageDirection;
+  isAutoAck: boolean;
+  body: string;
+  occurredAt: string;
+  citations: unknown[];
+  attachments: AttachmentSummaryDto[];
+}
+
+export interface CsatResponse {
+  ticketId: number;
+  score: number;
+  comment: string | null;
+  submittedAt: string;
+}
+
+export interface StaffTicketDetailDto {
+  id: number;
+  ticketCode: string;
+  conversationId: number;
+  parentTicketId: number | null;
+  subject: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  resolutionCode: string | null;
+  cancelReason: string | null;
+  channelId: number;
+  categoryId: number | null;
+  teamId: number | null;
+  assignedAgentId: number | null;
+  customerId: number;
+  allowedTransitions: TicketStatus[];
+  resolvedAt: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  version: number;
+}
+
+export interface StaffMessageDto {
+  id: number;
+  ticketId: number;
+  senderUserId: number | null;
+  senderDisplayName: string;
+  senderType: MessageSenderType;
+  direction: MessageDirection;
+  visibility: MessageVisibility;
+  isAutoAck: boolean;
+  body: string;
+  deliveryStatus: MessageDeliveryStatus;
+  occurredAt: string;
+  attachments: AttachmentSummaryDto[];
+}
+
+export interface StaffMessageCreateResponse {
+  message: StaffMessageDto;
+  ticketStatus: TicketStatus;
+  ticketVersion: number;
+}
+
+export interface TicketEventDto {
+  id: number;
+  ticketId: number;
+  actorId: number | null;
+  actionType: string;
+  fieldName: string | null;
+  oldValue: string | null;
+  newValue: string | null;
+  reason: string | null;
+  createdAt: string;
+}
+
+export interface WebIntakeRequest {
+  subject: string;
+  description: string;
+  categoryId?: number | null;
+  contact?: {
+    fullName?: string;
+    email?: string;
+    phone?: string;
+  } | null;
+  attachmentIds?: number[];
+}
+
+export interface WebIntakeResponse {
+  requestId: number;
+  idempotencyKey: string;
+  processStatus: string;
+  ticketId: number | null;
+  ticketCode: string | null;
+  duplicate: boolean;
+  receivedAt: string;
+}
+
+export interface SlaPauseDto {
+  id: number;
+  pausedAt: string;
+  resumedAt: string | null;
+  reason: string;
+}
+
+export interface EscalationActionDto {
+  id: number;
+  slaEventId: number;
+  handledBy: number;
+  handledByName: string | null;
+  action: string;
+  note: string | null;
+  handledAt: string;
+}
+
+export interface SlaEventDto {
+  id: number;
+  ticketSlaId: number;
+  ticketId: number | null;
+  metric: SlaMetric | null;
+  eventType: SlaEventType;
+  createdAt: string;
+  actions: EscalationActionDto[];
+}
+
+export interface TicketSlaDetailDto {
+  id: number;
+  ticketId: number;
+  metric: SlaMetric;
+  targetSeconds: number;
+  warningRatio: number;
+  startedAt: string;
+  deadlineAt: string;
+  completedAt: string | null;
+  trackingStatus: SlaTrackingStatus;
+  breachedAt: string | null;
+  pauses: SlaPauseDto[];
+  events: SlaEventDto[];
+}
+
+export interface NotificationDto {
+  id: number;
+  recipientId: number;
+  ticketId: number;
+  slaEventId: number | null;
+  assignmentHistoryId: number | null;
+  deliveryStatus: string;
+  createdAt: string;
+  sentAt: string | null;
+  readAt: string | null;
+}
+
+export interface ClassificationResultDto {
+  id: number;
+  ticketId: number;
+  suggestedCategoryId: number | null;
+  confidence: number | null;
+  modelVersion: string | null;
+  outcome: ClassificationOutcome;
+  failureReason: string | null;
+  createdAt: string;
+}
+
+export interface KbVersionDto {
+  id: number;
+  articleId: number;
+  versionNumber: number;
+  title: string;
+  summary: string | null;
+  content: string;
+  status: KbVersionStatus;
+  createdBy: number;
+  reviewedBy: number | null;
+  reviewNote: string | null;
+  publishedAt: string | null;
+  archivedAt: string | null;
+  createdAt: string;
+}
+
+export interface KbArticleDetailDto {
+  id: number;
+  articleCode: string;
+  categoryId: number | null;
+  accessScope: KbAccessScope;
+  allowAutoReply: boolean;
+  currentPublishedVersionId: number | null;
+  createdAt: string;
+  updatedAt: string;
+  versions: KbVersionDto[];
+}
+
+export interface KbChunkDto {
+  id: number;
+  versionId: number;
+  chunkIndex: number;
+  heading: string | null;
+  content: string;
+  tokenCount: number;
+  isActive: boolean;
+}
+
+export interface AiCitationDto {
+  id: number;
+  kbChunkId: number;
+  kbVersionId: number;
+  articleId: number;
+  articleCode: string;
+  articleTitle: string;
+  heading: string | null;
+  excerpt: string;
+  relevanceScore: number | null;
+  citationOrder: number;
+  intentIds: string[];
+}
+
+export interface AiFeedbackDto {
+  id: number;
+  aiRunId: number;
+  agentId: number;
+  decision: AiFeedbackDecision;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface AiRunDto {
+  id: number;
+  ticketId: number;
+  taskType: AiTaskType;
+  modelName: string;
+  promptVersion: string | null;
+  outcome: AiRunOutcome;
+  answerText: string | null;
+  confidence: number | null;
+  fallbackReason: AiFallbackReason | null;
+  latencyMs: number | null;
+  createdAt: string;
+  citations: AiCitationDto[];
+  feedback: AiFeedbackDto | null;
+}
