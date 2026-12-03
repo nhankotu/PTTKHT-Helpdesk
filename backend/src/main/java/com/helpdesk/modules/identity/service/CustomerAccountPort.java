@@ -1,5 +1,7 @@
 package com.helpdesk.modules.identity.service;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -9,6 +11,10 @@ import java.util.Optional;
 public interface CustomerAccountPort {
 
     Optional<Long> findCustomerIdByUserId(Long userId);
+
+    default Map<Long, Long> findCustomerIdsByUserIds(Collection<Long> userIds) {
+        return Map.of();
+    }
 
     Long createVerifiedCustomerForUser(Long userId, String fullName, String email, String phone);
 }

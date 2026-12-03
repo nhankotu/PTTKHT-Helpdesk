@@ -58,7 +58,8 @@ public final class StaffTicketDtos {
             boolean isAutoAck,
             String body,
             MessageDeliveryStatus deliveryStatus,
-            Instant occurredAt
+            Instant occurredAt,
+            List<CustomerTicketDtos.AttachmentSummaryDto> attachments
     ) {
     }
 

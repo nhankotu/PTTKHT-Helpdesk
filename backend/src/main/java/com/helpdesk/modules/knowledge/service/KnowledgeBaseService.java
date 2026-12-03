@@ -3,6 +3,7 @@ package com.helpdesk.modules.knowledge.service;
 import com.helpdesk.common.dto.PageResponse;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
+import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleCreateRequest;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleDetailDto;
@@ -119,8 +120,9 @@ public class KnowledgeBaseService {
     }
 
     @Transactional
-    public KbVersionDto updateDraftVersion(Long versionId, KbVersionCreateOrUpdateRequest request) {
+    public KbVersionDto updateDraftVersion(HelpdeskUserPrincipal principal, Long versionId, KbVersionCreateOrUpdateRequest request) {
         KbVersion version = requireVersion(versionId);
+        enforceDraftOwnership(principal, version);
         if (version.getStatus() != KbVersionStatus.DRAFT && version.getStatus() != KbVersionStatus.REJECTED) {
             throw BusinessException.unprocessable(
                     ErrorCode.KB_VERSION_NOT_EDITABLE,
@@ -134,8 +136,9 @@ public class KnowledgeBaseService {
     }
 
     @Transactional
-    public KbVersionDto submitForReview(Long versionId) {
+    public KbVersionDto submitForReview(HelpdeskUserPrincipal principal, Long versionId) {
         KbVersion version = requireVersion(versionId);
+        enforceDraftOwnership(principal, version);
         if (version.getStatus() != KbVersionStatus.DRAFT && version.getStatus() != KbVersionStatus.REJECTED) {
             throw BusinessException.unprocessable(
                     ErrorCode.INVALID_STATE_TRANSITION,
@@ -144,6 +147,18 @@ public class KnowledgeBaseService {
         }
         version.setStatus(KbVersionStatus.IN_REVIEW);
         return toVersionDto(kbVersionRepository.save(version));
+    }
+
+    private void enforceDraftOwnership(HelpdeskUserPrincipal principal, KbVersion version) {
+        if (principal.hasRole("ADMIN") || principal.hasRole("SUPERVISOR")) {
+            return;
+        }
+        if (version.getCreatedBy() == null || !principal.userId().equals(version.getCreatedBy())) {
+            throw BusinessException.forbidden(
+                    ErrorCode.FORBIDDEN,
+                    "Nhân viên chỉ được chỉnh sửa hoặc gửi duyệt phiên bản nháp do mình tạo."
+            );
+        }
     }
 
     @Transactional

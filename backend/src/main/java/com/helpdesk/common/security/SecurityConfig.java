@@ -41,16 +41,19 @@ public class SecurityConfig {
     private final ObjectMapper objectMapper;
     private final Clock clock;
     private final List<String> allowedOrigins;
+    private final boolean swaggerPublic;
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
             ObjectMapper objectMapper,
             Clock clock,
-            @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}") String allowedOriginsCsv
+            @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}") String allowedOriginsCsv,
+            @Value("${app.swagger.public:false}") boolean swaggerPublic
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.objectMapper = objectMapper;
         this.clock = clock;
+        this.swaggerPublic = swaggerPublic;
         this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isBlank())
@@ -70,30 +73,35 @@ public class SecurityConfig {
                         .accessDeniedHandler((req, res, ex) ->
                                 writeProblem(res, req, HttpStatus.FORBIDDEN, ErrorCode.FORBIDDEN,
                                         "Bạn không có quyền truy cập tài nguyên này.")))
-                .authorizeHttpRequests(auth -> auth
-                        // OpenAPI, Swagger UI & Actuator Health
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/actuator/health").permitAll()
-                        // Public Auth endpoints
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh").permitAll()
-                        // Public Reference Data & Public KB & Web Intake / External Webhooks
-                        .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/customer/kb/articles/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/intake/web-requests", "/api/v1/webhooks/**").permitAll()
-                        // Customer Portal (strictly CUSTOMER)
-                        .requestMatchers("/api/v1/customer/tickets/**").hasRole("CUSTOMER")
-                        // Staff Workspace (never CUSTOMER)
-                        .requestMatchers("/api/v1/tickets/**", "/api/v1/notifications/**", "/api/v1/ai/**").hasAnyRole("AGENT", "SUPERVISOR", "ADMIN")
-                        .requestMatchers("/api/v1/kb/**").hasAnyRole("AGENT", "SUPERVISOR", "ADMIN")
-                        // Supervisor & Admin scopes
-                        .requestMatchers("/api/v1/reports/**", "/api/v1/routing/**", "/api/v1/sla/**").hasAnyRole("SUPERVISOR", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/admin/users", "/api/v1/admin/channels", "/api/v1/admin/inbound-events").hasAnyRole("SUPERVISOR", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/admin/teams/*/members/*").hasAnyRole("SUPERVISOR", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/admin/teams/*/members/*").hasAnyRole("SUPERVISOR", "ADMIN")
-                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
-                        // Attachments (upload/download checked in service layer)
-                        .requestMatchers("/api/v1/attachments/**").authenticated()
-                        // All other endpoints require authentication
-                        .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> {
+                    // Actuator Health
+                    auth.requestMatchers("/actuator/health").permitAll();
+                    // OpenAPI & Swagger UI (only when enabled)
+                    if (swaggerPublic) {
+                        auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
+                    }
+                    // Public Auth endpoints
+                    auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh").permitAll()
+                            // Public Reference Data & Public KB & Web Intake / External Webhooks
+                            .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/customer/kb/articles/**").permitAll()
+                            .requestMatchers(HttpMethod.POST, "/api/v1/intake/web-requests", "/api/v1/webhooks/**").permitAll()
+                            // Customer Portal (strictly CUSTOMER)
+                            .requestMatchers("/api/v1/customer/tickets/**").hasRole("CUSTOMER")
+                            // Staff Workspace (never CUSTOMER)
+                            .requestMatchers("/api/v1/tickets/**", "/api/v1/notifications/**", "/api/v1/ai/**").hasAnyRole("AGENT", "SUPERVISOR", "ADMIN")
+                            .requestMatchers("/api/v1/kb/**").hasAnyRole("AGENT", "SUPERVISOR", "ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/routing/tickets/*/classifications").hasAnyRole("AGENT", "SUPERVISOR", "ADMIN")
+                            // Supervisor & Admin scopes
+                            .requestMatchers("/api/v1/reports/**", "/api/v1/routing/**", "/api/v1/sla/**").hasAnyRole("SUPERVISOR", "ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/admin/users", "/api/v1/admin/channels", "/api/v1/admin/inbound-events").hasAnyRole("SUPERVISOR", "ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/v1/admin/teams/*/members/*").hasAnyRole("SUPERVISOR", "ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/v1/admin/teams/*/members/*").hasAnyRole("SUPERVISOR", "ADMIN")
+                            .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                            // Attachments (upload/download checked in service layer)
+                            .requestMatchers("/api/v1/attachments/**").authenticated()
+                            // All other endpoints require authentication
+                            .anyRequest().authenticated();
+                })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

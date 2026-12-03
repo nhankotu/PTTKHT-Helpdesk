@@ -1,0 +1,7 @@
+app:
+  jwt:
+    secret: ${JWT_SECRET:DevOnlySuperSecretKeyForOmnichannelHelpdeskPlatform2026!}
+  webhook:
+    secret: ${APP_WEBHOOK_SECRET:dev-webhook-secret}
+  swagger:
+    public: true

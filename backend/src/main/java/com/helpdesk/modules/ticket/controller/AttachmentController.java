@@ -51,9 +51,16 @@ public class AttachmentController {
         ContentDisposition disposition = ContentDisposition.attachment()
                 .filename(downloaded.fileName(), StandardCharsets.UTF_8)
                 .build();
+        MediaType mediaType;
+        try {
+            mediaType = MediaType.parseMediaType(downloaded.mimeType());
+        } catch (IllegalArgumentException ex) {
+            mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        }
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
-                .contentType(MediaType.parseMediaType(downloaded.mimeType()))
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(mediaType)
                 .contentLength(downloaded.sizeBytes())
                 .body(downloaded.resource());
     }

@@ -32,6 +32,10 @@ public interface TicketRoutingPort {
 
     TicketSnapshot requireTicketSnapshot(Long ticketId);
 
+    default Map<Long, TicketSnapshot> findTicketSnapshotsByIds(Collection<Long> ticketIds) {
+        return Map.of();
+    }
+
     Map<Long, Long> countOpenTicketsByAgents(Collection<Long> agentIds);
 
     PageResponse<TicketSnapshot> listUnassignedNewTickets(Pageable pageable);

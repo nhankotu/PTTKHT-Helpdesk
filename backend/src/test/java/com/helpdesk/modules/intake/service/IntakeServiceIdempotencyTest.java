@@ -54,7 +54,7 @@ class IntakeServiceIdempotencyTest {
     @Mock private TicketIntakePort ticketIntakePort;
 
     private IntakeService intakeService;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
     private final Instant fixedNow = Instant.parse("2026-11-21T16:00:00Z");
 
     @BeforeEach
@@ -108,14 +108,16 @@ class IntakeServiceIdempotencyTest {
 
     @Test
     @DisplayName("Webhook: Từ chối 401 INVALID_WEBHOOK_SIGNATURE khi sai chữ ký")
-    void invalidWebhookSignatureReturns401() {
+    void invalidWebhookSignatureReturns401() throws Exception {
         WebhookInboundRequest req = new WebhookInboundRequest(
                 "FB_PAGE_MAIN", "evt-1", "thr-1", "msg-1",
                 new WebhookSender("fb-1", "Hà", null, null),
                 null, "Xin chào", fixedNow
         );
+        String rawBody = objectMapper.writeValueAsString(req);
+        String timestamp = String.valueOf(fixedNow.getEpochSecond());
 
-        assertThatThrownBy(() -> intakeService.processWebhook(ChannelCode.FACEBOOK, "wrong-secret", req))
+        assertThatThrownBy(() -> intakeService.processWebhook(ChannelCode.FACEBOOK, "wrong-signature", timestamp, rawBody))
                 .isInstanceOf(BusinessException.class)
                 .extracting(e -> ((BusinessException) e).getErrorCode())
                 .isEqualTo(ErrorCode.INVALID_WEBHOOK_SIGNATURE);

@@ -79,21 +79,20 @@ public class RoutingController {
             @PathVariable Long ticketId,
             @Valid @RequestBody ManualAssignRequest request
     ) {
-        Long supervisorId = SecurityUtils.requireCurrentPrincipal().userId();
-        return ResponseEntity.ok(routingService.assignManually(ticketId, supervisorId, request));
+        return ResponseEntity.ok(routingService.assignManually(SecurityUtils.requireCurrentPrincipal(), ticketId, request));
     }
 
     @PostMapping("/routing/tickets/{ticketId}/reclassify")
     @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
     @Operation(summary = "Chạy lại AI phân loại & định tuyến tự động cho ticket")
     public ResponseEntity<ClassificationResultDto> reclassify(@PathVariable Long ticketId) {
-        return ResponseEntity.ok(routingService.classifyAndAutoRoute(ticketId));
+        return ResponseEntity.ok(routingService.reclassifyForStaff(SecurityUtils.requireCurrentPrincipal(), ticketId));
     }
 
     @GetMapping("/routing/tickets/{ticketId}/classifications")
     @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
     @Operation(summary = "Xem lịch sử kết quả phân loại AI của ticket")
     public ResponseEntity<List<ClassificationResultDto>> listClassifications(@PathVariable Long ticketId) {
-        return ResponseEntity.ok(routingService.listTicketClassifications(ticketId));
+        return ResponseEntity.ok(routingService.listTicketClassifications(SecurityUtils.requireCurrentPrincipal(), ticketId));
     }
 }

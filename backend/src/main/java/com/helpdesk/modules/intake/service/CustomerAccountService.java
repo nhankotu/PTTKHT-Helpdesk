@@ -6,6 +6,9 @@ import com.helpdesk.modules.intake.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -21,6 +24,21 @@ public class CustomerAccountService implements CustomerAccountPort {
     @Transactional(readOnly = true)
     public Optional<Long> findCustomerIdByUserId(Long userId) {
         return customerRepository.findByUserId(userId).map(Customer::getId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, Long> findCustomerIdsByUserIds(Collection<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, Long> result = new HashMap<>();
+        for (Customer c : customerRepository.findByUserIdIn(userIds)) {
+            if (c.getUserId() != null) {
+                result.put(c.getUserId(), c.getId());
+            }
+        }
+        return result;
     }
 
     @Override

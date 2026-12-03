@@ -46,6 +46,19 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
 
     @Override
     @Transactional(readOnly = true)
+    public Map<Long, TicketSnapshot> findTicketSnapshotsByIds(Collection<Long> ticketIds) {
+        if (ticketIds == null || ticketIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, TicketSnapshot> result = new HashMap<>();
+        for (Ticket t : ticketRepository.findAllById(ticketIds)) {
+            result.put(t.getId(), toSnapshot(t));
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Map<Long, Long> countOpenTicketsByAgents(Collection<Long> agentIds) {
         Map<Long, Long> counts = new HashMap<>();
         if (agentIds == null || agentIds.isEmpty()) {
@@ -70,7 +83,7 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
     }
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = OptimisticLockConflictException.class)
     public TicketSnapshot applyAssignment(
             Long ticketId,
             int expectedVersion,

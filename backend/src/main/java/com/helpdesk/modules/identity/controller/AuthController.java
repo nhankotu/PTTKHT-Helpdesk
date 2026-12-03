@@ -53,8 +53,10 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    @Operation(summary = "Đăng xuất phiên hiện tại")
-    public ResponseEntity<Void> logout() {
+    @Operation(summary = "Đăng xuất phiên hiện tại và thu hồi token")
+    public ResponseEntity<Void> logout(@RequestBody(required = false) RefreshTokenRequest request) {
+        HelpdeskUserPrincipal principal = SecurityUtils.requireCurrentPrincipal();
+        authService.logout(principal.userId(), request != null ? request.refreshToken() : null);
         return ResponseEntity.noContent().build();
     }
 
@@ -66,7 +68,7 @@ public class AuthController {
     }
 
     @PatchMapping("/me/availability")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
     @Operation(summary = "Cập nhật trạng thái sẵn sàng nhận ticket tự động (UC04)")
     public ResponseEntity<AvailabilityResponse> updateAvailability(
             @Valid @RequestBody AvailabilityRequest request

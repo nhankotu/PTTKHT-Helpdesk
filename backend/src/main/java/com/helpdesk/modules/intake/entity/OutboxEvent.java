@@ -42,6 +42,12 @@ public class OutboxEvent {
     @Column(name = "retry_count", nullable = false)
     private int retryCount = 0;
 
+    @Column(name = "locked_until")
+    private Instant lockedUntil;
+
+    @Column(name = "next_retry_at")
+    private Instant nextRetryAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -67,15 +73,31 @@ public class OutboxEvent {
         }
     }
 
+    public void markProcessing(Instant lockedUntil) {
+        this.publishStatus = OutboxPublishStatus.PROCESSING;
+        this.lockedUntil = lockedUntil;
+    }
+
     public void markPublished(Instant publishedAt) {
         this.publishStatus = OutboxPublishStatus.PUBLISHED;
         this.publishedAt = publishedAt;
+        this.lockedUntil = null;
+        this.nextRetryAt = null;
     }
 
     public void incrementRetry(boolean markFailed) {
+        scheduleRetry(null, markFailed);
+    }
+
+    public void scheduleRetry(Instant nextRetryAt, boolean markFailed) {
         this.retryCount++;
+        this.lockedUntil = null;
         if (markFailed) {
             this.publishStatus = OutboxPublishStatus.FAILED;
+            this.nextRetryAt = null;
+        } else {
+            this.publishStatus = OutboxPublishStatus.PENDING;
+            this.nextRetryAt = nextRetryAt;
         }
     }
 
@@ -86,6 +108,8 @@ public class OutboxEvent {
     public String getPayload() { return payload; }
     public OutboxPublishStatus getPublishStatus() { return publishStatus; }
     public int getRetryCount() { return retryCount; }
+    public Instant getLockedUntil() { return lockedUntil; }
+    public Instant getNextRetryAt() { return nextRetryAt; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getPublishedAt() { return publishedAt; }
 }

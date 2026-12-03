@@ -4,6 +4,7 @@ import com.helpdesk.common.dto.PageResponse;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.exception.OptimisticLockConflictException;
+import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.entity.Category;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
 import com.helpdesk.modules.intake.event.TicketCreatedOutboxEvent;
@@ -31,10 +32,16 @@ import com.helpdesk.modules.ticket.service.TicketRoutingPort;
 import com.helpdesk.modules.ticket.service.TicketRoutingPort.TicketSnapshot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -57,6 +64,7 @@ public class RoutingService {
     private final IdentityDirectoryService identityDirectoryService;
     private final NotificationPort notificationPort;
     private final Clock clock;
+    private final TransactionTemplate txRequiresNew;
 
     public RoutingService(
             RoutingRuleRepository routingRuleRepository,
@@ -69,6 +77,24 @@ public class RoutingService {
             NotificationPort notificationPort,
             Clock clock
     ) {
+        this(routingRuleRepository, classificationResultRepository, assignmentHistoryRepository,
+                ticketClassifier, assignmentStrategy, ticketRoutingPort, identityDirectoryService,
+                notificationPort, clock, null);
+    }
+
+    @Autowired
+    public RoutingService(
+            RoutingRuleRepository routingRuleRepository,
+            ClassificationResultRepository classificationResultRepository,
+            AssignmentHistoryRepository assignmentHistoryRepository,
+            TicketClassifier ticketClassifier,
+            AgentAssignmentStrategy assignmentStrategy,
+            TicketRoutingPort ticketRoutingPort,
+            IdentityDirectoryService identityDirectoryService,
+            NotificationPort notificationPort,
+            Clock clock,
+            ObjectProvider<PlatformTransactionManager> txManagerProvider
+    ) {
         this.routingRuleRepository = routingRuleRepository;
         this.classificationResultRepository = classificationResultRepository;
         this.assignmentHistoryRepository = assignmentHistoryRepository;
@@ -78,46 +104,71 @@ public class RoutingService {
         this.identityDirectoryService = identityDirectoryService;
         this.notificationPort = notificationPort;
         this.clock = clock;
+        PlatformTransactionManager txManager = txManagerProvider != null ? txManagerProvider.getIfAvailable() : null;
+        if (txManager != null) {
+            TransactionTemplate template = new TransactionTemplate(txManager);
+            template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            this.txRequiresNew = template;
+        } else {
+            this.txRequiresNew = null;
+        }
+    }
+
+    private record RoutingPreload(TicketSnapshot ticket, List<String> allowedCodes, ClassificationResultDto skippedResult) {
     }
 
     @EventListener
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void onTicketCreated(TicketCreatedOutboxEvent event) {
         classifyAndAutoRoute(event.ticketId());
     }
 
     /**
      * Luồng tự động UC04: AI phân loại -> khớp routing_rule -> chọn Agent ít tải nhất (Strategy).
-     * Nếu AI lỗi, confidence thấp hoặc không có Agent khả dụng -> Fallback an toàn sang hàng chờ Supervisor (giữ NEW).
+     * Gọi AI Classifier hoàn toàn NGOÀI DB transaction; đọc và ghi chạy trong các TX ngắn độc lập.
      */
-    @Transactional
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public ClassificationResultDto classifyAndAutoRoute(Long ticketId) {
-        TicketSnapshot ticket = ticketRoutingPort.requireTicketSnapshot(ticketId);
         Instant now = Instant.now(clock);
-
-        if (ticket.status() != TicketStatus.NEW || ticket.assignedAgentId() != null) {
-            ClassificationResult skipped = classificationResultRepository.save(new ClassificationResult(
-                    ticketId, ticket.categoryId(), null, null,
-                    ClassificationOutcome.SKIPPED, "Ticket đã được phân công hoặc không còn ở trạng thái NEW", now
-            ));
-            return toClassificationDto(skipped);
+        RoutingPreload preload = runInNewTx(() -> {
+            TicketSnapshot ticket = ticketRoutingPort.requireTicketSnapshot(ticketId);
+            if (ticket.status() != TicketStatus.NEW || ticket.assignedAgentId() != null) {
+                ClassificationResult skipped = classificationResultRepository.save(new ClassificationResult(
+                        ticketId, ticket.categoryId(), null, null,
+                        ClassificationOutcome.SKIPPED, "Ticket đã được phân công hoặc không còn ở trạng thái NEW", now
+                ));
+                return new RoutingPreload(ticket, List.of(), toClassificationDto(skipped));
+            }
+            List<String> allowedCodes = identityDirectoryService.findAllActiveCategories().stream()
+                    .map(Category::getCode)
+                    .toList();
+            return new RoutingPreload(ticket, allowedCodes, null);
+        });
+        if (preload.skippedResult() != null) {
+            return preload.skippedResult();
         }
 
-        List<Category> activeCategories = identityDirectoryService.findAllActiveCategories();
-        List<String> allowedCodes = activeCategories.stream().map(Category::getCode).toList();
-
+        TicketSnapshot ticket = preload.ticket();
         ClassificationSuggestion suggestion;
         try {
-            suggestion = ticketClassifier.classify(ticket.subject(), ticket.description(), allowedCodes);
+            suggestion = ticketClassifier.classify(ticket.subject(), ticket.description(), preload.allowedCodes());
         } catch (Exception ex) {
             log.warn("AI classification failed for ticketId={}: {}", ticketId, ex.getMessage());
-            ClassificationResult failed = classificationResultRepository.save(new ClassificationResult(
+            return runInNewTx(() -> toClassificationDto(classificationResultRepository.save(new ClassificationResult(
                     ticketId, null, null, null,
-                    ClassificationOutcome.FAILED, "AI_CLASSIFIER_ERROR: " + ex.getMessage(), now
-            ));
-            return toClassificationDto(failed);
+                    ClassificationOutcome.FAILED, "AI_CLASSIFIER_ERROR: " + ex.getMessage(), Instant.now(clock)
+            ))));
         }
 
+        return runInNewTx(() -> persistClassificationAndAssign(ticketId, ticket, suggestion, Instant.now(clock)));
+    }
+
+    private ClassificationResultDto persistClassificationAndAssign(
+            Long ticketId,
+            TicketSnapshot ticket,
+            ClassificationSuggestion suggestion,
+            Instant now
+    ) {
         Optional<Category> matchedCategory = identityDirectoryService.findCategoryByCode(suggestion.categoryCode());
         if (matchedCategory.isEmpty()) {
             ClassificationResult failed = classificationResultRepository.save(new ClassificationResult(
@@ -197,6 +248,20 @@ public class RoutingService {
         return toClassificationDto(applied);
     }
 
+    private <T> T runInNewTx(java.util.function.Supplier<T> action) {
+        if (txRequiresNew != null) {
+            return txRequiresNew.execute(status -> action.get());
+        }
+        return action.get();
+    }
+
+    @Transactional
+    public AssignmentResultDto assignManually(HelpdeskUserPrincipal principal, Long ticketId, ManualAssignRequest request) {
+        TicketSnapshot existing = ticketRoutingPort.requireTicketSnapshot(ticketId);
+        enforceSupervisorOrTicketScope(principal, existing, request.teamId());
+        return assignManually(ticketId, principal.userId(), request);
+    }
+
     @Transactional
     public AssignmentResultDto assignManually(Long ticketId, Long supervisorId, ManualAssignRequest request) {
         identityDirectoryService.requireCategoryById(request.categoryId());
@@ -246,11 +311,51 @@ public class RoutingService {
         );
     }
 
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public ClassificationResultDto reclassifyForStaff(HelpdeskUserPrincipal principal, Long ticketId) {
+        TicketSnapshot snapshot = ticketRoutingPort.requireTicketSnapshot(ticketId);
+        enforceTicketReadScope(principal, snapshot);
+        return classifyAndAutoRoute(ticketId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClassificationResultDto> listTicketClassifications(HelpdeskUserPrincipal principal, Long ticketId) {
+        TicketSnapshot snapshot = ticketRoutingPort.requireTicketSnapshot(ticketId);
+        enforceTicketReadScope(principal, snapshot);
+        return listTicketClassifications(ticketId);
+    }
+
     @Transactional(readOnly = true)
     public List<ClassificationResultDto> listTicketClassifications(Long ticketId) {
         return classificationResultRepository.findByTicketIdOrderByCreatedAtDesc(ticketId).stream()
                 .map(this::toClassificationDto)
                 .toList();
+    }
+
+    private void enforceSupervisorOrTicketScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket, Long targetTeamId) {
+        if (principal.hasRole("ADMIN")) {
+            return;
+        }
+        List<Long> supervisedTeams = identityDirectoryService.findSupervisedTeamIds(principal.userId());
+        if (ticket.teamId() != null && !supervisedTeams.contains(ticket.teamId()) && !principal.isInTeam(ticket.teamId())) {
+            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Ticket nằm ngoài phạm vi nhóm bạn quản lý.");
+        }
+        if (targetTeamId != null && !supervisedTeams.contains(targetTeamId) && !principal.isInTeam(targetTeamId)) {
+            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Bạn không có quyền phân công vào nhóm đích teamId=" + targetTeamId);
+        }
+    }
+
+    private void enforceTicketReadScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket) {
+        if (principal.hasRole("ADMIN")) {
+            return;
+        }
+        boolean isAssigned = principal.userId().equals(ticket.assignedAgentId());
+        boolean inTeam = ticket.teamId() != null && principal.isInTeam(ticket.teamId());
+        boolean supervised = ticket.teamId() != null && identityDirectoryService.findSupervisedTeamIds(principal.userId()).contains(ticket.teamId());
+        boolean unassigned = ticket.teamId() == null && ticket.assignedAgentId() == null;
+        if (!isAssigned && !inTeam && !supervised && !unassigned) {
+            throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Ticket nằm ngoài phạm vi nhóm bạn được phân quyền.");
+        }
     }
 
     @Transactional(readOnly = true)

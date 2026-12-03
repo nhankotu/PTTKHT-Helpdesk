@@ -43,6 +43,9 @@ public class AppUser {
     @Column(name = "is_available", nullable = false)
     private boolean available = false;
 
+    @Column(name = "token_version", nullable = false)
+    private int tokenVersion = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -123,6 +126,14 @@ public class AppUser {
 
     public void setAvailable(boolean available) {
         this.available = available;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void incrementTokenVersion() {
+        this.tokenVersion++;
     }
 
     public Instant getCreatedAt() {

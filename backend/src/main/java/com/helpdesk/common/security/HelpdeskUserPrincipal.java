@@ -13,8 +13,19 @@ public record HelpdeskUserPrincipal(
         String email,
         Set<String> roles,
         Set<Long> teamIds,
-        Long customerId
+        Long customerId,
+        int tokenVersion
 ) {
+    public HelpdeskUserPrincipal(
+            Long userId,
+            String email,
+            Set<String> roles,
+            Set<Long> teamIds,
+            Long customerId
+    ) {
+        this(userId, email, roles, teamIds, customerId, 0);
+    }
+
     public HelpdeskUserPrincipal {
         roles = roles == null ? Collections.emptySet() : Set.copyOf(roles);
         teamIds = teamIds == null ? Collections.emptySet() : Set.copyOf(teamIds);

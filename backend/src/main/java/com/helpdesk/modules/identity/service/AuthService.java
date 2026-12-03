@@ -11,20 +11,27 @@ import com.helpdesk.modules.identity.dto.RefreshTokenRequest;
 import com.helpdesk.modules.identity.dto.RegisterRequest;
 import com.helpdesk.modules.identity.dto.UserProfileDto;
 import com.helpdesk.modules.identity.entity.AppUser;
+import com.helpdesk.modules.identity.entity.RefreshToken;
 import com.helpdesk.modules.identity.entity.Role;
 import com.helpdesk.modules.identity.entity.RoleCode;
 import com.helpdesk.modules.identity.repository.AppUserRepository;
+import com.helpdesk.modules.identity.repository.RefreshTokenRepository;
 import com.helpdesk.modules.identity.repository.RoleRepository;
 import com.helpdesk.modules.identity.repository.SupportTeamRepository;
 import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HexFormat;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,6 +44,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final ObjectProvider<CustomerAccountPort> customerAccountPortProvider;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final Clock clock;
 
     public AuthService(
@@ -48,16 +56,34 @@ public class AuthService {
             ObjectProvider<CustomerAccountPort> customerAccountPortProvider,
             Clock clock
     ) {
+        this(appUserRepository, roleRepository, supportTeamRepository, passwordEncoder,
+                jwtTokenProvider, customerAccountPortProvider, null, clock);
+    }
+
+    @Autowired
+    public AuthService(
+            AppUserRepository appUserRepository,
+            RoleRepository roleRepository,
+            SupportTeamRepository supportTeamRepository,
+            PasswordEncoder passwordEncoder,
+            JwtTokenProvider jwtTokenProvider,
+            ObjectProvider<CustomerAccountPort> customerAccountPortProvider,
+            ObjectProvider<RefreshTokenRepository> refreshTokenRepositoryProvider,
+            Clock clock
+    ) {
         this.appUserRepository = appUserRepository;
         this.roleRepository = roleRepository;
         this.supportTeamRepository = supportTeamRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenProvider = jwtTokenProvider;
         this.customerAccountPortProvider = customerAccountPortProvider;
+        this.refreshTokenRepository = refreshTokenRepositoryProvider != null
+                ? refreshTokenRepositoryProvider.getIfAvailable()
+                : null;
         this.clock = clock;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         AppUser user = appUserRepository.findByEmailIgnoreCase(request.email().trim())
                 .orElseThrow(() -> new BusinessException(
@@ -124,17 +150,37 @@ public class AuthService {
         return issueTokens(savedUser);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse refresh(RefreshTokenRequest request) {
+        String rawRefresh = request.refreshToken().trim();
         Long userId;
         try {
-            userId = jwtTokenProvider.parseRefreshTokenUserId(request.refreshToken());
+            userId = jwtTokenProvider.parseRefreshTokenUserId(rawRefresh);
         } catch (JwtException | IllegalArgumentException ex) {
             throw new BusinessException(
                     HttpStatus.UNAUTHORIZED,
                     ErrorCode.TOKEN_INVALID,
                     "Refresh token không hợp lệ hoặc đã hết hạn."
             );
+        }
+
+        Instant now = Instant.now(clock);
+        if (refreshTokenRepository != null) {
+            RefreshToken stored = refreshTokenRepository.findByTokenHash(sha256(rawRefresh))
+                    .orElseThrow(() -> new BusinessException(
+                            HttpStatus.UNAUTHORIZED,
+                            ErrorCode.TOKEN_INVALID,
+                            "Refresh token không tồn tại hoặc đã bị thu hồi."
+                    ));
+            if (!stored.getUserId().equals(userId) || stored.isRevoked() || stored.getExpiresAt().isBefore(now)) {
+                throw new BusinessException(
+                        HttpStatus.UNAUTHORIZED,
+                        ErrorCode.TOKEN_INVALID,
+                        "Refresh token đã bị thu hồi hoặc đã hết hạn."
+                );
+            }
+            stored.revoke(now);
+            refreshTokenRepository.save(stored);
         }
 
         AppUser user = appUserRepository.findWithRolesById(userId)
@@ -153,6 +199,27 @@ public class AuthService {
         }
 
         return issueTokens(user);
+    }
+
+    @Transactional
+    public void logout(Long userId, String refreshTokenOrNull) {
+        Instant now = Instant.now(clock);
+        appUserRepository.findById(userId).ifPresent(user -> {
+            user.incrementTokenVersion();
+            appUserRepository.save(user);
+        });
+        if (refreshTokenRepository != null) {
+            if (refreshTokenOrNull != null && !refreshTokenOrNull.isBlank()) {
+                refreshTokenRepository.findByTokenHash(sha256(refreshTokenOrNull.trim())).ifPresent(rt -> {
+                    if (rt.getUserId().equals(userId)) {
+                        rt.revoke(now);
+                        refreshTokenRepository.save(rt);
+                    }
+                });
+            } else {
+                refreshTokenRepository.revokeAllActiveByUserId(userId, now);
+            }
+        }
     }
 
     @Transactional(readOnly = true)
@@ -178,10 +245,17 @@ public class AuthService {
                 profile.email(),
                 profile.roles(),
                 profile.teamIds(),
-                profile.customerId()
+                profile.customerId(),
+                user.getTokenVersion()
         );
         String accessToken = jwtTokenProvider.generateAccessToken(principal);
         String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId(), user.getEmail());
+
+        if (refreshTokenRepository != null) {
+            Instant now = Instant.now(clock);
+            Instant refreshExpiresAt = now.plusSeconds(jwtTokenProvider.getRefreshTokenExpirationSeconds());
+            refreshTokenRepository.save(new RefreshToken(user.getId(), sha256(refreshToken), refreshExpiresAt, now));
+        }
 
         return new AuthResponse(
                 accessToken,
@@ -213,5 +287,14 @@ public class AuthService {
                 user.isActive(),
                 user.isAvailable()
         );
+    }
+
+    private String sha256(String raw) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(md.digest(raw.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 not available", ex);
+        }
     }
 }
