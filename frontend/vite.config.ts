@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    host: "localhost",
+    host: true,
     port: 5173,
     strictPort: true,
     allowedHosts: [".ngrok-free.app", ".ngrok-free.dev", ".ngrok.io", "localhost"],
