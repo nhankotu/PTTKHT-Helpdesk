@@ -1,6 +1,7 @@
 package com.helpdesk.modules.intake.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.helpdesk.common.dto.PageResponse;
 import com.helpdesk.common.exception.BusinessException;
@@ -30,6 +31,12 @@ import com.helpdesk.modules.intake.repository.OutboxEventRepository;
 import com.helpdesk.modules.ticket.service.TicketIntakePort;
 import com.helpdesk.modules.ticket.service.TicketIntakePort.IntakeTicketCommand;
 import com.helpdesk.modules.ticket.service.TicketIntakePort.IntakeTicketResult;
+import com.helpdesk.modules.ticket.service.TicketIntakePort.TicketAccessInfo;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Validator;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -46,6 +53,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class IntakeService {
@@ -63,6 +71,7 @@ public class IntakeService {
     private final ObjectMapper objectMapper;
     private final Clock clock;
     private final String webhookSecret;
+    private final Validator validator;
 
     public IntakeService(
             InboundEventRepository inboundEventRepository,
@@ -75,7 +84,27 @@ public class IntakeService {
             List<InboundChannelAdapter> inboundAdapters,
             ObjectMapper objectMapper,
             Clock clock,
-            @Value("${app.webhook.secret:dev-webhook-secret}") String webhookSecret
+            @Value("${app.webhook.secret:}") String webhookSecret
+    ) {
+        this(inboundEventRepository, outboxEventRepository, customerRepository, customerIdentityRepository,
+                conversationRepository, identityDirectoryService, ticketIntakePort, inboundAdapters,
+                objectMapper, clock, webhookSecret, null);
+    }
+
+    @Autowired
+    public IntakeService(
+            InboundEventRepository inboundEventRepository,
+            OutboxEventRepository outboxEventRepository,
+            CustomerRepository customerRepository,
+            CustomerIdentityRepository customerIdentityRepository,
+            ConversationRepository conversationRepository,
+            IdentityDirectoryService identityDirectoryService,
+            TicketIntakePort ticketIntakePort,
+            List<InboundChannelAdapter> inboundAdapters,
+            ObjectMapper objectMapper,
+            Clock clock,
+            @Value("${app.webhook.secret:}") String webhookSecret,
+            ObjectProvider<Validator> validatorProvider
     ) {
         this.inboundEventRepository = inboundEventRepository;
         this.outboxEventRepository = outboxEventRepository;
@@ -87,7 +116,8 @@ public class IntakeService {
         this.inboundAdapters = inboundAdapters;
         this.objectMapper = objectMapper;
         this.clock = clock;
-        this.webhookSecret = webhookSecret;
+        this.webhookSecret = webhookSecret != null ? webhookSecret : "";
+        this.validator = validatorProvider != null ? validatorProvider.getIfAvailable() : null;
     }
 
     @Transactional
@@ -181,9 +211,10 @@ public class IntakeService {
     }
 
     @Transactional(readOnly = true)
-    public WebIntakeResponse getWebRequestStatus(Long requestId) {
+    public WebIntakeResponse getWebRequestStatus(HelpdeskUserPrincipal principal, Long requestId) {
         InboundEvent event = inboundEventRepository.findById(requestId)
                 .orElseThrow(() -> BusinessException.notFound("InboundEvent", requestId));
+        enforceWebRequestAccess(principal, event);
         return new WebIntakeResponse(
                 event.getId(),
                 event.getIdempotencyKey(),
@@ -195,19 +226,90 @@ public class IntakeService {
         );
     }
 
+    private void enforceWebRequestAccess(HelpdeskUserPrincipal principal, InboundEvent event) {
+        if (principal.hasRole("ADMIN")) {
+            return;
+        }
+        Optional<TicketAccessInfo> accessOpt = event.getTicketId() != null
+                ? ticketIntakePort.findTicketAccessInfo(event.getTicketId())
+                : Optional.empty();
+        if (principal.hasRole("CUSTOMER")) {
+            if (accessOpt.isEmpty() || principal.customerId() == null
+                    || !principal.customerId().equals(accessOpt.get().customerId())) {
+                throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Bạn không có quyền truy cập yêu cầu này.");
+            }
+            return;
+        }
+        if (principal.hasRole("AGENT") || principal.hasRole("SUPERVISOR")) {
+            if (accessOpt.isEmpty()) {
+                throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Bạn không có quyền truy cập yêu cầu này.");
+            }
+            TicketAccessInfo info = accessOpt.get();
+            boolean isAssigned = principal.userId().equals(info.assignedAgentId());
+            boolean inTeam = info.teamId() != null && principal.isInTeam(info.teamId());
+            boolean unassigned = info.teamId() == null && info.assignedAgentId() == null;
+            if (!isAssigned && !inTeam && !unassigned) {
+                throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Yêu cầu nằm ngoài phạm vi nhóm bạn được phân quyền.");
+            }
+            return;
+        }
+        throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Bạn không có quyền truy cập yêu cầu này.");
+    }
+
     @Transactional
     public WebhookInboundResponse processWebhook(
             ChannelCode channelCode,
             String signatureHeader,
-            WebhookInboundRequest request
+            String timestampHeader,
+            String rawBody
     ) {
-        // Kiểm tra chữ ký Webhook (nếu cấu hình yêu cầu; hỗ trợ dev secret mặc định)
-        if (signatureHeader == null || !signatureHeader.equals(webhookSecret)) {
+        Instant now = Instant.now(clock);
+        if (rawBody == null || rawBody.isBlank()
+                || signatureHeader == null || signatureHeader.isBlank()
+                || !WebhookSignatureVerifier.isTimestampValid(timestampHeader, now)) {
+            throw new BusinessException(
+                    HttpStatus.UNAUTHORIZED,
+                    ErrorCode.INVALID_WEBHOOK_SIGNATURE,
+                    "Chữ ký hoặc timestamp webhook không hợp lệ hoặc đã quá hạn."
+            );
+        }
+
+        JsonNode bodyTree;
+        try {
+            bodyTree = objectMapper.readTree(rawBody);
+        } catch (JsonProcessingException ex) {
+            throw new BusinessException(
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.MALFORMED_REQUEST,
+                    "Nội dung JSON webhook không hợp lệ."
+            );
+        }
+
+        String channelAccountCode = bodyTree.path("channelAccountCode").asText(null);
+        String resolvedSecret = resolveWebhookSecret(channelAccountCode);
+        if (!WebhookSignatureVerifier.verify(resolvedSecret, timestampHeader, rawBody, signatureHeader, now)) {
             throw new BusinessException(
                     HttpStatus.UNAUTHORIZED,
                     ErrorCode.INVALID_WEBHOOK_SIGNATURE,
                     "Chữ ký webhook (X-Webhook-Signature) không hợp lệ."
             );
+        }
+
+        WebhookInboundRequest request;
+        try {
+            request = objectMapper.treeToValue(bodyTree, WebhookInboundRequest.class);
+        } catch (JsonProcessingException ex) {
+            throw new BusinessException(
+                    HttpStatus.BAD_REQUEST,
+                    ErrorCode.MALFORMED_REQUEST,
+                    "Dữ liệu webhook không khớp cấu trúc yêu cầu."
+            );
+        }
+        if (validator != null) {
+            Set<ConstraintViolation<WebhookInboundRequest>> violations = validator.validate(request);
+            if (!violations.isEmpty()) {
+                throw new ConstraintViolationException(violations);
+            }
         }
 
         InboundChannelAdapter adapter = inboundAdapters.stream()
@@ -238,7 +340,6 @@ public class IntakeService {
             );
         }
 
-        Instant now = Instant.now(clock);
         InboundEvent event = inboundEventRepository.save(new InboundEvent(
                 account.getId(),
                 normalized.externalEventId(),
@@ -306,6 +407,27 @@ public class IntakeService {
                 e.getProcessStatus(), e.getTicketId(), e.getMessageId(), e.getErrorCode(),
                 e.getReceivedAt(), e.getProcessedAt()
         )));
+    }
+
+    private String resolveWebhookSecret(String channelAccountCode) {
+        if (channelAccountCode != null && !channelAccountCode.isBlank()) {
+            Optional<ChannelAccount> accountOpt = identityDirectoryService.findActiveChannelAccount(channelAccountCode);
+            if (accountOpt.isPresent()) {
+                String meta = accountOpt.get().getConfigMetadata();
+                if (meta != null && !meta.isBlank()) {
+                    try {
+                        JsonNode metaNode = objectMapper.readTree(meta);
+                        String perAccountSecret = metaNode.path("webhookSecret").asText("");
+                        if (!perAccountSecret.isBlank()) {
+                            return perAccountSecret.trim();
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // Fall back to configured webhook secret when metadata is non-JSON or omits webhookSecret.
+                    }
+                }
+            }
+        }
+        return webhookSecret;
     }
 
     private Customer resolveWebCustomer(HelpdeskUserPrincipal principalOrNull, WebIntakeRequest request) {

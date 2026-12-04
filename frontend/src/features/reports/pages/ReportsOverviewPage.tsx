@@ -284,7 +284,7 @@ export function ReportsOverviewPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50">
       <SiteHeader />
       <main
         id="main-content"
@@ -802,6 +802,11 @@ export function ReportsOverviewPage() {
                 Cập nhật: {formatVietnamDateTime(previewTicket.updatedAt)}
               </div>
             </div>
+            <Link to={`/agent/tickets/${previewTicket.id}`} className="block">
+              <Button type="primary" block>
+                Mở trang xử lý chi tiết
+              </Button>
+            </Link>
           </div>
         )}
       </Drawer>

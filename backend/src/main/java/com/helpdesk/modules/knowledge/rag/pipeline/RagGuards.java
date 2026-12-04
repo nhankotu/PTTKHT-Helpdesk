@@ -55,7 +55,7 @@ public class RagGuards {
         object(root, error, "decision", "normalizedQuestion", "intents", "facts", "missingFields", "ambiguities", "confidence");
         Decision decision = enumeration(root, "decision", Set.of("READY", "ASK_CLARIFICATION", "OUT_OF_SCOPE"), error);
         String normalized = text(root, "normalizedQuestion", 8000, error);
-        String original = String.join("\n", in.sources().stream().map(Source::text).toList());
+        String original = String.join("\n", in.sources().stream().filter(s -> !s.id().startsWith("staff:")).map(Source::text).toList());
         checkRewrite(original, normalized, error);
         if (!numbers(normalized).containsAll(numbers(in.question()))) fail(error);
         if (hasNegation(in.question()) && !hasNegation(normalized)) fail(error);
@@ -66,6 +66,7 @@ public class RagGuards {
             String id = text(f, "id", 40, error), field = text(f, "field", 40, error), value = text(f, "value", 500, error);
             if (!id.matches("f(?:[1-9]|1[0-9]|20)") || !FIELDS.contains(field) || !factIds.add(id) || !validFact(field, value)) fail(error);
             String sourceId = text(f, "sourceId", 80, error);
+            if (sourceId.startsWith("staff:")) fail(error);
             Source source = in.sources().stream().filter(s -> s.id().equals(sourceId)).findFirst().orElseThrow(() -> new GateFailure(error));
             int start = integer(f, "start", error), end = integer(f, "end", error);
             if (start < 0 || end <= start || end > source.text().length() || !source.text().substring(start, end).equals(value)) fail(error);
@@ -84,6 +85,13 @@ public class RagGuards {
             checkRewrite(original, query, error);
             List<String> refs = strings(i, "factRefs", 20, 40, error);
             if (!factIds.containsAll(refs)) fail(error);
+            // The policy title names a topic, not an assertion that this customer has a gift order.
+            // Keep the topic in the intent code; use a neutral lookup for this exact title form.
+            if (intentCode == IntentCode.GIFT_PREPAYMENT && refs.isEmpty()
+                    && fold(in.question()).matches("(?s).*\\b(qua tang|mua tang)\\b.*")
+                    && fold(query).matches("(chinh sach|quy dinh) (thanh toan truoc|tra truoc) (cho |doi voi )?(don (hang )?)?(qua tang|mua tang)")) {
+                query = "chính sách thanh toán trước";
+            }
             String referenced = facts.stream().filter(f -> refs.contains(f.id())).map(Fact::value).collect(java.util.stream.Collectors.joining(" "));
             if (!numericClaims(referenced).containsAll(numericClaims(RagQueryFacts.withoutSourceModels(query, original)))) fail(error);
             RagQueryFacts.validate(query, facts.stream().filter(f -> refs.contains(f.id())).toList());
@@ -158,7 +166,7 @@ public class RagGuards {
     private boolean validFact(String field, String value) {
         String v=fold(value).trim();
         return switch (field) {
-            case "orderValue" -> v.matches("[0-9]+(?:[.,][0-9]+)*\\s*(?:trieu|nghin|ngan|k|dong|vnd|d)");
+            case "orderValue" -> v.matches("[0-9]+(?:[.,][0-9]+)*\\s*(?:(?:trieu|nghin|ngan|k)(?:\\s*(?:dong|vnd|d))?|dong|vnd|d)");
             case "elapsedDays" -> v.matches("[0-9]+\\s*(?:ngay|days?)");
             case "membershipTier" -> Pattern.compile("\\b(smem|svip|snew|smember|s-member)\\b|khach (vang lai|le|thuong)").matcher(v).find();
             case "received" -> v.matches(".*(?:da nhan|chua nhan|khong nhan).*?");

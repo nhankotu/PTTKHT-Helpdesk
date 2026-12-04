@@ -30,11 +30,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -112,5 +114,37 @@ class RoutingServiceFallbackTest {
 
         assertThat(res.outcome()).isEqualTo(ClassificationOutcome.REVIEW_REQUIRED);
         verify(ticketRoutingPort, never()).applyAssignment(any(), anyInt(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Khách chọn sẵn danh mục lúc tạo phiếu -> định tuyến thẳng theo danh mục, không để AI ghi đè")
+    void customerPreselectedCategoryRoutesDirectlyWithoutAiOverride() {
+        TicketSnapshot snapshot = new TicketSnapshot(
+                12L, "HD-2026-003", "Can ho tro gap", "Noi dung chung khong co tu khoa", TicketStatus.NEW,
+                TicketPriority.NORMAL, 3L, null, null, fixedNow, 0
+        );
+        Category techCat = new Category("TECHNICAL", "Lỗi kỹ thuật");
+        ReflectionTestUtils.setField(techCat, "id", 3L);
+
+        when(ticketRoutingPort.requireTicketSnapshot(12L)).thenReturn(snapshot);
+        when(identityDirectoryService.findCategoryById(3L)).thenReturn(Optional.of(techCat));
+        when(identityDirectoryService.findCategoryByCode("TECHNICAL")).thenReturn(Optional.of(techCat));
+        when(routingRuleRepository.findByCategoryIdAndActiveTrue(3L))
+                .thenReturn(Optional.of(new RoutingRule(3L, 1L, new BigDecimal("0.7500"), true, true)));
+        when(identityDirectoryService.findAvailableActiveAgentIdsInTeam(1L)).thenReturn(List.of(3L));
+        when(ticketRoutingPort.countOpenTicketsByAgents(List.of(3L))).thenReturn(Map.of(3L, 0L));
+        when(assignmentHistoryRepository.findLastAutoAssignedAtByAgentIds(List.of(3L))).thenReturn(List.of());
+        when(classificationResultRepository.save(any(ClassificationResult.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(assignmentHistoryRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        ClassificationResultDto res = routingService.classifyAndAutoRoute(12L);
+
+        assertThat(res.outcome()).isEqualTo(ClassificationOutcome.APPLIED);
+        assertThat(res.suggestedCategoryId()).isEqualTo(3L);
+        assertThat(res.modelVersion()).isEqualTo("customer-selected");
+        verify(ticketClassifier, never()).classify(any(), any(), any());
+        verify(ticketRoutingPort).applyAssignment(
+                eq(12L), eq(0), eq(3L), eq(1L), eq(3L), eq(null), any()
+        );
     }
 }

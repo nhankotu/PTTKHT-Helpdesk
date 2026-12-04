@@ -1,8 +1,10 @@
 package com.helpdesk.modules.sla.service;
 
+import com.helpdesk.common.config.SchedulerLockService;
 import com.helpdesk.common.dto.PageResponse;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
+import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.entity.AppUser;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
 import com.helpdesk.modules.intake.event.TicketCreatedOutboxEvent;
@@ -38,18 +40,27 @@ import com.helpdesk.modules.ticket.service.TicketRoutingPort;
 import com.helpdesk.modules.ticket.service.TicketRoutingPort.TicketSnapshot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -69,6 +80,8 @@ public class SlaService {
     private final IdentityDirectoryService identityDirectoryService;
     private final NotificationPort notificationPort;
     private final Clock clock;
+    private final SchedulerLockService schedulerLockService;
+    private final TransactionTemplate txRequiresNew;
 
     public SlaService(
             SlaPolicyRepository slaPolicyRepository,
@@ -82,6 +95,26 @@ public class SlaService {
             NotificationPort notificationPort,
             Clock clock
     ) {
+        this(slaPolicyRepository, slaPolicyTargetRepository, ticketSlaRepository, slaPauseRepository,
+                slaEventRepository, escalationActionRepository, ticketRoutingPort, identityDirectoryService,
+                notificationPort, clock, null, null);
+    }
+
+    @Autowired
+    public SlaService(
+            SlaPolicyRepository slaPolicyRepository,
+            SlaPolicyTargetRepository slaPolicyTargetRepository,
+            TicketSlaRepository ticketSlaRepository,
+            SlaPauseRepository slaPauseRepository,
+            SlaEventRepository slaEventRepository,
+            EscalationActionRepository escalationActionRepository,
+            TicketRoutingPort ticketRoutingPort,
+            IdentityDirectoryService identityDirectoryService,
+            NotificationPort notificationPort,
+            Clock clock,
+            ObjectProvider<SchedulerLockService> schedulerLockProvider,
+            ObjectProvider<PlatformTransactionManager> txManagerProvider
+    ) {
         this.slaPolicyRepository = slaPolicyRepository;
         this.slaPolicyTargetRepository = slaPolicyTargetRepository;
         this.ticketSlaRepository = ticketSlaRepository;
@@ -92,6 +125,15 @@ public class SlaService {
         this.identityDirectoryService = identityDirectoryService;
         this.notificationPort = notificationPort;
         this.clock = clock;
+        this.schedulerLockService = schedulerLockProvider != null ? schedulerLockProvider.getIfAvailable() : null;
+        PlatformTransactionManager txManager = txManagerProvider != null ? txManagerProvider.getIfAvailable() : null;
+        if (txManager != null) {
+            TransactionTemplate template = new TransactionTemplate(txManager);
+            template.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            this.txRequiresNew = template;
+        } else {
+            this.txRequiresNew = null;
+        }
     }
 
     // =========================================================================
@@ -99,12 +141,12 @@ public class SlaService {
     // =========================================================================
 
     @EventListener
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onTicketCreated(TicketCreatedOutboxEvent event) {
         initializeTicketSla(event.ticketId());
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void initializeTicketSla(Long ticketId) {
         TicketSnapshot ticket = ticketRoutingPort.requireTicketSnapshot(ticketId);
         Optional<SlaPolicy> policyOpt = slaPolicyRepository.findByPriorityAndActiveTrue(ticket.priority());
@@ -217,33 +259,85 @@ public class SlaService {
     // =========================================================================
 
     @Scheduled(fixedDelayString = "${app.sla.scan-ms:60000}")
-    @Transactional
     public int scanAndTriggerAlerts() {
-        Instant now = Instant.now(clock);
-        List<TicketSla> runningList = ticketSlaRepository.findByTrackingStatus(SlaTrackingStatus.RUNNING);
-        int eventsCreated = 0;
+        if (schedulerLockService != null && !schedulerLockService.tryAcquire("sla_scan_alerts", Duration.ofSeconds(50))) {
+            return 0;
+        }
+        try {
+            Instant now = Instant.now(clock);
+            int eventsCreated = 0;
+            int pageIdx = 0;
+            final int batchSize = 200;
 
-        for (TicketSla sla : runningList) {
-            if (now.isAfter(sla.getDeadlineAt())) {
-                // UC05-E1: Nếu đã quá hạn, ưu tiên BREACH và không tạo WARNING nữa
-                if (sla.getBreachedAt() == null) {
-                    sla.setBreachedAt(sla.getDeadlineAt());
-                    ticketSlaRepository.save(sla);
-                }
-                if (recordSlaEventIdempotent(sla, SlaEventType.BREACH, now)) {
-                    eventsCreated++;
-                }
-            } else {
-                long remainingSec = Duration.between(now, sla.getDeadlineAt()).getSeconds();
-                double warningThresholdRemaining = sla.getTargetSeconds() * (1.0 - sla.getWarningRatio().doubleValue());
-                if (remainingSec <= warningThresholdRemaining) {
-                    if (recordSlaEventIdempotent(sla, SlaEventType.WARNING, now)) {
+            Page<TicketSla> page = ticketSlaRepository.findByTrackingStatusOrderByDeadlineAtAsc(
+                    SlaTrackingStatus.RUNNING, PageRequest.of(pageIdx, batchSize)
+            );
+            if (page == null) {
+                for (TicketSla sla : ticketSlaRepository.findByTrackingStatus(SlaTrackingStatus.RUNNING)) {
+                    if (processSingleSlaInNewTx(sla.getId(), sla, now)) {
                         eventsCreated++;
                     }
                 }
+                return eventsCreated;
+            }
+
+            while (true) {
+                for (TicketSla sla : page.getContent()) {
+                    if (processSingleSlaInNewTx(sla.getId(), sla, now)) {
+                        eventsCreated++;
+                    }
+                }
+                if (!page.hasNext()) {
+                    break;
+                }
+                page = ticketSlaRepository.findByTrackingStatusOrderByDeadlineAtAsc(
+                        SlaTrackingStatus.RUNNING, PageRequest.of(++pageIdx, batchSize)
+                );
+                if (page == null) {
+                    break;
+                }
+            }
+            return eventsCreated;
+        } finally {
+            if (schedulerLockService != null) {
+                schedulerLockService.release("sla_scan_alerts");
             }
         }
-        return eventsCreated;
+    }
+
+    private boolean processSingleSlaInNewTx(Long slaId, TicketSla fallbackSla, Instant now) {
+        try {
+            Boolean created = txRequiresNew != null
+                    ? txRequiresNew.execute(status -> {
+                        TicketSla sla = ticketSlaRepository.findById(slaId).orElse(fallbackSla);
+                        return evaluateAndRecordSla(sla, now);
+                    })
+                    : evaluateAndRecordSla(fallbackSla, now);
+            return Boolean.TRUE.equals(created);
+        } catch (DataIntegrityViolationException ex) {
+            log.debug("Concurrent SLA event already inserted for ticketSlaId={}", slaId);
+            return false;
+        }
+    }
+
+    private boolean evaluateAndRecordSla(TicketSla sla, Instant now) {
+        if (sla.getTrackingStatus() != SlaTrackingStatus.RUNNING) {
+            return false;
+        }
+        if (now.isAfter(sla.getDeadlineAt())) {
+            // UC05-E1: Nếu đã quá hạn, ưu tiên BREACH và không tạo WARNING nữa
+            if (sla.getBreachedAt() == null) {
+                sla.setBreachedAt(sla.getDeadlineAt());
+                ticketSlaRepository.save(sla);
+            }
+            return recordSlaEventIdempotent(sla, SlaEventType.BREACH, now);
+        }
+        long remainingSec = Duration.between(now, sla.getDeadlineAt()).getSeconds();
+        double warningThresholdRemaining = sla.getTargetSeconds() * (1.0 - sla.getWarningRatio().doubleValue());
+        if (remainingSec <= warningThresholdRemaining) {
+            return recordSlaEventIdempotent(sla, SlaEventType.WARNING, now);
+        }
+        return false;
     }
 
     private boolean recordSlaEventIdempotent(TicketSla sla, SlaEventType eventType, Instant now) {
@@ -323,8 +417,9 @@ public class SlaService {
     }
 
     @Transactional(readOnly = true)
-    public List<TicketSlaDetailDto> getTicketSlaDetails(Long ticketId) {
-        ticketRoutingPort.requireTicketSnapshot(ticketId);
+    public List<TicketSlaDetailDto> getTicketSlaDetails(HelpdeskUserPrincipal principal, Long ticketId) {
+        TicketSnapshot snapshot = ticketRoutingPort.requireTicketSnapshot(ticketId);
+        enforceTicketScope(principal, snapshot);
         return ticketSlaRepository.findByTicketId(ticketId).stream()
                 .map(sla -> {
                     List<SlaPauseDto> pauses = slaPauseRepository.findByTicketSlaIdOrderByPausedAtAsc(sla.getId()).stream()
@@ -343,29 +438,89 @@ public class SlaService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<SlaEventDto> listEscalationEvents(SlaEventType eventType, Pageable pageable) {
+    public PageResponse<SlaEventDto> listEscalationEvents(
+            HelpdeskUserPrincipal principal,
+            SlaEventType eventType,
+            Pageable pageable
+    ) {
         Page<SlaEvent> page = (eventType != null)
                 ? slaEventRepository.findByEventTypeOrderByCreatedAtDesc(eventType, pageable)
                 : slaEventRepository.findAllByOrderByCreatedAtDesc(pageable);
-        return PageResponse.from(page.map(e -> {
-            TicketSla sla = ticketSlaRepository.findById(e.getTicketSlaId()).orElse(null);
-            return toSlaEventDto(e, sla);
-        }));
+
+        List<Long> ticketSlaIds = page.getContent().stream().map(SlaEvent::getTicketSlaId).distinct().toList();
+        Map<Long, TicketSla> slaById = ticketSlaIds.isEmpty()
+                ? Map.of()
+                : ticketSlaRepository.findAllById(ticketSlaIds).stream()
+                        .collect(Collectors.toMap(TicketSla::getId, s -> s));
+
+        if (principal.hasRole("ADMIN")) {
+            return PageResponse.from(page.map(e -> toSlaEventDto(e, slaById.get(e.getTicketSlaId()))));
+        }
+
+        List<Long> ticketIds = slaById.values().stream().map(TicketSla::getTicketId).distinct().toList();
+        Map<Long, TicketSnapshot> ticketsById = ticketRoutingPort.findTicketSnapshotsByIds(ticketIds);
+        List<Long> supervisedTeams = identityDirectoryService.findSupervisedTeamIds(principal.userId());
+
+        List<SlaEventDto> filtered = page.getContent().stream()
+                .filter(e -> {
+                    TicketSla sla = slaById.get(e.getTicketSlaId());
+                    if (sla == null) {
+                        return false;
+                    }
+                    TicketSnapshot ticket = ticketsById.get(sla.getTicketId());
+                    return ticket != null && isAccessibleToSupervisor(principal, supervisedTeams, ticket);
+                })
+                .map(e -> toSlaEventDto(e, slaById.get(e.getTicketSlaId())))
+                .toList();
+
+        return new PageResponse<>(
+                filtered, page.getNumber(), page.getSize(),
+                page.getTotalElements(), page.getTotalPages(), page.isFirst(), page.isLast()
+        );
     }
 
     @Transactional
     public EscalationActionDto recordEscalationAction(
+            HelpdeskUserPrincipal principal,
             Long slaEventId,
-            Long handledByUserId,
             EscalationActionCreateRequest request
     ) {
-        if (!slaEventRepository.existsById(slaEventId)) {
-            throw BusinessException.notFound("SlaEvent", slaEventId);
-        }
+        SlaEvent slaEvent = slaEventRepository.findById(slaEventId)
+                .orElseThrow(() -> BusinessException.notFound("SlaEvent", slaEventId));
+        TicketSla ticketSla = ticketSlaRepository.findById(slaEvent.getTicketSlaId())
+                .orElseThrow(() -> BusinessException.notFound("TicketSla", slaEvent.getTicketSlaId()));
+        TicketSnapshot snapshot = ticketRoutingPort.requireTicketSnapshot(ticketSla.getTicketId());
+        enforceTicketScope(principal, snapshot);
+
         EscalationAction saved = escalationActionRepository.save(new EscalationAction(
-                slaEventId, handledByUserId, request.action().trim(), request.note(), Instant.now(clock)
+                slaEventId, principal.userId(), request.action().trim(), request.note(), Instant.now(clock)
         ));
         return toActionDto(saved);
+    }
+
+    private void enforceTicketScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket) {
+        if (principal.hasRole("ADMIN")) {
+            return;
+        }
+        List<Long> supervisedTeams = identityDirectoryService.findSupervisedTeamIds(principal.userId());
+        if (!isAccessibleToSupervisor(principal, supervisedTeams, ticket)) {
+            throw BusinessException.forbidden(
+                    ErrorCode.TICKET_ACCESS_DENIED,
+                    "Ticket nằm ngoài phạm vi nhóm bạn được phân quyền."
+            );
+        }
+    }
+
+    private boolean isAccessibleToSupervisor(
+            HelpdeskUserPrincipal principal,
+            List<Long> supervisedTeams,
+            TicketSnapshot ticket
+    ) {
+        boolean isAssigned = principal.userId().equals(ticket.assignedAgentId());
+        boolean inTeam = ticket.teamId() != null && principal.isInTeam(ticket.teamId());
+        boolean supervised = ticket.teamId() != null && supervisedTeams.contains(ticket.teamId());
+        boolean unassigned = ticket.teamId() == null && ticket.assignedAgentId() == null;
+        return isAssigned || inTeam || supervised || unassigned;
     }
 
     private SlaEventDto toSlaEventDto(SlaEvent e, TicketSla sla) {

@@ -15,6 +15,7 @@ type AuthContextValue = {
     response: AuthResponse,
     signal?: AbortSignal,
   ) => Promise<void>;
+  setUserAvailability: (isAvailable: boolean) => Promise<void>;
   logout: () => Promise<void>;
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -52,10 +53,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setHasSession(true);
   }
 
+  async function setUserAvailability(isAvailable: boolean) {
+    const res = await authApi.updateAvailability(isAvailable);
+    queryClient.setQueryData<UserProfile | undefined>(profileKey, (prev) =>
+      prev ? { ...prev, isAvailable: res.isAvailable } : prev,
+    );
+  }
+
   async function logout() {
     // Clear local credentials even when the network is unavailable.
+    const captured = tokenStore.get();
     const request = authApi
-      .logout(tokenStore.get()?.accessToken)
+      .logout(captured?.accessToken, captured?.refreshToken)
       .catch(() => undefined);
     tokenStore.clear();
     setHasSession(false);
@@ -74,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           void profile.refetch();
         },
         acceptSession,
+        setUserAvailability,
         logout,
       }}
     >

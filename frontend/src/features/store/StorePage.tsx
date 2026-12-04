@@ -70,8 +70,11 @@ export function StorePage() {
         </Link>
         <nav aria-label="Điều hướng cửa hàng">
           <Link to="/cua-hang#san-pham">Sản phẩm</Link>
+          <Link to="/ho-tro">
+            <CustomerServiceOutlined /> Trung tâm hỗ trợ
+          </Link>
           <button onClick={() => setPanel("support")}>
-            <CustomerServiceOutlined /> Hỗ trợ
+            Hướng dẫn nhanh
           </button>
         </nav>
         <div className="ts-tools">
@@ -207,9 +210,14 @@ export function StorePage() {
                 lượng hoặc bỏ sản phẩm bằng cách giảm về 0.
               </p>
             </details>
-            <Link to="/">
-              Đến trung tâm hỗ trợ <ArrowRightOutlined />
+            <Link to="/ho-tro">
+              Gửi yêu cầu & Tra cứu hướng dẫn <ArrowRightOutlined />
             </Link>
+            {user?.roles?.includes("CUSTOMER") && (
+              <Link to="/yeu-cau-cua-toi">
+                Theo dõi yêu cầu của tôi <ArrowRightOutlined />
+              </Link>
+            )}
           </div>
         ) : count ? (
           <div className="ts-detail">
@@ -247,10 +255,17 @@ export function StorePage() {
                 ),
               )}
             </strong>
-            <p>Giỏ hàng minh họa, chưa hỗ trợ đặt hàng.</p>
+            <Link to="/gio-hang" className="ts-action">
+              Mở trang giỏ hàng <ArrowRightOutlined />
+            </Link>
           </div>
         ) : (
-          <p>Giỏ hàng đang trống. Chọn một sản phẩm để bắt đầu.</p>
+          <div className="ts-detail">
+            <p>Giỏ hàng đang trống. Chọn một sản phẩm để bắt đầu.</p>
+            <Link to="/gio-hang">
+              Đến trang giỏ hàng <ArrowRightOutlined />
+            </Link>
+          </div>
         )}
       </Drawer>
     </div>

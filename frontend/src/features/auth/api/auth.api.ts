@@ -5,6 +5,12 @@ import type { LoginValues, RegisterValues } from "../types/auth.schemas";
 export type UserProfile = components["schemas"]["UserProfileDto"];
 export type AuthResponse = components["schemas"]["AuthResponse"];
 
+export type AvailabilityResponse = {
+  userId: number;
+  isAvailable: boolean;
+  updatedAt: string;
+};
+
 export const authApi = {
   login: async (values: LoginValues, signal?: AbortSignal) =>
     (await api.post<AuthResponse>("/auth/login", values, { signal })).data,
@@ -24,11 +30,21 @@ export const authApi = {
     ).data,
   me: async (signal?: AbortSignal) =>
     (await api.get<UserProfile>("/auth/me", { signal })).data,
-  logout: async (accessToken?: string) => {
-    await api.post("/auth/logout", undefined, {
-      headers: accessToken
-        ? { Authorization: `Bearer ${accessToken}` }
-        : undefined,
-    });
+  updateAvailability: async (isAvailable: boolean) =>
+    (
+      await api.patch<AvailabilityResponse>("/auth/me/availability", {
+        isAvailable,
+      })
+    ).data,
+  logout: async (accessToken?: string, refreshToken?: string) => {
+    await api.post(
+      "/auth/logout",
+      refreshToken ? { refreshToken } : undefined,
+      {
+        headers: accessToken
+          ? { Authorization: `Bearer ${accessToken}` }
+          : undefined,
+      },
+    );
   },
 };

@@ -90,14 +90,14 @@ public class KnowledgeBaseController {
             @PathVariable Long versionId,
             @Valid @RequestBody KbVersionCreateOrUpdateRequest request
     ) {
-        return ResponseEntity.ok(knowledgeBaseService.updateDraftVersion(versionId, request));
+        return ResponseEntity.ok(knowledgeBaseService.updateDraftVersion(SecurityUtils.requireCurrentPrincipal(), versionId, request));
     }
 
     @PostMapping("/kb/versions/{versionId}/submit")
     @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
     @Operation(summary = "Gửi duyệt phiên bản KB (DRAFT/REJECTED -> IN_REVIEW)")
     public ResponseEntity<KbVersionDto> submitForReview(@PathVariable Long versionId) {
-        return ResponseEntity.ok(knowledgeBaseService.submitForReview(versionId));
+        return ResponseEntity.ok(knowledgeBaseService.submitForReview(SecurityUtils.requireCurrentPrincipal(), versionId));
     }
 
     @PostMapping("/kb/versions/{versionId}/publish")

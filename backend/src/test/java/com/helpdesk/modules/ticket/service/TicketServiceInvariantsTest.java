@@ -6,15 +6,21 @@ import com.helpdesk.common.exception.OptimisticLockConflictException;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
 import com.helpdesk.modules.ticket.adapter.OutboundChannelAdapter;
+import com.helpdesk.modules.ticket.dto.CustomerTicketDtos.CustomerMessageDto;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StaffMessageCreateRequest;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StaffMessageCreateResponse;
+import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StaffMessageDto;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StatusUpdateRequest;
+import com.helpdesk.modules.ticket.entity.Attachment;
 import com.helpdesk.modules.ticket.entity.MessageDeliveryStatus;
+import com.helpdesk.modules.ticket.entity.MessageDirection;
+import com.helpdesk.modules.ticket.entity.MessageSenderType;
 import com.helpdesk.modules.ticket.entity.MessageVisibility;
 import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketMessage;
 import com.helpdesk.modules.ticket.entity.TicketStatus;
 import com.helpdesk.modules.ticket.event.TicketPublicReplySentEvent;
+import com.helpdesk.modules.ticket.repository.AttachmentRepository;
 import com.helpdesk.modules.ticket.repository.SatisfactionRatingRepository;
 import com.helpdesk.modules.ticket.repository.TicketEventRepository;
 import com.helpdesk.modules.ticket.repository.TicketMessageRepository;
@@ -25,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -38,6 +45,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -52,12 +60,15 @@ class TicketServiceInvariantsTest {
     @Mock private OutboundChannelAdapter outboundChannelAdapter;
     @Mock private IdentityDirectoryService identityDirectoryService;
     @Mock private ApplicationEventPublisher eventPublisher;
+    @Mock private AttachmentRepository attachmentRepository;
+    @Mock private ObjectProvider<AttachmentRepository> attachmentRepositoryProvider;
 
     private TicketService ticketService;
     private final Instant fixedNow = Instant.parse("2026-11-21T16:00:00Z");
 
     @BeforeEach
     void setUp() {
+        lenient().when(attachmentRepositoryProvider.getIfAvailable()).thenReturn(attachmentRepository);
         ticketService = new TicketService(
                 ticketRepository,
                 ticketMessageRepository,
@@ -67,7 +78,9 @@ class TicketServiceInvariantsTest {
                 outboundChannelAdapter,
                 identityDirectoryService,
                 eventPublisher,
-                Clock.fixed(fixedNow, ZoneOffset.UTC)
+                Clock.fixed(fixedNow, ZoneOffset.UTC),
+                attachmentRepositoryProvider,
+                null
         );
     }
 
@@ -127,6 +140,71 @@ class TicketServiceInvariantsTest {
         assertThat(res.message().deliveryStatus()).isEqualTo(MessageDeliveryStatus.FAILED);
         assertThat(res.ticketStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
         verify(eventPublisher, never()).publishEvent(any(TicketPublicReplySentEvent.class));
+    }
+
+    @Test
+    @DisplayName("ISS-14: Ghi chú INTERNAL kèm targetStatus bị chặn 422 VALIDATION_ERROR")
+    void internalNoteWithTargetStatusThrows422() {
+        HelpdeskUserPrincipal agent = new HelpdeskUserPrincipal(12L, "agent@ex.com", Set.of("AGENT"), Set.of(2L), null);
+        StaffMessageCreateRequest req = new StaffMessageCreateRequest(
+                MessageVisibility.INTERNAL, "Ghi chú nội bộ", TicketStatus.RESOLVED, "FIXED", 1
+        );
+
+        assertThatThrownBy(() -> ticketService.postStaffMessage(agent, 10L, req))
+                .isInstanceOf(BusinessException.class)
+                .extracting(e -> ((BusinessException) e).getErrorCode())
+                .isEqualTo(ErrorCode.VALIDATION_ERROR);
+    }
+
+    @Test
+    @DisplayName("ISS-21: ADMIN gửi tin nhắn được map senderType sang SUPERVISOR khớp ràng buộc DB")
+    void adminPostingMessageMapsSenderTypeToSupervisor() {
+        Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
+        when(ticketMessageRepository.save(any(TicketMessage.class))).thenAnswer(inv -> {
+            TicketMessage msg = inv.getArgument(0);
+            ReflectionTestUtils.setField(msg, "id", 66L);
+            return msg;
+        });
+
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@ex.com", Set.of("ADMIN"), Set.of(), null);
+        StaffMessageCreateRequest req = new StaffMessageCreateRequest(
+                MessageVisibility.INTERNAL, "Admin kiểm tra xử lý", null, null, 1
+        );
+
+        StaffMessageCreateResponse res = ticketService.postStaffMessage(admin, 10L, req);
+        assertThat(res.message().senderType()).isEqualTo(MessageSenderType.SUPERVISOR);
+    }
+
+    @Test
+    @DisplayName("ISS-10 & ISS-15: Danh sách message cho staff và customer trả kèm danh sách attachments theo batch")
+    void messageListsIncludeBatchLoadedAttachments() {
+        Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
+        TicketMessage msg = new TicketMessage(
+                1L, 10L, 5L, MessageSenderType.CUSTOMER, MessageDirection.INBOUND,
+                MessageVisibility.PUBLIC, false, null, "Có đính kèm", MessageDeliveryStatus.DELIVERED, fixedNow
+        );
+        ReflectionTestUtils.setField(msg, "id", 77L);
+
+        Attachment att = new Attachment(77L, "invoice.pdf", "application/pdf", 2048L, "key-1.pdf", fixedNow);
+        ReflectionTestUtils.setField(att, "id", 901L);
+
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
+        when(ticketMessageRepository.findByTicketIdOrderByOccurredAtAscIdAsc(10L)).thenReturn(List.of(msg));
+        when(ticketMessageRepository.findPublicMessagesByTicketId(10L)).thenReturn(List.of(msg));
+        when(attachmentRepository.findByMessageIdInOrderByCreatedAtAsc(List.of(77L))).thenReturn(List.of(att));
+
+        HelpdeskUserPrincipal agent = new HelpdeskUserPrincipal(12L, "agent@ex.com", Set.of("AGENT"), Set.of(2L), null);
+        List<StaffMessageDto> staffMsgs = ticketService.listStaffMessages(agent, 10L, null);
+        assertThat(staffMsgs).hasSize(1);
+        assertThat(staffMsgs.get(0).attachments()).hasSize(1);
+        assertThat(staffMsgs.get(0).attachments().get(0).fileName()).isEqualTo("invoice.pdf");
+
+        HelpdeskUserPrincipal customer = new HelpdeskUserPrincipal(5L, "owner@ex.com", Set.of("CUSTOMER"), Set.of(), 100L);
+        List<CustomerMessageDto> custMsgs = ticketService.listCustomerPublicMessages(customer, 10L);
+        assertThat(custMsgs).hasSize(1);
+        assertThat(custMsgs.get(0).attachments()).hasSize(1);
+        assertThat(custMsgs.get(0).attachments().get(0).id()).isEqualTo(901L);
     }
 
     private Ticket createTicket(Long id, Long customerId, TicketStatus status, int version) {

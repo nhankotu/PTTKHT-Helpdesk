@@ -15,6 +15,8 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -24,12 +26,26 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class AttachmentService {
 
     private static final long MAX_SIZE_BYTES = 26_214_400L; // 25MB khớp chk_attachment_size
+    private static final Map<String, String> EXTENSION_TO_MIME = Map.of(
+            "png", "image/png",
+            "jpg", "image/jpeg",
+            "jpeg", "image/jpeg",
+            "webp", "image/webp",
+            "pdf", "application/pdf",
+            "txt", "text/plain",
+            "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+    private static final Set<String> ALLOWED_MIME_TYPES = Set.copyOf(EXTENSION_TO_MIME.values());
 
     private final AttachmentRepository attachmentRepository;
     private final TicketMessageRepository ticketMessageRepository;
@@ -83,7 +99,7 @@ public class AttachmentService {
         Ticket ticket = ticketRepository.findById(message.getTicketId())
                 .orElseThrow(() -> BusinessException.notFound("Ticket", message.getTicketId()));
 
-        enforceAccess(principal, ticket, message);
+        enforceUploadAccess(principal, ticket, message);
 
         String originalName = file.getOriginalFilename();
         String safeFileName = (originalName == null || originalName.isBlank())
@@ -92,9 +108,7 @@ public class AttachmentService {
         if (safeFileName.length() > 255) {
             safeFileName = safeFileName.substring(safeFileName.length() - 255);
         }
-        String mimeType = (file.getContentType() != null && !file.getContentType().isBlank())
-                ? file.getContentType()
-                : "application/octet-stream";
+        String canonicalMime = validateAndResolveMimeType(safeFileName, file.getContentType());
 
         String storageKey = UUID.randomUUID() + "_" + safeFileName.replaceAll("[^a-zA-Z0-9._-]", "_");
         Path targetPath = uploadRoot.resolve(storageKey).normalize();
@@ -105,12 +119,13 @@ public class AttachmentService {
         try {
             Files.createDirectories(uploadRoot);
             Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+            registerRollbackCleanup(targetPath);
         } catch (IOException ex) {
             throw new IllegalStateException("Không thể lưu tệp đính kèm lên hệ thống lưu trữ.", ex);
         }
 
         Attachment saved = attachmentRepository.save(new Attachment(
-                message.getId(), safeFileName, mimeType, file.getSize(), storageKey, Instant.now(clock)
+                message.getId(), safeFileName, canonicalMime, file.getSize(), storageKey, Instant.now(clock)
         ));
         return new AttachmentDto(
                 saved.getId(), saved.getMessageId(), saved.getFileName(),
@@ -127,7 +142,7 @@ public class AttachmentService {
         Ticket ticket = ticketRepository.findById(message.getTicketId())
                 .orElseThrow(() -> BusinessException.notFound("Ticket", message.getTicketId()));
 
-        enforceAccess(principal, ticket, message);
+        enforceDownloadAccess(principal, ticket, message);
 
         Path targetPath = uploadRoot.resolve(attachment.getStorageKey()).normalize();
         if (!targetPath.startsWith(uploadRoot) || !Files.exists(targetPath)) {
@@ -141,8 +156,82 @@ public class AttachmentService {
         );
     }
 
-    private void enforceAccess(HelpdeskUserPrincipal principal, Ticket ticket, TicketMessage message) {
-        if (principal.hasRole("ADMIN") || principal.hasRole("SUPERVISOR") || principal.hasRole("AGENT")) {
+    private String validateAndResolveMimeType(String safeFileName, String rawContentType) {
+        int dotIdx = safeFileName.lastIndexOf('.');
+        String ext = (dotIdx >= 0 && dotIdx < safeFileName.length() - 1)
+                ? safeFileName.substring(dotIdx + 1).toLowerCase(Locale.ROOT)
+                : "";
+        String expectedMime = EXTENSION_TO_MIME.get(ext);
+        if (expectedMime == null) {
+            throw BusinessException.unprocessable(
+                    ErrorCode.VALIDATION_ERROR,
+                    "Định dạng tệp không được hỗ trợ. Chỉ chấp nhận: png, jpg, jpeg, webp, pdf, txt, docx, xlsx."
+            );
+        }
+
+        if (rawContentType == null || rawContentType.isBlank()) {
+            return expectedMime;
+        }
+        String baseMime = rawContentType.split(";")[0].trim().toLowerCase(Locale.ROOT);
+        if ("application/octet-stream".equals(baseMime)) {
+            return expectedMime;
+        }
+        if ("image/jpg".equals(baseMime) && "image/jpeg".equals(expectedMime)) {
+            return expectedMime;
+        }
+        if (!ALLOWED_MIME_TYPES.contains(baseMime) || !baseMime.equals(expectedMime)) {
+            throw BusinessException.unprocessable(
+                    ErrorCode.VALIDATION_ERROR,
+                    "Kiểu MIME tệp không hợp lệ hoặc không khớp phần mở rộng: " + baseMime
+            );
+        }
+        return expectedMime;
+    }
+
+    private void registerRollbackCleanup(Path targetPath) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != TransactionSynchronization.STATUS_COMMITTED) {
+                    try {
+                        Files.deleteIfExists(targetPath);
+                    } catch (IOException ignored) {
+                        // Best-effort cleanup of orphan file on rollback.
+                    }
+                }
+            }
+        });
+    }
+
+    private void enforceUploadAccess(HelpdeskUserPrincipal principal, Ticket ticket, TicketMessage message) {
+        enforceDownloadAccess(principal, ticket, message);
+        if (!principal.hasRole("ADMIN") && !principal.hasRole("SUPERVISOR") && !principal.hasRole("AGENT")) {
+            if (message.getSenderUserId() == null || !principal.userId().equals(message.getSenderUserId())) {
+                throw BusinessException.forbidden(
+                        ErrorCode.TICKET_ACCESS_DENIED,
+                        "Khách hàng chỉ được đính kèm tệp vào tin nhắn do chính mình gửi."
+                );
+            }
+        }
+    }
+
+    private void enforceDownloadAccess(HelpdeskUserPrincipal principal, Ticket ticket, TicketMessage message) {
+        if (principal.hasRole("ADMIN")) {
+            return;
+        }
+        if (principal.hasRole("SUPERVISOR") || principal.hasRole("AGENT")) {
+            boolean isAssigned = principal.userId().equals(ticket.getAssignedAgentId());
+            boolean inTeam = ticket.getTeamId() != null && principal.isInTeam(ticket.getTeamId());
+            boolean unassigned = ticket.getTeamId() == null && ticket.getAssignedAgentId() == null;
+            if (!isAssigned && !inTeam && !unassigned) {
+                throw BusinessException.forbidden(
+                        ErrorCode.TICKET_ACCESS_DENIED,
+                        "Tệp đính kèm nằm ngoài phạm vi nhóm bạn được phân quyền."
+                );
+            }
             return;
         }
         // HARD INVARIANT: CUSTOMER không bao giờ được đọc/tải file thuộc tin nhắn INTERNAL hoặc ticket của người khác

@@ -38,6 +38,9 @@ public final class RagContracts {
     }
     public record Input(Long ticketId, Long actorId, String question, List<Source> sources, long deadlineNanos, Trace trace) {
         public Input(Long ticketId, Long actorId, String question, List<Source> sources) { this(ticketId, actorId, question, sources, System.nanoTime() + 25_000_000_000L, new Trace()); }
+        public boolean hasCustomerHistory() {
+            return sources.stream().filter(s -> s.id().startsWith("message:")).limit(2).count() == 2;
+        }
         public int remainingMillis(int maximum) {
             long remaining = (deadlineNanos - System.nanoTime()) / 1_000_000;
             if (remaining < 100) throw new GateFailure("REQUEST_DEADLINE_EXCEEDED");

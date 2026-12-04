@@ -49,6 +49,14 @@ public final class CustomerTicketDtos {
     ) {
     }
 
+    public record AttachmentSummaryDto(
+            Long id,
+            String fileName,
+            String mimeType,
+            long sizeBytes
+    ) {
+    }
+
     public record CustomerMessageDto(
             Long id,
             MessageSenderType senderType,
@@ -57,7 +65,8 @@ public final class CustomerTicketDtos {
             boolean isAutoAck,
             String body,
             Instant occurredAt,
-            List<Object> citations
+            List<Object> citations,
+            List<AttachmentSummaryDto> attachments
     ) {
     }
 

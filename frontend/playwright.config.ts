@@ -10,7 +10,15 @@ export default defineConfig({
     trace: "off",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        channel: process.env.PW_CHANNEL || undefined,
+      },
+    },
+  ],
   webServer: {
     command: "npm run dev",
     url: "http://localhost:5173",

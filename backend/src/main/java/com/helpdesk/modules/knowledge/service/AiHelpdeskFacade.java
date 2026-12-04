@@ -117,10 +117,13 @@ public class AiHelpdeskFacade {
     public AiRunDto generateRagSuggestion(Long ticketId, Long requestedBy, RagSuggestionRequest request, String requestKey) {
         TicketPublicContext context = ticketPublicContextPort.requirePublicContext(ticketId);
         if (context.status().isTerminal()) throw BusinessException.unprocessable(ErrorCode.INVALID_STATE_TRANSITION, "Không thể tạo gợi ý cho ticket đã đóng.");
-        String question = request != null && request.customQuery() != null && !request.customQuery().isBlank() ? request.customQuery().trim() : buildPublicQuery(context);
+        String question = request != null && request.customQuery() != null && !request.customQuery().isBlank()
+                ? request.customQuery().trim()
+                : context.publicMessages().stream().filter(m -> m.customer()).reduce((older, newer) -> newer)
+                        .map(m -> m.body()).orElse(context.subject());
         var sources = new java.util.ArrayList<Source>();
         sources.add(new Source("question", question)); sources.add(new Source("subject", context.subject()));
-        context.publicMessages().forEach(m -> sources.add(new Source(m.sourceId(), m.body())));
+        context.publicMessages().forEach(m -> sources.add(new Source(m.customer() ? m.sourceId() : "staff:" + m.sourceId(), m.body())));
         Execution execution = pipeline.execute(new Input(ticketId, requestedBy, question, List.copyOf(sources)),
                 request != null && request.topK() != null ? request.topK() : DEFAULT_TOP_K, requestKey);
         return transactions.execute(status -> {
