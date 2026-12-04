@@ -87,25 +87,53 @@ function Comments({ product }: { product: Product }) {
   );
 }
 
+const NO_SPEC_MATCH = "Chưa có thông tin cho câu hỏi này trong hồ sơ sản phẩm.";
+const GENERIC_SPEC_WORDS = new Set([
+  "va",
+  "bo",
+  "do",
+  "de",
+  "co",
+  "luong",
+  "chinh",
+  "phu",
+  "truoc",
+  "sau",
+  "trong",
+  "ngoai",
+  "chuan",
+  "cong",
+]);
+
 function lookup(product: Product, question: string) {
   const q = normalize(question).replace(/[^a-z0-9 ]/g, " ");
+  if (
+    /chinh sach|bao hanh|doi tra|hoan tien|giao hang|van chuyen|thanh toan|tra gop|khieu nai|ho tro/.test(
+      q,
+    )
+  ) {
+    return NO_SPEC_MATCH;
+  }
   if (/trong hop|phu kien|di kem/.test(q)) return product.box + ".";
   if (/gia|bao nhieu tien/.test(q) && !/dung luong|gia toc/.test(q))
     return (
       "Giá minh họa của " + product.name + " là " + price(product.price) + "."
     );
+  const qTokens = q.split(/\s+/);
   const matches = product.specs.filter(([label]) => {
-    const terms = normalize(label)
+    const normLabel = normalize(label);
+    if (q.includes(normLabel)) return true;
+    const terms = normLabel
       .split(/\s+/)
-      .filter((t) => !["va", "bo", "do", "de", "co", "luong"].includes(t));
-    return terms.some((term) => q.split(/\s+/).includes(term));
+      .filter((t) => !GENERIC_SPEC_WORDS.has(t));
+    return terms.some((term) => qTokens.includes(term));
   });
   if (matches.length)
     return (
       matches.map(([label, value]) => label + ": " + value).join(". ") + "."
     );
   if (/cau hinh|thong so/.test(q)) return product.summary + ".";
-  return "Chưa có thông tin cho câu hỏi này trong hồ sơ sản phẩm.";
+  return NO_SPEC_MATCH;
 }
 
 type QaCitation = {
@@ -160,13 +188,13 @@ function Questions({ product }: { product: Product }) {
     if (!question.trim()) return;
     const trimmed = question.trim();
     const specAnswer = lookup(product, trimmed);
-    const citations = findKbCitations(kbQuery.data?.content ?? [], trimmed);
+    const citations = findKbCitations(kbQuery.data?.items ?? [], trimmed);
     const answer =
-      specAnswer !== "Chưa có thông tin cho câu hỏi này trong hồ sơ sản phẩm."
+      specAnswer !== NO_SPEC_MATCH
         ? specAnswer
         : citations.length > 0
           ? `Theo Kho tri thức công khai (${citations[0].articleCode}): ${citations[0].excerpt}`
-          : specAnswer;
+          : "Hiện chưa có bài hướng dẫn công khai cho câu hỏi này. Bạn có thể gửi yêu cầu tại Trung tâm hỗ trợ (/ho-tro) để nhân viên tư vấn trực tiếp.";
 
     setHistory((prev) => [
       ...prev,

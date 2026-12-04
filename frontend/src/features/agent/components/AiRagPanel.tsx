@@ -11,7 +11,7 @@ import {
 } from "@ant-design/icons";
 import { apiErrorMessage } from "../../../shared/api/client";
 import type { AiFeedbackDecision, AiRunDto } from "../../../shared/api/types";
-import { formatDateTime } from "../../../shared/utils/format";
+import { AI_FEEDBACK_LABEL, AI_OUTCOME_META, formatDateTime } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { agentApi } from "../api/agent.api";
 
@@ -60,11 +60,11 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
       void queryClient.invalidateQueries({
         queryKey: ["agent", "ticket", ticketId, "ai-runs"],
       });
-      if (run.outcome === "ANSWERED") {
+      if (run.outcome === "SUGGESTED" || run.outcome === "AUTO_SENT") {
         void message.success("Đã sinh gợi ý AI kèm dẫn nguồn.");
       } else {
         void message.info(
-          `AI trả về trạng thái ${run.outcome} (${run.fallbackReason ?? "Fallback"}).`,
+          `AI trả về trạng thái ${AI_OUTCOME_META[run.outcome]?.label ?? run.outcome} (${run.fallbackReason ?? "Chuyển nhân viên"}).`,
         );
       }
     },
@@ -149,8 +149,8 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
           title={
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <Space size={6}>
-                <Tag color={run.outcome === "ANSWERED" ? "green" : "orange"}>
-                  {run.outcome}
+                <Tag color={AI_OUTCOME_META[run.outcome]?.color ?? "orange"}>
+                  {AI_OUTCOME_META[run.outcome]?.label ?? run.outcome}
                 </Tag>
                 {run.fallbackReason && <Tag color="gold">{run.fallbackReason}</Tag>}
                 {run.confidence !== null && (
@@ -216,7 +216,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
 
           {run.feedback ? (
             <div className="rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-900">
-              Đã đánh giá: <strong>{run.feedback.decision}</strong>
+              Đã đánh giá: <strong>{AI_FEEDBACK_LABEL[run.feedback.decision] ?? run.feedback.decision}</strong>
               {run.feedback.note ? ` — ${run.feedback.note}` : ""}
             </div>
           ) : (
@@ -241,7 +241,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
                     onClick={() =>
                       feedbackMutation.mutate({
                         aiRunId: run.id,
-                        decision: "ACCEPTED",
+                        decision: "ACCEPTED_AS_IS",
                       })
                     }
                   >
@@ -254,7 +254,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
                     onClick={() =>
                       feedbackMutation.mutate({
                         aiRunId: run.id,
-                        decision: "EDITED",
+                        decision: "EDITED_AND_SENT",
                       })
                     }
                   >

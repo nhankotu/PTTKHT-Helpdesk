@@ -43,6 +43,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
@@ -114,7 +115,12 @@ public class RoutingService {
         }
     }
 
-    private record RoutingPreload(TicketSnapshot ticket, List<String> allowedCodes, ClassificationResultDto skippedResult) {
+    private record RoutingPreload(
+            TicketSnapshot ticket,
+            List<String> allowedCodes,
+            Category preselectedCategory,
+            ClassificationResultDto skippedResult
+    ) {
     }
 
     @EventListener
@@ -125,6 +131,7 @@ public class RoutingService {
 
     /**
      * Luồng tự động UC04: AI phân loại -> khớp routing_rule -> chọn Agent ít tải nhất (Strategy).
+     * Nếu khách hàng đã chọn danh mục hợp lệ lúc tạo phiếu, ưu tiên định tuyến trực tiếp theo danh mục đó.
      * Gọi AI Classifier hoàn toàn NGOÀI DB transaction; đọc và ghi chạy trong các TX ngắn độc lập.
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -137,12 +144,20 @@ public class RoutingService {
                         ticketId, ticket.categoryId(), null, null,
                         ClassificationOutcome.SKIPPED, "Ticket đã được phân công hoặc không còn ở trạng thái NEW", now
                 ));
-                return new RoutingPreload(ticket, List.of(), toClassificationDto(skipped));
+                return new RoutingPreload(ticket, List.of(), null, toClassificationDto(skipped));
+            }
+            Category preselected = ticket.categoryId() != null
+                    ? identityDirectoryService.findCategoryById(ticket.categoryId())
+                            .filter(Category::isActive)
+                            .orElse(null)
+                    : null;
+            if (preselected != null) {
+                return new RoutingPreload(ticket, List.of(), preselected, null);
             }
             List<String> allowedCodes = identityDirectoryService.findAllActiveCategories().stream()
                     .map(Category::getCode)
                     .toList();
-            return new RoutingPreload(ticket, allowedCodes, null);
+            return new RoutingPreload(ticket, allowedCodes, null, null);
         });
         if (preload.skippedResult() != null) {
             return preload.skippedResult();
@@ -150,14 +165,23 @@ public class RoutingService {
 
         TicketSnapshot ticket = preload.ticket();
         ClassificationSuggestion suggestion;
-        try {
-            suggestion = ticketClassifier.classify(ticket.subject(), ticket.description(), preload.allowedCodes());
-        } catch (Exception ex) {
-            log.warn("AI classification failed for ticketId={}: {}", ticketId, ex.getMessage());
-            return runInNewTx(() -> toClassificationDto(classificationResultRepository.save(new ClassificationResult(
-                    ticketId, null, null, null,
-                    ClassificationOutcome.FAILED, "AI_CLASSIFIER_ERROR: " + ex.getMessage(), Instant.now(clock)
-            ))));
+        if (preload.preselectedCategory() != null) {
+            suggestion = new ClassificationSuggestion(
+                    preload.preselectedCategory().getCode(),
+                    new BigDecimal("1.0000"),
+                    "customer-selected",
+                    "Khách hàng đã chọn danh mục khi gửi yêu cầu"
+            );
+        } else {
+            try {
+                suggestion = ticketClassifier.classify(ticket.subject(), ticket.description(), preload.allowedCodes());
+            } catch (Exception ex) {
+                log.warn("AI classification failed for ticketId={}: {}", ticketId, ex.getMessage());
+                return runInNewTx(() -> toClassificationDto(classificationResultRepository.save(new ClassificationResult(
+                        ticketId, null, null, null,
+                        ClassificationOutcome.FAILED, "AI_CLASSIFIER_ERROR: " + ex.getMessage(), Instant.now(clock)
+                ))));
+            }
         }
 
         return runInNewTx(() -> persistClassificationAndAssign(ticketId, ticket, suggestion, Instant.now(clock)));

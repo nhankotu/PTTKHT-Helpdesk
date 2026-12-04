@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Card, Result, Skeleton, Tabs, Tag } from "antd";
 import { ArrowLeftOutlined, ReloadOutlined } from "@ant-design/icons";
@@ -27,6 +27,20 @@ function AgentTicketDetailContent() {
   const [draftBody, setDraftBody] = useState("");
 
   const validId = Number.isInteger(ticketId) && ticketId > 0;
+  const codeLookup = !validId && Boolean(rawId && /^HD-/i.test(rawId.trim()));
+
+  const lookupByCodeQuery = useQuery({
+    queryKey: ["agent", "ticket", "by-code", rawId],
+    queryFn: ({ signal }) =>
+      agentApi.searchTickets({ q: rawId!.trim(), page: 0, size: 10 }, signal),
+    enabled: codeLookup,
+  });
+
+  const matchedByCode = codeLookup
+    ? (lookupByCodeQuery.data?.items ?? []).find(
+        (item) => item.ticketCode.toLowerCase() === rawId!.trim().toLowerCase(),
+      )
+    : undefined;
 
   const ticketQuery = useQuery({
     queryKey: ["agent", "ticket", ticketId, "detail"],
@@ -62,6 +76,16 @@ function AgentTicketDetailContent() {
   }
 
   if (!validId) {
+    if (codeLookup && lookupByCodeQuery.isPending) {
+      return (
+        <PageShell title="Chi tiết Ticket">
+          <Skeleton active paragraph={{ rows: 6 }} />
+        </PageShell>
+      );
+    }
+    if (matchedByCode) {
+      return <Navigate to={`/agent/tickets/${matchedByCode.id}`} replace />;
+    }
     return (
       <PageShell title="Chi tiết Ticket">
         <Result
@@ -121,7 +145,7 @@ function AgentTicketDetailContent() {
               }
             >
               <div className="flex max-h-[600px] flex-col gap-2 overflow-y-auto">
-                {(queueQuery.data?.content ?? []).map((item) => {
+                {(queueQuery.data?.items ?? []).map((item) => {
                   const active = item.id === ticketId;
                   return (
                     <Link

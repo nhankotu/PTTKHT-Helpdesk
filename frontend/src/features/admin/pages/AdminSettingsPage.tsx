@@ -29,12 +29,12 @@ import type {
   InboundEventSummaryDto,
   InboundProcessStatus,
 } from "../../../shared/api/types";
-import { formatDateTime } from "../../../shared/utils/format";
+import { INBOUND_STATUS_META, formatDateTime } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { adminApi } from "../api/admin.api";
 
 const CHANNEL_CODES: ChannelCode[] = [
-  "WEB",
+  "WEB_FORM",
   "EMAIL",
   "LIVE_CHAT",
   "FACEBOOK",
@@ -199,18 +199,8 @@ function AdminSettingsContent() {
       dataIndex: "processStatus",
       key: "processStatus",
       render: (s: InboundProcessStatus) => (
-        <Tag
-          color={
-            s === "PROCESSED"
-              ? "green"
-              : s === "FAILED"
-                ? "red"
-                : s === "DUPLICATE"
-                  ? "gold"
-                  : "blue"
-          }
-        >
-          {s}
+        <Tag color={INBOUND_STATUS_META[s]?.color ?? "blue"}>
+          {INBOUND_STATUS_META[s]?.label ?? s}
         </Tag>
       ),
     },
@@ -399,16 +389,16 @@ function AdminSettingsContent() {
                       }}
                       options={[
                         { label: "Tất cả", value: "ALL" },
-                        { label: "PROCESSED", value: "PROCESSED" },
-                        { label: "DUPLICATE", value: "DUPLICATE" },
-                        { label: "FAILED", value: "FAILED" },
+                        { label: "Đã tiếp nhận", value: "PROCESSED" },
+                        { label: "Trùng lặp", value: "DUPLICATE" },
+                        { label: "Lỗi xử lý", value: "FAILED" },
                       ]}
                     />
                   </div>
                   <Table<InboundEventSummaryDto>
                     rowKey="id"
                     columns={inboundColumns}
-                    dataSource={inboundQuery.data?.content ?? []}
+                    dataSource={inboundQuery.data?.items ?? []}
                     loading={inboundQuery.isPending}
                     scroll={{ x: 760 }}
                     pagination={{

@@ -24,7 +24,8 @@ export function SiteHeader() {
     roles.includes("AGENT") ||
     roles.includes("SUPERVISOR") ||
     roles.includes("ADMIN");
-  const isManager = roles.includes("SUPERVISOR") || roles.includes("ADMIN");
+  const isAdmin = roles.includes("ADMIN");
+  const isManager = roles.includes("SUPERVISOR") || isAdmin;
 
   const unreadQuery = useQuery({
     queryKey: ["notifications", "unread-count", user?.id],
@@ -88,7 +89,7 @@ export function SiteHeader() {
       key: "settings",
       label: (
         <Link to="/admin/settings" onClick={() => setOpen(false)}>
-          Cấu hình danh mục & Kênh
+          Cấu hình danh mục & Kênh{!isAdmin ? " (chỉ xem)" : ""}
         </Link>
       ),
     },
@@ -123,7 +124,8 @@ export function SiteHeader() {
             type="button"
             className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-medium text-inherit"
           >
-            Quản trị <DownOutlined style={{ fontSize: 11 }} aria-hidden />
+            {isAdmin ? "Quản trị" : "Giám sát nhóm"}{" "}
+            <DownOutlined style={{ fontSize: 11 }} aria-hidden />
           </button>
         </Dropdown>
       )}

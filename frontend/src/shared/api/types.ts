@@ -9,7 +9,7 @@ export type TicketStatus =
   | "CLOSED"
   | "CANCELLED";
 
-export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+export type TicketPriority = "LOW" | "NORMAL" | "HIGH" | "URGENT";
 
 export type MessageVisibility = "PUBLIC" | "INTERNAL";
 
@@ -28,20 +28,19 @@ export type MessageDeliveryStatus =
   | "DELIVERED"
   | "FAILED";
 
-export type ChannelCode = "WEB" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO";
+export type ChannelCode = "WEB_FORM" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO";
 
 export type SlaMetric = "FIRST_RESPONSE" | "RESOLUTION";
 
 export type SlaTrackingStatus =
   | "RUNNING"
   | "PAUSED"
-  | "MET"
-  | "BREACHED"
-  | "STOPPED";
+  | "COMPLETED"
+  | "CANCELLED";
 
 export type SlaEventType = "WARNING" | "BREACH";
 
-export type KbAccessScope = "PUBLIC" | "INTERNAL_ONLY";
+export type KbAccessScope = "PUBLIC" | "INTERNAL_AGENT";
 
 export type KbVersionStatus =
   | "DRAFT"
@@ -50,26 +49,29 @@ export type KbVersionStatus =
   | "REJECTED"
   | "ARCHIVED";
 
-export type AiTaskType =
-  | "CLASSIFICATION"
-  | "RAG_SUGGESTION"
-  | "RAG_AUTO_REPLY";
+export type AiTaskType = "RAG_SUGGESTION" | "AUTO_REPLY";
 
 export type AiRunOutcome =
-  | "ANSWERED"
-  | "FALLBACK"
-  | "FAILED"
-  | "CLASSIFICATION_OK";
+  | "SUGGESTED"
+  | "AUTO_SENT"
+  | "FALLBACK_TO_AGENT"
+  | "FAILED";
 
 export type AiFallbackReason =
+  | "NO_RELEVANT_KB"
+  | "CONFLICTING_SOURCES"
+  | "OUTDATED_OR_REVOKED_KB"
   | "LOW_CONFIDENCE"
-  | "NO_EVIDENCE"
-  | "AI_ERROR"
-  | "VALIDATION_ERROR"
-  | "POLICY_RESTRICTED"
-  | "TIMEOUT";
+  | "OUT_OF_AUTO_SCOPE"
+  | "CUSTOMER_REQUESTED_HUMAN"
+  | "CITATION_INVALID"
+  | "AI_SERVICE_ERROR";
 
-export type AiFeedbackDecision = "ACCEPTED" | "EDITED" | "REJECTED";
+export type AiFeedbackDecision =
+  | "ACCEPTED_AS_IS"
+  | "EDITED_AND_SENT"
+  | "REJECTED"
+  | "ESCALATED";
 
 export type ClassificationOutcome =
   | "APPLIED"
@@ -78,7 +80,7 @@ export type ClassificationOutcome =
   | "FAILED";
 
 export interface PageResponse<T> {
-  content: T[];
+  items: T[];
   page: number;
   size: number;
   totalElements: number;

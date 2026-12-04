@@ -372,7 +372,7 @@ function AdminRoutingContent() {
                   <Table<ReviewQueueItemDto>
                     rowKey="ticketId"
                     columns={queueColumns}
-                    dataSource={queueQuery.data?.content ?? []}
+                    dataSource={queueQuery.data?.items ?? []}
                     loading={queueQuery.isPending}
                     scroll={{ x: 880 }}
                     pagination={{
@@ -387,7 +387,7 @@ function AdminRoutingContent() {
             },
             {
               key: "rules",
-              label: "Luật định tuyến (routing_rule)",
+              label: "Luật định tuyến",
               children: (
                 <>
                   {rulesQuery.error && (

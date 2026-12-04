@@ -17,7 +17,7 @@ describe("agentApi", () => {
         statusText: "OK",
         headers: {},
         data: {
-          content: [],
+          items: [],
           page: 0,
           size: 20,
           totalElements: 0,
@@ -70,7 +70,7 @@ describe("agentApi", () => {
           taskType: "RAG_SUGGESTION",
           modelName: "gemini-2.5-flash",
           promptVersion: "v1",
-          outcome: "ANSWERED",
+          outcome: "SUGGESTED",
           answerText: "Hướng dẫn chi tiết",
           confidence: 0.91,
           fallbackReason: null,
@@ -88,7 +88,7 @@ describe("agentApi", () => {
       });
       expect(capturedUrl).toBe("/tickets/42/ai/suggestions");
       expect(capturedHeader).toBe("uuid-key-42");
-      expect(res.outcome).toBe("ANSWERED");
+      expect(res.outcome).toBe("SUGGESTED");
     } finally {
       api.defaults.adapter = previous;
     }

@@ -86,7 +86,7 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/customer/kb/articles") {
       return route.fulfill({
         json: {
-          content: [
+          items: [
             {
               id: 30,
               articleCode: "KB-WARRANTY-01",
@@ -142,7 +142,7 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/customer/tickets") {
       return route.fulfill({
         json: {
-          content: [
+          items: [
             {
               id: 101,
               ticketCode: "HD-2026-0101",
@@ -220,7 +220,7 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/notifications") {
       return route.fulfill({
         json: {
-          content: [
+          items: [
             {
               id: 501,
               recipientId: user.id,
@@ -245,7 +245,7 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/tickets") {
       return route.fulfill({
         json: {
-          content: [
+          items: [
             {
               id: 101,
               ticketCode: "HD-2026-0101",
@@ -356,7 +356,7 @@ async function installApiMocks(page: Page, role: Role) {
         taskType: "RAG_SUGGESTION",
         modelName: "gemini-2.5-flash",
         promptVersion: "v2",
-        outcome: "ANSWERED",
+        outcome: "SUGGESTED",
         answerText: "Sản phẩm được bảo hành 12 tháng tại trung tâm CellphoneHUST.",
         confidence: 0.92,
         fallbackReason: null,
@@ -401,7 +401,7 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/kb/articles") {
       return route.fulfill({
         json: {
-          content: [
+          items: [
             {
               id: 30,
               articleCode: "KB-WARRANTY-01",
@@ -441,7 +441,7 @@ async function installApiMocks(page: Page, role: Role) {
     }
     if (path === "/api/v1/routing/review-queue" || path === "/api/v1/sla/escalations" || path === "/api/v1/admin/inbound-events") {
       return route.fulfill({
-        json: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0, first: true, last: true },
+        json: { items: [], page: 0, size: 20, totalElements: 0, totalPages: 0, first: true, last: true },
       });
     }
     if (path === "/api/v1/routing/rules" || path === "/api/v1/sla/policies" || path === "/api/v1/admin/channels") {

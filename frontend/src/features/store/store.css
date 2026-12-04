@@ -190,9 +190,17 @@
 .ts-detail details p {
   margin-top: 8px;
 }
-.ts-detail a {
+.ts-detail a:not(.ts-action) {
   color: #b70f32;
   text-decoration: underline;
+}
+.ts-detail a.ts-action {
+  color: #ffffff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 .ts-line {
   display: flex;

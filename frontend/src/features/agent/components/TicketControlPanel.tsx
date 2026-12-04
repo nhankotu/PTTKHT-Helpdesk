@@ -192,7 +192,7 @@ export function TicketControlPanel({
             {targetStatus === "CANCELLED" && (
               <Input.TextArea
                 rows={2}
-                placeholder="Lý do hủy ticket (tối thiểu 5 ký tự)"
+                placeholder="Lý do hủy ticket (tối thiểu 10 ký tự)"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
               />
@@ -203,7 +203,7 @@ export function TicketControlPanel({
               disabled={
                 targetStatus === ticket.status ||
                 (targetStatus === "RESOLVED" && !resolutionCode.trim()) ||
-                (targetStatus === "CANCELLED" && cancelReason.trim().length < 5)
+                (targetStatus === "CANCELLED" && cancelReason.trim().length < 10)
               }
               loading={statusMutation.isPending}
               onClick={() => statusMutation.mutate()}

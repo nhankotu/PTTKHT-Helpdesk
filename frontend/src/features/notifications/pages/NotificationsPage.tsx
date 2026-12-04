@@ -162,7 +162,7 @@ function NotificationsContent() {
         <Table<NotificationDto>
           rowKey="id"
           columns={columns}
-          dataSource={listQuery.data?.content ?? []}
+          dataSource={listQuery.data?.items ?? []}
           loading={listQuery.isPending}
           scroll={{ x: 760 }}
           locale={{ emptyText: "Không có thông báo nào phù hợp." }}

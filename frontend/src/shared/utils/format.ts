@@ -25,7 +25,7 @@ export const PRIORITY_META: Record<
   { label: string; color: string }
 > = {
   LOW: { label: "Thấp", color: "default" },
-  MEDIUM: { label: "Trung bình", color: "blue" },
+  NORMAL: { label: "Bình thường", color: "blue" },
   HIGH: { label: "Cao", color: "orange" },
   URGENT: { label: "Khẩn cấp", color: "red" },
 };
@@ -46,9 +46,8 @@ export const SLA_STATUS_META: Record<
 > = {
   RUNNING: { label: "Đang chạy", color: "processing" },
   PAUSED: { label: "Tạm dừng", color: "gold" },
-  MET: { label: "Đạt SLA", color: "green" },
-  BREACHED: { label: "Vi phạm SLA", color: "red" },
-  STOPPED: { label: "Đã dừng", color: "default" },
+  COMPLETED: { label: "Hoàn thành", color: "green" },
+  CANCELLED: { label: "Đã hủy", color: "default" },
 };
 
 export const SLA_METRIC_LABEL: Record<SlaMetric, string> = {
@@ -65,6 +64,27 @@ export const KB_STATUS_META: Record<
   PUBLISHED: { label: "Đã xuất bản", color: "green" },
   REJECTED: { label: "Bị từ chối", color: "red" },
   ARCHIVED: { label: "Đã lưu trữ", color: "gold" },
+};
+
+export const INBOUND_STATUS_META: Record<string, { label: string; color: string }> = {
+  RECEIVED: { label: "Đang tiếp nhận", color: "processing" },
+  PROCESSED: { label: "Đã tiếp nhận", color: "green" },
+  DUPLICATE: { label: "Trùng lặp", color: "gold" },
+  FAILED: { label: "Lỗi xử lý", color: "red" },
+};
+
+export const AI_OUTCOME_META: Record<string, { label: string; color: string }> = {
+  SUGGESTED: { label: "Đã gợi ý", color: "green" },
+  AUTO_SENT: { label: "Tự động phản hồi", color: "cyan" },
+  FALLBACK_TO_AGENT: { label: "Chuyển nhân viên", color: "orange" },
+  FAILED: { label: "Lỗi dịch vụ AI", color: "red" },
+};
+
+export const AI_FEEDBACK_LABEL: Record<string, string> = {
+  ACCEPTED_AS_IS: "Chấp nhận nguyên bản",
+  EDITED_AND_SENT: "Đã chỉnh sửa & gửi",
+  REJECTED: "Từ chối gợi ý",
+  ESCALATED: "Chuyển cấp xử lý",
 };
 
 export function formatDateTime(iso: string | null | undefined): string {

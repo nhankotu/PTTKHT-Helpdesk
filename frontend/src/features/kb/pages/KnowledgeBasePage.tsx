@@ -88,7 +88,7 @@ function KnowledgeBaseContent() {
 
   const filteredArticles = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return (articlesQuery.data?.content ?? []).filter((art) => {
+    return (articlesQuery.data?.items ?? []).filter((art) => {
       if (scopeFilter !== "ALL" && art.accessScope !== scopeFilter) {
         return false;
       }
@@ -279,7 +279,7 @@ function KnowledgeBaseContent() {
             options={[
               { label: "Tất cả", value: "ALL" },
               { label: "Công khai", value: "PUBLIC" },
-              { label: "Nội bộ", value: "INTERNAL_ONLY" },
+              { label: "Nội bộ nhân viên", value: "INTERNAL_AGENT" },
             ]}
           />
         </div>
@@ -448,8 +448,8 @@ function KnowledgeBaseContent() {
                 value={accessScope}
                 onChange={(val) => setAccessScope(val)}
                 options={[
-                  { value: "PUBLIC", label: "PUBLIC (Khách & Staff)" },
-                  { value: "INTERNAL_ONLY", label: "INTERNAL_ONLY (Chỉ Staff)" },
+                  { value: "PUBLIC", label: "Công khai (Khách hàng & Nhân viên)" },
+                  { value: "INTERNAL_AGENT", label: "Nội bộ (Chỉ Nhân viên)" },
                 ]}
               />
             </div>

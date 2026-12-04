@@ -165,7 +165,7 @@ function CustomerTicketsContent() {
         <Table<CustomerTicketDetailDto>
           rowKey="id"
           columns={columns}
-          dataSource={ticketsQuery.data?.content ?? []}
+          dataSource={ticketsQuery.data?.items ?? []}
           loading={ticketsQuery.isPending}
           scroll={{ x: 880 }}
           locale={{ emptyText: "Bạn chưa có yêu cầu hỗ trợ nào." }}

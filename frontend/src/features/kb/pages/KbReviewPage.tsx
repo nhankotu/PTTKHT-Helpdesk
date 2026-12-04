@@ -92,7 +92,7 @@ function KbReviewContent() {
 
   const rows: VersionRow[] = useMemo(() => {
     const out: VersionRow[] = [];
-    for (const art of articlesQuery.data?.content ?? []) {
+    for (const art of articlesQuery.data?.items ?? []) {
       for (const ver of art.versions) {
         if (tab === "in_review" && ver.status !== "IN_REVIEW") continue;
         if (tab === "published" && ver.status !== "PUBLISHED") continue;
@@ -198,7 +198,7 @@ function KbReviewContent() {
   return (
     <PageShell
       title="Phê duyệt & Kiểm soát Kho tri thức"
-      subtitle="Duyệt bản nháp IN_REVIEW, xuất bản vào RAG hoặc thu hồi khẩn cấp bài viết sai lệch."
+      subtitle="Duyệt bản nháp chờ duyệt, xuất bản vào RAG hoặc thu hồi khẩn cấp bài viết sai lệch."
       extra={
         <Button
           icon={<ReloadOutlined />}
@@ -223,8 +223,8 @@ function KbReviewContent() {
           activeKey={tab}
           onChange={(k) => setTab(k as "in_review" | "published" | "all")}
           items={[
-            { key: "in_review", label: "Chờ duyệt (IN_REVIEW)" },
-            { key: "published", label: "Đang xuất bản (PUBLISHED)" },
+            { key: "in_review", label: "Chờ duyệt" },
+            { key: "published", label: "Đang xuất bản" },
             { key: "all", label: "Tất cả phiên bản" },
           ]}
         />

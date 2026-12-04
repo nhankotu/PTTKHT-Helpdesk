@@ -292,8 +292,8 @@ function AdminSlaContent() {
                       }}
                       options={[
                         { label: "Tất cả", value: "ALL" },
-                        { label: "Cảnh báo (WARNING)", value: "WARNING" },
-                        { label: "Vi phạm (BREACH)", value: "BREACH" },
+                        { label: "Cảnh báo sắp hạn", value: "WARNING" },
+                        { label: "Vi phạm quá hạn", value: "BREACH" },
                       ]}
                     />
                   </div>
@@ -308,7 +308,7 @@ function AdminSlaContent() {
                   <Table<SlaEventDto>
                     rowKey="id"
                     columns={escalationColumns}
-                    dataSource={escalationsQuery.data?.content ?? []}
+                    dataSource={escalationsQuery.data?.items ?? []}
                     loading={escalationsQuery.isPending}
                     scroll={{ x: 860 }}
                     pagination={{

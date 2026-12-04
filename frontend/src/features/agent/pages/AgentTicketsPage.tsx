@@ -353,7 +353,7 @@ function AgentTicketsContent() {
         <Table<StaffTicketDetailDto>
           rowKey="id"
           columns={columns}
-          dataSource={ticketsQuery.data?.content ?? []}
+          dataSource={ticketsQuery.data?.items ?? []}
           loading={ticketsQuery.isPending}
           scroll={{ x: 960 }}
           locale={{ emptyText: "Không có ticket nào khớp bộ lọc." }}

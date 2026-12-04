@@ -17,18 +17,27 @@ import {
 import {
   BookOutlined,
   CustomerServiceOutlined,
+  PaperClipOutlined,
   SearchOutlined,
   SendOutlined,
 } from "@ant-design/icons";
 import { PageShell } from "../../../shared/components/PageShell";
 import { apiErrorMessage } from "../../../shared/api/client";
+import {
+  attachmentsApi,
+  validateAttachmentFile,
+} from "../../../shared/api/attachments.api";
 import { referenceApi } from "../../../shared/api/reference.api";
 import type {
   KbArticleDetailDto,
   KbVersionDto,
   WebIntakeResponse,
 } from "../../../shared/api/types";
-import { formatDateTime } from "../../../shared/utils/format";
+import {
+  INBOUND_STATUS_META,
+  formatDateTime,
+  formatFileSize,
+} from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { customerApi } from "../api/customer.api";
 
@@ -59,8 +68,12 @@ export function SupportCenterPage() {
   const [submittedResult, setSubmittedResult] =
     useState<WebIntakeResponse | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const idempotencyKeyRef = useRef<string>(crypto.randomUUID());
+  const isCustomer = Boolean(user?.roles?.includes("CUSTOMER"));
 
   const kbQuery = useQuery({
     queryKey: ["customer", "kb", "public"],
@@ -76,7 +89,7 @@ export function SupportCenterPage() {
 
   const filteredKb = useMemo(() => {
     const q = kbSearch.trim().toLowerCase();
-    return (kbQuery.data?.content ?? [])
+    return (kbQuery.data?.items ?? [])
       .map((art) => ({ article: art, version: getPublishedVersion(art) }))
       .filter((item): item is { article: KbArticleDetailDto; version: KbVersionDto } => {
         if (!item.version) return false;
@@ -91,8 +104,8 @@ export function SupportCenterPage() {
   }, [kbQuery.data, kbSearch]);
 
   const submitMutation = useMutation({
-    mutationFn: () =>
-      customerApi.submitWebRequest(idempotencyKeyRef.current, {
+    mutationFn: async () => {
+      const res = await customerApi.submitWebRequest(idempotencyKeyRef.current, {
         subject: subject.trim(),
         description: description.trim(),
         categoryId: categoryId ?? null,
@@ -104,9 +117,26 @@ export function SupportCenterPage() {
               phone: phone.trim() || undefined,
             },
         attachmentIds: [],
-      }),
+      });
+      if (isCustomer && pendingFile && res.ticketId) {
+        try {
+          const msgs = await customerApi.listMyMessages(res.ticketId);
+          if (msgs[0]?.id) {
+            await attachmentsApi.upload(msgs[0].id, pendingFile);
+          }
+        } catch (err) {
+          void message.warning(
+            `Yêu cầu đã được tạo, nhưng tải tệp đính kèm chưa thành công: ${apiErrorMessage(err)}`,
+          );
+        }
+      }
+      return res;
+    },
     onSuccess: (res) => {
       setFormError(null);
+      setPendingFile(null);
+      setFileError(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       setSubmittedResult(res);
       void message.success("Đã tiếp nhận yêu cầu hỗ trợ của bạn.");
     },
@@ -115,11 +145,32 @@ export function SupportCenterPage() {
     },
   });
 
+  function handleFileSelected(files: FileList | null) {
+    const file = files?.[0] ?? null;
+    if (!file) {
+      setPendingFile(null);
+      setFileError(null);
+      return;
+    }
+    const err = validateAttachmentFile(file);
+    if (err) {
+      setPendingFile(null);
+      setFileError(err);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    setFileError(null);
+    setPendingFile(file);
+  }
+
   function handleResetForm() {
     idempotencyKeyRef.current = crypto.randomUUID();
     setSubject("");
     setCategoryId(undefined);
     setDescription("");
+    setPendingFile(null);
+    setFileError(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
     setSubmittedResult(null);
     setFormError(null);
   }
@@ -230,7 +281,7 @@ export function SupportCenterPage() {
               <Result
                 status="success"
                 title="Yêu cầu hỗ trợ đã được tiếp nhận!"
-                subTitle={`Mã yêu cầu: ${submittedResult.ticketCode ?? `#${submittedResult.requestId}`} · Trạng thái: ${submittedResult.processStatus}`}
+                subTitle={`Mã yêu cầu: ${submittedResult.ticketCode ?? `#${submittedResult.requestId}`} · Trạng thái: ${INBOUND_STATUS_META[submittedResult.processStatus]?.label ?? submittedResult.processStatus}`}
                 extra={[
                   submittedResult.ticketId &&
                   user?.roles?.includes("CUSTOMER") ? (
@@ -383,6 +434,44 @@ export function SupportCenterPage() {
                     placeholder="Mô tả chi tiết vấn đề, mã đơn hàng (nếu có) và mong muốn hỗ trợ..."
                   />
                 </div>
+
+                {isCustomer ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      className="hidden"
+                      accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.xlsx"
+                      onChange={(e) => handleFileSelected(e.target.files)}
+                    />
+                    <Button
+                      size="small"
+                      icon={<PaperClipOutlined />}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      Đính kèm tệp (≤ 25MB)
+                    </Button>
+                    {pendingFile && (
+                      <Tag
+                        closable
+                        onClose={() => {
+                          setPendingFile(null);
+                          if (fileInputRef.current)
+                            fileInputRef.current.value = "";
+                        }}
+                      >
+                        {pendingFile.name} ({formatFileSize(pendingFile.size)})
+                      </Tag>
+                    )}
+                    {fileError && (
+                      <span className="text-xs text-red-600">{fileError}</span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mb-0 text-xs text-slate-500">
+                    Đăng nhập tài khoản khách hàng nếu cần đính kèm ảnh chụp hoặc tài liệu (≤ 25MB).
+                  </p>
+                )}
 
                 <Button
                   type="primary"
