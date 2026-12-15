@@ -118,12 +118,12 @@ export function CartPage() {
                     <div>
                       <ContextLink
                         to={`/cua-hang/${p.id}`}
-                        className="text-base font-bold text-slate-900 hover:text-[#bd1235]"
+                        className="text-base font-bold text-slate-900 hover:text-brand"
                       >
                         {p.name}
                       </ContextLink>
                       <div className="text-xs text-slate-500">{p.group}</div>
-                      <div className="mt-1 font-semibold text-[#bd1235]">
+                      <div className="mt-1 font-semibold text-brand">
                         {price(p.price)}
                       </div>
                     </div>
@@ -169,7 +169,7 @@ export function CartPage() {
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-3 text-base">
                   <span className="font-semibold">Tạm tính:</span>
-                  <strong className="text-[#bd1235]">
+                  <strong className="text-brand">
                     {price(totalPrice)}
                   </strong>
                 </div>

@@ -279,7 +279,7 @@ function Questions({ product }: { product: Product }) {
         <div><strong>Cần nhân viên tư vấn?</strong><p>Gửi yêu cầu đến trung tâm hỗ trợ.</p></div>
         <Link
           to={`/ho-tro?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}
-          className="text-sm font-medium text-[#bd1235] hover:underline"
+          className="text-sm font-medium text-brand hover:underline"
         >
           Gửi yêu cầu hỗ trợ <ArrowRightOutlined />
         </Link>
