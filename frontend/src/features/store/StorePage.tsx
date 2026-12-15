@@ -10,7 +10,7 @@ import {
   ShoppingOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, NavLink, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { roleHome } from "../../shared/utils/navigation";
 import { useAuth } from "../auth/hooks/useAuth";
 import { products, price, normalize } from "./catalog";
@@ -39,6 +39,7 @@ function loadCart(): Cart {
 
 export function StorePage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const backTarget = useBackTarget("/cua-hang");
   const group = params.get("group") ?? "Tất cả";
@@ -51,7 +52,23 @@ export function StorePage() {
   }
   const setGroup = (value: string) => updateFilter("group", value);
   const setQuery = (value: string) => updateFilter("q", value);
+  function clearFilters() {
+    const next = new URLSearchParams(params);
+    next.delete("q");
+    next.delete("group");
+    setParams(next, { replace: true });
+  }
   const { productId } = useParams();
+  function handleHeaderSearch(value: string) {
+    if (productId) {
+      const next = new URLSearchParams();
+      if (value.trim()) next.set("q", value);
+      const search = next.toString();
+      navigate(search ? `/cua-hang?${search}` : "/cua-hang");
+      return;
+    }
+    setQuery(value);
+  }
   const selected = products.find((p) => p.id === productId);
   const [panel, setPanel] = useState<"cart" | "support" | null>(null);
   const [cart, setCart] = useState<Cart>(loadCart);
@@ -76,39 +93,62 @@ export function StorePage() {
   }
   return (
     <div className="ts-store">
-      <header className="ts-header">
-        <Link className="ts-brand" to="/cua-hang">
-          <MobileOutlined aria-hidden />
-          CellphoneHUST
-        </Link>
-        <nav aria-label="Điều hướng cửa hàng">
-          <Link to="/cua-hang#san-pham">Sản phẩm</Link>
-          <Link to="/ho-tro">
-            <CustomerServiceOutlined /> Trung tâm hỗ trợ
+      <div className="ts-header-bar">
+        <header className="ts-header">
+          <Link className="ts-brand" to="/cua-hang">
+            <MobileOutlined aria-hidden />
+            CellphoneHUST
           </Link>
-          <button onClick={() => setPanel("support")}>Hướng dẫn nhanh</button>
-        </nav>
-        <div className="ts-tools">
-          <Link
-            to={user ? roleHome(user.roles) : "/login"}
-            aria-label={user ? "Tài khoản của tôi" : "Đăng nhập"}
-          >
-            <UserOutlined />
-          </Link>
-          <button
-            onClick={() => setPanel("cart")}
-            aria-label={`Giỏ hàng, ${count} sản phẩm`}
-          >
-            <ShoppingOutlined />
-            <b>{count}</b>
-          </button>
-        </div>
-      </header>
+          <label className="ts-search">
+            <SearchOutlined aria-hidden />
+            <input
+              type="search"
+              aria-label="Tìm sản phẩm"
+              placeholder="Tìm sản phẩm…"
+              value={query}
+              onChange={(e) => handleHeaderSearch(e.target.value)}
+            />
+          </label>
+          <nav aria-label="Điều hướng cửa hàng">
+            <NavLink
+              to="/cua-hang"
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              Sản phẩm
+            </NavLink>
+            <NavLink
+              to="/ho-tro"
+              className={({ isActive }) => (isActive ? "active" : "")}
+            >
+              <CustomerServiceOutlined /> Trung tâm hỗ trợ
+            </NavLink>
+            <button type="button" onClick={() => setPanel("support")}>
+              Hướng dẫn nhanh
+            </button>
+          </nav>
+          <div className="ts-tools">
+            <Link
+              to={user ? roleHome(user.roles) : "/login"}
+              aria-label={user ? "Tài khoản của tôi" : "Đăng nhập"}
+            >
+              <UserOutlined />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setPanel("cart")}
+              aria-label={`Giỏ hàng, ${count} sản phẩm`}
+            >
+              <ShoppingOutlined />
+              <b>{count}</b>
+            </button>
+          </div>
+        </header>
+      </div>
       <main id="main-content" className="ts-main">
         {productId ? (
           selected ? (
             <>
-              <Link className="ts-action" to={backTarget}>
+              <Link className="ts-secondary" to={backTarget}>
                 Quay lại
               </Link>
               <ProductDetail
@@ -124,7 +164,9 @@ export function StorePage() {
           ) : (
             <section className="ts-missing">
               <h1>Không tìm thấy sản phẩm</h1>
-              <Link to="/cua-hang">Quay lại cửa hàng</Link>
+              <Link className="ts-secondary" to="/cua-hang">
+                Quay lại cửa hàng
+              </Link>
             </section>
           )
         ) : (
@@ -152,20 +194,11 @@ export function StorePage() {
             <section id="san-pham" aria-labelledby="ts-heading">
               <div className="ts-section-head">
                 <h2 id="ts-heading">Khám phá sản phẩm</h2>
-                <label className="ts-search">
-                  <SearchOutlined />
-                  <input
-                    type="search"
-                    aria-label="Tìm sản phẩm"
-                    placeholder="Tìm sản phẩm…"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                </label>
               </div>
               <div className="ts-filters" aria-label="Danh mục sản phẩm">
                 {["Tất cả", ...products.map((p) => p.group)].map((g) => (
                   <button
+                    type="button"
                     key={g}
                     aria-pressed={group === g}
                     onClick={() => setGroup(g)}
@@ -181,26 +214,31 @@ export function StorePage() {
                     key={p.id}
                     to={`/cua-hang/${p.id}`}
                   >
-                    <img src={`/store/${p.id}.jpg`} alt="" />
+                    <div className="ts-card-media">
+                      <img src={`/store/${p.id}.jpg`} alt="" />
+                    </div>
                     <small>{p.group}</small>
                     <h3>{p.name}</h3>
                     <p className="ts-summary">{p.summary}</p>
-                    <strong>{price(p.price)}</strong>
+                    <strong className="ts-price">{price(p.price)}</strong>
                   </ContextLink>
                 ))}
               </div>
               {!visible.length && (
-                <p role="status">
-                  Chưa tìm thấy sản phẩm.{" "}
+                <div className="ts-empty" role="status">
+                  <p>
+                    Không tìm thấy sản phẩm
+                    {query.trim() ? ` cho từ khóa “${query.trim()}”` : ""}
+                    {group !== "Tất cả" ? ` trong danh mục “${group}”` : ""}.
+                  </p>
                   <button
-                    onClick={() => {
-                      setQuery("");
-                      setGroup("Tất cả");
-                    }}
+                    type="button"
+                    className="ts-secondary"
+                    onClick={clearFilters}
                   >
                     Xóa bộ lọc
                   </button>
-                </p>
+                </div>
               )}
             </section>
           </>

@@ -259,7 +259,7 @@ function Questions({ product }: { product: Product }) {
       <div className="mt-3">
         <Link
           to={`/ho-tro?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}
-          className="text-sm font-medium text-[#bd1235] hover:underline"
+          className="text-sm font-medium text-brand hover:underline"
         >
           Chưa rõ thông tin? Gửi yêu cầu hỗ trợ ngay →
         </Link>
