@@ -1,7 +1,16 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useListSearch } from "../../../shared/utils/useListSearch";
+import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Card, Segmented, Space, Table, Tag, message } from "antd";
+import {
+  Alert,
+  Button,
+  Card,
+  Segmented,
+  Space,
+  Table,
+  Tag,
+  message,
+} from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { BellOutlined, CheckOutlined, ReloadOutlined } from "@ant-design/icons";
 import { PageShell } from "../../../shared/components/PageShell";
@@ -13,13 +22,16 @@ import { notificationsApi } from "../api/notifications.api";
 
 function NotificationsContent() {
   const queryClient = useQueryClient();
-  const [unreadOnly, setUnreadOnly] = useState(false);
-  const [page, setPage] = useState(0);
+  const search = useListSearch();
+  const unreadOnly =
+    search.choice("unread", ["true", "false"], "false") === "true";
+  const page = search.page();
   const size = 20;
 
   const listQuery = useQuery({
     queryKey: ["notifications", "list", unreadOnly, page],
-    queryFn: ({ signal }) => notificationsApi.list(unreadOnly, page, size, signal),
+    queryFn: ({ signal }) =>
+      notificationsApi.list(unreadOnly, page, size, signal),
   });
 
   const markReadMutation = useMutation({
@@ -60,12 +72,12 @@ function NotificationsContent() {
       dataIndex: "ticketId",
       key: "ticketId",
       render: (ticketId: number) => (
-        <Link
+        <ContextLink
           to={`/agent/tickets/${ticketId}`}
           className="font-semibold text-[#bd1235] hover:underline"
         >
           Ticket #{ticketId}
-        </Link>
+        </ContextLink>
       ),
     },
     {
@@ -104,11 +116,11 @@ function NotificationsContent() {
               Đánh dấu đã đọc
             </Button>
           )}
-          <Link to={`/agent/tickets/${record.ticketId}`}>
+          <ContextLink to={`/agent/tickets/${record.ticketId}`}>
             <Button size="small" type="primary">
               Mở ticket
             </Button>
-          </Link>
+          </ContextLink>
         </Space>
       ),
     },
@@ -123,8 +135,7 @@ function NotificationsContent() {
           <Segmented
             value={unreadOnly ? "unread" : "all"}
             onChange={(val) => {
-              setUnreadOnly(val === "unread");
-              setPage(0);
+              search.update({ unread: String(val === "unread"), page: 0 });
             }}
             options={[
               { label: "Tất cả", value: "all" },
@@ -170,7 +181,7 @@ function NotificationsContent() {
             current: page + 1,
             pageSize: size,
             total: listQuery.data?.totalElements ?? 0,
-            onChange: (next) => setPage(next - 1),
+            onChange: (next) => search.update({ page: next - 1 }),
           }}
         />
       </Card>

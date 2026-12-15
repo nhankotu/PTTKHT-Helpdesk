@@ -15,5 +15,6 @@ export function useAuthRequest<T>(
     pending.current = controller;
     const response = await request(values, controller.signal);
     await acceptSession(response, controller.signal);
+    return response.user;
   };
 }

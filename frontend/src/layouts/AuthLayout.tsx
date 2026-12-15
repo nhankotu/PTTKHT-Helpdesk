@@ -8,10 +8,14 @@ import {
 import { useAuth } from "../features/auth/hooks/useAuth";
 import "./member.css";
 
+import { roleHome } from "../shared/utils/navigation";
+
 export function AuthLayout() {
   const { user } = useAuth();
-  const isRegister = useLocation().pathname === "/register";
-  if (user) return <Navigate to="/" replace />;
+  const pathname = useLocation().pathname;
+  const isRegister = pathname === "/register";
+  const internal = pathname === "/staff/login";
+  if (user) return <Navigate to={roleHome(user.roles)} replace />;
   return (
     <div className="member-shell">
       <aside className="member-story">
@@ -19,7 +23,7 @@ export function AuthLayout() {
           <MobileOutlined /> CellphoneHUST
         </Link>
         <h2>
-          Góc thành viên
+          {internal ? "Không gian nội bộ" : "Góc thành viên"}
           <br />
           CellphoneHUST
         </h2>
@@ -51,10 +55,19 @@ export function AuthLayout() {
         </Link>
         <div className="member-form">
           <Outlet />
+          {!internal && (
+            <p className="member-switch">
+              {isRegister ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
+              <Link to={isRegister ? "/login" : "/register"}>
+                {isRegister ? "Đăng nhập" : "Đăng ký"}
+              </Link>
+            </p>
+          )}
           <p className="member-switch">
-            {isRegister ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
-            <Link to={isRegister ? "/login" : "/register"}>
-              {isRegister ? "Đăng nhập" : "Đăng ký"}
+            <Link to={internal ? "/login" : "/staff/login"}>
+              {internal
+                ? "Đăng nhập khách hàng"
+                : "Đăng nhập nhân viên / quản trị viên"}
             </Link>
           </p>
         </div>

@@ -1,5 +1,6 @@
+import { useListSearch } from "../../../shared/utils/useListSearch";
+import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -44,9 +45,12 @@ function AdminRoutingContent() {
   const queryClient = useQueryClient();
   const isAdmin = user?.roles?.includes("ADMIN");
 
-  const [queuePage, setQueuePage] = useState(0);
+  const search = useListSearch();
+  const queuePage = search.page();
   const [assignItem, setAssignItem] = useState<ReviewQueueItemDto | null>(null);
-  const [assignCategoryId, setAssignCategoryId] = useState<number | undefined>();
+  const [assignCategoryId, setAssignCategoryId] = useState<
+    number | undefined
+  >();
   const [assignTeamId, setAssignTeamId] = useState<number | undefined>();
   const [assignAgentId, setAssignAgentId] = useState<number | undefined>();
   const [assignReason, setAssignReason] = useState("");
@@ -177,12 +181,12 @@ function AdminRoutingContent() {
       key: "ticketCode",
       width: 145,
       render: (code: string, r) => (
-        <Link
+        <ContextLink
           to={`/agent/tickets/${r.ticketId}`}
           className="font-semibold text-[#bd1235] hover:underline"
         >
           {code}
-        </Link>
+        </ContextLink>
       ),
     },
     { title: "Tiêu đề", dataIndex: "subject", key: "subject", ellipsis: true },
@@ -192,7 +196,9 @@ function AdminRoutingContent() {
       key: "priority",
       width: 110,
       render: (pr: TicketPriority) => (
-        <Tag color={PRIORITY_META[pr]?.color}>{PRIORITY_META[pr]?.label ?? pr}</Tag>
+        <Tag color={PRIORITY_META[pr]?.color}>
+          {PRIORITY_META[pr]?.label ?? pr}
+        </Tag>
       ),
     },
     {
@@ -293,7 +299,11 @@ function AdminRoutingContent() {
       dataIndex: "isActive",
       key: "isActive",
       render: (v: boolean) =>
-        v ? <Tag color="blue">Đang hoạt động</Tag> : <Tag color="red">Khóa</Tag>,
+        v ? (
+          <Tag color="blue">Đang hoạt động</Tag>
+        ) : (
+          <Tag color="red">Khóa</Tag>
+        ),
     },
     ...(isAdmin
       ? [
@@ -355,6 +365,8 @@ function AdminRoutingContent() {
     >
       <Card>
         <Tabs
+          activeKey={search.choice("tab", ["queue", "rules"], "queue")}
+          onChange={(tab) => search.update({ tab })}
           items={[
             {
               key: "queue",
@@ -379,7 +391,7 @@ function AdminRoutingContent() {
                       current: queuePage + 1,
                       pageSize: 20,
                       total: queueQuery.data?.totalElements ?? 0,
-                      onChange: (next) => setQueuePage(next - 1),
+                      onChange: (next) => search.update({ page: next - 1 }),
                     }}
                   />
                 </>

@@ -1,3 +1,5 @@
+import { useBackTarget } from "../../shared/utils/useBackTarget";
+import { ContextLink } from "../../shared/components/ContextLink";
 import { useEffect, useState } from "react";
 import { Drawer } from "antd";
 import {
@@ -8,7 +10,8 @@ import {
   ShoppingOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { roleHome } from "../../shared/utils/navigation";
 import { useAuth } from "../auth/hooks/useAuth";
 import { products, price, normalize } from "./catalog";
 import { ProductDetail } from "./ProductDetail";
@@ -36,8 +39,18 @@ function loadCart(): Cart {
 
 export function StorePage() {
   const { user } = useAuth();
-  const [group, setGroup] = useState("Tất cả");
-  const [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  const backTarget = useBackTarget("/cua-hang");
+  const group = params.get("group") ?? "Tất cả";
+  const query = params.get("q") ?? "";
+  function updateFilter(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (!value || value === "Tất cả") next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
+  }
+  const setGroup = (value: string) => updateFilter("group", value);
+  const setQuery = (value: string) => updateFilter("q", value);
   const { productId } = useParams();
   const selected = products.find((p) => p.id === productId);
   const [panel, setPanel] = useState<"cart" | "support" | null>(null);
@@ -73,13 +86,11 @@ export function StorePage() {
           <Link to="/ho-tro">
             <CustomerServiceOutlined /> Trung tâm hỗ trợ
           </Link>
-          <button onClick={() => setPanel("support")}>
-            Hướng dẫn nhanh
-          </button>
+          <button onClick={() => setPanel("support")}>Hướng dẫn nhanh</button>
         </nav>
         <div className="ts-tools">
           <Link
-            to={user ? "/" : "/login"}
+            to={user ? roleHome(user.roles) : "/login"}
             aria-label={user ? "Tài khoản của tôi" : "Đăng nhập"}
           >
             <UserOutlined />
@@ -96,15 +107,20 @@ export function StorePage() {
       <main id="main-content" className="ts-main">
         {productId ? (
           selected ? (
-            <ProductDetail
-              key={selected.id}
-              product={selected}
-              atLimit={cart[selected.id] === 99}
-              onAdd={() => {
-                changeQuantity(selected.id, 1);
-                setPanel("cart");
-              }}
-            />
+            <>
+              <Link className="ts-action" to={backTarget}>
+                Quay lại
+              </Link>
+              <ProductDetail
+                key={selected.id}
+                product={selected}
+                atLimit={cart[selected.id] === 99}
+                onAdd={() => {
+                  changeQuantity(selected.id, 1);
+                  setPanel("cart");
+                }}
+              />
+            </>
           ) : (
             <section className="ts-missing">
               <h1>Không tìm thấy sản phẩm</h1>
@@ -120,9 +136,12 @@ export function StorePage() {
                   Góc nghe <br />
                   của riêng bạn.
                 </h1>
-                <Link className="ts-action" to={`/cua-hang/${products[0].id}`}>
+                <ContextLink
+                  className="ts-action"
+                  to={`/cua-hang/${products[0].id}`}
+                >
                   Khám phá tai nghe <ArrowRightOutlined />
-                </Link>
+                </ContextLink>
               </div>
               <img
                 src="/store/headphones.jpg"
@@ -157,13 +176,17 @@ export function StorePage() {
               </div>
               <div className="ts-grid">
                 {visible.map((p) => (
-                  <Link className="ts-card" key={p.id} to={`/cua-hang/${p.id}`}>
+                  <ContextLink
+                    className="ts-card"
+                    key={p.id}
+                    to={`/cua-hang/${p.id}`}
+                  >
                     <img src={`/store/${p.id}.jpg`} alt="" />
                     <small>{p.group}</small>
                     <h3>{p.name}</h3>
                     <p className="ts-summary">{p.summary}</p>
                     <strong>{price(p.price)}</strong>
-                  </Link>
+                  </ContextLink>
                 ))}
               </div>
               {!visible.length && (

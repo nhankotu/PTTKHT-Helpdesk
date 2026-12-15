@@ -1,3 +1,4 @@
+import { useBackTarget } from "../../../shared/utils/useBackTarget";
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -38,6 +39,7 @@ import {
 import { customerApi } from "../api/customer.api";
 
 function CustomerTicketDetailContent() {
+  const backTarget = useBackTarget("/yeu-cau-cua-toi");
   const { ticketId: rawId } = useParams();
   const ticketId = Number(rawId);
   const queryClient = useQueryClient();
@@ -97,7 +99,8 @@ function CustomerTicketDetailContent() {
   });
 
   const confirmCloseMutation = useMutation({
-    mutationFn: (version: number) => customerApi.confirmClose(ticketId, version),
+    mutationFn: (version: number) =>
+      customerApi.confirmClose(ticketId, version),
     onSuccess: () => {
       refreshAll();
       void message.success("Đã xác nhận đóng yêu cầu.");
@@ -118,8 +121,7 @@ function CustomerTicketDetailContent() {
   });
 
   const csatMutation = useMutation({
-    mutationFn: () =>
-      customerApi.submitCsat(ticketId, csatScore, csatComment),
+    mutationFn: () => customerApi.submitCsat(ticketId, csatScore, csatComment),
     onSuccess: () => {
       refreshAll();
       void message.success("Cảm ơn bạn đã gửi đánh giá CSAT!");
@@ -163,7 +165,7 @@ function CustomerTicketDetailContent() {
           status="404"
           title="Mã yêu cầu không hợp lệ"
           extra={
-            <Link to="/yeu-cau-cua-toi">
+            <Link to={backTarget}>
               <Button type="primary">Quay lại danh sách</Button>
             </Link>
           }
@@ -179,11 +181,13 @@ function CustomerTicketDetailContent() {
   return (
     <PageShell
       title={
-        ticket ? `Yêu cầu ${ticket.ticketCode}` : `Chi tiết yêu cầu #${ticketId}`
+        ticket
+          ? `Yêu cầu ${ticket.ticketCode}`
+          : `Chi tiết yêu cầu #${ticketId}`
       }
       extra={
         <Space wrap>
-          <Link to="/yeu-cau-cua-toi">
+          <Link to={backTarget}>
             <Button icon={<ArrowLeftOutlined />}>Danh sách yêu cầu</Button>
           </Link>
           <Button
@@ -222,7 +226,9 @@ function CustomerTicketDetailContent() {
               <div className="flex flex-wrap gap-4 text-xs text-slate-500">
                 <span>
                   Nhân viên phụ trách:{" "}
-                  <strong>{ticket.assignedAgentName ?? "Đang điều phối"}</strong>
+                  <strong>
+                    {ticket.assignedAgentName ?? "Đang điều phối"}
+                  </strong>
                 </span>
                 <span>Tạo lúc: {formatDateTime(ticket.createdAt)}</span>
                 {ticket.resolutionCode && (
@@ -245,7 +251,9 @@ function CustomerTicketDetailContent() {
                       type="primary"
                       icon={<CheckCircleOutlined />}
                       loading={confirmCloseMutation.isPending}
-                      onClick={() => confirmCloseMutation.mutate(ticket.version)}
+                      onClick={() =>
+                        confirmCloseMutation.mutate(ticket.version)
+                      }
                     >
                       Xác nhận đóng
                     </Button>
@@ -347,11 +355,14 @@ function CustomerTicketDetailContent() {
                               fileInputRef.current.value = "";
                           }}
                         >
-                          {pendingFile.name} ({formatFileSize(pendingFile.size)})
+                          {pendingFile.name} ({formatFileSize(pendingFile.size)}
+                          )
                         </Tag>
                       )}
                       {fileError && (
-                        <span className="text-xs text-red-600">{fileError}</span>
+                        <span className="text-xs text-red-600">
+                          {fileError}
+                        </span>
                       )}
                     </div>
                     <Button
@@ -381,7 +392,8 @@ function CustomerTicketDetailContent() {
             >
               {!ticket.csat.eligible ? (
                 <p className="mb-0 text-sm text-slate-500">
-                  Khảo sát CSAT sẽ mở sau khi yêu cầu được chuyển sang trạng thái Đã giải quyết hoặc Đã đóng.
+                  Khảo sát CSAT sẽ mở sau khi yêu cầu được chuyển sang trạng
+                  thái Đã giải quyết hoặc Đã đóng.
                 </p>
               ) : ticket.csat.submitted ? (
                 <div className="space-y-2">
@@ -401,7 +413,10 @@ function CustomerTicketDetailContent() {
                   <p className="text-sm text-slate-600">
                     Bạn hài lòng thế nào với chất lượng hỗ trợ của chúng tôi?
                   </p>
-                  <Rate value={csatScore} onChange={(val) => setCsatScore(val || 5)} />
+                  <Rate
+                    value={csatScore}
+                    onChange={(val) => setCsatScore(val || 5)}
+                  />
                   <Input.TextArea
                     rows={3}
                     maxLength={2000}
@@ -441,7 +456,8 @@ function CustomerTicketDetailContent() {
         }}
       >
         <p className="mb-2 text-sm text-slate-600">
-          Vui lòng cho biết lý do bạn muốn mở lại yêu cầu này (tối thiểu 5 ký tự):
+          Vui lòng cho biết lý do bạn muốn mở lại yêu cầu này (tối thiểu 5 ký
+          tự):
         </p>
         <Input.TextArea
           rows={3}

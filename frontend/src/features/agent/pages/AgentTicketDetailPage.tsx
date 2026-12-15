@@ -1,3 +1,7 @@
+import { useBackTarget } from "../../../shared/utils/useBackTarget";
+import { ContextLink } from "../../../shared/components/ContextLink";
+import { useAuth } from "../../auth/hooks/useAuth";
+import { staffQueue } from "../../../shared/utils/navigation";
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +19,9 @@ import { AiRagPanel } from "../components/AiRagPanel";
 import { SlaHistoryPanel } from "../components/SlaHistoryPanel";
 
 function AgentTicketDetailContent() {
+  const { user } = useAuth();
+  const queuePath = staffQueue(user?.roles);
+  const backTarget = useBackTarget(queuePath);
   const { ticketId: rawId } = useParams();
   const ticketId = Number(rawId);
   const queryClient = useQueryClient();
@@ -84,7 +91,12 @@ function AgentTicketDetailContent() {
       );
     }
     if (matchedByCode) {
-      return <Navigate to={`/agent/tickets/${matchedByCode.id}`} replace />;
+      return (
+        <Navigate
+          to={`${queuePath}/${matchedByCode.id}?returnTo=${encodeURIComponent(backTarget)}`}
+          replace
+        />
+      );
     }
     return (
       <PageShell title="Chi tiết Ticket">
@@ -92,7 +104,7 @@ function AgentTicketDetailContent() {
           status="404"
           title="Mã ticket không hợp lệ"
           extra={
-            <Link to="/agent/tickets">
+            <Link to={queuePath}>
               <Button type="primary">Về hàng đợi Ticket</Button>
             </Link>
           }
@@ -110,8 +122,10 @@ function AgentTicketDetailContent() {
       }
       extra={
         <div className="flex flex-wrap gap-2">
-          <Link to="/agent/tickets">
-            <Button icon={<ArrowLeftOutlined />}>Danh sách Ticket</Button>
+          <Link to={backTarget}>
+            <Button icon={<ArrowLeftOutlined aria-hidden="true" />}>
+              Quay lại
+            </Button>
           </Link>
           <Button
             icon={<ReloadOutlined />}
@@ -139,7 +153,7 @@ function AgentTicketDetailContent() {
               size="small"
               title="Hàng đợi nhanh"
               extra={
-                <Link to="/agent/tickets" className="text-xs text-[#bd1235]">
+                <Link to={queuePath} className="text-xs text-[#bd1235]">
                   Xem tất cả
                 </Link>
               }
@@ -148,7 +162,7 @@ function AgentTicketDetailContent() {
                 {(queueQuery.data?.items ?? []).map((item) => {
                   const active = item.id === ticketId;
                   return (
-                    <Link
+                    <ContextLink
                       key={item.id}
                       to={`/agent/tickets/${item.id}`}
                       className={`block rounded-lg border p-2.5 text-xs transition ${
@@ -162,13 +176,14 @@ function AgentTicketDetailContent() {
                           {item.ticketCode}
                         </strong>
                         <Tag color={TICKET_STATUS_META[item.status]?.color}>
-                          {TICKET_STATUS_META[item.status]?.label ?? item.status}
+                          {TICKET_STATUS_META[item.status]?.label ??
+                            item.status}
                         </Tag>
                       </div>
                       <div className="line-clamp-2 font-medium text-slate-900">
                         {item.subject}
                       </div>
-                    </Link>
+                    </ContextLink>
                   );
                 })}
               </div>

@@ -1,3 +1,4 @@
+import { StaffNavigation } from "../../../shared/components/StaffNavigation";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -128,6 +129,7 @@ export function ReportsOverviewPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <SiteHeader />
+        <StaffNavigation />
         <main id="main-content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           <Skeleton active paragraph={{ rows: 8 }} />
         </main>
@@ -139,6 +141,7 @@ export function ReportsOverviewPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <SiteHeader />
+        <StaffNavigation />
         <main id="main-content" className="mx-auto max-w-3xl px-4 py-12">
           <Result
             status="403"
@@ -163,6 +166,7 @@ export function ReportsOverviewPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <SiteHeader />
+        <StaffNavigation />
         <main id="main-content" className="mx-auto max-w-3xl px-4 py-12">
           <Result
             status="403"
@@ -286,6 +290,7 @@ export function ReportsOverviewPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-slate-50">
       <SiteHeader />
+      <StaffNavigation />
       <main
         id="main-content"
         className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8"
@@ -453,7 +458,10 @@ export function ReportsOverviewPage() {
           data && (
             <>
               {/* KHỐI 1: TICKET (UC08.1) */}
-              <section aria-labelledby="uc08-ticket-heading" className="space-y-4">
+              <section
+                aria-labelledby="uc08-ticket-heading"
+                className="space-y-4"
+              >
                 <div className="flex items-center justify-between">
                   <Title level={4} id="uc08-ticket-heading" className="!mb-0">
                     1. Thống kê Ticket
@@ -670,7 +678,10 @@ export function ReportsOverviewPage() {
               </section>
 
               {/* KHỐI 3: CSAT (UC08.3) */}
-              <section aria-labelledby="uc08-csat-heading" className="space-y-4">
+              <section
+                aria-labelledby="uc08-csat-heading"
+                className="space-y-4"
+              >
                 <Title level={4} id="uc08-csat-heading" className="!mb-0">
                   3. Mức độ hài lòng Khách hàng (CSAT)
                 </Title>

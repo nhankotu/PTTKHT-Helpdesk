@@ -1,3 +1,4 @@
+import { ContextLink } from "../../shared/components/ContextLink";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, Card, Empty, Space } from "antd";
@@ -22,7 +23,12 @@ function loadCart(): Cart {
       products
         .filter((p) => {
           const val = record[p.id];
-          return typeof val === "number" && Number.isSafeInteger(val) && val > 0 && val <= 99;
+          return (
+            typeof val === "number" &&
+            Number.isSafeInteger(val) &&
+            val > 0 &&
+            val <= 99
+          );
         })
         .map((p) => [p.id, record[p.id] as number]),
     );
@@ -87,7 +93,9 @@ export function CartPage() {
       {lines.length === 0 ? (
         <Card>
           <Empty
-            image={<ShoppingOutlined style={{ fontSize: 48, color: "#94a3b8" }} />}
+            image={
+              <ShoppingOutlined style={{ fontSize: 48, color: "#94a3b8" }} />
+            }
             description="Giỏ hàng của bạn đang trống."
           >
             <Link to="/cua-hang">
@@ -108,12 +116,12 @@ export function CartPage() {
                       className="h-20 w-20 rounded-lg object-cover"
                     />
                     <div>
-                      <Link
+                      <ContextLink
                         to={`/cua-hang/${p.id}`}
                         className="text-base font-bold text-slate-900 hover:text-[#bd1235]"
                       >
                         {p.name}
-                      </Link>
+                      </ContextLink>
                       <div className="text-xs text-slate-500">{p.group}</div>
                       <div className="mt-1 font-semibold text-[#bd1235]">
                         {price(p.price)}
@@ -161,10 +169,13 @@ export function CartPage() {
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-3 text-base">
                   <span className="font-semibold">Tạm tính:</span>
-                  <strong className="text-[#bd1235]">{price(totalPrice)}</strong>
+                  <strong className="text-[#bd1235]">
+                    {price(totalPrice)}
+                  </strong>
                 </div>
                 <p className="mb-0 text-xs text-slate-500">
-                  Cần hỏi thêm về chính sách bảo hành, đổi trả hoặc xuất hóa đơn?
+                  Cần hỏi thêm về chính sách bảo hành, đổi trả hoặc xuất hóa
+                  đơn?
                 </p>
                 <Link to="/ho-tro" className="block">
                   <Button block type="primary">

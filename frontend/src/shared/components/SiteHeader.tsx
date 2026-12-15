@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Badge, Button, Drawer, Dropdown } from "antd";
 import type { MenuProps } from "antd";
@@ -14,6 +14,8 @@ import { Brand } from "./Brand";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { api } from "../api/client";
 import type { NotificationDto, PageResponse } from "../api/types";
+
+import { staffQueue } from "../utils/navigation";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -110,9 +112,9 @@ export function SiteHeader() {
       )}
       {isStaff && (
         <>
-          <Link to="/agent/tickets" onClick={() => setOpen(false)}>
+          <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
             Xử lý ticket
-          </Link>
+          </NavLink>
           <Link to="/kb" onClick={() => setOpen(false)}>
             Kho tri thức
           </Link>
@@ -157,9 +159,9 @@ export function SiteHeader() {
       )}
       {isStaff && (
         <>
-          <Link to="/agent/tickets" onClick={() => setOpen(false)}>
+          <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
             Xử lý ticket
-          </Link>
+          </NavLink>
           <Link to="/notifications" onClick={() => setOpen(false)}>
             Thông báo SLA ({unreadQuery.data ?? 0})
           </Link>
@@ -219,7 +221,11 @@ export function SiteHeader() {
                   aria-label={`Thông báo (${unreadQuery.data ?? 0} chưa đọc)`}
                   className="inline-flex items-center px-1"
                 >
-                  <Badge count={unreadQuery.data ?? 0} size="small" overflowCount={99}>
+                  <Badge
+                    count={unreadQuery.data ?? 0}
+                    size="small"
+                    overflowCount={99}
+                  >
                     <BellOutlined style={{ fontSize: 18 }} />
                   </Badge>
                 </Link>
