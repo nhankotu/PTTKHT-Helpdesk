@@ -147,20 +147,16 @@ export function StorePage() {
       <main id="main-content" className="ts-main">
         {productId ? (
           selected ? (
-            <>
-              <Link className="ts-secondary" to={backTarget}>
-                Quay lại
-              </Link>
-              <ProductDetail
-                key={selected.id}
-                product={selected}
-                atLimit={cart[selected.id] === 99}
-                onAdd={() => {
-                  changeQuantity(selected.id, 1);
-                  setPanel("cart");
-                }}
-              />
-            </>
+            <ProductDetail
+              key={selected.id}
+              product={selected}
+              backTarget={backTarget}
+              atLimit={cart[selected.id] === 99}
+              onAdd={() => {
+                changeQuantity(selected.id, 1);
+                setPanel("cart");
+              }}
+            />
           ) : (
             <section className="ts-missing">
               <h1>Không tìm thấy sản phẩm</h1>
@@ -308,7 +304,7 @@ export function StorePage() {
                 </div>
               ))}
             <strong>
-              Tạm tính　
+              Tạm tính{" "}
               {price(
                 products.reduce(
                   (sum, p) => sum + p.price * (cart[p.id] || 0),

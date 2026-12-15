@@ -452,7 +452,7 @@
   align-items: start;
   gap: clamp(16px, 4vw, 48px);
 }
-.pd-hero {
+.pd-page:not(.pd-desktop-redesign) .pd-hero {
   align-items: center;
   background: #fff;
   border: 1px solid #e6e7eb;
