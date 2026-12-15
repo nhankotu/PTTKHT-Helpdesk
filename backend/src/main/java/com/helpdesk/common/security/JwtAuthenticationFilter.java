@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Set;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -23,20 +24,31 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final TokenRevocationChecker tokenRevocationChecker;
+    private final PrincipalScopeRefresher principalScopeRefresher;
 
     public JwtAuthenticationFilter(JwtTokenProvider jwtTokenProvider) {
-        this.jwtTokenProvider = jwtTokenProvider;
-        this.tokenRevocationChecker = null;
+        this(jwtTokenProvider, null, null);
+    }
+
+    public JwtAuthenticationFilter(
+            JwtTokenProvider jwtTokenProvider,
+            ObjectProvider<TokenRevocationChecker> tokenRevocationCheckerProvider
+    ) {
+        this(jwtTokenProvider, tokenRevocationCheckerProvider, null);
     }
 
     @Autowired
     public JwtAuthenticationFilter(
             JwtTokenProvider jwtTokenProvider,
-            ObjectProvider<TokenRevocationChecker> tokenRevocationCheckerProvider
+            ObjectProvider<TokenRevocationChecker> tokenRevocationCheckerProvider,
+            ObjectProvider<PrincipalScopeRefresher> principalScopeRefresherProvider
     ) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.tokenRevocationChecker = tokenRevocationCheckerProvider != null
                 ? tokenRevocationCheckerProvider.getIfAvailable()
+                : null;
+        this.principalScopeRefresher = principalScopeRefresherProvider != null
+                ? principalScopeRefresherProvider.getIfAvailable()
                 : null;
     }
 
@@ -55,8 +67,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         && !tokenRevocationChecker.isAccessTokenActive(principal.userId(), principal.tokenVersion())) {
                     SecurityContextHolder.clearContext();
                 } else {
+                    HelpdeskUserPrincipal effectivePrincipal = refreshTeamScopeIfNeeded(principal);
                     UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
+                            new UsernamePasswordAuthenticationToken(
+                                    effectivePrincipal, null, effectivePrincipal.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
@@ -65,5 +79,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
         filterChain.doFilter(request, response);
+    }
+
+    private HelpdeskUserPrincipal refreshTeamScopeIfNeeded(HelpdeskUserPrincipal principal) {
+        if (principalScopeRefresher == null) {
+            return principal;
+        }
+        if (!principal.hasRole("AGENT") && !principal.hasRole("SUPERVISOR") && !principal.hasRole("ADMIN")) {
+            return principal;
+        }
+        Set<Long> liveTeamIds = principalScopeRefresher.findActiveTeamIds(principal.userId());
+        return new HelpdeskUserPrincipal(
+                principal.userId(),
+                principal.email(),
+                principal.roles(),
+                liveTeamIds,
+                principal.customerId(),
+                principal.tokenVersion()
+        );
     }
 }
