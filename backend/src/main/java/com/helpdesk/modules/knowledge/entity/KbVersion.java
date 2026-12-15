@@ -55,6 +55,12 @@ public class KbVersion {
     @Column(name = "archived_at")
     private Instant archivedAt;
 
+    @Column(name = "revoked_by")
+    private Long revokedBy;
+
+    @Column(name = "revoke_reason", columnDefinition = "TEXT")
+    private String revokeReason;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -110,6 +116,10 @@ public class KbVersion {
     public void setPublishedAt(Instant publishedAt) { this.publishedAt = publishedAt; }
     public Instant getArchivedAt() { return archivedAt; }
     public void setArchivedAt(Instant archivedAt) { this.archivedAt = archivedAt; }
+    public Long getRevokedBy() { return revokedBy; }
+    public void setRevokedBy(Long revokedBy) { this.revokedBy = revokedBy; }
+    public String getRevokeReason() { return revokeReason; }
+    public void setRevokeReason(String revokeReason) { this.revokeReason = revokeReason; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

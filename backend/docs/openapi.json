@@ -2514,6 +2514,13 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "revokedBy" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "revokeReason" : {
+            "type" : "string"
+          },
           "reviewedBy" : {
             "type" : "integer",
             "format" : "int64"

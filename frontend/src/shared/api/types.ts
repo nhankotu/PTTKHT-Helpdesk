@@ -321,6 +321,8 @@ export interface KbVersionDto {
   status: KbVersionStatus;
   createdBy: number;
   reviewedBy: number | null;
+  revokedBy: number | null;
+  revokeReason: string | null;
   reviewNote: string | null;
   publishedAt: string | null;
   archivedAt: string | null;

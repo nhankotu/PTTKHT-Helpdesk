@@ -10,7 +10,7 @@
 --                 hiển thị theo múi giờ Asia/Ho_Chi_Minh ở tầng ứng dụng
 --   - Ràng buộc duy nhất có điều kiện: dùng Generated Column (STORED) + UNIQUE
 --   - Chống ghi đè đồng thời: ticket.version (Optimistic Locking)
---   - Tổng số bảng: 34 bảng (6 phân hệ) + 1 View báo cáo cho UC08
+--   - Tổng số bảng: 37 bảng (34 bảng ban đầu và 3 bảng bổ sung) + 1 View báo cáo cho UC08
 -- ============================================================================
 
 SET NAMES utf8mb4;
@@ -663,5 +663,91 @@ CREATE INDEX ix_kb_chunk_active_version          ON kb_chunk (is_active, version
 CREATE INDEX ix_ai_run_ticket_created            ON ai_run (ticket_id, created_at);
 CREATE INDEX ix_ai_citation_run                  ON ai_citation (ai_run_id, citation_order);
 CREATE INDEX ix_satisfaction_submitted           ON satisfaction_rating (submitted_at);
+
+-- Bổ sung từ Flyway V3 đến V7
+ALTER TABLE ai_run DROP CHECK chk_ai_run_outcome_fields;
+ALTER TABLE ai_run DROP CHECK chk_ai_run_outcome;
+ALTER TABLE ai_run DROP CHECK chk_ai_run_fallback;
+ALTER TABLE ai_run ADD CONSTRAINT chk_ai_run_outcome CHECK
+  (outcome IN ('SUGGESTED','AUTO_SENT','FALLBACK_TO_AGENT','FAILED','CLARIFICATION_REQUIRED'));
+ALTER TABLE ai_run ADD CONSTRAINT chk_ai_run_fallback CHECK
+  (fallback_reason IS NULL OR fallback_reason IN (
+    'NO_RELEVANT_KB','CONFLICTING_SOURCES','OUTDATED_OR_REVOKED_KB','LOW_CONFIDENCE',
+    'OUT_OF_AUTO_SCOPE','CUSTOMER_REQUESTED_HUMAN','CITATION_INVALID','AI_SERVICE_ERROR',
+    'QUERY_NEEDS_CLARIFICATION','QUERY_PLAN_INVALID','RAG_OUTPUT_INVALID','INPUT_LIMIT_EXCEEDED',
+    'RULE_SOURCE_MISMATCH','CONTEXT_LIMIT_EXCEEDED','REQUEST_DEADLINE_EXCEEDED'));
+ALTER TABLE ai_run ADD CONSTRAINT chk_ai_run_outcome_fields CHECK (
+  (outcome IN ('SUGGESTED','AUTO_SENT') AND answer_text IS NOT NULL)
+  OR (outcome = 'CLARIFICATION_REQUIRED' AND answer_text IS NOT NULL AND fallback_reason = 'QUERY_NEEDS_CLARIFICATION')
+  OR (outcome IN ('FALLBACK_TO_AGENT','FAILED') AND fallback_reason IS NOT NULL AND answer_text IS NULL));
+
+CREATE TABLE rag_request (
+  actor_id BIGINT NOT NULL,
+  request_key VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  input_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  stage1_claimed BOOLEAN NOT NULL DEFAULT FALSE,
+  stage2_claimed BOOLEAN NOT NULL DEFAULT FALSE,
+  ai_run_id BIGINT NULL,
+  model_name VARCHAR(200) NULL,
+  reason_code VARCHAR(50) NULL,
+  latency_ms INT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  completed_at DATETIME(6) NULL,
+  PRIMARY KEY (actor_id, request_key),
+  CONSTRAINT fk_rag_request_run FOREIGN KEY (ai_run_id) REFERENCES ai_run(id),
+  CONSTRAINT chk_rag_stage_order CHECK (stage2_claimed = FALSE OR stage1_claimed = TRUE)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE ai_run MODIFY COLUMN model_name VARCHAR(260) NOT NULL;
+ALTER TABLE rag_request
+  MODIFY COLUMN model_name VARCHAR(260) NULL,
+  ADD COLUMN stage_metadata JSON NULL,
+  ADD COLUMN evidence_fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL;
+
+ALTER TABLE ai_citation
+  ADD COLUMN quoted_text TEXT NULL,
+  ADD COLUMN intent_ids JSON NULL;
+ALTER TABLE rag_request ADD UNIQUE KEY uq_rag_request_ai_run (ai_run_id);
+
+-- V6: Security & Outbox Hardening (ISS-02, ISS-03, ISS-07, ISS-09)
+
+-- 1. Outbox lease & retry backoff columns
+ALTER TABLE outbox_event
+    DROP CHECK chk_outbox_status,
+    ADD COLUMN locked_until DATETIME(6) NULL AFTER retry_count,
+    ADD COLUMN next_retry_at DATETIME(6) NULL AFTER locked_until,
+    ADD CONSTRAINT chk_outbox_status CHECK (publish_status IN ('PENDING', 'PROCESSING', 'PUBLISHED', 'FAILED'));
+
+CREATE INDEX idx_outbox_poll ON outbox_event (publish_status, next_retry_at, created_at);
+
+-- 2. Token versioning on app_user for immediate access token revocation
+ALTER TABLE app_user
+    ADD COLUMN token_version INT NOT NULL DEFAULT 0 AFTER is_available;
+
+-- 3. Persistent refresh token table for rotation and logout revocation
+CREATE TABLE refresh_token (
+    id         BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    user_id    BIGINT NOT NULL,
+    token_hash VARCHAR(64) NOT NULL,
+    expires_at DATETIME(6) NOT NULL,
+    revoked_at DATETIME(6) NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    UNIQUE KEY uq_refresh_token_hash (token_hash),
+    KEY idx_refresh_token_user (user_id, revoked_at),
+    CONSTRAINT fk_refresh_token_user FOREIGN KEY (user_id) REFERENCES app_user(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 4. Distributed scheduler lock table for multi-replica SLA scanning
+CREATE TABLE shedlock (
+    name       VARCHAR(64) NOT NULL PRIMARY KEY,
+    lock_until TIMESTAMP(3) NOT NULL,
+    locked_at  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    locked_by  VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE kb_version
+    ADD COLUMN revoked_by BIGINT NULL AFTER archived_at,
+    ADD COLUMN revoke_reason TEXT NULL AFTER revoked_by,
+    ADD CONSTRAINT fk_kb_version_revoker FOREIGN KEY (revoked_by) REFERENCES app_user(id);
 
 SET FOREIGN_KEY_CHECKS = 1;
