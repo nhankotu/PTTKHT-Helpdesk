@@ -1,0 +1,2956 @@
+{
+  "data": {
+    "products": [
+      {
+        "general": {
+          "product_id": 87156,
+          "name": "Camera IP ngoài trời 5MP IMOU IPC-F52FP Full Color",
+          "child_product": [87157],
+          "sku": "camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor",
+          "url_path": "camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 1148,
+              "name": "Imou",
+              "level": 5,
+              "similar": "1148"
+            },
+            {
+              "categoryId": 1772,
+              "name": "Camera ngoài trời",
+              "level": 5,
+              "similar": "1772"
+            }
+          ],
+          "review": {
+            "total_count": 5,
+            "average_rating": 4.6
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP ngoài trời 5MP IMOU IPC-F52FP Full Color",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 2",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 799,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.39e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1390000
+            },
+            "smem": {
+              "chiet_khau": 7000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 683000
+            },
+            "snew": {
+              "chiet_khau": 3000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 687000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 700000,
+              "value": 690000
+            },
+            "svip": {
+              "chiet_khau": 14000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 676000
+            }
+          },
+          "special_price": 690000,
+          "display_root_price": 1.39e6,
+          "display_price": 690000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor.png",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 87157
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 50,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 87129,
+          "name": "Camera IP EZVIZ H6C Pro 2K 3MP 360 độ",
+          "child_product": [87130],
+          "sku": "camera-ip-hong-ngoai-khong-day-3mp-ezviz-h6c-pro",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ip-hong-ngoai-khong-day-3mp-ezviz-h6c-pro",
+          "url_path": "camera-ip-hong-ngoai-khong-day-3mp-ezviz-h6c-pro.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 907,
+              "name": "Ezviz",
+              "level": 5,
+              "similar": "907"
+            },
+            {
+              "categoryId": 1773,
+              "name": "Camera trong nhà",
+              "level": 5,
+              "similar": "1773"
+            },
+            {
+              "categoryId": 3207,
+              "name": "Camera Ezviz H6C",
+              "level": 6,
+              "similar": "907"
+            }
+          ],
+          "review": {
+            "total_count": 14,
+            "average_rating": 4.9
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP EZVIZ H6C Pro 2K 3MP 360 độ",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 1006,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 780000,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 780000
+            },
+            "smem": {
+              "chiet_khau": 4000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 395000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snew": {
+              "chiet_khau": 2000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 397000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 381000,
+              "value": 399000
+            },
+            "svip": {
+              "chiet_khau": 8000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 391000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            }
+          },
+          "special_price": 399000,
+          "display_root_price": 780000,
+          "display_price": 399000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera_ip_ezviz_h6c_pro_2k_3mp_360_.jpg",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 87130
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 49,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 78244,
+          "name": "Camera IP 360 độ 3MP Imou IPC-A32EP",
+          "child_product": [78269],
+          "sku": "camera-imou-ipc-a32e-khong-day-3mp",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-imou-ipc-a32e-khong-day-3mp",
+          "url_path": "camera-imou-ipc-a32e-khong-day-3mp.html",
+          "categories": [
+            {
+              "categoryId": 2,
+              "name": "Root",
+              "level": 1,
+              "similar": ""
+            },
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 1148,
+              "name": "Imou",
+              "level": 5,
+              "similar": "1148"
+            },
+            {
+              "categoryId": 3015,
+              "name": "Camera Imou A32",
+              "level": 6,
+              "similar": "1148"
+            }
+          ],
+          "review": {
+            "total_count": 12,
+            "average_rating": 4.9
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP 360 độ 3MP Imou IPC-A32EP",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 4311,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 700000,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 700000
+            },
+            "smem": {
+              "chiet_khau": 4000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 366000
+            },
+            "snew": {
+              "chiet_khau": 2000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 368000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 330000,
+              "value": 370000
+            },
+            "svip": {
+              "chiet_khau": 7000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 363000
+            }
+          },
+          "special_price": 370000,
+          "display_root_price": 700000,
+          "display_price": 370000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera-imou-ipc-a32e-khong-day-3mp_2.png",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 78269
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 47,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 87199,
+          "name": "Camera IP 360 độ 5MP IMOU IPC-A52P",
+          "child_product": [87200],
+          "sku": "camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p",
+          "url_path": "camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 1148,
+              "name": "Imou",
+              "level": 5,
+              "similar": "1148"
+            },
+            {
+              "categoryId": 1773,
+              "name": "Camera trong nhà",
+              "level": 5,
+              "similar": "1773"
+            },
+            {
+              "categoryId": 2372,
+              "name": "AI",
+              "level": 5,
+              "similar": "667"
+            },
+            {
+              "categoryId": 3016,
+              "name": "Camera Imou A52",
+              "level": 6,
+              "similar": "1148"
+            }
+          ],
+          "review": {
+            "total_count": 8,
+            "average_rating": 5
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP 360 độ 5MP IMOU IPC-A52P",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 1545,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.02e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1020000
+            },
+            "smem": {
+              "chiet_khau": 6000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 544000
+            },
+            "snew": {
+              "chiet_khau": 3000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 547000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 470000,
+              "value": 550000
+            },
+            "svip": {
+              "chiet_khau": 11000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 539000
+            }
+          },
+          "special_price": 550000,
+          "display_root_price": 1.02e6,
+          "display_price": 550000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p_5_.png",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 87200
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 46,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 78320,
+          "name": "Camera IP ngoài trời 360 độ 10MP Ezviz H9C",
+          "child_product": [78321],
+          "sku": "camera-ezviz-h9c-10mp-ip-wifi-2-ong-kinh-ngoai-troi",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ezviz-h9c-10mp-ip-wifi-2-ong-kinh-ngoai-troi",
+          "url_path": "camera-ezviz-h9c-10mp-ip-wifi-2-ong-kinh-ngoai-troi.html",
+          "categories": [
+            {
+              "categoryId": 2,
+              "name": "Root",
+              "level": 1,
+              "similar": ""
+            },
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 907,
+              "name": "Ezviz",
+              "level": 5,
+              "similar": "907"
+            },
+            {
+              "categoryId": 2372,
+              "name": "AI",
+              "level": 5,
+              "similar": "667"
+            }
+          ],
+          "review": {
+            "total_count": 2,
+            "average_rating": 4.5
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP ngoài trời 360 độ 10MP Ezviz H9C",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 3",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 792,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 2.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2490000
+            },
+            "smem": {
+              "chiet_khau": 15000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1435000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            },
+            "snew": {
+              "chiet_khau": 7000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1443000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 1040000,
+              "value": 1450000
+            },
+            "svip": {
+              "chiet_khau": 29000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1421000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 145000,
+              "value": 1305000
+            }
+          },
+          "special_price": 1.45e6,
+          "display_root_price": 2.49e6,
+          "display_price": 1.45e6,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera_ip_ngo_i_tr_i_360_10mp_ezviz_h9c.jpg",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 78321
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 42,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 66676,
+          "name": "DJI Action 4 Combo",
+          "child_product": [66887],
+          "sku": "combo-camera-hanh-dong-dji-action-4",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "combo-camera-hanh-dong-dji-action-4",
+          "url_path": "combo-camera-hanh-dong-dji-action-4.html",
+          "categories": [
+            {
+              "categoryId": 2,
+              "name": "Root",
+              "level": 1,
+              "similar": ""
+            },
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 666,
+              "name": "Camera hành trình/hành động",
+              "level": 4,
+              "similar": "666"
+            },
+            {
+              "categoryId": 979,
+              "name": "Action camera",
+              "level": 5,
+              "similar": "979"
+            },
+            {
+              "categoryId": 1000,
+              "name": "DJI",
+              "level": 5,
+              "similar": "1000"
+            }
+          ],
+          "review": {
+            "total_count": 6,
+            "average_rating": 5
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "DJI Action 4 Combo",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 3",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 3764,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.169e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 11690000
+            },
+            "smem": {
+              "chiet_khau": 34000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 6865000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 6899000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 4791000,
+              "value": 6899000
+            },
+            "svip": {
+              "chiet_khau": 69000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 6830000
+            }
+          },
+          "special_price": 6.899e6,
+          "display_root_price": 1.169e7,
+          "display_price": 6.899e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/c/o/combo-camera-hanh-dong-dji-action-4_7_.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-66887-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-66887-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-66887-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 66887
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 41,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 107922,
+          "name": "Camera IP 360 độ 8MP EZVIZ H6C G1",
+          "child_product": [107923],
+          "sku": "camera-ezviz-wifi-trong-nha-h6c-g1-8mp",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ezviz-wifi-trong-nha-h6c-g1-8mp",
+          "url_path": "camera-ezviz-wifi-trong-nha-h6c-g1-8mp.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 907,
+              "name": "Ezviz",
+              "level": 5,
+              "similar": "907"
+            },
+            {
+              "categoryId": 1773,
+              "name": "Camera trong nhà",
+              "level": 5,
+              "similar": "1773"
+            },
+            {
+              "categoryId": 3207,
+              "name": "Camera Ezviz H6C",
+              "level": 6,
+              "similar": "907"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP 360 độ 8MP EZVIZ H6C G1",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 486,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.15e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1150000
+            },
+            "smem": {
+              "chiet_khau": 7000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 683000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            },
+            "snew": {
+              "chiet_khau": 3000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 687000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 460000,
+              "value": 690000
+            },
+            "svip": {
+              "chiet_khau": 14000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 676000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 69000,
+              "value": 621000
+            }
+          },
+          "special_price": 690000,
+          "display_root_price": 1.15e6,
+          "display_price": 690000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera_ip_360_8mp_ezviz_h6c_g1.jpg",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 107923
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 40,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 72889,
+          "name": "Camera IP ngoài trời 360 độ 3MP EZVIZ H8C Pro 2K",
+          "child_product": null,
+          "sku": "CGS.EV.12.W",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ip-wifi-ezviz-h8c-2k-full-color",
+          "url_path": "camera-ip-wifi-ezviz-h8c-2k-full-color.html",
+          "categories": [
+            {
+              "categoryId": 2,
+              "name": "Root",
+              "level": 1,
+              "similar": ""
+            },
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 907,
+              "name": "Ezviz",
+              "level": 5,
+              "similar": "907"
+            },
+            {
+              "categoryId": 1772,
+              "name": "Camera ngoài trời",
+              "level": 5,
+              "similar": "1772"
+            },
+            {
+              "categoryId": 2372,
+              "name": "AI",
+              "level": 5,
+              "similar": "667"
+            },
+            {
+              "categoryId": 3013,
+              "name": "Camera Ezviz H8C",
+              "level": 6,
+              "similar": "907"
+            }
+          ],
+          "review": {
+            "total_count": 1,
+            "average_rating": 5
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP ngoài trời 360 độ 3MP EZVIZ H8C Pro 2K",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 3",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 570,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.2e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1200000
+            },
+            "smem": {
+              "chiet_khau": 8000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 742000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            },
+            "snew": {
+              "chiet_khau": 4000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 746000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 450000,
+              "value": 750000
+            },
+            "svip": {
+              "chiet_khau": 15000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 735000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 75000,
+              "value": 675000
+            }
+          },
+          "special_price": 750000,
+          "display_root_price": 1.2e6,
+          "display_price": 750000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera_ip_ngo_i_tr_i_360_3mp_ezviz_h8c_pro_2k.jpg",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 38,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 66675,
+          "name": "Camera DJI Osmo Action 4",
+          "child_product": [66886],
+          "sku": "camera-hanh-dong-dji-action-4",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-hanh-dong-dji-action-4",
+          "url_path": "camera-hanh-dong-dji-action-4.html",
+          "categories": [
+            {
+              "categoryId": 2,
+              "name": "Root",
+              "level": 1,
+              "similar": ""
+            },
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 979,
+              "name": "Action camera",
+              "level": 5,
+              "similar": "979"
+            },
+            {
+              "categoryId": 1000,
+              "name": "DJI",
+              "level": 5,
+              "similar": "1000"
+            },
+            {
+              "categoryId": 3099,
+              "name": "Osmo Action Series",
+              "level": 6,
+              "similar": "1000"
+            }
+          ],
+          "review": {
+            "total_count": 1,
+            "average_rating": 5
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera DJI Osmo Action 4",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 2602,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 9.19e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9190000
+            },
+            "smem": {
+              "chiet_khau": 28000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5642000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5670000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 3520000,
+              "value": 5670000
+            },
+            "svip": {
+              "chiet_khau": 57000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5613000
+            }
+          },
+          "special_price": 5.67e6,
+          "display_root_price": 9.19e6,
+          "display_price": 5.67e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cdiv class=\"promo-list\"\u003e\u003cul\u003e\u003cli class=\"pmh-title\"\u003ePMH\u003c/li\u003e\u003cli class=\"pmh-content\"\u003e284,000\u0026nbsp;₫\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/c/a/camera-hanh-dong-dji-action-4_12_.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-66886-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-66886-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-66886-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "1": {
+                "cart_only": false,
+                "description": "Gói 1_HCM (PMH)",
+                "id": "30-66886-1",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [],
+                "notes": "",
+                "promotionpack_id": "1",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 284000
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 66886
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 38,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 71386,
+          "name": "DJI Pocket 3 Creator Combo",
+          "child_product": [71543],
+          "sku": "may-quay-chong-rung-dji-osmo-pocket-3-advanced-4k",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "may-quay-chong-rung-dji-osmo-pocket-3-advanced-4k",
+          "url_path": "may-quay-chong-rung-dji-osmo-pocket-3-advanced-4k.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 666,
+              "name": "Camera hành trình/hành động",
+              "level": 4,
+              "similar": "666"
+            },
+            {
+              "categoryId": 979,
+              "name": "Action camera",
+              "level": 5,
+              "similar": "979"
+            },
+            {
+              "categoryId": 1000,
+              "name": "DJI",
+              "level": 5,
+              "similar": "1000"
+            },
+            {
+              "categoryId": 3100,
+              "name": "Osmo Pocket Series",
+              "level": 6,
+              "similar": "1000"
+            }
+          ],
+          "review": {
+            "total_count": 16,
+            "average_rating": 4.9
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "DJI Pocket 3 Creator Combo",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 5152,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.7995e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 17995000
+            },
+            "smem": {
+              "chiet_khau": 56000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 11225000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 11281000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 6714000,
+              "value": 11281000
+            },
+            "svip": {
+              "chiet_khau": 113000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 11168000
+            }
+          },
+          "special_price": 1.1281e7,
+          "display_root_price": 1.7995e7,
+          "display_price": 1.1281e7,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cdiv class=\"promo-list\"\u003e\u003cul\u003e\u003cli class=\"pmh-title\"\u003ePMH\u003c/li\u003e\u003cli class=\"pmh-content\"\u003e565,000\u0026nbsp;₫\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/m/a/may-quay-chong-rung-dji-osmo-pocket-3-standard_1.jpg",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-71543-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-71543-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-71543-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "1": {
+                "cart_only": false,
+                "description": "Gói 1_HCM (PMH)",
+                "id": "30-71543-1",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [],
+                "notes": "",
+                "promotionpack_id": "1",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 565000
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 71543
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 37,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 97773,
+          "name": "Camera IP ngoài trời 360 độ 5MP Ezviz H8c Pro Full Color",
+          "child_product": [97784],
+          "sku": "camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color",
+          "url_path": "camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 907,
+              "name": "Ezviz",
+              "level": 5,
+              "similar": "907"
+            },
+            {
+              "categoryId": 3013,
+              "name": "Camera Ezviz H8C",
+              "level": 6,
+              "similar": "907"
+            }
+          ],
+          "review": {
+            "total_count": 4,
+            "average_rating": 5
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP ngoài trời 360 độ 5MP Ezviz H8c Pro Full Color",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 3",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 169,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.39e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1390000
+            },
+            "smem": {
+              "chiet_khau": 9000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 881000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            },
+            "snew": {
+              "chiet_khau": 4000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 886000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 500000,
+              "value": 890000
+            },
+            "svip": {
+              "chiet_khau": 18000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 872000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 89000,
+              "value": 801000
+            }
+          },
+          "special_price": 890000,
+          "display_root_price": 1.39e6,
+          "display_price": 890000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color.jpg",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 97784
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 36,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 97381,
+          "name": "Camera IP WiFi Ezviz C6N Pro 2K 3MP quay quét 360 độ",
+          "child_product": [97395],
+          "sku": "camera-ip-hong-ngoai-khong-day-ezviz-c6n-3mp",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ip-hong-ngoai-khong-day-ezviz-c6n-3mp",
+          "url_path": "camera-ip-hong-ngoai-khong-day-ezviz-c6n-3mp.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 907,
+              "name": "Ezviz",
+              "level": 5,
+              "similar": "907"
+            },
+            {
+              "categoryId": 3012,
+              "name": "Camera Ezviz C6N",
+              "level": 6,
+              "similar": "907"
+            }
+          ],
+          "review": {
+            "total_count": 13,
+            "average_rating": 4.8
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP WiFi Ezviz C6N Pro 2K 3MP quay quét 360 độ",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 664,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 610000,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 610000
+            },
+            "smem": {
+              "chiet_khau": 4000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 395000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snew": {
+              "chiet_khau": 2000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 397000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 211000,
+              "value": 399000
+            },
+            "svip": {
+              "chiet_khau": 8000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 391000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 7452,
+              "discount_value": 39900,
+              "value": 359100
+            }
+          },
+          "special_price": 399000,
+          "display_root_price": 610000,
+          "display_price": 399000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera_ip_wifi_ezviz_c6n_pro_2k_3mp_quay_qu_t_360_.jpg",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 97395
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 35,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 87158,
+          "name": "Camera IP ngoài trời 3MP IMOU IPC-F32FP Full Color",
+          "child_product": [87159],
+          "sku": "camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor",
+          "url_path": "camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 667,
+              "name": "Camera An ninh",
+              "level": 4,
+              "similar": "667"
+            },
+            {
+              "categoryId": 1148,
+              "name": "Imou",
+              "level": 5,
+              "similar": "1148"
+            },
+            {
+              "categoryId": 1772,
+              "name": "Camera ngoài trời",
+              "level": 5,
+              "similar": "1772"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera IP ngoài trời 3MP IMOU IPC-F32FP Full Color",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 3",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 339,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 990000,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 990000
+            },
+            "smem": {
+              "chiet_khau": 7000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 663000
+            },
+            "snew": {
+              "chiet_khau": 3000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 667000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 320000,
+              "value": 670000
+            },
+            "svip": {
+              "chiet_khau": 13000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 657000
+            }
+          },
+          "special_price": 670000,
+          "display_root_price": 990000,
+          "display_price": 670000,
+          "promotion_information": "",
+          "thumbnail": "/c/a/camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor.png",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 87159
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 32,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 141076,
+          "name": "Camera hành trình Insta360 Go Ultra Hello Kitty Bundle",
+          "child_product": [141079],
+          "sku": "insta360-go-ultra-hello-kitty-bundle",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "insta360-go-ultra-hello-kitty-bundle",
+          "url_path": "insta360-go-ultra-hello-kitty-bundle.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 666,
+              "name": "Camera hành trình/hành động",
+              "level": 4,
+              "similar": "666"
+            },
+            {
+              "categoryId": 969,
+              "name": "Insta360",
+              "level": 5,
+              "similar": "969"
+            },
+            {
+              "categoryId": 979,
+              "name": "Action camera",
+              "level": 5,
+              "similar": "979"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera hành trình Insta360 Go Ultra Hello Kitty Bundle",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 8",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 939,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.499e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 14990000
+            },
+            "smem": {
+              "chiet_khau": 67000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 13423000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 13490000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 1500000,
+              "value": 13490000
+            },
+            "svip": {
+              "chiet_khau": 135000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 13355000
+            }
+          },
+          "special_price": 1.349e7,
+          "display_root_price": 1.499e7,
+          "display_price": 1.349e7,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cdiv class=\"promo-list\"\u003e\u003cul\u003e\u003cli class=\"pmh-title\"\u003ePMH\u003c/li\u003e\u003cli class=\"pmh-content\"\u003e675,000\u0026nbsp;₫\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/i/n/insta360-go-ultra-hello-kitty-bundle_20_.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-141079-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-141079-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-141079-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "1": {
+                "cart_only": false,
+                "description": "Gói 1_HCM (PMH)",
+                "id": "30-141079-1",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [],
+                "notes": "",
+                "promotionpack_id": "1",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 675000
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 141079
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 10,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 133640,
+          "name": "Camera hành trình Insta360 Luna Ultra Creator Bundle",
+          "child_product": [134249, 134676],
+          "sku": "insta360-luna-ultra-creator-combo",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "insta360-luna-ultra-creator-combo",
+          "url_path": "insta360-luna-ultra-creator-combo.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 666,
+              "name": "Camera hành trình/hành động",
+              "level": 4,
+              "similar": "666"
+            },
+            {
+              "categoryId": 969,
+              "name": "Insta360",
+              "level": 5,
+              "similar": "969"
+            },
+            {
+              "categoryId": 979,
+              "name": "Action camera",
+              "level": 5,
+              "similar": "979"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera hành trình Insta360 Luna Ultra Creator Bundle",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 1282,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 2.499e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 24990000
+            },
+            "smem": {
+              "chiet_khau": 112000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 22378000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 22490000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 2500000,
+              "value": 22490000
+            },
+            "svip": {
+              "chiet_khau": 225000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 22265000
+            }
+          },
+          "special_price": 2.249e7,
+          "display_root_price": 2.499e7,
+          "display_price": 2.249e7,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cdiv class=\"promo-list\"\u003e\u003cul\u003e\u003cli class=\"pmh-title\"\u003ePMH\u003c/li\u003e\u003cli class=\"pmh-content\"\u003e1,125,000\u0026nbsp;₫\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/i/n/insta360-luna-ultra-creator-combo_10_.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-134249-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-134249-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-134249-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "1": {
+                "cart_only": false,
+                "description": "Gói 1_HCM (PMH)",
+                "id": "30-134249-1",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [],
+                "notes": "",
+                "promotionpack_id": "1",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 1125000
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 134249
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 10,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 137608,
+          "name": "Camera hành trình Insta 360 X6 Essentials Bundle chính hãng",
+          "child_product": [137611, 140922],
+          "sku": "insta-360-x6-essentials-bundle",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "insta-360-x6-essentials-bundle",
+          "url_path": "insta-360-x6-essentials-bundle.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 666,
+              "name": "Camera hành trình/hành động",
+              "level": 4,
+              "similar": "666"
+            },
+            {
+              "categoryId": 969,
+              "name": "Insta360",
+              "level": 5,
+              "similar": "969"
+            },
+            {
+              "categoryId": 979,
+              "name": "Action camera",
+              "level": 5,
+              "similar": "979"
+            },
+            {
+              "categoryId": 3057,
+              "name": "Insta360 X6",
+              "level": 6,
+              "similar": "969"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Camera hành trình Insta 360 X6 Essentials Bundle chính hãng",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 6",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 1273,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 2.049e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 20490000
+            },
+            "smem": {
+              "chiet_khau": 95000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18904000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18999000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 130,
+              "discount_value": 1491000,
+              "value": 18999000
+            },
+            "svip": {
+              "chiet_khau": 190000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18809000
+            }
+          },
+          "special_price": 1.8999e7,
+          "display_root_price": 2.049e7,
+          "display_price": 1.8999e7,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cdiv class=\"promo-list\"\u003e\u003cul\u003e\u003cli class=\"pmh-title\"\u003ePMH\u003c/li\u003e\u003cli class=\"pmh-content\"\u003e950,000\u0026nbsp;₫\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/i/n/insta-360-x6-essentials-bundle_3__1.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-137611-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-137611-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-137611-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "1": {
+                "cart_only": false,
+                "description": "Gói 1_HCM (PMH)",
+                "id": "30-137611-1",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [],
+                "notes": "",
+                "promotionpack_id": "1",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 950000
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 137611
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 7,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 133642,
+          "name": "Máy quay 4K chống rung DJI Osmo Pocket 4P Vlog Combo",
+          "child_product": [135769, 147420],
+          "sku": "dji-osmo-pocket-4-pro-advanced-combo",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dji-osmo-pocket-4-pro-advanced-combo",
+          "url_path": "dji-osmo-pocket-4-pro-advanced-combo.html",
+          "categories": [
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 666,
+              "name": "Camera hành trình/hành động",
+              "level": 4,
+              "similar": "666"
+            },
+            {
+              "categoryId": 1000,
+              "name": "DJI",
+              "level": 5,
+              "similar": "1000"
+            },
+            {
+              "categoryId": 3100,
+              "name": "Osmo Pocket Series",
+              "level": 6,
+              "similar": "1000"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Máy quay 4K chống rung DJI Osmo Pocket 4P Vlog Combo",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 2586,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.829e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18290000
+            },
+            "smem": {
+              "chiet_khau": 91000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18199000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18290000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18290000
+            },
+            "svip": {
+              "chiet_khau": 183000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 18107000
+            }
+          },
+          "special_price": 0,
+          "display_root_price": 1.829e7,
+          "display_price": 0,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cdiv class=\"promo-list\"\u003e\u003cul\u003e\u003cli class=\"pmh-title\"\u003ePMH\u003c/li\u003e\u003cli class=\"pmh-content\"\u003e915,000\u0026nbsp;₫\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/d/j/dji-osmo-pocket-4-pro-advanced-combo_2.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-135769-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-135769-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-135769-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "1": {
+                "cart_only": false,
+                "description": "Gói 1_HCM (PMH)",
+                "id": "30-135769-1",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [],
+                "notes": "",
+                "promotionpack_id": "1",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 915000
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 135769
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 0,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 112029,
+          "name": "DJI Pocket 4 Creator Combo",
+          "child_product": [112031],
+          "sku": "dji-osmo-pocket-4-creator-combo",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dji-osmo-pocket-4-creator-combo",
+          "url_path": "dji-osmo-pocket-4-creator-combo.html",
+          "categories": [
+            {
+              "categoryId": 2,
+              "name": "Root",
+              "level": 1,
+              "similar": ""
+            },
+            {
+              "categoryId": 30,
+              "name": "Phụ kiện",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 937,
+              "name": "Sản phẩm mới",
+              "level": 2,
+              "similar": ""
+            },
+            {
+              "categoryId": 363,
+              "name": "Camera",
+              "level": 3,
+              "similar": "459"
+            },
+            {
+              "categoryId": 666,
+              "name": "Camera hành trình/hành động",
+              "level": 4,
+              "similar": "666"
+            },
+            {
+              "categoryId": 1000,
+              "name": "DJI",
+              "level": 5,
+              "similar": "1000"
+            },
+            {
+              "categoryId": 3100,
+              "name": "Osmo Pocket Series",
+              "level": 6,
+              "similar": "1000"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "DJI Pocket 4 Creator Combo",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 2474,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.474e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 14740000
+            },
+            "smem": {
+              "chiet_khau": 74000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 14666000
+            },
+            "snew": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 14740000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 14740000
+            },
+            "svip": {
+              "chiet_khau": 147000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 14593000
+            }
+          },
+          "special_price": 0,
+          "display_root_price": 1.474e7,
+          "display_price": 0,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cdiv class=\"promo-list\"\u003e\u003cul\u003e\u003cli class=\"pmh-title\"\u003ePMH\u003c/li\u003e\u003cli class=\"pmh-content\"\u003e737,000\u0026nbsp;₫\u003c/li\u003e\u003c/ul\u003e\u003c/div\u003e\u003cp class=\"coupon-price\"\u003ePHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT \u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/d/j/dji-osmo-pocket-4-standard_1.jpg",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-112031-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 222981,
+                    "is_active": true,
+                    "name": "PHỤ KIỆN CHÍNH HÃNG - GIÁ TỐT",
+                    "promotion_pack_detail_uuid": "30-112031-1393",
+                    "updated_at": "2026-11-18T16:10:50.94278+07:00",
+                    "url": "https://cellphones.com.vn/phu-kien/camera/hanh-trinh/phu-kien.html",
+                    "uuid": "30-112031-1393-222981"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "1": {
+                "cart_only": false,
+                "description": "Gói 1_HCM (PMH)",
+                "id": "30-112031-1",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [],
+                "notes": "",
+                "promotionpack_id": "1",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 737000
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 112031
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 0,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      }
+    ]
+  }
+}
