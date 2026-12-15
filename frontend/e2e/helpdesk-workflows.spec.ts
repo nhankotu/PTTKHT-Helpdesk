@@ -519,6 +519,259 @@ function trackRuntimeErrors(page: Page, errors: string[]) {
   });
 }
 
+test("Agent drafts stay with their ticket and PUBLIC/INTERNAL mode", async ({
+  page,
+}) => {
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.route("**/api/v1/tickets/102", (route) =>
+    route.fulfill({
+      json: {
+        id: 102,
+        ticketCode: "HD-2026-0102",
+        subject: "Ticket thứ hai",
+        status: "IN_PROGRESS",
+        priority: "NORMAL",
+        allowedTransitions: ["RESOLVED"],
+        version: 1,
+        teamId: 2,
+        categoryId: 1,
+      },
+    }),
+  );
+  await page.route("**/api/v1/tickets/102/messages*", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto("/agent/tickets/101");
+  const publicDraft = page.getByPlaceholder(
+    "Nhập nội dung phản hồi gửi tới khách hàng...",
+  );
+  const internalDraft = page.getByPlaceholder(
+    "Nhập ghi chú nội bộ cho đồng đội / Supervisor...",
+  );
+  await publicDraft.fill("Phản hồi cho ticket A");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "public.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("public"),
+    });
+  await page.getByText("Ghi chú nội bộ (INTERNAL)", { exact: true }).click();
+  await expect(internalDraft).toHaveValue("");
+  await expect(page.getByText("public.txt", { exact: false })).toHaveCount(0);
+  await internalDraft.fill("Ghi chú riêng cho ticket A");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "internal.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("private"),
+    });
+  await page.getByText("Phản hồi công khai (PUBLIC)", { exact: true }).click();
+  await expect(publicDraft).toHaveValue("Phản hồi cho ticket A");
+  await expect(page.getByText("public.txt", { exact: false })).toBeVisible();
+  await expect(page.getByText("internal.txt", { exact: false })).toHaveCount(0);
+  // Client-side navigation preserves the mounted route; full page.goto would mask the bug.
+  await page.evaluate(() => {
+    history.pushState({}, "", "/agent/tickets/102");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(
+    page.getByRole("heading", { name: "Xử lý Ticket HD-2026-0102" }),
+  ).toBeVisible();
+  await expect(publicDraft).toHaveValue("");
+  await expect(page.getByText("public.txt", { exact: false })).toHaveCount(0);
+  await publicDraft.fill("Phản hồi cho ticket B");
+  await page
+    .getByRole("link")
+    .filter({ hasText: "Kiểm tra bảo hành tai nghe" })
+    .click();
+  await expect(publicDraft).toHaveValue("Phản hồi cho ticket A");
+  await page.getByText("Ghi chú nội bộ (INTERNAL)", { exact: true }).click();
+  await expect(internalDraft).toHaveValue("Ghi chú riêng cho ticket A");
+  await expect(page.getByText("internal.txt", { exact: false })).toBeVisible();
+});
+
+test("A late send response cannot clear another ticket's draft", async ({
+  page,
+}) => {
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.route("**/api/v1/tickets/102", (route) =>
+    route.fulfill({
+      json: {
+        id: 102,
+        ticketCode: "HD-2026-0102",
+        subject: "Ticket thứ hai",
+        status: "IN_PROGRESS",
+        priority: "NORMAL",
+        allowedTransitions: ["RESOLVED"],
+        version: 1,
+        teamId: 2,
+        categoryId: 1,
+      },
+    }),
+  );
+  await page.route("**/api/v1/tickets/102/messages*", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  let releaseSend!: () => void;
+  const sendGate = new Promise<void>((resolve) => {
+    releaseSend = resolve;
+  });
+  let started = false;
+  await page.route("**/api/v1/tickets/101/messages", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    started = true;
+    await sendGate;
+    await route.fulfill({
+      json: {
+        message: {
+          id: 901,
+          ticketId: 101,
+          deliveryStatus: "SENT",
+          attachments: [],
+        },
+        ticketStatus: "IN_PROGRESS",
+        ticketVersion: 2,
+      },
+    });
+  });
+  await page.goto("/agent/tickets/101");
+  const composer = page.getByPlaceholder(
+    "Nhập nội dung phản hồi gửi tới khách hàng...",
+  );
+  await composer.fill("Tin đang gửi ở A");
+  await page.getByRole("button", { name: "Gửi phản hồi công khai" }).click();
+  await expect.poll(() => started).toBe(true);
+  await page.evaluate(() => {
+    history.pushState({}, "", "/agent/tickets/102");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(
+    page.getByRole("heading", { name: "Xử lý Ticket HD-2026-0102" }),
+  ).toBeVisible();
+  await composer.fill("Draft mới của B");
+  releaseSend();
+  await expect(
+    page.getByText("Đã gửi phản hồi công khai.", { exact: true }),
+  ).toBeVisible();
+  await expect(composer).toHaveValue("Draft mới của B");
+  await page
+    .getByRole("link")
+    .filter({ hasText: "Kiểm tra bảo hành tai nghe" })
+    .click();
+  await expect(composer).toHaveValue("");
+});
+
+for (const role of ["AGENT", "CUSTOMER"] as const) {
+  test(`${role}: failed attachment retries upload without duplicating the message`, async ({
+    page,
+  }) => {
+    await seedSession(page, role);
+    await installApiMocks(page, role);
+    let messageCount = 0;
+    let uploadCount = 0;
+    const prefix = role === "AGENT" ? "/tickets/101" : "/customer/tickets/101";
+    await page.route(`**/api/v1${prefix}/messages`, async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      messageCount++;
+      const message = {
+        id: 901,
+        ticketId: 101,
+        body: "Tin có tệp",
+        deliveryStatus: "SENT",
+        attachments: [],
+      };
+      return route.fulfill({
+        json: role === "AGENT" ? { message, ticket: { id: 101 } } : message,
+      });
+    });
+    await page.route("**/api/v1/attachments?*", (route) => {
+      uploadCount++;
+      expect(new URL(route.request().url()).searchParams.get("messageId")).toBe(
+        "901",
+      );
+      return uploadCount === 1
+        ? route.fulfill({
+            status: 500,
+            json: { detail: "Upload temporarily unavailable" },
+          })
+        : route.fulfill({
+            json: {
+              id: 902,
+              fileName: "regression.txt",
+              sizeBytes: 9,
+              mimeType: "text/plain",
+            },
+          });
+    });
+    await page.goto(
+      role === "AGENT" ? "/agent/tickets/101" : "/yeu-cau-cua-toi/101",
+    );
+    const composer = page.getByPlaceholder(
+      role === "AGENT"
+        ? "Nhập nội dung phản hồi gửi tới khách hàng..."
+        : "Nhập thông tin hoặc câu hỏi bổ sung...",
+    );
+    await composer.fill("Tin có tệp");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "regression.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("synthetic"),
+    });
+    await page
+      .getByRole("button", {
+        name: role === "AGENT" ? "Gửi phản hồi công khai" : "Gửi phản hồi",
+        exact: false,
+      })
+      .click();
+    await expect(
+      page.getByText("Tin nhắn đã lưu, nhưng tệp đính kèm chưa tải lên."),
+    ).toBeVisible();
+    await expect(composer).toHaveValue("");
+    await page.getByRole("button", { name: "Thử tải lại tệp" }).click();
+    await expect(
+      page.getByText("Tin nhắn đã lưu, nhưng tệp đính kèm chưa tải lên."),
+    ).toHaveCount(0);
+    expect(messageCount).toBe(1);
+    expect(uploadCount).toBe(2);
+  });
+
+  test(`${role}: conversation load failure is not an empty conversation`, async ({
+    page,
+  }) => {
+    await seedSession(page, role);
+    await installApiMocks(page, role);
+    let failing = true;
+    const prefix = role === "AGENT" ? "/tickets/101" : "/customer/tickets/101";
+    await page.route(`**/api/v1${prefix}/messages*`, (route) =>
+      failing
+        ? route.fulfill({
+            status: 503,
+            json: { detail: "Conversation unavailable" },
+          })
+        : route.fallback(),
+    );
+    await page.goto(
+      role === "AGENT" ? "/agent/tickets/101" : "/yeu-cau-cua-toi/101",
+    );
+    await expect(page.getByText("Không thể tải hội thoại.")).toBeVisible();
+    await expect(page.getByText(/Chưa có tin nhắn/)).toHaveCount(0);
+    failing = false;
+    await page.getByRole("button", { name: "Thử tải lại hội thoại" }).click();
+    await expect(page.getByText("Không thể tải hội thoại.")).toHaveCount(0);
+    await expect(
+      page.getByText(
+        role === "AGENT"
+          ? "Nhờ shop kiểm tra bảo hành."
+          : "Nhờ shop kiểm tra giúp mình.",
+      ),
+    ).toBeVisible();
+  });
+}
+
 test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang KB QA, /gio-hang", async ({
   page,
 }) => {

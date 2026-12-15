@@ -1,8 +1,14 @@
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Input,
@@ -12,7 +18,6 @@ import {
   Skeleton,
   Space,
   Tag,
-  message,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -36,17 +41,38 @@ import {
   formatFileSize,
 } from "../../../shared/utils/format";
 import { customerApi } from "../api/customer.api";
+import { useConversationDrafts } from "../../../shared/hooks/useConversationDrafts";
+import type { SubmittedDraft } from "../../../shared/hooks/useConversationDrafts";
+import { useAttachmentUploads } from "../../../shared/hooks/useAttachmentUploads";
+import { AttachmentUploadRecovery } from "../../../shared/components/AttachmentUploadRecovery";
 
 function CustomerTicketDetailContent() {
   const { ticketId: rawId } = useParams();
   const ticketId = Number(rawId);
   const queryClient = useQueryClient();
+  const { message } = App.useApp();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [replyBody, setReplyBody] = useState("");
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
+  const { draft, updateDraft, clearSubmitted } =
+    useConversationDrafts(ticketId);
+  const replyBody = draft.body;
+  const pendingFile = draft.file;
+  const setReplyBody = (body: string) => updateDraft({ body });
+  const setPendingFile = (file: File | null) => updateDraft({ file });
+  const [fileErrors, setFileErrors] = useState<Record<number, string | null>>(
+    {},
+  );
+  const fileError = fileErrors[ticketId];
+  const setFileError = (error: string | null) =>
+    setFileErrors((prev) => ({ ...prev, [ticketId]: error }));
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const uploads = useAttachmentUploads((uploadedTicketId) => {
+    void queryClient.invalidateQueries({
+      queryKey: ["customer", "ticket", uploadedTicketId],
+    });
+  });
+  const replying =
+    useIsMutating({ mutationKey: ["customer", "send-message", ticketId] }) > 0;
 
   const [reopenOpen, setReopenOpen] = useState(false);
   const [reopenReason, setReopenReason] = useState("");
@@ -75,29 +101,37 @@ function CustomerTicketDetailContent() {
   }
 
   const replyMutation = useMutation({
-    mutationFn: async () => {
+    mutationKey: ["customer", "send-message", ticketId],
+    mutationFn: async (submitted: SubmittedDraft) => {
       const created = await customerApi.replyToTicket(
-        ticketId,
-        replyBody.trim(),
+        submitted.ticketId,
+        submitted.body.trim(),
       );
-      if (pendingFile && created.id) {
-        await attachmentsApi.upload(created.id, pendingFile);
+      if (submitted.file && created.id) {
+        await uploads.upload({
+          ticketId: submitted.ticketId,
+          messageId: created.id,
+          file: submitted.file,
+        });
       }
       return created;
     },
-    onSuccess: () => {
-      setReplyBody("");
-      setPendingFile(null);
-      setFileError(null);
+    onSuccess: (_created, submitted) => {
+      clearSubmitted(submitted);
+      setFileErrors((prev) => ({ ...prev, [submitted.ticketId]: null }));
       if (fileInputRef.current) fileInputRef.current.value = "";
-      refreshAll();
+      void queryClient.invalidateQueries({
+        queryKey: ["customer", "ticket", submitted.ticketId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["customer", "tickets"] });
       void message.success("Đã gửi tin nhắn phản hồi.");
     },
     onError: (err) => void message.error(apiErrorMessage(err)),
   });
 
   const confirmCloseMutation = useMutation({
-    mutationFn: (version: number) => customerApi.confirmClose(ticketId, version),
+    mutationFn: (version: number) =>
+      customerApi.confirmClose(ticketId, version),
     onSuccess: () => {
       refreshAll();
       void message.success("Đã xác nhận đóng yêu cầu.");
@@ -118,8 +152,7 @@ function CustomerTicketDetailContent() {
   });
 
   const csatMutation = useMutation({
-    mutationFn: () =>
-      customerApi.submitCsat(ticketId, csatScore, csatComment),
+    mutationFn: () => customerApi.submitCsat(ticketId, csatScore, csatComment),
     onSuccess: () => {
       refreshAll();
       void message.success("Cảm ơn bạn đã gửi đánh giá CSAT!");
@@ -179,7 +212,9 @@ function CustomerTicketDetailContent() {
   return (
     <PageShell
       title={
-        ticket ? `Yêu cầu ${ticket.ticketCode}` : `Chi tiết yêu cầu #${ticketId}`
+        ticket
+          ? `Yêu cầu ${ticket.ticketCode}`
+          : `Chi tiết yêu cầu #${ticketId}`
       }
       extra={
         <Space wrap>
@@ -222,7 +257,9 @@ function CustomerTicketDetailContent() {
               <div className="flex flex-wrap gap-4 text-xs text-slate-500">
                 <span>
                   Nhân viên phụ trách:{" "}
-                  <strong>{ticket.assignedAgentName ?? "Đang điều phối"}</strong>
+                  <strong>
+                    {ticket.assignedAgentName ?? "Đang điều phối"}
+                  </strong>
                 </span>
                 <span>Tạo lúc: {formatDateTime(ticket.createdAt)}</span>
                 {ticket.resolutionCode && (
@@ -245,7 +282,9 @@ function CustomerTicketDetailContent() {
                       type="primary"
                       icon={<CheckCircleOutlined />}
                       loading={confirmCloseMutation.isPending}
-                      onClick={() => confirmCloseMutation.mutate(ticket.version)}
+                      onClick={() =>
+                        confirmCloseMutation.mutate(ticket.version)
+                      }
                     >
                       Xác nhận đóng
                     </Button>
@@ -256,7 +295,23 @@ function CustomerTicketDetailContent() {
             )}
 
             <Card title="Hội thoại công khai">
-              {messagesQuery.isPending ? (
+              {messagesQuery.error ? (
+                <Alert
+                  type="error"
+                  showIcon
+                  title="Không thể tải hội thoại."
+                  description={apiErrorMessage(messagesQuery.error)}
+                  action={
+                    <Button
+                      size="small"
+                      loading={messagesQuery.isFetching}
+                      onClick={() => void messagesQuery.refetch()}
+                    >
+                      Thử tải lại hội thoại
+                    </Button>
+                  }
+                />
+              ) : messagesQuery.isPending ? (
                 <Skeleton active paragraph={{ rows: 4 }} />
               ) : (messagesQuery.data ?? []).length === 0 ? (
                 <p className="text-sm text-slate-500">
@@ -312,10 +367,24 @@ function CustomerTicketDetailContent() {
               )}
             </Card>
 
+            <AttachmentUploadRecovery
+              failures={uploads.failures.filter(
+                (item) => item.ticketId === ticketId,
+              )}
+              retryingMessageId={
+                uploads.retry.isPending
+                  ? uploads.retry.variables?.messageId
+                  : undefined
+              }
+              onRetry={(upload) => uploads.retry.mutate(upload)}
+            />
+
             {!isTerminal && (
               <Card title="Gửi phản hồi bổ sung">
                 <div className="space-y-3">
                   <Input.TextArea
+                    aria-label="Nội dung phản hồi bổ sung"
+                    disabled={replying}
                     rows={3}
                     maxLength={10000}
                     value={replyBody}
@@ -325,8 +394,11 @@ function CustomerTicketDetailContent() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <input
+                        key={ticketId}
                         ref={fileInputRef}
                         type="file"
+                        aria-label="Đính kèm tệp"
+                        disabled={replying}
                         className="hidden"
                         accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.xlsx"
                         onChange={(e) => handleFileSelected(e.target.files)}
@@ -334,32 +406,44 @@ function CustomerTicketDetailContent() {
                       <Button
                         size="small"
                         icon={<PaperClipOutlined />}
+                        disabled={replying}
                         onClick={() => fileInputRef.current?.click()}
                       >
                         Đính kèm tệp
                       </Button>
                       {pendingFile && (
                         <Tag
-                          closable
+                          closable={!replying}
                           onClose={() => {
                             setPendingFile(null);
                             if (fileInputRef.current)
                               fileInputRef.current.value = "";
                           }}
                         >
-                          {pendingFile.name} ({formatFileSize(pendingFile.size)})
+                          {pendingFile.name} ({formatFileSize(pendingFile.size)}
+                          )
                         </Tag>
                       )}
                       {fileError && (
-                        <span className="text-xs text-red-600">{fileError}</span>
+                        <span className="text-xs text-red-600">
+                          {fileError}
+                        </span>
                       )}
                     </div>
                     <Button
                       type="primary"
                       icon={<SendOutlined />}
                       disabled={!replyBody.trim()}
-                      loading={replyMutation.isPending}
-                      onClick={() => replyMutation.mutate()}
+                      loading={replying}
+                      onClick={() => {
+                        if (replying) return;
+                        replyMutation.mutate({
+                          ticketId,
+                          visibility: "PUBLIC",
+                          body: replyBody,
+                          file: pendingFile,
+                        });
+                      }}
                     >
                       Gửi phản hồi
                     </Button>
@@ -381,7 +465,8 @@ function CustomerTicketDetailContent() {
             >
               {!ticket.csat.eligible ? (
                 <p className="mb-0 text-sm text-slate-500">
-                  Khảo sát CSAT sẽ mở sau khi yêu cầu được chuyển sang trạng thái Đã giải quyết hoặc Đã đóng.
+                  Khảo sát CSAT sẽ mở sau khi yêu cầu được chuyển sang trạng
+                  thái Đã giải quyết hoặc Đã đóng.
                 </p>
               ) : ticket.csat.submitted ? (
                 <div className="space-y-2">
@@ -401,7 +486,10 @@ function CustomerTicketDetailContent() {
                   <p className="text-sm text-slate-600">
                     Bạn hài lòng thế nào với chất lượng hỗ trợ của chúng tôi?
                   </p>
-                  <Rate value={csatScore} onChange={(val) => setCsatScore(val || 5)} />
+                  <Rate
+                    value={csatScore}
+                    onChange={(val) => setCsatScore(val || 5)}
+                  />
                   <Input.TextArea
                     rows={3}
                     maxLength={2000}
@@ -441,7 +529,8 @@ function CustomerTicketDetailContent() {
         }}
       >
         <p className="mb-2 text-sm text-slate-600">
-          Vui lòng cho biết lý do bạn muốn mở lại yêu cầu này (tối thiểu 5 ký tự):
+          Vui lòng cho biết lý do bạn muốn mở lại yêu cầu này (tối thiểu 5 ký
+          tự):
         </p>
         <Input.TextArea
           rows={3}

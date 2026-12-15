@@ -5,6 +5,8 @@ import { Alert, Button, Card, Result, Skeleton, Tabs, Tag } from "antd";
 import { ArrowLeftOutlined, ReloadOutlined } from "@ant-design/icons";
 import { PageShell } from "../../../shared/components/PageShell";
 import { RequireRole } from "../../../shared/components/RequireRole";
+import { useConversationDrafts } from "../../../shared/hooks/useConversationDrafts";
+import { useAttachmentUploads } from "../../../shared/hooks/useAttachmentUploads";
 import { apiErrorMessage } from "../../../shared/api/client";
 import type { MessageVisibility } from "../../../shared/api/types";
 import { TICKET_STATUS_META } from "../../../shared/utils/format";
@@ -22,9 +24,22 @@ function AgentTicketDetailContent() {
   const [visibilityFilter, setVisibilityFilter] = useState<
     "ALL" | MessageVisibility
   >("ALL");
-  const [composerVisibility, setComposerVisibility] =
-    useState<MessageVisibility>("PUBLIC");
-  const [draftBody, setDraftBody] = useState("");
+  const [composerModes, setComposerModes] = useState<
+    Record<number, MessageVisibility>
+  >({});
+  const composerVisibility = composerModes[ticketId] ?? "PUBLIC";
+  function setComposerVisibility(visibility: MessageVisibility) {
+    setComposerModes((prev) => ({ ...prev, [ticketId]: visibility }));
+  }
+  const { draft, updateDraft, clearSubmitted } = useConversationDrafts(
+    ticketId,
+    composerVisibility,
+  );
+  const attachmentUploads = useAttachmentUploads((uploadedTicketId) => {
+    void queryClient.invalidateQueries({
+      queryKey: ["agent", "ticket", uploadedTicketId],
+    });
+  });
 
   const validId = Number.isInteger(ticketId) && ticketId > 0;
   const codeLookup = !validId && Boolean(rawId && /^HD-/i.test(rawId.trim()));
@@ -134,7 +149,7 @@ function AgentTicketDetailContent() {
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           {/* Column 1: Compact Ticket Rail */}
-          <div className="xl:col-span-3">
+          <div className="min-w-0 xl:col-span-2">
             <Card
               size="small"
               title="Hàng đợi nhanh"
@@ -162,7 +177,8 @@ function AgentTicketDetailContent() {
                           {item.ticketCode}
                         </strong>
                         <Tag color={TICKET_STATUS_META[item.status]?.color}>
-                          {TICKET_STATUS_META[item.status]?.label ?? item.status}
+                          {TICKET_STATUS_META[item.status]?.label ??
+                            item.status}
                         </Tag>
                       </div>
                       <div className="line-clamp-2 font-medium text-slate-900">
@@ -176,23 +192,30 @@ function AgentTicketDetailContent() {
           </div>
 
           {/* Column 2: Conversation + Composer */}
-          <div className="xl:col-span-5">
+          <div className="min-w-0 xl:col-span-6">
             <ConversationPanel
               ticket={ticketQuery.data}
               messages={messagesQuery.data ?? []}
               loadingMessages={messagesQuery.isPending}
+              messagesError={messagesQuery.error}
+              onRetryMessages={() => void messagesQuery.refetch()}
+              retryingMessages={messagesQuery.isFetching}
               visibilityFilter={visibilityFilter}
               onVisibilityFilterChange={setVisibilityFilter}
               composerVisibility={composerVisibility}
               onComposerVisibilityChange={setComposerVisibility}
-              draftBody={draftBody}
-              onDraftBodyChange={setDraftBody}
+              draftBody={draft.body}
+              draftFile={draft.file}
+              onDraftBodyChange={(body) => updateDraft({ body })}
+              onDraftFileChange={(file) => updateDraft({ file })}
+              onDraftSent={clearSubmitted}
+              attachmentUploads={attachmentUploads}
               onTicketUpdated={refreshAll}
             />
           </div>
 
           {/* Column 3: Control + AI RAG + SLA & History */}
-          <div className="xl:col-span-4">
+          <div className="min-w-0 xl:col-span-4">
             <Card size="small">
               <Tabs
                 defaultActiveKey="control"
@@ -216,7 +239,7 @@ function AgentTicketDetailContent() {
                         ticketId={ticketId}
                         onInsertDraft={(text) => {
                           setComposerVisibility("PUBLIC");
-                          setDraftBody(text);
+                          updateDraft({ body: text }, "PUBLIC");
                         }}
                       />
                     ),

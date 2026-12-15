@@ -1,7 +1,12 @@
 import { useRef, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Input,
@@ -9,7 +14,6 @@ import {
   Select,
   Space,
   Tag,
-  message,
 } from "antd";
 import {
   DownloadOutlined,
@@ -39,17 +43,27 @@ import {
   formatFileSize,
 } from "../../../shared/utils/format";
 import { agentApi } from "../api/agent.api";
+import type { AttachmentUploads } from "../../../shared/hooks/useAttachmentUploads";
+import { AttachmentUploadRecovery } from "../../../shared/components/AttachmentUploadRecovery";
+import type { SubmittedDraft } from "../../../shared/hooks/useConversationDrafts";
 
 interface ConversationPanelProps {
   ticket: StaffTicketDetailDto;
   messages: StaffMessageDto[];
   loadingMessages: boolean;
+  messagesError: unknown;
+  onRetryMessages: () => void;
+  retryingMessages: boolean;
   visibilityFilter: "ALL" | MessageVisibility;
   onVisibilityFilterChange: (next: "ALL" | MessageVisibility) => void;
   composerVisibility: MessageVisibility;
   onComposerVisibilityChange: (next: MessageVisibility) => void;
   draftBody: string;
+  draftFile: File | null;
   onDraftBodyChange: (next: string) => void;
+  onDraftFileChange: (next: File | null) => void;
+  onDraftSent: (submitted: SubmittedDraft) => void;
+  attachmentUploads: AttachmentUploads;
   onTicketUpdated: () => void;
 }
 
@@ -57,77 +71,124 @@ export function ConversationPanel({
   ticket,
   messages,
   loadingMessages,
+  messagesError,
+  onRetryMessages,
+  retryingMessages,
   visibilityFilter,
   onVisibilityFilterChange,
   composerVisibility,
   onComposerVisibilityChange,
   draftBody,
+  draftFile: pendingFile,
   onDraftBodyChange,
+  onDraftFileChange: setPendingFile,
+  onDraftSent,
+  attachmentUploads: uploads,
   onTicketUpdated,
 }: ConversationPanelProps) {
   const queryClient = useQueryClient();
+  const { message } = App.useApp();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [targetStatus, setTargetStatus] = useState<TicketStatus | undefined>();
-  const [resolutionCode, setResolutionCode] = useState("");
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
-  const [conflictError, setConflictError] = useState<string | null>(null);
+  const contextKey = `${ticket.id}:${composerVisibility}`;
+  const [statusDrafts, setStatusDrafts] = useState<
+    Record<string, { targetStatus?: TicketStatus; resolutionCode?: string }>
+  >({});
+  const targetStatus = statusDrafts[contextKey]?.targetStatus;
+  const resolutionCode = statusDrafts[contextKey]?.resolutionCode ?? "";
+  function setTargetStatus(value: TicketStatus | undefined) {
+    setStatusDrafts((prev) => ({
+      ...prev,
+      [contextKey]: { ...prev[contextKey], targetStatus: value },
+    }));
+  }
+  function setResolutionCode(value: string) {
+    setStatusDrafts((prev) => ({
+      ...prev,
+      [contextKey]: { ...prev[contextKey], resolutionCode: value },
+    }));
+  }
+  const [fileErrors, setFileErrors] = useState<Record<string, string | null>>(
+    {},
+  );
+  const fileError = fileErrors[contextKey];
+  const setFileError = (error: string | null) =>
+    setFileErrors((prev) => ({ ...prev, [contextKey]: error }));
+  const [conflicts, setConflicts] = useState<Record<number, string | null>>({});
+  const conflictError = conflicts[ticket.id];
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
 
   const isTerminal =
     ticket.status === "CLOSED" || ticket.status === "CANCELLED";
+  const sending =
+    useIsMutating({ mutationKey: ["agent", "send-message", ticket.id] }) > 0;
 
   const sendMutation = useMutation({
-    mutationFn: async () => {
+    mutationKey: ["agent", "send-message", ticket.id],
+    mutationFn: async (
+      submitted: SubmittedDraft & {
+        targetStatus?: TicketStatus;
+        resolutionCode: string;
+        version: number;
+      },
+    ) => {
       const payload = {
-        visibility: composerVisibility,
-        body: draftBody.trim(),
+        visibility: submitted.visibility,
+        body: submitted.body.trim(),
         targetStatus:
-          composerVisibility === "PUBLIC" ? (targetStatus ?? null) : null,
+          submitted.visibility === "PUBLIC"
+            ? (submitted.targetStatus ?? null)
+            : null,
         resolutionCode:
-          composerVisibility === "PUBLIC" && targetStatus === "RESOLVED"
-            ? resolutionCode.trim()
+          submitted.visibility === "PUBLIC" &&
+          submitted.targetStatus === "RESOLVED"
+            ? submitted.resolutionCode.trim()
             : null,
         version:
-          composerVisibility === "PUBLIC" && targetStatus
-            ? ticket.version
+          submitted.visibility === "PUBLIC" && submitted.targetStatus
+            ? submitted.version
             : null,
       };
-      const created = await agentApi.postMessage(ticket.id, payload);
-      if (pendingFile && created.message.id) {
-        await attachmentsApi.upload(created.message.id, pendingFile);
+      const created = await agentApi.postMessage(submitted.ticketId, payload);
+      if (submitted.file && created.message.id) {
+        await uploads.upload({
+          ticketId: submitted.ticketId,
+          messageId: created.message.id,
+          file: submitted.file,
+        });
       }
       return created;
     },
-    onSuccess: (res) => {
-      setConflictError(null);
-      onDraftBodyChange("");
-      setTargetStatus(undefined);
-      setResolutionCode("");
-      setPendingFile(null);
-      setFileError(null);
+    onSuccess: (res, submitted) => {
+      setConflicts((prev) => ({ ...prev, [submitted.ticketId]: null }));
+      onDraftSent(submitted);
+      const submittedKey = `${submitted.ticketId}:${submitted.visibility}`;
+      setStatusDrafts((prev) => ({ ...prev, [submittedKey]: {} }));
+      setFileErrors((prev) => ({ ...prev, [submittedKey]: null }));
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
       void queryClient.invalidateQueries({
-        queryKey: ["agent", "ticket", ticket.id],
+        queryKey: ["agent", "ticket", submitted.ticketId],
       });
-      onTicketUpdated();
+      void queryClient.invalidateQueries({ queryKey: ["agent", "tickets"] });
       if (res.message.deliveryStatus === "FAILED") {
         void message.warning(
           "Tin nhắn đã lưu nhưng gửi qua kênh ngoài thất bại. Bạn có thể bấm Thử gửi lại.",
         );
       } else {
         void message.success(
-          composerVisibility === "INTERNAL"
+          submitted.visibility === "INTERNAL"
             ? "Đã lưu ghi chú nội bộ."
             : "Đã gửi phản hồi công khai.",
         );
       }
     },
-    onError: (err) => {
+    onError: (err, submitted) => {
       if (isOptimisticLockError(err)) {
-        setConflictError(apiErrorMessage(err));
+        setConflicts((prev) => ({
+          ...prev,
+          [submitted.ticketId]: apiErrorMessage(err),
+        }));
       } else {
         void message.error(apiErrorMessage(err));
       }
@@ -135,7 +196,8 @@ export function ConversationPanel({
   });
 
   const retryMutation = useMutation({
-    mutationFn: (messageId: number) => agentApi.retryMessage(ticket.id, messageId),
+    mutationFn: (messageId: number) =>
+      agentApi.retryMessage(ticket.id, messageId),
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({
         queryKey: ["agent", "ticket", ticket.id],
@@ -228,7 +290,23 @@ export function ConversationPanel({
           />
         }
       >
-        {loadingMessages ? (
+        {messagesError ? (
+          <Alert
+            type="error"
+            showIcon
+            title="Không thể tải hội thoại."
+            description={apiErrorMessage(messagesError)}
+            action={
+              <Button
+                size="small"
+                loading={retryingMessages}
+                onClick={onRetryMessages}
+              >
+                Thử tải lại hội thoại
+              </Button>
+            }
+          />
+        ) : loadingMessages ? (
           <div className="py-6 text-center text-sm text-slate-500">
             Đang tải hội thoại...
           </div>
@@ -295,7 +373,9 @@ export function ConversationPanel({
                           size="small"
                           icon={<DownloadOutlined />}
                           loading={downloadingId === att.id}
-                          onClick={() => void handleDownload(att.id, att.fileName)}
+                          onClick={() =>
+                            void handleDownload(att.id, att.fileName)
+                          }
                         >
                           {att.fileName} ({formatFileSize(att.sizeBytes)})
                         </Button>
@@ -303,29 +383,42 @@ export function ConversationPanel({
                     </div>
                   )}
 
-                  {msg.deliveryStatus === "FAILED" && msg.visibility === "PUBLIC" && (
-                    <div className="mt-2 flex items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700">
-                      <span>Gửi qua kênh ngoài thất bại.</span>
-                      <Button
-                        size="small"
-                        danger
-                        icon={<RedoOutlined />}
-                        loading={
-                          retryMutation.isPending &&
-                          retryMutation.variables === msg.id
-                        }
-                        onClick={() => retryMutation.mutate(msg.id)}
-                      >
-                        Thử gửi lại
-                      </Button>
-                    </div>
-                  )}
+                  {msg.deliveryStatus === "FAILED" &&
+                    msg.visibility === "PUBLIC" && (
+                      <div className="mt-2 flex items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700">
+                        <span>Gửi qua kênh ngoài thất bại.</span>
+                        <Button
+                          size="small"
+                          danger
+                          icon={<RedoOutlined />}
+                          loading={
+                            retryMutation.isPending &&
+                            retryMutation.variables === msg.id
+                          }
+                          onClick={() => retryMutation.mutate(msg.id)}
+                        >
+                          Thử gửi lại
+                        </Button>
+                      </div>
+                    )}
                 </div>
               );
             })}
           </div>
         )}
       </Card>
+
+      <AttachmentUploadRecovery
+        failures={uploads.failures.filter(
+          (item) => item.ticketId === ticket.id,
+        )}
+        retryingMessageId={
+          uploads.retry.isPending
+            ? uploads.retry.variables?.messageId
+            : undefined
+        }
+        onRetry={(upload) => uploads.retry.mutate(upload)}
+      />
 
       <Card
         size="small"
@@ -334,28 +427,38 @@ export function ConversationPanel({
             ? "!border-amber-400 !bg-amber-50/40"
             : ""
         }
-        title={
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Soạn phản hồi</span>
-            <Segmented
-              size="small"
-              value={composerVisibility}
-              onChange={(val) => {
-                const next = val as MessageVisibility;
-                onComposerVisibilityChange(next);
-                if (next === "INTERNAL") {
-                  setTargetStatus(undefined);
-                  setResolutionCode("");
-                }
-              }}
-              options={[
-                { label: "Phản hồi công khai (PUBLIC)", value: "PUBLIC" },
-                { label: "Ghi chú nội bộ (INTERNAL)", value: "INTERNAL" },
-              ]}
-            />
-          </div>
-        }
+        title="Soạn phản hồi"
       >
+        <div className="mb-3">
+          <Segmented
+            block
+            disabled={sending}
+            size="small"
+            value={composerVisibility}
+            onChange={(val) => {
+              const next = val as MessageVisibility;
+              onComposerVisibilityChange(next);
+            }}
+            options={[
+              {
+                label: (
+                  <span className="whitespace-normal">
+                    Phản hồi công khai (PUBLIC)
+                  </span>
+                ),
+                value: "PUBLIC",
+              },
+              {
+                label: (
+                  <span className="whitespace-normal">
+                    Ghi chú nội bộ (INTERNAL)
+                  </span>
+                ),
+                value: "INTERNAL",
+              },
+            ]}
+          />
+        </div>
         {conflictError && (
           <Alert
             className="mb-3"
@@ -380,11 +483,18 @@ export function ConversationPanel({
           <div className="space-y-3">
             {composerVisibility === "INTERNAL" && (
               <div className="rounded border border-amber-300 bg-amber-100/70 px-3 py-1.5 text-xs text-amber-900">
-                Ghi chú nội bộ chỉ hiển thị cho nhân viên và không gửi ra khách hàng.
+                Ghi chú nội bộ chỉ hiển thị cho nhân viên và không gửi ra khách
+                hàng.
               </div>
             )}
 
             <Input.TextArea
+              aria-label={
+                composerVisibility === "INTERNAL"
+                  ? "Nội dung ghi chú nội bộ"
+                  : "Nội dung phản hồi công khai"
+              }
+              disabled={sending}
               rows={4}
               maxLength={10000}
               value={draftBody}
@@ -397,8 +507,10 @@ export function ConversationPanel({
             />
 
             {composerVisibility === "PUBLIC" && (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2">
                 <Select
+                  aria-label="Đổi trạng thái kèm phản hồi"
+                  disabled={sending}
                   allowClear
                   placeholder="Đổi trạng thái kèm phản hồi (tùy chọn)"
                   value={targetStatus}
@@ -410,6 +522,8 @@ export function ConversationPanel({
                 />
                 {targetStatus === "RESOLVED" && (
                   <Input
+                    aria-label="Mã kết quả xử lý"
+                    disabled={sending}
                     placeholder="Mã kết quả xử lý (bắt buộc khi RESOLVED)"
                     value={resolutionCode}
                     onChange={(e) => setResolutionCode(e.target.value)}
@@ -421,8 +535,10 @@ export function ConversationPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  key={contextKey}
                   ref={fileInputRef}
                   type="file"
+                  disabled={sending}
                   aria-label="Đính kèm tệp"
                   className="hidden"
                   accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.xlsx"
@@ -431,13 +547,14 @@ export function ConversationPanel({
                 <Button
                   size="small"
                   icon={<PaperClipOutlined />}
+                  disabled={sending}
                   onClick={() => fileInputRef.current?.click()}
                 >
                   Đính kèm tệp
                 </Button>
                 {pendingFile && (
                   <Tag
-                    closable
+                    closable={!sending}
                     onClose={() => {
                       setPendingFile(null);
                       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -460,8 +577,19 @@ export function ConversationPanel({
                     targetStatus === "RESOLVED" &&
                     !resolutionCode.trim())
                 }
-                loading={sendMutation.isPending}
-                onClick={() => sendMutation.mutate()}
+                loading={sending}
+                onClick={() => {
+                  if (sending) return;
+                  sendMutation.mutate({
+                    ticketId: ticket.id,
+                    visibility: composerVisibility,
+                    body: draftBody,
+                    file: pendingFile,
+                    targetStatus,
+                    resolutionCode,
+                    version: ticket.version,
+                  });
+                }}
               >
                 {composerVisibility === "INTERNAL"
                   ? "Lưu ghi chú nội bộ"

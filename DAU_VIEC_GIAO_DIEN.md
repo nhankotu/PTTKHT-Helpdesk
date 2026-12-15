@@ -2,6 +2,38 @@
 
 Trạng thái cập nhật ngày 03/12/2026 trên nhánh `fix/stabilize-backend-and-ui`. Ô đã tích là màn hình đã hoàn thiện và kiểm thử thực tế trên giao diện.
 
+## Cập nhật bản FE và việc cần hoàn thiện giao diện — 16/12/2026
+
+Các ô hoàn thành bên dưới mô tả chức năng đã triển khai; chưa có nghĩa toàn bộ màn hình đã được trau chuốt và kiểm tra đồng bộ về hiệu ứng, responsive và accessibility.
+
+### Đã sửa trong bản hiện tại
+
+- [x] Tách draft và tệp theo ticket, đồng thời tách phản hồi `PUBLIC` và ghi chú `INTERNAL`.
+- [x] Giữ đúng draft khi request gửi tin trả về muộn sau khi chuyển ticket; theo dõi thao tác đang gửi theo ticket để ngăn gửi trùng khi quay lại.
+- [x] Tách kết quả gửi tin khỏi lỗi upload; cho phép tải lại tệp vào tin nhắn đã tạo, áp dụng cho Agent và Customer.
+- [x] Hiển thị lỗi tải hội thoại và nút thử lại, không hiển thị lỗi thành hội thoại rỗng.
+- [x] Mở rộng composer Agent, cho nhãn chế độ xuống dòng và bổ sung nhãn truy cập cho các control liên quan.
+- [x] Lưu bộ 5 skill theo dự án và các rule composition, API/data boundary, Ant Design/design tokens, interaction/motion và kiểm thử.
+
+Kiểm chứng bản sửa: 27 unit test, 9 test browser với API mock (gồm 6 test hồi quy mới), TypeScript và production build đã qua. Composer đã được kiểm tra ở chiều rộng 1440px/390px và chế độ reduced motion. Chưa dùng các test mock để kết luận backend đã thực thi đúng phân quyền hoặc nghiệp vụ.
+
+### Backlog trau chuốt giao diện
+
+- [ ] **P1 — Responsive và bàn phím:** rà các màn hình Customer, Agent và Admin; header/menu không bị cắt, nội dung dài và bảng có cách xem phù hợp, focus rõ và không bị che, dialog trả focus đúng, thao tác chính dùng được bằng bàn phím/touch.
+- [ ] **P1 — Trạng thái dữ liệu:** thống nhất loading/skeleton, empty/no results, error/retry, success và partial success; giữ draft khi có thể phục hồi, không thay nội dung đang đọc bằng skeleton mỗi lần refetch.
+- [ ] **P2 — Hệ thống thị giác:** rà spacing, typography, màu, kích thước control, radius và disabled; ưu tiên theme/token và component có sẵn, tránh CSS ghi đè rời rạc.
+- [ ] **P2 — Hover/pressed/focus:** đồng bộ button, link, menu, card có tương tác và bảng; trạng thái được chọn rõ ràng, có tương đương cho bàn phím/touch; card thông tin tĩnh không giả là nút.
+- [ ] **P2 — Modal/drawer/dropdown:** rà kích thước, vị trí, scrolling, focus và hiệu ứng mở/đóng; ưu tiên hành vi sẵn có của Ant Design.
+- [ ] **P3 — Chuyển động nhẹ:** thêm transition có chủ đích cho tương tác cần phản hồi; tránh `transition: all`, layout shift, hiệu ứng lặp gây mất tập trung; giữ chế độ reduced motion.
+
+Tiêu chí hoàn thành từng nhóm: ghi rõ màn hình đã rà, kiểm tra trạng thái tương tác liên quan trên desktop và màn hình hẹp, chạy test phù hợp khi sửa code, ghi lại phần chưa kiểm chứng. Dùng các rule tại `.agents/skills/frontend-design/references/` và skill review/testing; không coi việc thêm rule là đã triển khai hiệu ứng.
+
+### Nợ kỹ thuật đã biết
+
+- [ ] Xử lý 3 cảnh báo lint hiện có trong router, auth hook và phần năm bản quyền trang chủ.
+- [ ] Phân tích bundle chính khoảng 942 KB trước gzip, xác định phần cần tách/tải sau bằng dữ liệu đo thực tế; không chỉ tăng ngưỡng cảnh báo.
+- [ ] Rà các cảnh báo Ant Design về static message và API đã deprecated tại các màn hình còn lại.
+
 ## Khách hàng
 
 - [x] **Trang chính của cửa hàng** — Đã có danh mục, tìm kiếm, sản phẩm nổi bật tại `/cua-hang` và kết nối đồng bộ lối vào từ `/` (`HomePage` + `SiteHeader`) sang `/cua-hang`, `/ho-tro`, `/yeu-cau-cua-toi`.
