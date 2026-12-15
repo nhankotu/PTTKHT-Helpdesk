@@ -108,12 +108,10 @@ export function StorePage() {
         {productId ? (
           selected ? (
             <>
-              <Link className="ts-action" to={backTarget}>
-                Quay lại
-              </Link>
               <ProductDetail
                 key={selected.id}
                 product={selected}
+                backTarget={backTarget}
                 atLimit={cart[selected.id] === 99}
                 onAdd={() => {
                   changeQuantity(selected.id, 1);
@@ -270,7 +268,7 @@ export function StorePage() {
                 </div>
               ))}
             <strong>
-              Tạm tính　
+              Tạm tính{" "}
               {price(
                 products.reduce(
                   (sum, p) => sum + p.price * (cart[p.id] || 0),
