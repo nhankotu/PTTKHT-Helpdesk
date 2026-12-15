@@ -70,7 +70,9 @@ public final class KnowledgeDtos {
             String reviewNote,
             Instant publishedAt,
             Instant archivedAt,
-            Instant createdAt
+            Instant createdAt,
+            Long revokedBy,
+            String revokeReason
     ) {
     }
 

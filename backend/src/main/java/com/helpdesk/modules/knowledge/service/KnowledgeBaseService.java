@@ -220,9 +220,9 @@ public class KnowledgeBaseService {
         Instant now = Instant.now(clock);
         version.setStatus(KbVersionStatus.ARCHIVED);
         version.setArchivedAt(now);
-        version.setReviewedBy(reviewerId);
+        version.setRevokedBy(reviewerId);
         if (reason != null && !reason.isBlank()) {
-            version.setReviewNote(reason.trim());
+            version.setRevokeReason(reason.trim());
         }
         kbVersionRepository.save(version);
 
@@ -286,7 +286,8 @@ public class KnowledgeBaseService {
         return new KbVersionDto(
                 v.getId(), v.getArticleId(), v.getVersionNumber(), v.getTitle(), v.getSummary(),
                 v.getContent(), v.getStatus(), v.getCreatedBy(), v.getReviewedBy(),
-                v.getReviewNote(), v.getPublishedAt(), v.getArchivedAt(), v.getCreatedAt()
+                v.getReviewNote(), v.getPublishedAt(), v.getArchivedAt(), v.getCreatedAt(),
+                v.getRevokedBy(), v.getRevokeReason()
         );
     }
 }

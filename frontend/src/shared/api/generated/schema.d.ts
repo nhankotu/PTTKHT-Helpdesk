@@ -1156,6 +1156,9 @@ export interface components {
       /** Format: int64 */
       createdBy?: number;
       /** Format: int64 */
+      revokedBy?: number;
+      revokeReason?: string;
+      /** Format: int64 */
       reviewedBy?: number;
       reviewNote?: string;
       /** Format: date-time */
