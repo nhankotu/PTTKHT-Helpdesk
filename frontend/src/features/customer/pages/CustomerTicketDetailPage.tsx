@@ -240,11 +240,22 @@ function CustomerTicketDetailContent() {
           title={apiErrorMessage(ticketQuery.error)}
         />
       ) : ticketQuery.isPending || !ticket ? (
-        <Skeleton active paragraph={{ rows: 8 }} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-8">
+            <Card>
+              <Skeleton active paragraph={{ rows: 8 }} />
+            </Card>
+          </div>
+          <div className="min-w-0 lg:col-span-4">
+            <Card>
+              <Skeleton active paragraph={{ rows: 5 }} />
+            </Card>
+          </div>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Conversation + Reply */}
-          <div className="space-y-4 lg:col-span-8">
+          <div className="min-w-0 space-y-4 lg:col-span-8">
             <Card
               title={ticket.subject}
               extra={
@@ -456,7 +467,7 @@ function CustomerTicketDetailContent() {
           </div>
 
           {/* Right: CSAT Evaluation */}
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
             <Card
               title={
                 <Space>

@@ -29,8 +29,16 @@ export function safeReturnTo(
     ["ADMIN", "SUPERVISOR", "AGENT"].includes(role),
   );
   const manager = roles.includes("ADMIN") || roles.includes("SUPERVISOR");
-  const allowed = ["/", "/cua-hang", "/gio-hang", "/ho-tro"];
-  if (roles.includes("CUSTOMER")) allowed.push("/yeu-cau-cua-toi");
+  const allowed = [
+    "/",
+    "/cua-hang",
+    "/store",
+    "/gio-hang",
+    "/cart",
+    "/ho-tro",
+    "/support",
+  ];
+  if (roles.includes("CUSTOMER")) allowed.push("/yeu-cau-cua-toi", "/my-tickets");
   if (staff) allowed.push("/agent/tickets", "/kb", "/notifications");
   if (manager)
     allowed.push(

@@ -1125,3 +1125,269 @@ test("admin returns from a ticket to the original routing page and pagination", 
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".ant-pagination-item-active")).toHaveText("2");
 });
+
+test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, and spinner safety", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto("/login");
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập thành viên" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Mật khẩu")).toBeVisible();
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+
+  await page.getByRole("link", { name: "Đăng ký", exact: true }).click();
+  await expect(page).toHaveURL("/register");
+  await expect(
+    page.getByRole("heading", { name: "Tạo tài khoản" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Tạo tài khoản" }).click();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+
+  await page.goto("/staff/login");
+  await expect(
+    page.getByText("Đăng nhập bằng tài khoản được cấp"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Đăng ký", exact: true }),
+  ).toHaveCount(0);
+
+  await page.goto("/gio-hang");
+  await expect(page.getByText("Giỏ hàng của bạn đang trống")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Tiếp tục mua sắm" }),
+  ).toBeVisible();
+
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "tanso.store.cart",
+      JSON.stringify({ headphones: 2, "phone-pro": 1 }),
+    );
+  });
+  await page.reload();
+  await expect(page.getByText("Thành tiền").first()).toBeVisible();
+  await expect(page.getByTestId("cart-total-price")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+
+  const checkoutBtn = page.getByRole("button", {
+    name: "Tiến hành thanh toán",
+  });
+  await expect(checkoutBtn).toBeVisible();
+  const box = await checkoutBtn.boundingBox();
+  expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
+  await checkoutBtn.click();
+  await expect(
+    page.getByText("Xác nhận tóm tắt đơn hàng (Demo)"),
+  ).toBeVisible();
+  await page
+    .locator(".ant-modal-footer")
+    .getByRole("button", { name: "Đóng" })
+    .click();
+  await expect(
+    page.getByText("Xác nhận tóm tắt đơn hàng (Demo)"),
+  ).toBeHidden();
+});
+
+test("Issue #6: store integrates 120 products, deduplicated filters, pagination, and English route aliases", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/customer/kb/articles*", (route) =>
+    route.fulfill({ json: { items: [], page: 0, size: 50, totalElements: 0 } }),
+  );
+
+  await page.goto("/store");
+  await expect(page.getByText(/trên tổng 120 sản phẩm/)).toBeVisible();
+  const filterButtons = page.locator(".ts-filters button");
+  const filterCount = await filterButtons.count();
+  expect(filterCount).toBeGreaterThanOrEqual(8);
+  expect(filterCount).toBeLessThanOrEqual(12);
+  await expect(page.locator(".ts-card")).toHaveCount(16);
+
+  await page.getByRole("combobox", { name: "Sắp xếp sản phẩm" }).click();
+  await page.getByText("Giá thấp đến cao", { exact: true }).click();
+  await expect(page).toHaveURL(/sort=price-asc/);
+
+  await filterButtons.filter({ hasText: "Điện thoại" }).click();
+  await page.locator(".ts-card").first().click();
+  await expect(page).toHaveURL(/\/store\/.+/);
+  await expect(page.locator(".pd-related-card").first()).toBeVisible();
+  const relatedCount = await page.locator(".pd-related-card").count();
+  expect(relatedCount).toBe(4);
+
+  await page.goto("/cart");
+  await expect(
+    page.getByRole("heading", { name: "Giỏ hàng của tôi" }),
+  ).toBeVisible();
+
+  await page.route("**/api/v1/categories", (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.goto("/support");
+  await expect(
+    page.getByRole("heading", { name: /Trung tâm hỗ trợ/i }),
+  ).toBeVisible();
+});
+
+test("Backlog P1: Agent 390px view opens quick-rail Drawer without losing draft", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+
+  await page.goto("/agent/tickets/101");
+  const draftBox = page.getByPlaceholder(
+    "Nhập nội dung phản hồi gửi tới khách hàng...",
+  );
+  await draftBox.fill("Nháp giữ nguyên khi mở hàng đợi");
+
+  const railTrigger = page.getByRole("button", { name: "Hàng đợi nhanh" });
+  await expect(railTrigger).toBeVisible();
+  await railTrigger.click();
+
+  const drawer = page.getByRole("dialog", { name: "Hàng đợi nhanh" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByText("HD-2026-0101")).toBeVisible();
+
+  await drawer.getByRole("button", { name: "Close" }).or(drawer.getByRole("button", { name: "Đóng" })).click();
+  await expect(drawer).toBeHidden();
+  await expect(draftBox).toHaveValue("Nháp giữ nguyên khi mở hàng đợi");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});
+
+test("Issue #11: floating contextual chat tracks A->B route context, answers price/cart with 0 LLM, and guards mobile CTAs", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/customer/kb/articles*", (route) =>
+    route.fulfill({ json: { items: [], page: 0, size: 50, totalElements: 0 } }),
+  );
+
+  // 1. Mobile 390x844: floating button visible & must not overlap add-to-cart or checkout CTAs
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cua-hang/headphones");
+  const fab = page.getByTestId("floating-chat-toggle");
+  await expect(fab).toBeVisible();
+  const addBtn = page.getByRole("button", { name: "Thêm vào giỏ hàng" });
+  await addBtn.scrollIntoViewIfNeeded();
+  const fabBox = await fab.boundingBox();
+  const addBox = await addBtn.boundingBox();
+  expect(fabBox && addBox).toBeTruthy();
+  const overlapsAdd =
+    fabBox!.x < addBox!.x + addBox!.width &&
+    fabBox!.x + fabBox!.width > addBox!.x &&
+    fabBox!.y < addBox!.y + addBox!.height &&
+    fabBox!.y + fabBox!.height > addBox!.y;
+  expect(overlapsAdd).toBe(false);
+
+  // Seed cart & verify checkout button non-overlap on /gio-hang
+  await page.evaluate(() => {
+    localStorage.setItem("tanso.store.cart", JSON.stringify({ headphones: 2 }));
+  });
+  await page.goto("/gio-hang");
+  const checkoutBtn = page.getByRole("button", { name: "Tiến hành thanh toán" });
+  await checkoutBtn.scrollIntoViewIfNeeded();
+  const cartFabBox = await fab.boundingBox();
+  const checkoutBox = await checkoutBtn.boundingBox();
+  expect(cartFabBox && checkoutBox).toBeTruthy();
+  const overlapsCheckout =
+    cartFabBox!.x < checkoutBox!.x + checkoutBox!.width &&
+    cartFabBox!.x + cartFabBox!.width > checkoutBox!.x &&
+    cartFabBox!.y < checkoutBox!.y + checkoutBox!.height &&
+    cartFabBox!.y + cartFabBox!.height > checkoutBox!.y;
+  expect(overlapsCheckout).toBe(false);
+
+  // 2. Desktop flow: Home + Store ambiguity -> 0 LLM clarification
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(fab).toBeVisible();
+
+  await page.goto("/cua-hang");
+  await fab.click();
+  const chatDialog = page.getByRole("dialog", {
+    name: "Trợ lý mua sắm theo ngữ cảnh",
+  });
+  const chatInput = chatDialog.getByLabel(
+    "Nhập câu hỏi về sản phẩm hoặc giỏ hàng",
+  );
+  const sendChatBtn = chatDialog.getByRole("button", {
+    name: "Gửi câu hỏi",
+    exact: true,
+  });
+
+  await chatInput.fill("Máy này giá bao nhiêu?");
+  await sendChatBtn.click();
+  await expect(
+    chatDialog.getByText(/Bạn đang hỏi về sản phẩm nào/i),
+  ).toBeVisible();
+  await expect(chatDialog.getByTestId("chat-metrics")).toContainText("LLM: 0 lần");
+
+  // 3. Navigate Product A -> ask price (0 LLM) -> switch to Product B while chat stays OPEN -> ask price (0 LLM)
+  await page.locator(".ts-card").filter({ hasText: "Tai nghe Studio One" }).click();
+  await expect(chatDialog.getByTestId("chat-active-context")).toContainText(
+    "Tai nghe Studio One",
+  );
+  await chatInput.fill("Máy này giá bao nhiêu?");
+  await sendChatBtn.click();
+  await expect(
+    chatDialog.getByText(/Tai nghe Studio One hiện có giá 1\.490\.000/),
+  ).toBeVisible();
+
+  // Navigate client-side to Laptop Air 13 while chat stays open
+  await page
+    .locator(".pd-related-card")
+    .filter({ hasText: "Laptop Air 13" })
+    .click();
+  await expect(chatDialog.getByTestId("chat-active-context")).toContainText(
+    "Laptop Air 13",
+  );
+  await chatInput.fill("Máy này giá bao nhiêu?");
+  await sendChatBtn.click();
+  await expect(
+    chatDialog.getByText(/Laptop Air 13 hiện có giá 16\.990\.000/),
+  ).toBeVisible();
+
+  // 4. Ask cart total -> 0 LLM
+  await chatInput.fill("Tổng tiền giỏ hàng bao nhiêu?");
+  await sendChatBtn.click();
+  await expect(
+    chatDialog.getByText(/Tổng tiền tạm tính: 2\.980\.000/),
+  ).toBeVisible();
+  await expect(chatDialog.getByTestId("chat-metrics")).toContainText("LLM: 0 lần");
+
+  // 5. Screen comparison -> inspect pruned payload containing only Màn hình
+  await chatInput.fill("So sánh màn hình Laptop Air 13 và Điện thoại Pocket S");
+  await sendChatBtn.click();
+  await chatDialog.getByRole("button", { name: /Cấu hình & Payload/i }).click();
+  const payloadPre = chatDialog.getByTestId("chat-prepared-payload");
+  await expect(payloadPre).toContainText("Màn hình");
+  await expect(payloadPre).not.toContainText("Tai nghe Studio One");
+
+  // 6. Staff workspace must NOT render customer floating store chat
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.goto("/agent/tickets");
+  await expect(page.getByTestId("floating-chat-toggle")).toHaveCount(0);
+});

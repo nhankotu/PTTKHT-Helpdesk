@@ -39,7 +39,7 @@ export function StaffNavigation() {
                 key={to}
                 to={to}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium ${active ? "bg-rose-100 text-[#bd1235]" : "text-slate-600 hover:bg-slate-100"}`}
+                className={`rounded-lg border px-3 py-2 text-sm transition-[background-color,border-color,color] duration-150 ${active ? "border-rose-200 bg-rose-50 font-semibold text-[#bd1235]" : "border-transparent font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
               >
                 {label}
               </Link>

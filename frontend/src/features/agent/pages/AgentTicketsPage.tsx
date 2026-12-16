@@ -1,9 +1,10 @@
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Input,
@@ -13,7 +14,6 @@ import {
   Table,
   Tabs,
   Tag,
-  message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ReloadOutlined, SearchOutlined } from "@ant-design/icons";
@@ -37,6 +37,7 @@ import { agentApi } from "../api/agent.api";
 type PresetTab = "all" | "mine" | "unassigned" | "in_progress" | "waiting";
 
 function AgentTicketsContent() {
+  const { message } = App.useApp();
   const { user, setUserAvailability } = useAuth();
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
 
@@ -131,6 +132,7 @@ function AgentTicketsContent() {
         },
         signal,
       ),
+    placeholderData: keepPreviousData,
   });
 
   const categoryMap = useMemo(() => {

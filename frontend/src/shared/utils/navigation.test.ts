@@ -28,5 +28,14 @@ describe("navigation destinations", () => {
     expect(safeReturnTo("/cua-hang?q=phone#san-pham")).toBe(
       "/cua-hang?q=phone#san-pham",
     );
+    expect(safeReturnTo("/store?q=iphone", ["CUSTOMER"])).toBe(
+      "/store?q=iphone",
+    );
+    expect(safeReturnTo("/cart", [])).toBe("/cart");
+    expect(safeReturnTo("/support", [])).toBe("/support");
+    expect(safeReturnTo("/my-tickets?status=OPEN", ["CUSTOMER"])).toBe(
+      "/my-tickets?status=OPEN",
+    );
+    expect(safeReturnTo("/my-tickets", ["AGENT"])).toBeNull();
   });
 });

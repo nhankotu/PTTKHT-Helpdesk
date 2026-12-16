@@ -315,7 +315,7 @@ export function ConversationPanel({
             Chưa có tin nhắn nào trong chế độ hiển thị này.
           </div>
         ) : (
-          <div className="flex max-h-[460px] flex-col gap-3 overflow-y-auto pr-1">
+          <div className="overscroll-contain flex max-h-[min(56vh,520px)] flex-col gap-3 overflow-y-auto pr-1">
             {messages.map((msg) => {
               const isInternal = msg.visibility === "INTERNAL";
               const isCustomer = msg.senderType === "CUSTOMER";
@@ -422,11 +422,11 @@ export function ConversationPanel({
 
       <Card
         size="small"
-        className={
+        className={`transition-[background-color,border-color] duration-150 ${
           composerVisibility === "INTERNAL"
             ? "!border-amber-400 !bg-amber-50/40"
-            : ""
-        }
+            : "!border-slate-200 !bg-white"
+        }`}
         title="Soạn phản hồi"
       >
         <div className="mb-3">
@@ -461,7 +461,7 @@ export function ConversationPanel({
         </div>
         {conflictError && (
           <Alert
-            className="mb-3"
+            className="helpdesk-enter mb-3"
             type="warning"
             showIcon
             title={conflictError}

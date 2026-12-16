@@ -218,15 +218,41 @@
 }
 .ts-section-head {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   margin: 36px 0 16px;
 }
 .ts-section-head h2 {
-  font-size: clamp(24px, 2.8vw, 36px);
-  letter-spacing: -0.045em;
+  font-size: clamp(24px, 2.8vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
   color: var(--ink);
+}
+.ts-result-meta {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ts-sort-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ts-sort-label {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ts-filter-count {
+  opacity: 0.72;
+  font-size: 12px;
+}
+.ts-pagination {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
 }
 .ts-filters {
   display: flex;
@@ -269,9 +295,13 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+  transition:
+    border-color var(--dur-ui) var(--ease-standard),
+    box-shadow var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
 }
 .ts-card-media {
+  position: relative;
   aspect-ratio: 4 / 3;
   width: 100%;
   background: #fafafa;
@@ -282,11 +312,19 @@
   place-items: center;
   margin-bottom: 12px;
 }
+.ts-card-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  margin: 0;
+  font-weight: 700;
+}
 .ts-card-media img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   border-radius: 6px;
+  transition: transform var(--dur-ui) var(--ease-out);
 }
 .ts-detail > img {
   width: 100%;
@@ -295,9 +333,15 @@
   aspect-ratio: 1.55;
   max-height: 260px;
 }
-.ts-card:hover {
-  border-color: var(--brand-border);
-  box-shadow: 0 8px 24px -16px rgba(189, 18, 53, 0.35);
+@media (hover: hover) and (pointer: fine) {
+  .ts-card:hover {
+    border-color: var(--brand-border);
+    box-shadow: 0 10px 26px -16px rgba(189, 18, 53, 0.32);
+    transform: translateY(-2px);
+  }
+  .ts-card:hover .ts-card-media img {
+    transform: scale(1.03);
+  }
 }
 .ts-card:hover h3 {
   color: var(--brand);
@@ -305,24 +349,42 @@
 .ts-card small {
   display: block;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
   margin-top: 0;
 }
 .ts-card h3 {
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.4;
   min-height: 2.8em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   color: var(--ink);
   margin: 4px 0;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 .ts-card .ts-summary {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.55;
+  line-height: 1.5;
   margin: 4px 0 12px;
   flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ts-card-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.ts-price-old {
+  font-size: 13px;
+  color: #8c969b;
 }
 .ts-card strong,
 .ts-price {
@@ -596,6 +658,9 @@
   }
 }
 @media (max-width: 760px) {
+  .ts-main {
+    padding-bottom: 84px;
+  }
   .ts-hero {
     grid-template-columns: 1fr;
   }

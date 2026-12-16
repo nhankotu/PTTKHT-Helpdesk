@@ -3,13 +3,13 @@ import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Segmented,
   Space,
   Table,
   Tag,
-  message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { BellOutlined, CheckOutlined, ReloadOutlined } from "@ant-design/icons";
@@ -21,6 +21,7 @@ import { formatDateTime } from "../../../shared/utils/format";
 import { notificationsApi } from "../api/notifications.api";
 
 function NotificationsContent() {
+  const { message } = App.useApp();
   const queryClient = useQueryClient();
   const search = useListSearch();
   const unreadOnly =

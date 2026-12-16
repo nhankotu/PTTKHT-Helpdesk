@@ -12,7 +12,7 @@ import { ContextLink } from "../../shared/components/ContextLink";
 import "./product-detail.css";
 import { customerApi } from "../customer/api/customer.api";
 import type { KbArticleDetailDto } from "../../shared/api/types";
-import { normalize, price, products, type Product } from "./catalog";
+import { discountPercent, getRelatedProducts, normalize, price, type Product } from "./catalog";
 
 type Comment = { id: string; text: string; time: string };
 function readComments(key: string): Comment[] {
@@ -187,7 +187,13 @@ function findKbCitations(
   return matches;
 }
 
-function Questions({ product }: { product: Product }) {
+function Questions({
+  product,
+  supportPath,
+}: {
+  product: Product;
+  supportPath: string;
+}) {
   const [draft, setDraft] = useState("");
   const [history, setHistory] = useState<
     { question: string; answer: string; citations: QaCitation[] }[]
@@ -232,7 +238,7 @@ function Questions({ product }: { product: Product }) {
       <div className="pd-prompts">
         {[
           "Trong hộp có gì?",
-          product.specs[0][0] + " của sản phẩm?",
+          `${product.specs[0]?.[0] ?? "Cấu hình"} của sản phẩm?`,
           "Chính sách bảo hành và đổi trả?",
         ].map((q) => (
           <button key={q} onClick={() => ask(q)}>
@@ -278,7 +284,7 @@ function Questions({ product }: { product: Product }) {
       <div className="pd-support-link">
         <div><strong>Cần nhân viên tư vấn?</strong><p>Gửi yêu cầu đến trung tâm hỗ trợ.</p></div>
         <Link
-          to={`/ho-tro?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}
+          to={`${supportPath}?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}
           className="text-sm font-medium text-brand hover:underline"
         >
           Gửi yêu cầu hỗ trợ <ArrowRightOutlined />
@@ -292,41 +298,76 @@ export function ProductDetail({
   product,
   atLimit,
   onAdd,
+  storeRoot = "/cua-hang",
+  cartPath = "/gio-hang",
+  supportPath = "/ho-tro",
   backTarget = "/cua-hang",
 }: {
   product: Product;
   atLimit: boolean;
   onAdd: () => void;
+  storeRoot?: string;
+  cartPath?: string;
+  supportPath?: string;
   backTarget?: string;
 }) {
-  const related = products.filter((item) => item.id !== product.id);
+  const related = getRelatedProducts(product, 4);
+  const pct = discountPercent(product.price, product.originalPrice);
+  const fallbackImg = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = "1";
+    img.src = product.fallbackImage;
+  };
   return (
     <div className="pd-page pd-desktop-redesign">
       <nav aria-label="Đường dẫn sản phẩm" className="pd-crumb">
         <Link to="/"><HomeOutlined /> Trang chủ</Link><span>/</span>
-        <Link to="/cua-hang">Cửa hàng</Link><span>/</span>
-        <Link to={`/cua-hang?group=${encodeURIComponent(product.group)}`}>{product.group}</Link><span>/</span>
+        <Link to={storeRoot}>Cửa hàng</Link><span>/</span>
+        <Link to={`${storeRoot}?group=${encodeURIComponent(product.group)}`}>{product.group}</Link><span>/</span>
         <span aria-current="page">{product.name}</span>
         <Link className="pd-back" to={backTarget}><ArrowLeftOutlined aria-hidden /> Quay lại</Link>
       </nav>
       <div className="pd-title-row">
-        <div><span className="pd-category">{product.group}</span><h1>{product.name}</h1><p>{product.summary}</p></div>
+        <div>
+          <span className="pd-category">{product.brand ? `${product.group} · ${product.brand}` : product.group}</span>
+          <h1>{product.name}</h1>
+          <p>{product.summary}</p>
+        </div>
         <a href="#hoi-dap" className="pd-outline"><CustomerServiceOutlined /> Hỏi về sản phẩm</a>
       </div>
       <section className="pd-hero" aria-label="Tổng quan sản phẩm">
         <div className="pd-gallery">
           <div className="pd-photo">
-            <Image alt={product.name} src={`/store/${product.id}.jpg`}
-              preview={{ mask: <><ExpandOutlined /> Phóng to ảnh</> }} />
+            <Image
+              alt={product.name}
+              src={product.image}
+              fallback={product.fallbackImage}
+              preview={{ mask: <><ExpandOutlined /> Phóng to ảnh</> }}
+            />
           </div>
           <div className="pd-gallery-footer">
-            <div className="pd-thumb"><img src={`/store/${product.id}.jpg`} alt="Ảnh sản phẩm" /></div>
+            <div className="pd-thumb">
+              <img src={product.image} alt="Ảnh sản phẩm" onError={fallbackImg} />
+            </div>
             <div><strong>Hình ảnh sản phẩm</strong><p>Nhấn vào ảnh lớn để xem chi tiết</p></div>
             <span className="pd-image-count">1 ảnh</span>
           </div>
         </div>
         <div className="pd-copy">
-          <div className="pd-price-box"><span>Giá tham khảo</span><strong className="pd-price">{price(product.price)}</strong><small><InfoCircleOutlined /> Sản phẩm, cấu hình và giá minh họa.</small></div>
+          <div className="pd-price-box">
+            <span>Giá tham khảo</span>
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <strong className="pd-price tabular-nums-ui">{price(product.price)}</strong>
+              {product.originalPrice && product.originalPrice > product.price && (
+                <del className="tabular-nums-ui text-sm text-slate-500">
+                  {price(product.originalPrice)}
+                </del>
+              )}
+              {pct && <Tag color="red" className="m-0 tabular-nums-ui">-{pct}%</Tag>}
+            </div>
+            <small><InfoCircleOutlined /> Sản phẩm, cấu hình và giá minh họa.</small>
+          </div>
           <div className="pd-highlights">
             <h2>Đặc điểm nổi bật</h2>
             <p>{product.description}</p>
@@ -334,11 +375,11 @@ export function ProductDetail({
           </div>
           <div className="pd-purchase">
             <button type="button" className="ts-action pd-add" disabled={atLimit} onClick={onAdd}><ShoppingOutlined /> {atLimit ? "Đã đạt giới hạn giỏ hàng" : "Thêm vào giỏ hàng"}</button>
-            <Link className="pd-outline" to="/gio-hang"><ShoppingOutlined /> Xem giỏ hàng</Link>
+            <Link className="pd-outline" to={cartPath}><ShoppingOutlined /> Xem giỏ hàng</Link>
           </div>
           <div className="pd-service-grid">
             <a href="#trong-hop"><InboxOutlined /><span><strong>Phụ kiện đi kèm</strong><small>Xem thông tin trong hộp</small></span></a>
-            <Link to={`/ho-tro?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}><CustomerServiceOutlined /><span><strong>Hỗ trợ khách hàng</strong><small>Gửi yêu cầu tư vấn</small></span></Link>
+            <Link to={`${supportPath}?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}><CustomerServiceOutlined /><span><strong>Hỗ trợ khách hàng</strong><small>Gửi yêu cầu tư vấn</small></span></Link>
           </div>
         </div>
       </section>
@@ -362,11 +403,11 @@ export function ProductDetail({
           </section>
           <Comments product={product} />
         </div>
-        <aside className="pd-side-column" aria-label="Hỗ trợ sản phẩm"><Questions product={product} /></aside>
+        <aside className="pd-side-column" aria-label="Hỗ trợ sản phẩm"><Questions product={product} supportPath={supportPath} /></aside>
       </div>
       <section className="pd-related pd-panel" aria-labelledby="pd-related-title">
-        <div className="pd-section-heading"><div><h2 id="pd-related-title">Khám phá thêm sản phẩm</h2><p>Các sản phẩm khác tại CellphoneHUST</p></div><Link to="/cua-hang" className="pd-all-products">Xem tất cả <ArrowRightOutlined /></Link></div>
-        <div className="pd-related-grid">{related.map((item) => <ContextLink key={item.id} to={`/cua-hang/${item.id}`} className="pd-related-card"><img src={`/store/${item.id}.jpg`} alt={item.name} loading="lazy" /><div><small>{item.group}</small><h3>{item.name}</h3><p>{item.summary}</p><strong>{price(item.price)}</strong></div></ContextLink>)}</div>
+        <div className="pd-section-heading"><div><h2 id="pd-related-title">Khám phá thêm sản phẩm</h2><p>Các sản phẩm khác tại CellphoneHUST</p></div><Link to={storeRoot} className="pd-all-products">Xem tất cả <ArrowRightOutlined /></Link></div>
+        <div className="pd-related-grid">{related.map((item) => <ContextLink key={item.id} to={`${storeRoot}/${item.id}`} className="pd-related-card"><img src={item.image} alt={item.name} loading="lazy" onError={(e) => { const img = e.currentTarget; if (img.dataset.fallbackApplied) return; img.dataset.fallbackApplied = "1"; img.src = item.fallbackImage; }} /><div><small>{item.group}</small><h3>{item.name}</h3><p>{item.summary}</p><strong className="tabular-nums-ui">{price(item.price)}</strong></div></ContextLink>)}</div>
       </section>
     </div>
   );
