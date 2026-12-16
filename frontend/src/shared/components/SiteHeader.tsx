@@ -14,7 +14,6 @@ export function SiteHeader() {
   const { user, restoring, logout } = useAuth();
   const nav = (
     <>
-      <Link to="/cua-hang" onClick={() => setOpen(false)}>Cửa hàng</Link>
       <a href="/#platform" onClick={() => setOpen(false)}>
         Nền tảng
       </a>
