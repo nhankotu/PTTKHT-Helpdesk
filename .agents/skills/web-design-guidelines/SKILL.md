@@ -8,7 +8,7 @@ metadata:
 
 # Helpdesk interface review
 
-Adapted from [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines). Read [frontend instructions](../../../frontend/AGENTS.md) and bundled [interface guidelines](references/command.md) before a UI review. The snapshot is pinned to upstream commit 434b7f91364665f2f733b310ec54809bf8f37937; do not replace it from the network during ordinary reviews.
+Adapted from [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines). Read [frontend instructions](../../../frontend/AGENTS.md), bundled [interface guidelines](references/command.md), and the project [layout blueprints](../frontend-design/references/layout-blueprints.md) and [interaction and motion](../frontend-design/references/interaction-motion.md) when reviewing visual hierarchy or motion polish. The snapshot is pinned to upstream commit 434b7f91364665f2f733b310ec54809bf8f37937; do not replace it from the network during ordinary reviews.
 
 ## Scope and interpretation
 
@@ -33,7 +33,7 @@ Apply bundled rules with these project adaptations:
 - Feedback: loading, no results, permissions, expired sessions, API errors, success and partial success. Announce relevant changes without making the full conversation a noisy live region.
 - Business: role/team boundaries; PUBLIC/INTERNAL labels, composer, payload and visibility; no customer exposure of internal notes/restricted KB; conflict recovery; distinct SLA metrics and urgency labels.
 - AI/KB: inspectable citations, honest fallback/unavailable/revoked-source states and explicit draft insertion versus public sending. Preserve separately configured backend automatic replies.
-- Presentation: existing tokens, icons, typography and date/number helpers; text plus color for status; reduced motion and restrained operational-screen animation.
+- Presentation: existing tokens, icons, typography (`tabular-nums`, Vietnamese diacritic clearance) and date/number helpers; text plus color for status without `#bd1235` brand-red blurring into errors/SLA breaches; visible focus on red headers; reduced motion that preserves `Spin`/loading clarity (avoid blanket `0.01ms !important` traps) and AntD `motion`/`wave` sync; zero scrollbar jump (`scrollbar-gutter` / table-scoped scroll); and `App.useApp()` over static AntD popups.
 
 Read the relevant use case/API contract for detailed business criteria. A frontend review does not prove backend authorization or server-side data isolation.
 

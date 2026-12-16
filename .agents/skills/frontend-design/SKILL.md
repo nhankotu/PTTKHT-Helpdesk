@@ -6,38 +6,31 @@ license: Complete terms in LICENSE.txt
 
 # Frontend design for Helpdesk
 
-Adapted from [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design). Preserve intentional design, thoughtful copy, hierarchy and self-review within this existing product.
+Adapted from [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design). Deliver crisp, purposeful commercial craft within the CellphoneHUST product identity.
 
 Read [frontend instructions](../../../frontend/AGENTS.md). Paths below are relative to the repository root.
 
 ## Understand the screen
 
-Identify the actor, primary action, relevant use case, data source and recovery path. Inspect adjacent screens/shared components before choosing a layout. Do not invent business rules, statistics, testimonials or successful API outcomes to fill the design.
+Identify the actor, primary action, visual zone (Storefront vs Operational Helpdesk), relevant use case, data source, and recovery path. Inspect adjacent screens/shared components before designing. Do not invent business rules, statistics, testimonials, or API outcomes to fill UI.
 
-For substantial new UI, describe a compact design direction: hierarchy, reused tokens/components, responsive layout and required states. Proceed with established conventions for routine choices; seek input only for missing material product decisions.
+For substantial new UI or layout polish, establish a compact design direction first: hierarchy, visual zone alignment, reused tokens/components, responsive collapse behavior, and all interaction states. Seek user input only for missing product/business decisions.
 
-## Design within the existing system
+## Reference system (read before building or polishing)
 
-When changing component styling, themes or shared visual values, read [Ant Design and tokens](references/ant-design-tokens.md). For hover, press/focus feedback, transitions or loading polish, read [interaction and motion](references/interaction-motion.md). These are implementation rules; they do not mean the application already implements every effect.
+These rules govern implementation and polish; do not assume existing code already satisfies every rule without inspecting it:
 
-- Reuse Ant Design, Ant Design Icons and shared components. Theme tokens live in frontend/src/app/providers.tsx; global styles/brand tokens live in frontend/src/styles/globals.css.
-- Keep Be Vietnam Pro, the established palette and consistent spacing. Add tokens for real repeated needs. Preserve Tailwind theme/utilities without enabling Preflight.
-- These are defaults for ordinary changes. Follow an explicit redesign brief within its scope rather than treating existing visual choices as immutable.
-- Customer screens should make support entry, knowledge search and ticket progress clear. Staff screens should support efficient queue selection, conversation and ticket controls. Preserve the three-column Agent workflow on wide screens; reflow or use accessible panels on narrow screens without losing drafts or essential actions.
-- Use spacing, grouping, typography and contrast for hierarchy. Avoid decorative dashboards, oversized marketing sections in operational screens, repetitive cards and distracting motion.
-- Make PUBLIC/INTERNAL mode, priority and SLA state readable using text plus visual cues. Color must not be the only signal; brand colors must not obscure status meaning.
-- Keep concise Vietnamese labels and established domain terms consistent across controls and feedback.
+- **Layout & visual zones:** Read [layout blueprints](references/layout-blueprints.md) for Zone A (Storefront/Entry) vs Zone B (Operational Helpdesk) contrast, canonical breakpoints (`390 / 768 / 1024 / 1440px`), typography scale (`tabular-nums`, Vietnamese diacritic clearance), and blueprints for Storefront, Customer Portal, Agent 3-Column Split-Pane, and Admin/KPI Consoles.
+- **Tokens & Ant Design 6:** Read [Ant Design and tokens](references/ant-design-tokens.md) for 4-level surface hierarchy, Brand Red (`#bd1235`) vs semantic danger/SLA disambiguation, verified `ConfigProvider` tokens, CSS layer discipline (`no Preflight`), and `App.useApp()` over static `message.*`/`Modal.*`.
+- **Motion & micro-interactions:** Read [interaction and motion](references/interaction-motion.md) for `--dur-*` / `--ease-*` tokens, AntD motion/wave sync, the 8 micro-interaction recipes, zero-CLS refetch discipline, and non-freezing `prefers-reduced-motion` handling.
 
-## Design the complete interaction
+## Visual craft bar
 
-Consider loading, no results, first-use empty states, denied access, expired sessions, API failures and success where relevant. Preserve drafts/selections on recoverable errors and explain the next step.
-
-Handle long ticket titles, messages, filenames, citations and narrow viewports. Allow deliberate table scrolling without page overflow. Do not truncate necessary information without a way to inspect it.
-
-Preserve native buttons/links, keyboard focus, icon-button names, text zoom and reduced motion. Use confirmation or undo according to consequence; ordinary reversible edits do not need extra approval dialogs.
-
-Clearly distinguish real API data, local/demo content and AI suggestions. Inserting an Agent suggestion must not silently become a public send.
+- **Intentional hierarchy over generic SaaS clutter:** Separate canvas, card, elevated overlay, and sunken composer layers cleanly. Use crisp `1px` borders, generous whitespace, and restrained `#bd1235` accents instead of repetitive cards or decorative drop shadows.
+- **Responsive ergonomics without trapping work:** Preserve the Agent 3-column workflow at `>= 1280px` with viewport-friendly scrolling; collapse side rails/panels cleanly into accessible Drawers or tabs at `<= 1279px` without dropping drafts or essential actions.
+- **Honest states & data provenance:** Distinguish live API data, local/demo Storefront state, and AI draft suggestions (inserting a suggestion must never silently send `PUBLIC`). Design initial layout-matched skeletons, non-flashing refetches, empty/no-results, `403`, expired session, `409 Conflict` draft recovery, and partial attachment failure.
+- **Accessible Vietnamese polish:** Use `tabular-nums` for prices/KPIs/SLA countdowns, safe line-heights for Vietnamese diacritics, concise domain labels, native interactive semantics, clear `:focus-visible` rings (including on filled red headers), and `App.useApp()` for runtime toast/modal context.
 
 ## Review
 
-Compare with the brief and adjacent screens. When possible inspect desktop/narrow layouts and the key pending/error state in a browser. Apply [web-design-guidelines](../web-design-guidelines/SKILL.md) to affected UI and use frontend verification commands for code changes. Report what was actually verified.
+Verify desktop (`1440px`), compact/tablet (`1024px` / `768px`), mobile (`390px`), keyboard navigation, reduced motion, and critical loading/error states in a browser whenever UI code changes. Apply [web-design-guidelines](../web-design-guidelines/SKILL.md) and run frontend verification commands, reporting only what was directly verified.
