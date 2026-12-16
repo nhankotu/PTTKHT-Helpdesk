@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Input,
@@ -15,7 +16,6 @@ import {
   Table,
   Tabs,
   Tag,
-  message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -42,6 +42,7 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import { adminApi } from "../api/admin.api";
 
 function AdminSlaContent() {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = user?.roles?.includes("ADMIN");

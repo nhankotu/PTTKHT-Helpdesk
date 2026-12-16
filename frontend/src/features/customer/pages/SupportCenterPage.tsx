@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Drawer,
@@ -12,7 +13,6 @@ import {
   Skeleton,
   Space,
   Tag,
-  message,
 } from "antd";
 import {
   BookOutlined,
@@ -51,6 +51,7 @@ function getPublishedVersion(article: KbArticleDetailDto): KbVersionDto | null {
 }
 
 export function SupportCenterPage() {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const initialSubject = searchParams.get("subject") ?? "";
@@ -79,6 +80,7 @@ export function SupportCenterPage() {
     queryKey: ["customer", "kb", "public"],
     queryFn: ({ signal }) => customerApi.listPublicKb(0, 50, signal),
     staleTime: 60_000,
+    placeholderData: keepPreviousData,
   });
 
   const categoriesQuery = useQuery({
@@ -207,7 +209,7 @@ export function SupportCenterPage() {
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Public KB */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <Card
             title={
               <Space>
@@ -238,13 +240,13 @@ export function SupportCenterPage() {
                 Không tìm thấy bài hướng dẫn nào khớp từ khóa.
               </p>
             ) : (
-              <div className="flex max-h-[560px] flex-col gap-3 overflow-y-auto pr-1">
+              <div className="overscroll-contain flex max-h-[560px] flex-col gap-3 overflow-y-auto pr-1">
                 {filteredKb.map(({ article, version }) => (
                   <button
                     key={article.id}
                     type="button"
                     onClick={() => setSelectedArticle(article)}
-                    className="w-full rounded-lg border border-slate-200 bg-white p-3 text-left transition hover:border-[#bd1235] hover:bg-rose-50/30"
+                    className="w-full rounded-lg border border-slate-200 bg-white p-3 text-left transition-[background-color,border-color] duration-150 hover:border-[#bd1235] hover:bg-rose-50/30"
                   >
                     <div className="mb-1 flex items-center justify-between gap-2">
                       <Tag color="blue">{article.articleCode}</Tag>
@@ -268,7 +270,7 @@ export function SupportCenterPage() {
         </div>
 
         {/* Right: Web Intake Form */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <Card
             title={
               <Space>
@@ -494,7 +496,7 @@ export function SupportCenterPage() {
         title={selectedVersion?.title ?? "Chi tiết bài hướng dẫn"}
         open={selectedArticle !== null}
         onClose={() => setSelectedArticle(null)}
-        size={560}
+        size="min(600px, 100vw)"
       >
         {selectedArticle && selectedVersion && (
           <div className="space-y-4">

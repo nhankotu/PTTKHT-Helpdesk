@@ -22,6 +22,16 @@
   --brand-soft: #fff1f3;
   --brand-border: #f3c2cc;
   --surface: #f5f5f7;
+  --surface-canvas: #f6f7f9;
+  --surface-card: #ffffff;
+  --surface-sunken: #f8fafc;
+  --dur-micro: 120ms;
+  --dur-ui: 170ms;
+  --dur-panel: 220ms;
+  --dur-overlay: 260ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 * {
   box-sizing: border-box;
@@ -73,6 +83,23 @@ input:focus-visible {
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 100px;
+  scrollbar-gutter: stable;
+}
+.tabular-nums-ui {
+  font-variant-numeric: tabular-nums;
+}
+@keyframes helpdesk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.helpdesk-enter {
+  animation: helpdesk-fade-up var(--dur-panel) var(--ease-out) both;
 }
 .page-container {
   max-width: 1280px;
@@ -1819,10 +1846,19 @@ html {
   html {
     scroll-behavior: auto;
   }
-  *,
+  .helpdesk-enter {
+    animation: none !important;
+  }
+  .ant-skeleton-active .ant-skeleton-title,
+  .ant-skeleton-active .ant-skeleton-paragraph > li,
+  .ant-skeleton-active .ant-skeleton-avatar,
+  .ant-skeleton-active .ant-skeleton-input,
+  .ant-skeleton-active .ant-skeleton-button {
+    animation: none !important;
+  }
+  *:not(.ant-spin-dot):not(.ant-spin-dot-item):not(.ant-spin-dot *),
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }

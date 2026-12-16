@@ -1,7 +1,28 @@
-export const products = [
+import crawledData from "./data/crawled-catalog.json";
+
+export interface Product {
+  id: string;
+  name: string;
+  group: string;
+  price: number;
+  originalPrice?: number;
+  brand?: string;
+  image: string;
+  fallbackImage: string;
+  summary: string;
+  description: string;
+  specs: readonly (readonly [string, string])[];
+  box: string;
+  rating?: number;
+  reviewCount?: number;
+}
+
+const featuredProducts: Product[] = [
   {
     id: "headphones",
     summary: "Củ loa 40 mm · Jack 3,5 mm",
+    image: "/store/headphones.jpg",
+    fallbackImage: "/store/headphones.jpg",
     specs: [
       ["Kiểu đeo", "Chụp tai kín"],
       ["Đường kính củ loa", "40 mm"],
@@ -19,6 +40,8 @@ export const products = [
   {
     id: "laptop",
     summary: "Màn hình 13,3″ · SSD 512 GB",
+    image: "/store/laptop.jpg",
+    fallbackImage: "/store/laptop.jpg",
     specs: [
       ["Màn hình", "IPS 13,3 inch, 1920 × 1080"],
       ["Bộ nhớ RAM", "16 GB"],
@@ -36,6 +59,8 @@ export const products = [
   {
     id: "phone",
     summary: "OLED 6,1″ · Bộ nhớ 128 GB",
+    image: "/store/phone.jpg",
+    fallbackImage: "/store/phone.jpg",
     specs: [
       ["Màn hình", "OLED 6,1 inch, 90 Hz"],
       ["Bộ nhớ RAM", "8 GB"],
@@ -53,6 +78,8 @@ export const products = [
   {
     id: "watch",
     summary: "Mặt 40 mm · Máy quartz",
+    image: "/store/watch.jpg",
+    fallbackImage: "/store/watch.jpg",
     specs: [
       ["Đường kính mặt", "40 mm"],
       ["Bộ máy", "Quartz chạy pin"],
@@ -68,12 +95,70 @@ export const products = [
       "Đồng hồ đeo tay với mặt số tối giản, dễ phối cùng trang phục hằng ngày.",
   },
 ];
-export type Product = (typeof products)[number];
+
+export const products: Product[] = [
+  ...featuredProducts,
+  ...(crawledData as unknown as Product[]),
+];
+
+const PREFERRED_GROUP_ORDER = [
+  "Điện thoại",
+  "Laptop",
+  "Máy tính bảng",
+  "PC",
+  "Màn hình",
+  "Đồng hồ",
+  "Camera",
+  "Âm thanh",
+];
+
+const presentGroups = Array.from(new Set(products.map((p) => p.group))).sort(
+  (a, b) => {
+    const ia = PREFERRED_GROUP_ORDER.indexOf(a);
+    const ib = PREFERRED_GROUP_ORDER.indexOf(b);
+    if (ia === -1 && ib === -1) return a.localeCompare(b, "vi");
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  },
+);
+
+export const productCategories: string[] = ["Tất cả", ...presentGroups];
+
+export function findProductById(id?: string): Product | undefined {
+  if (!id) return undefined;
+  return products.find((item) => item.id === id);
+}
+
+export function getRelatedProducts(product: Product, limit = 4): Product[] {
+  const sameGroup = products.filter(
+    (item) => item.id !== product.id && item.group === product.group,
+  );
+  if (sameGroup.length >= limit) {
+    return sameGroup.slice(0, limit);
+  }
+  const others = products.filter(
+    (item) => item.id !== product.id && item.group !== product.group,
+  );
+  return [...sameGroup, ...others].slice(0, limit);
+}
+
+export function discountPercent(
+  currentPrice: number,
+  originalPrice?: number,
+): number | null {
+  if (!originalPrice || originalPrice <= currentPrice || originalPrice <= 0) {
+    return null;
+  }
+  const pct = Math.round(((originalPrice - currentPrice) * 100) / originalPrice);
+  return pct >= 1 ? pct : null;
+}
 
 export const price = (value: number) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(
     value,
   );
+
 export const normalize = (value: string) =>
   value
     .toLocaleLowerCase("vi")

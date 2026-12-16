@@ -104,14 +104,32 @@ export function SiteHeader() {
 
   const nav = (
     <>
-      <NavLink to="/cua-hang" onClick={() => setOpen(false)}>
+      <NavLink
+        to="/cua-hang"
+        className={({ isActive }) =>
+          isActive || pathname.startsWith("/store") ? "active" : ""
+        }
+        onClick={() => setOpen(false)}
+      >
         Cửa hàng
       </NavLink>
-      <NavLink to="/ho-tro" onClick={() => setOpen(false)}>
+      <NavLink
+        to="/ho-tro"
+        className={({ isActive }) =>
+          isActive || pathname.startsWith("/support") ? "active" : ""
+        }
+        onClick={() => setOpen(false)}
+      >
         Hỗ trợ
       </NavLink>
       {isCustomer && (
-        <NavLink to="/yeu-cau-cua-toi" onClick={() => setOpen(false)}>
+        <NavLink
+          to="/yeu-cau-cua-toi"
+          className={({ isActive }) =>
+            isActive || pathname.startsWith("/my-tickets") ? "active" : ""
+          }
+          onClick={() => setOpen(false)}
+        >
           Yêu cầu của tôi
         </NavLink>
       )}
@@ -266,7 +284,7 @@ export function SiteHeader() {
         title="Khám phá CellphoneHUST"
         open={open}
         onClose={() => setOpen(false)}
-        size={300}
+        size="min(300px, 88vw)"
       >
         <nav className="mobile-nav" aria-label="Điều hướng trên di động">
           {mobileNav}

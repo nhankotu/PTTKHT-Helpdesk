@@ -16,6 +16,8 @@ import { InboxPreview } from "../components/InboxPreview";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { apiErrorMessage } from "../../../shared/api/client";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const features = [
   {
     icon: <InboxOutlined aria-hidden="true" />,
@@ -294,7 +296,7 @@ export function HomePage() {
       <footer className="site-footer page-container">
         <Brand />
         <p>Kết nối yêu cầu. Đồng hành giải quyết.</p>
-        <span>© {new Date().getFullYear()} CellphoneHUST</span>
+        <span>© {CURRENT_YEAR} CellphoneHUST</span>
       </footer>
     </>
   );

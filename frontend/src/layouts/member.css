@@ -1,148 +1,273 @@
 .member-shell {
   display: grid;
-  grid-template-columns: 52% 48%;
+  grid-template-columns: minmax(340px, 48%) minmax(0, 1fr);
   min-height: 100svh;
-  color: #251e21;
+  color: var(--ink);
+  background: var(--surface-card);
 }
+
 .member-story {
-  background: #f8f4f4;
-  padding: clamp(28px, 5vw, 82px);
+  background: linear-gradient(180deg, #fff6f7 0%, #fdf1f3 100%);
+  border-right: 1px solid var(--brand-border);
+  padding: clamp(28px, 4.5vw, 72px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 28px;
+  gap: 24px;
 }
+
 .member-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 800;
-  font-size: 23px;
-  color: #ae1234;
-  letter-spacing: -1px;
+  font-size: 22px;
+  color: var(--brand);
+  letter-spacing: -0.04em;
+  transition: color var(--dur-ui) var(--ease-standard);
 }
+
+.member-brand:hover {
+  color: var(--brand-hover);
+}
+
 .member-story h2 {
-  font-size: clamp(36px, 4.5vw, 76px);
-  line-height: 1.08;
-  letter-spacing: -0.06em;
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
 }
+
 .member-card {
   isolation: isolate;
   position: relative;
   overflow: hidden;
   display: grid;
   align-content: space-between;
-  width: min(360px, 92%);
-  aspect-ratio: 2/1.05;
+  width: min(350px, 92%);
+  aspect-ratio: 2 / 1.05;
   padding: 22px 26px;
-  border-radius: 18px;
-  background: linear-gradient(120deg, #9d082b, #e72146);
-  color: white;
-  box-shadow: 0 12px 24px #7c122226;
-  transform: rotate(-3deg);
+  border-radius: 16px;
+  background: linear-gradient(125deg, var(--brand-deep), var(--brand) 58%, #e11d48);
+  color: #fff;
+  box-shadow: 0 14px 28px -12px rgba(127, 12, 36, 0.36);
+  transform: rotate(-2deg);
 }
+
 .member-card strong {
-  font-size: 22px;
-  letter-spacing: -1px;
+  font-size: 21px;
+  letter-spacing: -0.03em;
 }
+
+.member-card span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
 .member-card i {
   position: absolute;
   right: -12px;
-  bottom: -40px;
+  bottom: -38px;
   z-index: -1;
-  color: #ffffff21;
-  font-size: 118px;
+  color: rgba(255, 255, 255, 0.14);
+  font-style: normal;
+  font-size: 112px;
   font-weight: 800;
-  letter-spacing: -13px;
+  letter-spacing: -10px;
 }
+
 .member-story ul {
   display: grid;
-  gap: 19px;
+  gap: 16px;
   list-style: none;
   margin: 4px 0 0;
   padding: 0;
 }
+
 .member-story li {
   display: flex;
   gap: 14px;
   align-items: flex-start;
 }
+
 .member-story li > .anticon {
-  font-size: 22px;
-  color: #bd1235;
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 20px;
+  color: var(--brand);
 }
+
+.member-story li strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
 .member-story li p {
   margin-top: 4px;
-  color: #62595c;
+  color: #5b6d72;
   font-size: 14px;
+  line-height: 1.5;
 }
+
 .member-main {
-  position: relative;
-  padding: 82px clamp(22px, 5vw, 90px);
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface-card);
+  padding: 24px clamp(20px, 5vw, 72px) 40px;
+}
+
+.member-topbar {
+  display: flex;
   align-items: center;
-  justify-items: center;
+  justify-content: flex-start;
+  margin-bottom: 16px;
 }
+
 .member-back {
-  position: absolute;
-  top: 24px;
-  left: clamp(22px, 5vw, 90px);
-  color: #854054;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  margin-left: -10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+  transition:
+    color var(--dur-ui) var(--ease-standard),
+    background-color var(--dur-ui) var(--ease-standard);
 }
+
+.member-back:hover {
+  color: var(--brand-hover);
+  background: var(--brand-soft);
+}
+
 .member-form {
   width: min(100%, 440px);
   min-width: 0;
+  margin: auto;
+  padding-block: 12px 20px;
 }
+
 .member-form .auth-form-container {
   width: 100%;
   max-width: none;
 }
+
+.member-form .auth-form-kicker {
+  color: var(--brand);
+  font-weight: 600;
+}
+
 .member-form h1 {
-  color: #ae1234;
-  letter-spacing: -0.055em;
+  color: var(--ink);
+  font-size: clamp(26px, 3vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
 }
+
+.member-form .auth-description {
+  margin-top: 8px;
+  color: #5b6d72;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.member-form .auth-form {
+  margin-top: 24px;
+  gap: 16px;
+}
+
+.member-form .auth-field label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.member-form .auth-field input.ant-input {
+  font-size: 15px;
+}
+
+.member-form .field-error {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #dc2626;
+}
+
+.member-form .session-note,
+.member-form .register-note {
+  color: #5b6d72;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .member-form .auth-submit {
-  background: #bd1235;
+  font-size: 15px;
+  font-weight: 600;
 }
-.member-form .auth-form-kicker,
-.member-switch a {
-  color: #aa1232;
-  font-weight: 650;
-}
+
 .member-switch {
-  margin-top: 26px;
+  margin-top: 22px;
   text-align: center;
+  font-size: 14px;
+  color: #5b6d72;
 }
-@media (max-width: 760px) {
+
+.member-switch-secondary {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.member-switch a {
+  color: var(--brand);
+  font-weight: 600;
+  transition: color var(--dur-ui) var(--ease-standard);
+}
+
+.member-switch a:hover {
+  color: var(--brand-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 820px) {
   .member-shell {
-    display: block;
+    display: flex;
+    flex-direction: column;
   }
+
   .member-story {
-    padding: 20px 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--brand-border);
+    padding: 16px 20px;
     gap: 0;
   }
+
   .member-story h2,
   .member-story ul,
   .member-card {
     display: none;
   }
+
   .member-main {
-    padding: 72px 24px 32px;
+    flex: 1;
+    padding: 16px 20px 32px;
   }
-}
-.member-form .auth-description,
-.member-form .auth-field label,
-.member-form .auth-submit {
-  font-size: 15px;
-}
-.member-form .auth-field input.ant-input {
-  font-size: 16px;
-}
-.member-form .auth-field label {
-  color: #40373b;
-}
-.member-form .auth-description,
-.member-form .session-note {
-  color: #6d6167;
-}
-.member-form .session-note {
-  font-size: 12px;
+
+  .member-topbar {
+    margin-bottom: 12px;
+  }
+
+  .member-form {
+    margin-top: 8px;
+    padding-block: 0 12px;
+  }
 }

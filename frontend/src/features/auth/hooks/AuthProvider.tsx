@@ -1,24 +1,12 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "../api/auth.api";
 import type { AuthResponse, UserProfile } from "../api/auth.api";
 import { tokenStore, tokensSchema } from "../../../shared/api/session";
 import { sessionExpiredEvent } from "../../../shared/api/client";
+import { AuthContext } from "./authContext";
 
-type AuthContextValue = {
-  user: UserProfile | null;
-  restoring: boolean;
-  restoreError: unknown;
-  retryRestore: () => void;
-  acceptSession: (
-    response: AuthResponse,
-    signal?: AbortSignal,
-  ) => Promise<void>;
-  setUserAvailability: (isAvailable: boolean) => Promise<void>;
-  logout: () => Promise<void>;
-};
-const AuthContext = createContext<AuthContextValue | null>(null);
 const profileKey = ["auth", "me"];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -90,10 +78,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth requires AuthProvider");
-  return context;
 }

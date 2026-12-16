@@ -2,6 +2,44 @@
 
 Trạng thái cập nhật ngày 03/12/2026 trên nhánh `fix/stabilize-backend-and-ui`. Ô đã tích là màn hình đã hoàn thiện và kiểm thử thực tế trên giao diện.
 
+## Cập nhật bản FE và việc cần hoàn thiện giao diện — 16/12/2026
+
+Các ô hoàn thành bên dưới mô tả chức năng đã triển khai; chưa có nghĩa toàn bộ màn hình đã được trau chuốt và kiểm tra đồng bộ về hiệu ứng, responsive và accessibility.
+
+### Đã sửa trong bản hiện tại
+
+- [x] Tách draft và tệp theo ticket, đồng thời tách phản hồi `PUBLIC` và ghi chú `INTERNAL`.
+- [x] Giữ đúng draft khi request gửi tin trả về muộn sau khi chuyển ticket; theo dõi thao tác đang gửi theo ticket để ngăn gửi trùng khi quay lại.
+- [x] Tách kết quả gửi tin khỏi lỗi upload; cho phép tải lại tệp vào tin nhắn đã tạo, áp dụng cho Agent và Customer.
+- [x] Hiển thị lỗi tải hội thoại và nút thử lại, không hiển thị lỗi thành hội thoại rỗng.
+- [x] Mở rộng composer Agent, cho nhãn chế độ xuống dòng và bổ sung nhãn truy cập cho các control liên quan.
+- [x] Lưu bộ 5 skill theo dự án và các rule composition, API/data boundary, Ant Design/design tokens, interaction/motion và kiểm thử.
+
+Kiểm chứng bản sửa: 27 unit test, 9 test browser với API mock (gồm 6 test hồi quy mới), TypeScript và production build đã qua. Composer đã được kiểm tra ở chiều rộng 1440px/390px và chế độ reduced motion. Chưa dùng các test mock để kết luận backend đã thực thi đúng phân quyền hoặc nghiệp vụ.
+
+### Backlog trau chuốt giao diện
+
+- [x] **P1 — Responsive và bàn phím:** Đã rà đồng bộ Auth, Giỏ hàng, Cửa hàng, Agent 3 cột (`Drawer` hàng đợi nhanh dưới `1280px` không làm mất draft/tệp), Customer & Admin/Reports trên `1440px` và `390px` (scroll bảng cục bộ, focus-visible trên nền đỏ/trắng, chạm mobile không che CTA chính).
+- [x] **P1 — Trạng thái dữ liệu:** Đã bổ sung Skeleton khớp bố cục 3 cột / 2 cột ở màn hình chi tiết, giữ dữ liệu cũ khi refetch (`keepPreviousData`) ở Queue/Tickets/KB/Reports, và giữ rõ trạng thái lỗi/rỗng/partial success.
+- [x] **P2 — Hệ thống thị giác:** Đã chuẩn hóa token bề mặt (`colorBgLayout`, `colorBgContainer`, `colorBgElevated`), component token Ant Design 6 (`Table`, `Card`, `Tabs`, `Segmented`), tách màu Đỏ thương hiệu `#bd1235` khỏi Đỏ lỗi `#dc2626`, bổ sung `tabular-nums-ui` cho giá/KPI/SLA và an toàn dấu tiếng Việt ở Auth/Store.
+- [x] **P2 — Hover/pressed/focus:** Đã giới hạn hiệu ứng hover card trong `@media (hover: hover) and (pointer: fine)`, chuẩn hóa active tab/rail indicator với border + contrast rõ và phản hồi tại chỗ `Đã chèn vào nháp` không nhảy chiều rộng nút trên `AiRagPanel`.
+- [x] **P2 — Modal/drawer/dropdown:** Đã chuẩn hóa chiều rộng Drawer theo `min(..., 100vw)` trên Agent/KB/Admin/Support/SiteHeader/Store, bổ sung `scrollbar-gutter: stable` và `overscroll-contain`.
+- [x] **P3 — Chuyển động nhẹ:** Đã bổ sung CSS motion token (`--dur-*`, `--ease-*`), đồng bộ `ConfigProvider` (`token.motion*`, `wave={{ disabled: reducedMotion }}`), chuyển đổi `PUBLIC`/`INTERNAL` mượt `150ms`, `.helpdesk-enter` nhẹ nhàng và sửa quy tắc `prefers-reduced-motion` để không làm đứng spinner `.ant-spin-dot`.
+
+Tiêu chí hoàn thành từng nhóm: kiểm tra trên desktop (`1440px`) và màn hình hẹp (`390px`), chế độ `reduced-motion`, chạy `oxlint`, `vitest`, `tsc -b && vite build` và Playwright với API giả lập (chưa thay cho kiểm thử phân quyền thật trên backend/MySQL).
+
+### Nợ kỹ thuật đã biết
+
+- [x] Đã xử lý sạch 3 cảnh báo lint ở `router.tsx`, `AuthProvider`/`useAuth` và `HomePage.tsx` (0 warnings).
+- [x] Đã tách chunk qua Vite 8 `rolldownOptions.output.codeSplitting` và lazy loading (`FloatingContextualChat`, `catalog`), toàn bộ chunk JS đều dưới ngưỡng 500 kB (0 cảnh báo).
+- [x] Đã chuyển toàn bộ `message.*` tĩnh sang `App.useApp()` và thay các prop deprecated `<Alert message>` / `<Statistic valueStyle>` trong `ReportsOverviewPage.tsx`.
+
+### Mở rộng Cửa hàng & Chat ngữ cảnh (Issue #6, #10, #11)
+
+- [x] **Issue #6:** Tích hợp đủ **116 sản phẩm crawl** từ `data/cellphones/raw/*.json` (tổng 120 sản phẩm sạch HTML entities), lọc danh mục không trùng lặp, sắp xếp theo giá, phân trang 16 sản phẩm/trang đồng bộ URL, giới hạn 4 sản phẩm liên quan và mở thêm alias đường dẫn tiếng Anh (`/store`, `/cart`, `/support`, `/my-tickets`).
+- [x] **Issue #10:** Đồng bộ `/login`, `/register`, `/staff/login`, `/gio-hang` theo tông đỏ CellphoneHUST + nền sáng, hiển thị đơn giá/thành tiền từng dòng, nút `"Tiến hành thanh toán"` + modal tóm tắt đơn mẫu và nút `"Tiếp tục mua sắm"` khi giỏ trống trên cả desktop và `390px`.
+- [x] **Issue #11:** Bổ sung nút chat nổi theo ngữ cảnh tại `/`, `/cua-hang*`, `/gio-hang` (có đệm đáy mobile không che CTA mua/thanh toán), cập nhật ngữ cảnh sống khi chuyển máy A→B, giải giá/giỏ hàng/thông số cơ bản với 0 lần gọi LLM, hỏi làm rõ khi thiếu tên sản phẩm, rút gọn payload đúng trường + ngân sách `maxInputTokens` có thể cấu hình và hiển thị bộ đếm LLM/token. *(Khi chưa cấu hình `VITE_STORE_CHAT_LLM_ENDPOINT` trên frontend, câu hỏi đối chiếu phức tạp dùng bộ tổng hợp cục bộ từ payload rút gọn.)*
+
 ## Khách hàng
 
 - [x] **Trang chính của cửa hàng** — Đã có danh mục, tìm kiếm, sản phẩm nổi bật tại `/cua-hang` và kết nối đồng bộ lối vào từ `/` (`HomePage` + `SiteHeader`) sang `/cua-hang`, `/ho-tro`, `/yeu-cau-cua-toi`.
