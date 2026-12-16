@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Badge, Button, Drawer, Dropdown } from "antd";
 import type { MenuProps } from "antd";
@@ -15,8 +15,11 @@ import { useAuth } from "../../features/auth/hooks/useAuth";
 import { api } from "../api/client";
 import type { NotificationDto, PageResponse } from "../api/types";
 
+import { staffQueue } from "../utils/navigation";
+
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
   const { user, restoring, logout } = useAuth();
   const roles = user?.roles ?? [];
   const isCustomer = roles.includes("CUSTOMER");
@@ -26,6 +29,10 @@ export function SiteHeader() {
     roles.includes("ADMIN");
   const isAdmin = roles.includes("ADMIN");
   const isManager = roles.includes("SUPERVISOR") || isAdmin;
+  const isAdminRoute =
+    (pathname.startsWith("/admin/") &&
+      !pathname.startsWith("/admin/tickets")) ||
+    pathname.startsWith("/reports");
 
   const unreadQuery = useQuery({
     queryKey: ["notifications", "unread-count", user?.id],
@@ -97,32 +104,32 @@ export function SiteHeader() {
 
   const nav = (
     <>
-      <Link to="/cua-hang" onClick={() => setOpen(false)}>
+      <NavLink to="/cua-hang" onClick={() => setOpen(false)}>
         Cửa hàng
-      </Link>
-      <Link to="/ho-tro" onClick={() => setOpen(false)}>
+      </NavLink>
+      <NavLink to="/ho-tro" onClick={() => setOpen(false)}>
         Hỗ trợ
-      </Link>
+      </NavLink>
       {isCustomer && (
-        <Link to="/yeu-cau-cua-toi" onClick={() => setOpen(false)}>
+        <NavLink to="/yeu-cau-cua-toi" onClick={() => setOpen(false)}>
           Yêu cầu của tôi
-        </Link>
+        </NavLink>
       )}
       {isStaff && (
         <>
-          <Link to="/agent/tickets" onClick={() => setOpen(false)}>
+          <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
             Xử lý ticket
-          </Link>
-          <Link to="/kb" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/kb" onClick={() => setOpen(false)}>
             Kho tri thức
-          </Link>
+          </NavLink>
         </>
       )}
       {isManager && (
         <Dropdown menu={{ items: adminMenuItems }} trigger={["click"]}>
           <button
             type="button"
-            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 font-medium text-inherit"
+            className={`inline-flex items-center gap-1 border-0 bg-transparent font-medium text-inherit ${isAdminRoute ? "active" : ""}`}
           >
             {isAdmin ? "Quản trị" : "Giám sát nhóm"}{" "}
             <DownOutlined style={{ fontSize: 11 }} aria-hidden />
@@ -144,50 +151,50 @@ export function SiteHeader() {
 
   const mobileNav = (
     <>
-      <Link to="/cua-hang" onClick={() => setOpen(false)}>
+      <NavLink to="/cua-hang" onClick={() => setOpen(false)}>
         Cửa hàng
-      </Link>
-      <Link to="/ho-tro" onClick={() => setOpen(false)}>
+      </NavLink>
+      <NavLink to="/ho-tro" onClick={() => setOpen(false)}>
         Hỗ trợ
-      </Link>
+      </NavLink>
       {isCustomer && (
-        <Link to="/yeu-cau-cua-toi" onClick={() => setOpen(false)}>
+        <NavLink to="/yeu-cau-cua-toi" onClick={() => setOpen(false)}>
           Yêu cầu của tôi
-        </Link>
+        </NavLink>
       )}
       {isStaff && (
         <>
-          <Link to="/agent/tickets" onClick={() => setOpen(false)}>
+          <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
             Xử lý ticket
-          </Link>
-          <Link to="/notifications" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/notifications" onClick={() => setOpen(false)}>
             Thông báo SLA ({unreadQuery.data ?? 0})
-          </Link>
-          <Link to="/kb" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/kb" onClick={() => setOpen(false)}>
             Kho tri thức
-          </Link>
+          </NavLink>
         </>
       )}
       {isManager && (
         <>
-          <Link to="/admin/reports" onClick={() => setOpen(false)}>
+          <NavLink to="/admin/reports" onClick={() => setOpen(false)}>
             Báo cáo quản trị
-          </Link>
-          <Link to="/admin/routing" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/admin/routing" onClick={() => setOpen(false)}>
             Phân công & Luật định tuyến
-          </Link>
-          <Link to="/admin/sla" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/admin/sla" onClick={() => setOpen(false)}>
             Chính sách & Cảnh báo SLA
-          </Link>
-          <Link to="/admin/kb" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/admin/kb" onClick={() => setOpen(false)}>
             Duyệt kho tri thức
-          </Link>
-          <Link to="/admin/users-teams" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/admin/users-teams" onClick={() => setOpen(false)}>
             Tài khoản & Nhóm hỗ trợ
-          </Link>
-          <Link to="/admin/settings" onClick={() => setOpen(false)}>
+          </NavLink>
+          <NavLink to="/admin/settings" onClick={() => setOpen(false)}>
             Cấu hình danh mục & Kênh
-          </Link>
+          </NavLink>
         </>
       )}
       <a href="/#platform" onClick={() => setOpen(false)}>
@@ -202,13 +209,13 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="page-container header-inner">
-        <Brand />
+        <Brand light />
         <nav aria-label="Điều hướng chính" className="desktop-nav">
           {nav}
         </nav>
         <div className="header-actions">
           {restoring ? (
-            <span className="text-sm text-slate-500" role="status">
+            <span className="text-sm text-white/90" role="status">
               Đang tải...
             </span>
           ) : user ? (
@@ -219,12 +226,17 @@ export function SiteHeader() {
                   aria-label={`Thông báo (${unreadQuery.data ?? 0} chưa đọc)`}
                   className="inline-flex items-center px-1"
                 >
-                  <Badge count={unreadQuery.data ?? 0} size="small" overflowCount={99}>
-                    <BellOutlined style={{ fontSize: 18 }} />
+                  <Badge
+                    count={unreadQuery.data ?? 0}
+                    size="small"
+                    overflowCount={99}
+                  >
+                    <BellOutlined style={{ fontSize: 18, color: "#fff" }} />
                   </Badge>
                 </Link>
               )}
               <Button
+                className="header-logout-btn"
                 icon={<LogoutOutlined aria-hidden="true" />}
                 onClick={() => void logout()}
               >

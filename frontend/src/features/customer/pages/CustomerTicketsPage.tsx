@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { ContextLink } from "../../../shared/components/ContextLink";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Segmented, Space, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -18,8 +18,20 @@ import {
 import { customerApi } from "../api/customer.api";
 
 function CustomerTicketsContent() {
-  const [statusFilter, setStatusFilter] = useState<"ALL" | TicketStatus>("ALL");
-  const [page, setPage] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const statusFilter = Object.hasOwn(
+    TICKET_STATUS_META,
+    params.get("status") ?? "",
+  )
+    ? (params.get("status") as TicketStatus)
+    : "ALL";
+  const rawPage = Number(params.get("page"));
+  const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 0;
+  function setPage(page: number) {
+    const next = new URLSearchParams(params);
+    next.set("page", String(page));
+    setParams(next, { replace: true });
+  }
   const size = 20;
 
   const ticketsQuery = useQuery({
@@ -40,12 +52,12 @@ function CustomerTicketsContent() {
       key: "ticketCode",
       width: 150,
       render: (code: string, record) => (
-        <Link
+        <ContextLink
           to={`/yeu-cau-cua-toi/${record.id}`}
           className="font-semibold text-[#bd1235] hover:underline"
         >
           {code}
-        </Link>
+        </ContextLink>
       ),
     },
     {
@@ -54,9 +66,12 @@ function CustomerTicketsContent() {
       key: "subject",
       ellipsis: true,
       render: (subject: string, record) => (
-        <Link to={`/yeu-cau-cua-toi/${record.id}`} className="text-slate-900">
+        <ContextLink
+          to={`/yeu-cau-cua-toi/${record.id}`}
+          className="text-slate-900"
+        >
           {subject}
-        </Link>
+        </ContextLink>
       ),
     },
     {
@@ -102,11 +117,11 @@ function CustomerTicketsContent() {
       width: 100,
       align: "right",
       render: (_, record) => (
-        <Link to={`/yeu-cau-cua-toi/${record.id}`}>
+        <ContextLink to={`/yeu-cau-cua-toi/${record.id}`}>
           <Button size="small" type="primary">
             Chi tiết
           </Button>
-        </Link>
+        </ContextLink>
       ),
     },
   ];
@@ -137,8 +152,10 @@ function CustomerTicketsContent() {
           <Segmented
             value={statusFilter}
             onChange={(val) => {
-              setStatusFilter(val as "ALL" | TicketStatus);
-              setPage(0);
+              const next = new URLSearchParams(params);
+              next.set("status", String(val));
+              next.delete("page");
+              setParams(next, { replace: true });
             }}
             options={[
               { label: "Tất cả", value: "ALL" },

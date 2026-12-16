@@ -380,6 +380,12 @@ function KnowledgeBaseContent() {
                   <div className="whitespace-pre-wrap rounded bg-slate-50 p-2.5 text-sm text-slate-800">
                     {ver.content}
                   </div>
+                  {ver.revokedBy != null && (
+                    <p className="mt-2 text-xs text-slate-600">
+                      Người thu hồi #{ver.revokedBy}
+                      {ver.revokeReason && ` · Lý do: ${ver.revokeReason}`}
+                    </p>
+                  )}
                   {ver.reviewNote && (
                     <Alert
                       className="mt-2"

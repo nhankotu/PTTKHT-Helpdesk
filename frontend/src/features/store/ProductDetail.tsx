@@ -2,10 +2,17 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Image, Tag } from "antd";
-import { CustomerServiceOutlined, ShoppingOutlined } from "@ant-design/icons";
+import {
+  ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined,
+  CustomerServiceOutlined, ExpandOutlined, FileTextOutlined,
+  HomeOutlined, InboxOutlined, MessageOutlined, ShoppingOutlined,
+  InfoCircleOutlined, UserOutlined,
+} from "@ant-design/icons";
+import { ContextLink } from "../../shared/components/ContextLink";
+import "./product-detail.css";
 import { customerApi } from "../customer/api/customer.api";
 import type { KbArticleDetailDto } from "../../shared/api/types";
-import { normalize, price, type Product } from "./catalog";
+import { normalize, price, products, type Product } from "./catalog";
 
 type Comment = { id: string; text: string; time: string };
 function readComments(key: string): Comment[] {
@@ -33,8 +40,12 @@ function Comments({ product }: { product: Product }) {
   const [error, setError] = useState("");
   return (
     <section className="pd-panel" id="binh-luan">
-      <h2>Bình luận ({items.length})</h2>
-      <p>Bình luận thử nghiệm được lưu trên trình duyệt này.</p>
+      <div className="pd-section-heading">
+        <span className="pd-heading-icon"><MessageOutlined /></span>
+        <div><h2>Bình luận ({items.length})</h2>
+          <p>Chia sẻ trải nghiệm hoặc nhận xét về sản phẩm.</p></div>
+      </div>
+      <p className="pd-demo-note">Bình luận thử nghiệm được lưu trên trình duyệt này.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -61,21 +72,26 @@ function Comments({ product }: { product: Product }) {
       >
         <label htmlFor="comment-text">Nhận xét về {product.name}</label>
         <textarea
+          placeholder="Bạn nghĩ gì về sản phẩm này?"
           id="comment-text"
           rows={3}
           maxLength={1000}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
-        <button className="ts-action" disabled={!draft.trim()}>
-          Gửi bình luận
-        </button>
+        <div className="pd-form-actions">
+          <small>{draft.length}/1000 ký tự</small>
+          <button className="ts-action" disabled={!draft.trim()}>
+            Gửi bình luận
+          </button>
+        </div>
       </form>
       {error && <p role="alert">{error}</p>}
       <div aria-live="polite">
+        {items.length === 0 && <div className="pd-empty-comment"><MessageOutlined /><strong>Chưa có bình luận</strong><span>Hãy là người đầu tiên chia sẻ nhận xét.</span></div>}
         {items.map((item) => (
           <article className="pd-comment" key={item.id}>
-            <strong>Bạn</strong>{" "}
+            <strong><UserOutlined /> Bạn</strong>{" "}
             <time dateTime={item.time}>
               {new Date(item.time).toLocaleString("vi-VN")}
             </time>
@@ -204,12 +220,15 @@ function Questions({ product }: { product: Product }) {
   }
   return (
     <section className="pd-panel pd-questions" id="hoi-dap">
-      <h2>
-        <CustomerServiceOutlined /> Hỏi đáp & Tra cứu KB
-      </h2>
-      <p>
-        Kết hợp thông số {product.name} và Kho tri thức công khai CellphoneHUST.
-      </p>
+      <div className="pd-qa-head">
+        <span className="pd-qa-icon"><CustomerServiceOutlined /></span>
+        <div><h2>Hỏi đáp & Tra cứu KB</h2><span>Trợ lý mua sắm CellphoneHUST</span></div>
+      </div>
+      <div className="pd-qa-intro">
+        <strong>Bạn cần biết thêm về sản phẩm?</strong>
+        <p>Tra cứu thông số {product.name} và các bài hướng dẫn công khai trong kho tri thức.</p>
+      </div>
+      <p className="pd-quick-label">Câu hỏi gợi ý</p>
       <div className="pd-prompts">
         {[
           "Trong hộp có gì?",
@@ -221,7 +240,7 @@ function Questions({ product }: { product: Product }) {
           </button>
         ))}
       </div>
-      <div aria-live="polite">
+      <div className="pd-qa-history" aria-live="polite">
         {history.map((turn, i) => (
           <div className="pd-turn" key={i}>
             <strong>{turn.question}</strong>
@@ -256,12 +275,13 @@ function Questions({ product }: { product: Product }) {
           Gửi câu hỏi
         </button>
       </form>
-      <div className="mt-3">
+      <div className="pd-support-link">
+        <div><strong>Cần nhân viên tư vấn?</strong><p>Gửi yêu cầu đến trung tâm hỗ trợ.</p></div>
         <Link
           to={`/ho-tro?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}
-          className="text-sm font-medium text-[#bd1235] hover:underline"
+          className="text-sm font-medium text-brand hover:underline"
         >
-          Chưa rõ thông tin? Gửi yêu cầu hỗ trợ ngay →
+          Gửi yêu cầu hỗ trợ <ArrowRightOutlined />
         </Link>
       </div>
     </section>
@@ -272,57 +292,82 @@ export function ProductDetail({
   product,
   atLimit,
   onAdd,
+  backTarget = "/cua-hang",
 }: {
   product: Product;
   atLimit: boolean;
   onAdd: () => void;
+  backTarget?: string;
 }) {
+  const related = products.filter((item) => item.id !== product.id);
   return (
-    <div className="pd-page">
+    <div className="pd-page pd-desktop-redesign">
       <nav aria-label="Đường dẫn sản phẩm" className="pd-crumb">
-        <Link to="/cua-hang">Cửa hàng</Link> / {product.group}
+        <Link to="/"><HomeOutlined /> Trang chủ</Link><span>/</span>
+        <Link to="/cua-hang">Cửa hàng</Link><span>/</span>
+        <Link to={`/cua-hang?group=${encodeURIComponent(product.group)}`}>{product.group}</Link><span>/</span>
+        <span aria-current="page">{product.name}</span>
+        <Link className="pd-back" to={backTarget}><ArrowLeftOutlined aria-hidden /> Quay lại</Link>
       </nav>
-      <section className="pd-hero">
-        <div className="pd-photo">
-          <Image
-            alt={product.name}
-            src={`/store/${product.id}.jpg`}
-            preview={{ mask: "Phóng to ảnh" }}
-          />
+      <div className="pd-title-row">
+        <div><span className="pd-category">{product.group}</span><h1>{product.name}</h1><p>{product.summary}</p></div>
+        <a href="#hoi-dap" className="pd-outline"><CustomerServiceOutlined /> Hỏi về sản phẩm</a>
+      </div>
+      <section className="pd-hero" aria-label="Tổng quan sản phẩm">
+        <div className="pd-gallery">
+          <div className="pd-photo">
+            <Image alt={product.name} src={`/store/${product.id}.jpg`}
+              preview={{ mask: <><ExpandOutlined /> Phóng to ảnh</> }} />
+          </div>
+          <div className="pd-gallery-footer">
+            <div className="pd-thumb"><img src={`/store/${product.id}.jpg`} alt="Ảnh sản phẩm" /></div>
+            <div><strong>Hình ảnh sản phẩm</strong><p>Nhấn vào ảnh lớn để xem chi tiết</p></div>
+            <span className="pd-image-count">1 ảnh</span>
+          </div>
         </div>
         <div className="pd-copy">
-          <h1>{product.name}</h1>
-          <strong className="pd-price">{price(product.price)}</strong>
-          <p>{product.description}</p>
-          <p>{product.summary}</p>
-          <button className="ts-action" disabled={atLimit} onClick={onAdd}>
-            <ShoppingOutlined /> Thêm vào giỏ hàng
-          </button>
-          <small>Sản phẩm, cấu hình và giá minh họa.</small>
+          <div className="pd-price-box"><span>Giá tham khảo</span><strong className="pd-price">{price(product.price)}</strong><small><InfoCircleOutlined /> Sản phẩm, cấu hình và giá minh họa.</small></div>
+          <div className="pd-highlights">
+            <h2>Đặc điểm nổi bật</h2>
+            <p>{product.description}</p>
+            <ul>{product.specs.slice(0, 3).map(([label, value]) => <li key={label}><CheckCircleOutlined /><span>{label}: <strong>{value}</strong></span></li>)}</ul>
+          </div>
+          <div className="pd-purchase">
+            <button type="button" className="ts-action pd-add" disabled={atLimit} onClick={onAdd}><ShoppingOutlined /> {atLimit ? "Đã đạt giới hạn giỏ hàng" : "Thêm vào giỏ hàng"}</button>
+            <Link className="pd-outline" to="/gio-hang"><ShoppingOutlined /> Xem giỏ hàng</Link>
+          </div>
+          <div className="pd-service-grid">
+            <a href="#trong-hop"><InboxOutlined /><span><strong>Phụ kiện đi kèm</strong><small>Xem thông tin trong hộp</small></span></a>
+            <Link to={`/ho-tro?subject=${encodeURIComponent(`Hỗ trợ sản phẩm ${product.name}`)}&product=${product.id}`}><CustomerServiceOutlined /><span><strong>Hỗ trợ khách hàng</strong><small>Gửi yêu cầu tư vấn</small></span></Link>
+          </div>
         </div>
       </section>
       <nav className="pd-nav" aria-label="Nội dung sản phẩm">
-        <a href="#thong-so">Thông số</a>
-        <a href="#hoi-dap">Hỏi đáp AI</a>
-        <a href="#binh-luan">Bình luận</a>
+        <a href="#tong-quan"><InfoCircleOutlined /> Tổng quan</a>
+        <a href="#thong-so"><FileTextOutlined /> Thông số kỹ thuật</a>
+        <a href="#hoi-dap"><CustomerServiceOutlined /> Hỏi đáp AI & KB</a>
+        <a href="#binh-luan"><MessageOutlined /> Bình luận</a>
       </nav>
       <div className="pd-columns">
-        <section id="thong-so" className="ts-specs pd-panel">
-          <h2>Thông số kỹ thuật</h2>
-          <dl>
-            {product.specs.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3>Trong hộp</h3>
-          <p>{product.box}</p>
-        </section>
-        <Questions product={product} />
+        <div className="pd-main-column">
+          <section id="tong-quan" className="pd-panel pd-overview">
+            <div className="pd-section-heading"><span className="pd-heading-icon"><InfoCircleOutlined /></span><div><h2>Thông tin sản phẩm</h2><p>Khám phá {product.name}</p></div></div>
+            <p>{product.description}</p>
+            <div className="pd-feature-grid">{product.specs.slice(0, 3).map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+          </section>
+          <section id="thong-so" className="ts-specs pd-panel">
+            <div className="pd-section-heading"><span className="pd-heading-icon"><FileTextOutlined /></span><div><h2>Thông số kỹ thuật</h2><p>Thông tin cấu hình chi tiết</p></div></div>
+            <dl>{product.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+            <div className="pd-box-contents" id="trong-hop"><InboxOutlined /><div><h3>Trong hộp có gì?</h3><p>{product.box}</p></div></div>
+          </section>
+          <Comments product={product} />
+        </div>
+        <aside className="pd-side-column" aria-label="Hỗ trợ sản phẩm"><Questions product={product} /></aside>
       </div>
-      <Comments product={product} />
+      <section className="pd-related pd-panel" aria-labelledby="pd-related-title">
+        <div className="pd-section-heading"><div><h2 id="pd-related-title">Khám phá thêm sản phẩm</h2><p>Các sản phẩm khác tại CellphoneHUST</p></div><Link to="/cua-hang" className="pd-all-products">Xem tất cả <ArrowRightOutlined /></Link></div>
+        <div className="pd-related-grid">{related.map((item) => <ContextLink key={item.id} to={`/cua-hang/${item.id}`} className="pd-related-card"><img src={`/store/${item.id}.jpg`} alt={item.name} loading="lazy" /><div><small>{item.group}</small><h3>{item.name}</h3><p>{item.summary}</p><strong>{price(item.price)}</strong></div></ContextLink>)}</div>
+      </section>
     </div>
   );
 }

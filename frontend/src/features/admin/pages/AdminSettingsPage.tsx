@@ -1,5 +1,6 @@
+import { useListSearch } from "../../../shared/utils/useListSearch";
+import { ContextLink } from "../../../shared/components/ContextLink";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -29,7 +30,10 @@ import type {
   InboundEventSummaryDto,
   InboundProcessStatus,
 } from "../../../shared/api/types";
-import { INBOUND_STATUS_META, formatDateTime } from "../../../shared/utils/format";
+import {
+  INBOUND_STATUS_META,
+  formatDateTime,
+} from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { adminApi } from "../api/admin.api";
 
@@ -62,10 +66,13 @@ function AdminSettingsContent() {
   const [aConfigMetadata, setAConfigMetadata] = useState("");
   const [aActive, setAActive] = useState(true);
 
-  const [inboundStatus, setInboundStatus] = useState<
-    "ALL" | InboundProcessStatus
-  >("ALL");
-  const [inboundPage, setInboundPage] = useState(0);
+  const search = useListSearch();
+  const inboundStatus = search.choice(
+    "status",
+    ["ALL", "PROCESSED", "DUPLICATE", "FAILED", "RECEIVED"],
+    "ALL",
+  );
+  const inboundPage = search.page();
 
   const categoriesQuery = useQuery({
     queryKey: ["reference", "categories", "all"],
@@ -89,9 +96,13 @@ function AdminSettingsContent() {
   });
 
   function refreshAll() {
-    void queryClient.invalidateQueries({ queryKey: ["reference", "categories"] });
+    void queryClient.invalidateQueries({
+      queryKey: ["reference", "categories"],
+    });
     void queryClient.invalidateQueries({ queryKey: ["admin", "channels"] });
-    void queryClient.invalidateQueries({ queryKey: ["admin", "inbound-events"] });
+    void queryClient.invalidateQueries({
+      queryKey: ["admin", "inbound-events"],
+    });
   }
 
   const saveCategoryMutation = useMutation({
@@ -210,12 +221,12 @@ function AdminSettingsContent() {
       key: "ticketId",
       render: (id: number | null) =>
         id ? (
-          <Link
+          <ContextLink
             to={`/agent/tickets/${id}`}
             className="font-semibold text-[#bd1235] hover:underline"
           >
             Ticket #{id}
-          </Link>
+          </ContextLink>
         ) : (
           "—"
         ),
@@ -248,6 +259,12 @@ function AdminSettingsContent() {
     >
       <Card>
         <Tabs
+          activeKey={search.choice(
+            "tab",
+            ["categories", "channels", "inbound"],
+            "categories",
+          )}
+          onChange={(tab) => search.update({ tab })}
           items={[
             {
               key: "categories",
@@ -384,8 +401,7 @@ function AdminSettingsContent() {
                     <Segmented
                       value={inboundStatus}
                       onChange={(val) => {
-                        setInboundStatus(val as "ALL" | InboundProcessStatus);
-                        setInboundPage(0);
+                        search.update({ status: String(val), page: 0 });
                       }}
                       options={[
                         { label: "Tất cả", value: "ALL" },
@@ -405,7 +421,7 @@ function AdminSettingsContent() {
                       current: inboundPage + 1,
                       pageSize: 20,
                       total: inboundQuery.data?.totalElements ?? 0,
-                      onChange: (next) => setInboundPage(next - 1),
+                      onChange: (next) => search.update({ page: next - 1 }),
                     }}
                   />
                 </>

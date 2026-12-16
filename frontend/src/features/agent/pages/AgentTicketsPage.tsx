@@ -1,5 +1,6 @@
+import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Alert,
@@ -39,16 +40,48 @@ function AgentTicketsContent() {
   const { user, setUserAvailability } = useAuth();
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
 
-  const [preset, setPreset] = useState<PresetTab>("all");
-  const [keywordInput, setKeywordInput] = useState("");
-  const [keyword, setKeyword] = useState("");
-  const [statusFilter, setStatusFilter] = useState<TicketStatus | undefined>();
-  const [priorityFilter, setPriorityFilter] = useState<
-    TicketPriority | undefined
-  >();
-  const [categoryFilter, setCategoryFilter] = useState<number | undefined>();
-  const [teamFilter, setTeamFilter] = useState<number | undefined>();
-  const [page, setPage] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const preset = (
+    ["all", "mine", "unassigned", "in_progress", "waiting"].includes(
+      params.get("preset") ?? "",
+    )
+      ? params.get("preset")
+      : "all"
+  ) as PresetTab;
+  const keyword = params.get("q") ?? "";
+  const [keywordDraft, setKeywordDraft] = useState({ keyword, value: keyword });
+  const keywordInput =
+    keywordDraft.keyword === keyword ? keywordDraft.value : keyword;
+  const setKeywordInput = (value: string) =>
+    setKeywordDraft({ keyword, value });
+  const statusFilter = Object.hasOwn(
+    TICKET_STATUS_META,
+    params.get("status") ?? "",
+  )
+    ? (params.get("status") as TicketStatus)
+    : undefined;
+  const priorityFilter = Object.hasOwn(
+    PRIORITY_META,
+    params.get("priority") ?? "",
+  )
+    ? (params.get("priority") as TicketPriority)
+    : undefined;
+  const positive = (key: string) => {
+    const n = Number(params.get(key));
+    return Number.isSafeInteger(n) && n > 0 ? n : undefined;
+  };
+  const categoryFilter = positive("categoryId");
+  const teamFilter = positive("teamId");
+  const page = positive("page") ?? 0;
+  function updateFilters(values: Record<string, string | number | undefined>) {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    for (const [key, value] of Object.entries(values)) {
+      if (value === undefined || value === "" || value === 0) next.delete(key);
+      else next.set(key, String(value));
+    }
+    setParams(next, { replace: true });
+  }
   const size = 20;
 
   const categoriesQuery = useQuery({
@@ -139,12 +172,12 @@ function AgentTicketsContent() {
       key: "ticketCode",
       width: 150,
       render: (code: string, record) => (
-        <Link
+        <ContextLink
           to={`/agent/tickets/${record.id}`}
           className="font-semibold text-[#bd1235] hover:underline"
         >
           {code}
-        </Link>
+        </ContextLink>
       ),
     },
     {
@@ -153,9 +186,12 @@ function AgentTicketsContent() {
       key: "subject",
       ellipsis: true,
       render: (subject: string, record) => (
-        <Link to={`/agent/tickets/${record.id}`} className="text-slate-900">
+        <ContextLink
+          to={`/agent/tickets/${record.id}`}
+          className="text-slate-900"
+        >
           {subject}
-        </Link>
+        </ContextLink>
       ),
     },
     {
@@ -209,18 +245,24 @@ function AgentTicketsContent() {
       width: 100,
       align: "right",
       render: (_, record) => (
-        <Link to={`/agent/tickets/${record.id}`}>
+        <ContextLink to={`/agent/tickets/${record.id}`}>
           <Button size="small" type="primary">
             Xử lý
           </Button>
-        </Link>
+        </ContextLink>
       ),
     },
   ];
 
   return (
     <PageShell
-      title="Không gian xử lý Ticket"
+      title={
+        user?.roles?.includes("ADMIN")
+          ? "Quản trị · Hàng đợi Ticket"
+          : user?.roles?.includes("SUPERVISOR")
+            ? "Giám sát · Hàng đợi của nhóm"
+            : "Không gian xử lý Ticket"
+      }
       subtitle="Quản lý hàng đợi yêu cầu, phân loại ưu tiên và phối hợp xử lý SLA."
       extra={
         <Space wrap>
@@ -248,8 +290,7 @@ function AgentTicketsContent() {
         <Tabs
           activeKey={preset}
           onChange={(key) => {
-            setPreset(key as PresetTab);
-            setPage(0);
+            updateFilters({ preset: key });
           }}
           items={[
             { key: "all", label: "Tất cả trong phạm vi" },
@@ -270,13 +311,11 @@ function AgentTicketsContent() {
               onChange={(e) => {
                 setKeywordInput(e.target.value);
                 if (!e.target.value) {
-                  setKeyword("");
-                  setPage(0);
+                  updateFilters({ q: undefined });
                 }
               }}
               onSearch={(val) => {
-                setKeyword(val);
-                setPage(0);
+                updateFilters({ q: val });
               }}
             />
           </div>
@@ -287,8 +326,7 @@ function AgentTicketsContent() {
             disabled={preset === "in_progress" || preset === "waiting"}
             value={effectiveStatus}
             onChange={(val) => {
-              setStatusFilter(val);
-              setPage(0);
+              updateFilters({ status: val });
             }}
             options={Object.entries(TICKET_STATUS_META).map(([k, v]) => ({
               value: k,
@@ -301,8 +339,7 @@ function AgentTicketsContent() {
             placeholder="Mức ưu tiên"
             value={priorityFilter}
             onChange={(val) => {
-              setPriorityFilter(val);
-              setPage(0);
+              updateFilters({ priority: val });
             }}
             options={Object.entries(PRIORITY_META).map(([k, v]) => ({
               value: k,
@@ -315,8 +352,7 @@ function AgentTicketsContent() {
             placeholder="Danh mục"
             value={categoryFilter}
             onChange={(val) => {
-              setCategoryFilter(val);
-              setPage(0);
+              updateFilters({ categoryId: val });
             }}
             options={(categoriesQuery.data ?? []).map((c) => ({
               value: c.id,
@@ -329,8 +365,7 @@ function AgentTicketsContent() {
             placeholder="Nhóm hỗ trợ"
             value={teamFilter}
             onChange={(val) => {
-              setTeamFilter(val);
-              setPage(0);
+              updateFilters({ teamId: val });
             }}
             options={(teamsQuery.data ?? []).map((t) => ({
               value: t.id,
@@ -361,7 +396,7 @@ function AgentTicketsContent() {
             current: page + 1,
             pageSize: size,
             total: ticketsQuery.data?.totalElements ?? 0,
-            onChange: (next) => setPage(next - 1),
+            onChange: (next) => updateFilters({ page: next - 1 }),
           }}
         />
       </Card>

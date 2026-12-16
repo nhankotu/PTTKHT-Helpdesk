@@ -4,6 +4,8 @@ import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.ticket.entity.Attachment;
+import com.helpdesk.modules.ticket.entity.MessageDeliveryStatus;
+import com.helpdesk.modules.ticket.entity.MessageDirection;
 import com.helpdesk.modules.ticket.entity.MessageVisibility;
 import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketMessage;
@@ -234,9 +236,17 @@ public class AttachmentService {
             }
             return;
         }
-        // HARD INVARIANT: CUSTOMER không bao giờ được đọc/tải file thuộc tin nhắn INTERNAL hoặc ticket của người khác
+        // HARD INVARIANT: CUSTOMER không bao giờ được đọc/tải file thuộc tin nhắn INTERNAL, tin outbound chưa gửi xong hoặc ticket của người khác
         if (message.getVisibility() == MessageVisibility.INTERNAL) {
             throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Khách hàng không có quyền truy cập tệp thuộc ghi chú nội bộ.");
+        }
+        if (message.getDirection() == MessageDirection.OUTBOUND
+                && message.getDeliveryStatus() != MessageDeliveryStatus.SENT
+                && message.getDeliveryStatus() != MessageDeliveryStatus.DELIVERED) {
+            throw BusinessException.forbidden(
+                    ErrorCode.TICKET_ACCESS_DENIED,
+                    "Khách hàng không có quyền truy cập tệp của tin nhắn chưa gửi thành công."
+            );
         }
         if (principal.customerId() == null || !principal.customerId().equals(ticket.getCustomerId())) {
             throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Bạn không có quyền truy cập tệp của ticket này.");

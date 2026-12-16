@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { StaffNavigation } from "./StaffNavigation";
 import { SiteHeader } from "./SiteHeader";
 
 interface PageShellProps {
@@ -17,6 +18,7 @@ export function PageShell({
   return (
     <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
       <SiteHeader />
+      <StaffNavigation />
       <main
         id="main-content"
         className="mx-auto max-w-[1440px] min-w-0 px-4 py-6 sm:px-6"
@@ -33,7 +35,9 @@ export function PageShell({
                 <p className="mt-1 text-sm text-slate-600">{subtitle}</p>
               )}
             </div>
-            {extra && <div className="flex flex-wrap items-center gap-2">{extra}</div>}
+            {extra && (
+              <div className="flex flex-wrap items-center gap-2">{extra}</div>
+            )}
           </div>
         )}
         {children}

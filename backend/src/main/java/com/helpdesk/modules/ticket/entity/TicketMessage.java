@@ -114,5 +114,6 @@ public class TicketMessage {
     public MessageDeliveryStatus getDeliveryStatus() { return deliveryStatus; }
     public void setDeliveryStatus(MessageDeliveryStatus deliveryStatus) { this.deliveryStatus = deliveryStatus; }
     public Instant getOccurredAt() { return occurredAt; }
+    public void setOccurredAt(Instant occurredAt) { this.occurredAt = occurredAt; }
     public Instant getCreatedAt() { return createdAt; }
 }

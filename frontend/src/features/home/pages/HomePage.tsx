@@ -84,7 +84,10 @@ export function HomePage() {
                     Gửi yêu cầu hỗ trợ
                   </Link>
                   {user.roles?.includes("CUSTOMER") && (
-                    <Link to="/yeu-cau-cua-toi" className="button-link small">
+                    <Link
+                      to="/yeu-cau-cua-toi"
+                      className="button-link small secondary"
+                    >
                       Yêu cầu của tôi
                     </Link>
                   )}
@@ -92,20 +95,29 @@ export function HomePage() {
                     user.roles?.includes("SUPERVISOR") ||
                     user.roles?.includes("ADMIN")) && (
                     <>
-                      <Link to="/agent/tickets" className="button-link small">
+                      <Link
+                        to="/agent/tickets"
+                        className="button-link small secondary"
+                      >
                         Không gian xử lý Ticket
                       </Link>
-                      <Link to="/notifications" className="button-link small">
+                      <Link
+                        to="/notifications"
+                        className="button-link small secondary"
+                      >
                         Thông báo SLA
                       </Link>
-                      <Link to="/kb" className="button-link small">
+                      <Link to="/kb" className="button-link small secondary">
                         Kho tri thức
                       </Link>
                     </>
                   )}
                   {(user.roles?.includes("SUPERVISOR") ||
                     user.roles?.includes("ADMIN")) && (
-                    <Link to="/admin/reports" className="button-link small">
+                    <Link
+                      to="/admin/reports"
+                      className="button-link small secondary"
+                    >
                       Báo cáo quản trị
                     </Link>
                   )}

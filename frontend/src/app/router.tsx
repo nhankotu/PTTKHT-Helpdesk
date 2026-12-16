@@ -11,7 +11,7 @@ import { HomePage } from "../features/home/pages/HomePage";
 function Root() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    document.title = `${pathname === "/login" ? "Đăng nhập" : pathname === "/register" ? "Tạo tài khoản" : "Kết nối và hỗ trợ"} | CellphoneHUST`;
+    document.title = `${["/login", "/staff/login"].includes(pathname) ? "Đăng nhập" : pathname === "/register" ? "Tạo tài khoản" : "Kết nối và hỗ trợ"} | CellphoneHUST`;
     if (pathname.startsWith("/cua-hang"))
       document.title = "CellphoneHUST | Cửa hàng công nghệ";
     if (pathname.startsWith("/gio-hang"))
@@ -20,7 +20,11 @@ function Root() {
       document.title = "Trung tâm hỗ trợ | CellphoneHUST";
     if (pathname.startsWith("/yeu-cau-cua-toi"))
       document.title = "Yêu cầu của tôi | CellphoneHUST";
-    if (pathname.startsWith("/agent/tickets"))
+    if (
+      ["/agent/tickets", "/admin/tickets", "/supervisor/tickets"].some((path) =>
+        pathname.startsWith(path),
+      )
+    )
       document.title = "Không gian xử lý Ticket | CellphoneHUST";
     if (pathname.startsWith("/notifications"))
       document.title = "Thông báo SLA | CellphoneHUST";
@@ -36,7 +40,10 @@ function Root() {
       document.title = "Tài khoản & Nhóm hỗ trợ | CellphoneHUST";
     if (pathname.startsWith("/admin/settings"))
       document.title = "Cấu hình danh mục & Kênh | CellphoneHUST";
-    if (pathname.startsWith("/admin/reports") || pathname.startsWith("/reports"))
+    if (
+      pathname.startsWith("/admin/reports") ||
+      pathname.startsWith("/reports")
+    )
       document.title = "Báo cáo quản trị (UC08) | CellphoneHUST";
     if (hash)
       requestAnimationFrame(() =>
@@ -103,9 +110,8 @@ export const router = createBrowserRouter([
       {
         path: "/agent/tickets",
         lazy: async () => ({
-          Component: (
-            await import("../features/agent/pages/AgentTicketsPage")
-          ).AgentTicketsPage,
+          Component: (await import("../features/agent/pages/AgentTicketsPage"))
+            .AgentTicketsPage,
         }),
       },
       {
@@ -116,6 +122,24 @@ export const router = createBrowserRouter([
           ).AgentTicketDetailPage,
         }),
       },
+      ...["/admin/tickets", "/supervisor/tickets"].flatMap((path) => [
+        {
+          path,
+          lazy: async () => ({
+            Component: (
+              await import("../features/agent/pages/AgentTicketsPage")
+            ).AgentTicketsPage,
+          }),
+        },
+        {
+          path: `${path}/:ticketId`,
+          lazy: async () => ({
+            Component: (
+              await import("../features/agent/pages/AgentTicketDetailPage")
+            ).AgentTicketDetailPage,
+          }),
+        },
+      ]),
       {
         path: "/notifications",
         lazy: async () => ({
@@ -127,9 +151,8 @@ export const router = createBrowserRouter([
       {
         path: "/kb",
         lazy: async () => ({
-          Component: (
-            await import("../features/kb/pages/KnowledgeBasePage")
-          ).KnowledgeBasePage,
+          Component: (await import("../features/kb/pages/KnowledgeBasePage"))
+            .KnowledgeBasePage,
         }),
       },
       {
@@ -142,9 +165,8 @@ export const router = createBrowserRouter([
       {
         path: "/admin/routing",
         lazy: async () => ({
-          Component: (
-            await import("../features/admin/pages/AdminRoutingPage")
-          ).AdminRoutingPage,
+          Component: (await import("../features/admin/pages/AdminRoutingPage"))
+            .AdminRoutingPage,
         }),
       },
       {
@@ -165,9 +187,8 @@ export const router = createBrowserRouter([
       {
         path: "/admin/settings",
         lazy: async () => ({
-          Component: (
-            await import("../features/admin/pages/AdminSettingsPage")
-          ).AdminSettingsPage,
+          Component: (await import("../features/admin/pages/AdminSettingsPage"))
+            .AdminSettingsPage,
         }),
       },
       {
@@ -189,6 +210,13 @@ export const router = createBrowserRouter([
       {
         element: <AuthLayout />,
         children: [
+          {
+            path: "/staff/login",
+            lazy: async () => ({
+              Component: (await import("../features/auth/pages/LoginPage"))
+                .LoginPage,
+            }),
+          },
           {
             path: "/login",
             lazy: async () => ({

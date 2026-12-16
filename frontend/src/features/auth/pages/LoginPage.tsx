@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Alert, Button, Input } from "antd";
 import {
   ArrowRightOutlined,
@@ -17,7 +17,10 @@ import { useAuthRequest } from "../hooks/useAuthRequest";
 import { AuthField } from "../components/AuthField";
 import { apiErrorMessage } from "../../../shared/api/client";
 
+import { roleHome } from "../../../shared/utils/navigation";
+
 export function LoginPage() {
+  const internal = useLocation().pathname === "/staff/login";
   const { restoring } = useAuth();
   const authenticate = useAuthRequest(authApi.login);
   const navigate = useNavigate();
@@ -32,15 +35,18 @@ export function LoginPage() {
   });
   const mutation = useMutation({
     mutationFn: authenticate,
-    onSuccess: () => navigate("/", { replace: true }),
+    onSuccess: (profile) =>
+      navigate(roleHome(profile?.roles), { replace: true }),
     onError: (error) => setSubmitError(apiErrorMessage(error)),
   });
   const busy = restoring || mutation.isPending;
   return (
     <div className="auth-form-container">
-      <h1>Đăng nhập thành viên</h1>
+      <h1>{internal ? "Đăng nhập nội bộ" : "Đăng nhập thành viên"}</h1>
       <p className="auth-description">
-        Sử dụng email đã đăng ký với CellphoneHUST.
+        {internal
+          ? "Đăng nhập bằng tài khoản được cấp"
+          : "Sử dụng email đã đăng ký với CellphoneHUST."}
       </p>
       <form
         noValidate

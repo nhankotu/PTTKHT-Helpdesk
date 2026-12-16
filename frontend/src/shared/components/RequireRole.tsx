@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button, Result, Skeleton } from "antd";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import type { RoleCode } from "../api/types";
 import { SiteHeader } from "./SiteHeader";
+
+import { roleHome } from "../utils/navigation";
 
 interface RequireRoleProps {
   allowedRoles: RoleCode[];
@@ -11,6 +13,7 @@ interface RequireRoleProps {
 }
 
 export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
+  const { pathname } = useLocation();
   const { user, restoring } = useAuth();
 
   if (restoring) {
@@ -34,7 +37,11 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
             title="Yêu cầu đăng nhập"
             subTitle="Vui lòng đăng nhập bằng tài khoản phù hợp để truy cập trang này."
             extra={
-              <Link to="/login">
+              <Link
+                to={
+                  allowedRoles.includes("CUSTOMER") ? "/login" : "/staff/login"
+                }
+              >
                 <Button type="primary">Đăng nhập ngay</Button>
               </Link>
             }
@@ -45,7 +52,13 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
   }
 
   const userRoles = user.roles ?? [];
-  const permitted = allowedRoles.some((r) => userRoles.includes(r));
+  const routePermitted = pathname.startsWith("/supervisor/tickets")
+    ? userRoles.some((r) => r === "SUPERVISOR" || r === "ADMIN")
+    : pathname.startsWith("/admin/tickets")
+      ? userRoles.includes("ADMIN")
+      : true;
+  const permitted =
+    routePermitted && allowedRoles.some((r) => userRoles.includes(r));
 
   if (!permitted) {
     return (
@@ -57,8 +70,8 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
             title="Không có quyền truy cập (403)"
             subTitle={`Trang này chỉ dành cho vai trò: ${allowedRoles.join(", ")}.`}
             extra={
-              <Link to="/">
-                <Button type="primary">Về trang chủ</Button>
+              <Link to={roleHome(userRoles)}>
+                <Button type="primary">Về khu vực của tôi</Button>
               </Link>
             }
           />

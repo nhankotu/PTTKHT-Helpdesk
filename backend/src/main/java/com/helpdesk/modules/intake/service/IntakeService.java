@@ -137,6 +137,7 @@ public class IntakeService {
         Optional<InboundEvent> existingOpt = inboundEventRepository.findByIdempotencyKey(trimmedKey);
         if (existingOpt.isPresent()) {
             InboundEvent existing = existingOpt.get();
+            enforceWebRequestReplayAccess(principalOrNull, existing);
             if (existing.getPayloadHash() != null && !existing.getPayloadHash().equals(payloadHash)) {
                 throw BusinessException.conflict(
                         ErrorCode.IDEMPOTENCY_KEY_PAYLOAD_MISMATCH,
@@ -254,6 +255,24 @@ public class IntakeService {
             return;
         }
         throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Bạn không có quyền truy cập yêu cầu này.");
+    }
+
+    private void enforceWebRequestReplayAccess(HelpdeskUserPrincipal principalOrNull, InboundEvent event) {
+        if (principalOrNull != null) {
+            enforceWebRequestAccess(principalOrNull, event);
+            return;
+        }
+        if (event.getTicketId() != null) {
+            Optional<TicketAccessInfo> accessOpt = ticketIntakePort.findTicketAccessInfo(event.getTicketId());
+            if (accessOpt.isPresent() && accessOpt.get().customerId() != null) {
+                boolean belongsToRegisteredUser = customerRepository.findById(accessOpt.get().customerId())
+                        .map(c -> c.getUserId() != null)
+                        .orElse(false);
+                if (belongsToRegisteredUser) {
+                    throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Bạn không có quyền truy cập yêu cầu này.");
+                }
+            }
+        }
     }
 
     @Transactional

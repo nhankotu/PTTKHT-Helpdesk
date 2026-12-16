@@ -1,3 +1,4 @@
+import { useBackTarget } from "../../../shared/utils/useBackTarget";
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -47,6 +48,7 @@ import { useAttachmentUploads } from "../../../shared/hooks/useAttachmentUploads
 import { AttachmentUploadRecovery } from "../../../shared/components/AttachmentUploadRecovery";
 
 function CustomerTicketDetailContent() {
+  const backTarget = useBackTarget("/yeu-cau-cua-toi");
   const { ticketId: rawId } = useParams();
   const ticketId = Number(rawId);
   const queryClient = useQueryClient();
@@ -196,7 +198,7 @@ function CustomerTicketDetailContent() {
           status="404"
           title="Mã yêu cầu không hợp lệ"
           extra={
-            <Link to="/yeu-cau-cua-toi">
+            <Link to={backTarget}>
               <Button type="primary">Quay lại danh sách</Button>
             </Link>
           }
@@ -218,7 +220,7 @@ function CustomerTicketDetailContent() {
       }
       extra={
         <Space wrap>
-          <Link to="/yeu-cau-cua-toi">
+          <Link to={backTarget}>
             <Button icon={<ArrowLeftOutlined />}>Danh sách yêu cầu</Button>
           </Link>
           <Button

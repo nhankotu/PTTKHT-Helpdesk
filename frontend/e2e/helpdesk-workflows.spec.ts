@@ -4,7 +4,14 @@ type Role = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
 
 function makeProfile(role: Role) {
   return {
-    id: role === "CUSTOMER" ? 5 : role === "AGENT" ? 12 : role === "SUPERVISOR" ? 9 : 1,
+    id:
+      role === "CUSTOMER"
+        ? 5
+        : role === "AGENT"
+          ? 12
+          : role === "SUPERVISOR"
+            ? 9
+            : 1,
     fullName: `${role} Test`,
     email: `${role.toLowerCase()}@cellphonehust.vn`,
     phone: "0901234567",
@@ -65,7 +72,14 @@ async function installApiMocks(page: Page, role: Role) {
     }
     if (path === "/api/v1/categories") {
       return route.fulfill({
-        json: [{ id: 1, code: "WARRANTY", name: "Bảo hành & Đổi trả", isActive: true }],
+        json: [
+          {
+            id: 1,
+            code: "WARRANTY",
+            name: "Bảo hành & Đổi trả",
+            isActive: true,
+          },
+        ],
       });
     }
     if (path === "/api/v1/teams") {
@@ -102,8 +116,10 @@ async function installApiMocks(page: Page, role: Role) {
                   articleId: 30,
                   versionNumber: 1,
                   title: "Chính sách bảo hành 12 tháng",
-                  summary: "Hỗ trợ đổi mới trong 30 ngày đầu nếu lỗi phần cứng.",
-                  content: "Khách hàng mang sản phẩm kèm hóa đơn đến trung tâm CellphoneHUST để được bảo hành miễn phí trong 12 tháng.",
+                  summary:
+                    "Hỗ trợ đổi mới trong 30 ngày đầu nếu lỗi phần cứng.",
+                  content:
+                    "Khách hàng mang sản phẩm kèm hóa đơn đến trung tâm CellphoneHUST để được bảo hành miễn phí trong 12 tháng.",
                   status: "PUBLISHED",
                   createdBy: 9,
                   reviewedBy: 1,
@@ -158,7 +174,13 @@ async function installApiMocks(page: Page, role: Role) {
               createdAt: "2026-12-01T08:00:00Z",
               updatedAt: "2026-12-01T09:00:00Z",
               version: 2,
-              csat: { eligible: true, submitted: false, score: null, comment: null, submittedAt: null },
+              csat: {
+                eligible: true,
+                submitted: false,
+                score: null,
+                comment: null,
+                submittedAt: null,
+              },
             },
           ],
           page: 0,
@@ -187,7 +209,13 @@ async function installApiMocks(page: Page, role: Role) {
           createdAt: "2026-12-01T08:00:00Z",
           updatedAt: "2026-12-01T09:00:00Z",
           version: 2,
-          csat: { eligible: true, submitted: false, score: null, comment: null, submittedAt: null },
+          csat: {
+            eligible: true,
+            submitted: false,
+            score: null,
+            comment: null,
+            submittedAt: null,
+          },
         },
       });
     }
@@ -204,7 +232,12 @@ async function installApiMocks(page: Page, role: Role) {
             occurredAt: "2026-12-01T08:01:00Z",
             citations: [],
             attachments: [
-              { id: 301, fileName: "hoa-don.pdf", mimeType: "application/pdf", sizeBytes: 4096 },
+              {
+                id: 301,
+                fileName: "hoa-don.pdf",
+                mimeType: "application/pdf",
+                sizeBytes: 4096,
+              },
             ],
           },
         ],
@@ -214,7 +247,12 @@ async function installApiMocks(page: Page, role: Role) {
       const body = req.postDataJSON() as { score: number };
       captured.submittedCsatScore = body.score;
       return route.fulfill({
-        json: { ticketId: 101, score: body.score, comment: null, submittedAt: "2026-12-01T10:05:00Z" },
+        json: {
+          ticketId: 101,
+          score: body.score,
+          comment: null,
+          submittedAt: "2026-12-01T10:05:00Z",
+        },
       });
     }
     if (path === "/api/v1/notifications") {
@@ -342,7 +380,10 @@ async function installApiMocks(page: Page, role: Role) {
     }
     if (path === "/api/v1/ai/rag/config") {
       return route.fulfill({
-        json: { preprocessModel: "groq-preprocess", answerModel: "gemini-2.5-flash" },
+        json: {
+          preprocessModel: "groq-preprocess",
+          answerModel: "gemini-2.5-flash",
+        },
       });
     }
     if (path === "/api/v1/tickets/101/ai/suggestions" && method === "GET") {
@@ -357,7 +398,8 @@ async function installApiMocks(page: Page, role: Role) {
         modelName: "gemini-2.5-flash",
         promptVersion: "v2",
         outcome: "SUGGESTED",
-        answerText: "Sản phẩm được bảo hành 12 tháng tại trung tâm CellphoneHUST.",
+        answerText:
+          "Sản phẩm được bảo hành 12 tháng tại trung tâm CellphoneHUST.",
         confidence: 0.92,
         fallbackReason: null,
         latencyMs: 250,
@@ -395,7 +437,11 @@ async function installApiMocks(page: Page, role: Role) {
         },
       });
     }
-    if (path === "/api/v1/tickets/101/sla" || path === "/api/v1/routing/tickets/101/classifications" || path === "/api/v1/tickets/101/events") {
+    if (
+      path === "/api/v1/tickets/101/sla" ||
+      path === "/api/v1/routing/tickets/101/classifications" ||
+      path === "/api/v1/tickets/101/events"
+    ) {
       return route.fulfill({ json: [] });
     }
     if (path === "/api/v1/kb/articles") {
@@ -439,12 +485,28 @@ async function installApiMocks(page: Page, role: Role) {
         },
       });
     }
-    if (path === "/api/v1/routing/review-queue" || path === "/api/v1/sla/escalations" || path === "/api/v1/admin/inbound-events") {
+    if (
+      path === "/api/v1/routing/review-queue" ||
+      path === "/api/v1/sla/escalations" ||
+      path === "/api/v1/admin/inbound-events"
+    ) {
       return route.fulfill({
-        json: { items: [], page: 0, size: 20, totalElements: 0, totalPages: 0, first: true, last: true },
+        json: {
+          items: [],
+          page: 0,
+          size: 20,
+          totalElements: 0,
+          totalPages: 0,
+          first: true,
+          last: true,
+        },
       });
     }
-    if (path === "/api/v1/routing/rules" || path === "/api/v1/sla/policies" || path === "/api/v1/admin/channels") {
+    if (
+      path === "/api/v1/routing/rules" ||
+      path === "/api/v1/sla/policies" ||
+      path === "/api/v1/admin/channels"
+    ) {
       return route.fulfill({ json: [] });
     }
     if (path === "/api/v1/admin/users") {
@@ -464,7 +526,14 @@ async function installApiMocks(page: Page, role: Role) {
             totalTickets: 10,
             openTickets: 3,
             byStatus: [{ status: "IN_PROGRESS", count: 3 }],
-            byCategory: [{ categoryId: 1, categoryCode: "WARRANTY", categoryName: "Bảo hành", count: 10 }],
+            byCategory: [
+              {
+                categoryId: 1,
+                categoryCode: "WARRANTY",
+                categoryName: "Bảo hành",
+                count: 10,
+              },
+            ],
           },
           slaMetrics: {
             avgFirstResponseSeconds: 300,
@@ -503,7 +572,10 @@ async function installApiMocks(page: Page, role: Role) {
       });
     }
 
-    return route.fulfill({ status: 404, json: { detail: `Unmocked ${method} ${path}` } });
+    return route.fulfill({
+      status: 404,
+      json: { detail: `Unmocked ${method} ${path}` },
+    });
   });
 
   return captured;
@@ -784,7 +856,9 @@ test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang K
   await page.goto("/ho-tro");
   await expect(page.getByText("KB-WARRANTY-01")).toBeVisible();
   await page.getByLabel("Tiêu đề yêu cầu *").fill("Cần kiểm tra bảo hành");
-  await page.getByLabel("Mô tả chi tiết *").fill("Tai nghe lỗi mất tiếng bên trái.");
+  await page
+    .getByLabel("Mô tả chi tiết *")
+    .fill("Tai nghe lỗi mất tiếng bên trái.");
   await page.getByRole("button", { name: "Gửi yêu cầu hỗ trợ" }).click();
   await expect(page.getByText("HD-2026-0101")).toBeVisible();
   expect(captured.intakeIdempotencyKey).toBeTruthy();
@@ -795,12 +869,16 @@ test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang K
   await expect.poll(() => captured.submittedCsatScore).toBe(5);
 
   await page.goto("/cua-hang/headphones");
-  await page.getByPlaceholder("Hỏi về cấu hình, bảo hành hoặc phụ kiện…").fill("Chính sách bảo hành");
+  await page
+    .getByPlaceholder("Hỏi về cấu hình, bảo hành hoặc phụ kiện…")
+    .fill("Chính sách bảo hành");
   await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
   await expect(page.getByText("KB-WARRANTY-01").first()).toBeVisible();
 
   await page.goto("/gio-hang");
-  await expect(page.getByRole("heading", { name: "Giỏ hàng của tôi" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Giỏ hàng của tôi" }),
+  ).toBeVisible();
 
   // RBAC check: CUSTOMER blocked from /agent/tickets and /admin/routing
   await page.goto("/agent/tickets");
@@ -830,21 +908,33 @@ test("Agent flow: availability, 3-column ticket workspace, INTERNAL hides status
 
   // Switch composer to INTERNAL -> targetStatus select is hidden
   await page.getByText("Ghi chú nội bộ (INTERNAL)").click();
-  await expect(page.getByText("Ghi chú nội bộ chỉ hiển thị cho nhân viên")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Lưu ghi chú nội bộ" })).toBeVisible();
+  await expect(
+    page.getByText("Ghi chú nội bộ chỉ hiển thị cho nhân viên"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Lưu ghi chú nội bộ" }),
+  ).toBeVisible();
 
   // Trigger 2-step AI RAG suggestion & inspect chunk citation without auto-sending
   await page.getByRole("tab", { name: "AI RAG" }).click();
   await page.getByRole("button", { name: "Sinh gợi ý" }).click();
-  await expect(page.getByText("Sản phẩm được bảo hành 12 tháng tại trung tâm CellphoneHUST.")).toBeVisible();
+  await expect(
+    page.getByText(
+      "Sản phẩm được bảo hành 12 tháng tại trung tâm CellphoneHUST.",
+    ),
+  ).toBeVisible();
   expect(captured.ragIdempotencyKey).toBeTruthy();
 
   await page.getByRole("button", { name: /KB-WARRANTY-01/ }).click();
   await expect(page.getByText("Đoạn trích KB Chunk #801")).toBeVisible();
   await page.locator(".ant-drawer-close").click();
 
-  await page.getByRole("button", { name: "Chèn vào phản hồi công khai" }).click();
-  await expect(page.getByRole("button", { name: "Gửi phản hồi công khai" })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Chèn vào phản hồi công khai" })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Gửi phản hồi công khai" }),
+  ).toBeVisible();
 
   await page.goto("/notifications");
   await expect(page.getByText("Ticket #101")).toBeVisible();
@@ -869,7 +959,10 @@ test("Admin flow & responsive layout (1440px and 390px) across all admin console
     { path: "/admin/routing", heading: "Phân công & Luật định tuyến (UC04)" },
     { path: "/admin/sla", heading: "Chính sách & Cảnh báo SLA (UC05)" },
     { path: "/admin/users-teams", heading: "Quản lý Tài khoản & Nhóm hỗ trợ" },
-    { path: "/admin/settings", heading: "Cấu hình Danh mục, Kênh & Inbound Events" },
+    {
+      path: "/admin/settings",
+      heading: "Cấu hình Danh mục, Kênh & Inbound Events",
+    },
     { path: "/admin/reports", heading: "Báo cáo Tổng quan Quản trị (UC08)" },
   ];
 
@@ -892,4 +985,143 @@ test("Admin flow & responsive layout (1440px and 390px) across all admin console
   }
 
   expect(errors).toEqual([]);
+});
+
+for (const [role, destination] of [
+  ["ADMIN", "/admin/tickets"],
+  ["SUPERVISOR", "/supervisor/tickets"],
+  ["AGENT", "/agent/tickets"],
+  ["CUSTOMER", "/"],
+] as const) {
+  test(`login routes ${role} to its workspace`, async ({ page }) => {
+    await installApiMocks(page, role);
+    await page.route("**/api/v1/auth/login", (route) =>
+      route.fulfill({
+        json: {
+          accessToken: `access-${role}`,
+          refreshToken: `refresh-${role}`,
+          user: makeProfile(role),
+        },
+      }),
+    );
+    await page.goto(role === "CUSTOMER" ? "/login" : "/staff/login");
+    if (role !== "CUSTOMER") {
+      await expect(
+        page.getByText("Đăng nhập bằng tài khoản được cấp", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Đăng ký", exact: true }),
+      ).toHaveCount(0);
+    }
+    await page
+      .getByLabel("Email", { exact: true })
+      .fill(`${role.toLowerCase()}@example.com`);
+    await page.getByLabel("Mật khẩu", { exact: true }).fill("Password123!");
+    await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+    await expect(page).toHaveURL(destination);
+    await page.reload();
+    await expect(page).toHaveURL(destination);
+    if (role !== "CUSTOMER")
+      await expect(
+        page.getByRole("link", { name: "Hàng đợi Ticket", exact: true }),
+      ).toHaveAttribute("aria-current", "page");
+  });
+}
+
+for (const [role, base] of [
+  ["ADMIN", "/admin/tickets"],
+  ["SUPERVISOR", "/supervisor/tickets"],
+  ["AGENT", "/agent/tickets"],
+] as const) {
+  test(`${role} restores queue filters after detail reload and handles direct detail`, async ({
+    page,
+  }) => {
+    await seedSession(page, role);
+    await installApiMocks(page, role);
+    const source = `${base}?preset=unassigned&q=HD&priority=HIGH&status=IN_PROGRESS&categoryId=1&teamId=2`;
+    await page.goto(source);
+    await page.getByRole("link", { name: "HD-2026-0101", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${base}/101\\?returnTo=`));
+    await page.reload();
+    await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+    await expect(page).toHaveURL(source);
+    await expect(
+      page.getByPlaceholder("Tìm mã ticket, tiêu đề, nội dung..."),
+    ).toHaveValue("HD");
+    await expect(
+      page.getByRole("tab", { name: "Chưa phân công" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await page.goto(`${base}/101`);
+    await page.reload();
+    await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+    await expect(page).toHaveURL(base);
+    await page.goto(`${base}/101?returnTo=https://example.com`);
+    await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+    await expect(page).toHaveURL(base);
+  });
+}
+
+test("product back retains source search while named store links have a fixed destination", async ({
+  page,
+}) => {
+  await page.goto("/cua-hang?q=Studio");
+  await page.locator(".ts-card").first().click();
+  await page.reload();
+  await page.getByRole("link", { name: "Quay lại", exact: true }).click();
+  await expect(page).toHaveURL("/cua-hang?q=Studio");
+  await page.goto("/cua-hang/headphones");
+  await page.getByRole("link", { name: "Quay lại", exact: true }).click();
+  await expect(page).toHaveURL("/cua-hang");
+});
+
+test("customer and agent cannot enter manager ticket routes", async ({
+  page,
+}) => {
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  for (const path of ["/admin/tickets/101", "/supervisor/tickets"]) {
+    await page.goto(path);
+    await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
+  }
+});
+
+test("admin returns from a ticket to the original routing page and pagination", async ({
+  page,
+}) => {
+  await seedSession(page, "ADMIN");
+  await installApiMocks(page, "ADMIN");
+  await page.route("**/api/v1/routing/review-queue*", (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            ticketId: 101,
+            ticketCode: "HD-2026-0101",
+            subject: "Cần phân công",
+            priority: "HIGH",
+            status: "NEW",
+            version: 1,
+            createdAt: "2026-12-01T08:00:00Z",
+            latestClassification: null,
+          },
+        ],
+        page: 1,
+        size: 20,
+        totalElements: 21,
+        totalPages: 2,
+        first: false,
+        last: true,
+      },
+    }),
+  );
+  await page.goto("/admin/routing?tab=queue&page=1");
+  await page.getByRole("link", { name: "HD-2026-0101", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/tickets\/101\?returnTo=/);
+  await page.reload();
+  await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+  await expect(page).toHaveURL("/admin/routing?tab=queue&page=1");
+  await expect(
+    page.getByRole("link", { name: "Phân công & Định tuyến", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".ant-pagination-item-active")).toHaveText("2");
 });

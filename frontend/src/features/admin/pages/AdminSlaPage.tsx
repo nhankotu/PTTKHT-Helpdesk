@@ -1,5 +1,6 @@
+import { useListSearch } from "../../../shared/utils/useListSearch";
+import { ContextLink } from "../../../shared/components/ContextLink";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
@@ -17,7 +18,11 @@ import {
   message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { PlusOutlined, ReloadOutlined, WarningOutlined } from "@ant-design/icons";
+import {
+  PlusOutlined,
+  ReloadOutlined,
+  WarningOutlined,
+} from "@ant-design/icons";
 import { PageShell } from "../../../shared/components/PageShell";
 import { RequireRole } from "../../../shared/components/RequireRole";
 import { apiErrorMessage } from "../../../shared/api/client";
@@ -41,8 +46,13 @@ function AdminSlaContent() {
   const queryClient = useQueryClient();
   const isAdmin = user?.roles?.includes("ADMIN");
 
-  const [eventFilter, setEventFilter] = useState<"ALL" | SlaEventType>("ALL");
-  const [page, setPage] = useState(0);
+  const search = useListSearch();
+  const eventFilter = search.choice(
+    "event",
+    ["ALL", "WARNING", "BREACH"],
+    "ALL",
+  );
+  const page = search.page();
 
   const [selectedEvent, setSelectedEvent] = useState<SlaEventDto | null>(null);
   const [escalationAction, setEscalationAction] = useState("");
@@ -50,8 +60,7 @@ function AdminSlaContent() {
 
   const [policyOpen, setPolicyOpen] = useState(false);
   const [policyName, setPolicyName] = useState("");
-  const [policyPriority, setPolicyPriority] =
-    useState<TicketPriority>("HIGH");
+  const [policyPriority, setPolicyPriority] = useState<TicketPriority>("HIGH");
   const [frtSeconds, setFrtSeconds] = useState<number>(900);
   const [frtRatio, setFrtRatio] = useState<number>(0.8);
   const [resSeconds, setResSeconds] = useState<number>(14400);
@@ -128,12 +137,12 @@ function AdminSlaContent() {
       width: 120,
       render: (id: number | null) =>
         id ? (
-          <Link
+          <ContextLink
             to={`/agent/tickets/${id}`}
             className="font-semibold text-[#bd1235] hover:underline"
           >
             Ticket #{id}
-          </Link>
+          </ContextLink>
         ) : (
           "—"
         ),
@@ -144,7 +153,10 @@ function AdminSlaContent() {
       key: "eventType",
       width: 130,
       render: (t: SlaEventType) => (
-        <Tag color={t === "BREACH" ? "red" : "orange"} icon={<WarningOutlined />}>
+        <Tag
+          color={t === "BREACH" ? "red" : "orange"}
+          icon={<WarningOutlined />}
+        >
           {t}
         </Tag>
       ),
@@ -211,7 +223,9 @@ function AdminSlaContent() {
       dataIndex: "priority",
       key: "priority",
       render: (pr: TicketPriority) => (
-        <Tag color={PRIORITY_META[pr]?.color}>{PRIORITY_META[pr]?.label ?? pr}</Tag>
+        <Tag color={PRIORITY_META[pr]?.color}>
+          {PRIORITY_META[pr]?.label ?? pr}
+        </Tag>
       ),
     },
     {
@@ -277,6 +291,12 @@ function AdminSlaContent() {
     >
       <Card>
         <Tabs
+          activeKey={search.choice(
+            "tab",
+            ["escalations", "policies"],
+            "escalations",
+          )}
+          onChange={(tab) => search.update({ tab })}
           items={[
             {
               key: "escalations",
@@ -287,8 +307,7 @@ function AdminSlaContent() {
                     <Segmented
                       value={eventFilter}
                       onChange={(val) => {
-                        setEventFilter(val as "ALL" | SlaEventType);
-                        setPage(0);
+                        search.update({ event: String(val), page: 0 });
                       }}
                       options={[
                         { label: "Tất cả", value: "ALL" },
@@ -315,7 +334,7 @@ function AdminSlaContent() {
                       current: page + 1,
                       pageSize: 20,
                       total: escalationsQuery.data?.totalElements ?? 0,
-                      onChange: (next) => setPage(next - 1),
+                      onChange: (next) => search.update({ page: next - 1 }),
                     }}
                   />
                 </>

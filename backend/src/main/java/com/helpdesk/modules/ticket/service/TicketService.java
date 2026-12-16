@@ -61,6 +61,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -452,12 +453,14 @@ public class TicketService implements TicketIntakePort {
             );
         }
 
-        Instant now = Instant.now(clock);
+        Instant attemptAt = Instant.now(clock);
         MessageSenderType senderType = (principal.hasRole("SUPERVISOR") || principal.hasRole("ADMIN"))
                 ? MessageSenderType.SUPERVISOR
                 : MessageSenderType.AGENT;
 
         record PreparedOutbound(Ticket ticket, TicketMessage message, boolean wantsStatusChange) {
+        }
+        record DeliveryCommitResult(TicketMessage message, TicketStatus ticketStatus, int ticketVersion) {
         }
 
         // TX1: kiểm tra quyền, optimistic lock, state machine và lưu PENDING/INTERNAL trước khi gọi kênh ngoài
@@ -492,7 +495,7 @@ public class TicketService implements TicketIntakePort {
                         null,
                         request.body().trim(),
                         MessageDeliveryStatus.SENT,
-                        now
+                        attemptAt
                 );
                 internalNote = ticketMessageRepository.save(internalNote);
                 return new PreparedOutbound(ticket, internalNote, false);
@@ -509,7 +512,7 @@ public class TicketService implements TicketIntakePort {
                     null,
                     request.body().trim(),
                     MessageDeliveryStatus.PENDING,
-                    now
+                    attemptAt
             );
             outbound = ticketMessageRepository.save(outbound);
             return new PreparedOutbound(ticket, outbound, wantsStatusChange);
@@ -524,36 +527,72 @@ public class TicketService implements TicketIntakePort {
         }
 
         // Gọi kênh ngoài NGOÀI transaction DB để không giữ connection pool
-        MessageDeliveryStatus deliveryStatus = outboundChannelAdapter.deliver(prepared.ticket(), prepared.message());
+        MessageDeliveryStatus deliveryStatus;
+        try {
+            deliveryStatus = outboundChannelAdapter.deliver(prepared.ticket(), prepared.message());
+        } catch (RuntimeException ex) {
+            markDeliveryFailed(prepared.message());
+            throw ex;
+        }
+        MessageDeliveryStatus finalDeliveryStatus = deliveryStatus != null ? deliveryStatus : MessageDeliveryStatus.FAILED;
+        Instant deliveredAt = Instant.now(clock);
+        boolean deliverySucceeded = finalDeliveryStatus == MessageDeliveryStatus.SENT
+                || finalDeliveryStatus == MessageDeliveryStatus.DELIVERED;
 
-        // TX2: cập nhật kết quả gửi và chuyển trạng thái nếu thành công
-        return executeInRequiresNew(() -> {
-            TicketMessage outbound = prepared.message();
-            outbound.setDeliveryStatus(deliveryStatus);
+        // TX2: commit độc lập kết quả delivery và FIRST_RESPONSE SLA trước khi thử đổi trạng thái ticket
+        DeliveryCommitResult committed = executeInRequiresNew(() -> {
+            TicketMessage outbound = reloadOrFallback(prepared.message());
+            outbound.setDeliveryStatus(finalDeliveryStatus);
+            if (deliverySucceeded) {
+                outbound.setOccurredAt(deliveredAt);
+            }
             outbound = ticketMessageRepository.save(outbound);
 
-            Ticket currentTicket = requireAccessibleStaffTicket(principal, ticketId);
+            Ticket currentTicket = ticketRepository.findById(ticketId)
+                    .orElseThrow(() -> BusinessException.notFound("Ticket", ticketId));
 
             // UC03-E1: Gửi kênh lỗi -> KHÔNG đổi trạng thái & KHÔNG tính FIRST_RESPONSE SLA
-            if (deliveryStatus == MessageDeliveryStatus.FAILED) {
-                return new StaffMessageCreateResponse(
-                        toStaffMessageDto(outbound),
-                        currentTicket.getStatus(),
-                        currentTicket.getVersion()
+            if (deliverySucceeded) {
+                eventPublisher.publishEvent(
+                        new TicketPublicReplySentEvent(currentTicket.getId(), outbound.getId(), senderType, deliveredAt)
                 );
             }
 
-            eventPublisher.publishEvent(new TicketPublicReplySentEvent(currentTicket.getId(), outbound.getId(), senderType, now));
+            return new DeliveryCommitResult(outbound, currentTicket.getStatus(), currentTicket.getVersion());
+        });
 
-            if (prepared.wantsStatusChange() && request.targetStatus() != currentTicket.getStatus()) {
-                verifyVersion(currentTicket, request.version());
+        if (!deliverySucceeded || !prepared.wantsStatusChange()) {
+            return new StaffMessageCreateResponse(
+                    toStaffMessageDto(committed.message()),
+                    committed.ticketStatus(),
+                    committed.ticketVersion()
+            );
+        }
+
+        // TX3: chuyển trạng thái ticket với optimistic lock tách biệt khỏi kết quả delivery đã commit ở TX2
+        return executeInRequiresNew(() -> {
+            Ticket currentTicket = requireAccessibleStaffTicket(principal, ticketId);
+            if (request.targetStatus() != currentTicket.getStatus()) {
+                if (request.version() == null || currentTicket.getVersion() != request.version()) {
+                    Map<String, Object> extra = new LinkedHashMap<>();
+                    extra.put("messageDelivered", true);
+                    extra.put("deliveryStatus", finalDeliveryStatus.name());
+                    if (committed.message().getId() != null) {
+                        extra.put("messageId", committed.message().getId());
+                    }
+                    throw new OptimisticLockConflictException(
+                            currentTicket.getVersion(),
+                            "Tin nhắn đã được gửi thành công, nhưng không thể cập nhật trạng thái do ticket đã thay đổi. Vui lòng tải lại bản mới nhất.",
+                            extra
+                    );
+                }
                 stateMachineGuard.validateTransition(currentTicket.getStatus(), request.targetStatus(), request.resolutionCode(), null);
-                applyStatusTransition(currentTicket, principal.userId(), request.targetStatus(), request.resolutionCode(), null, now);
+                applyStatusTransition(currentTicket, principal.userId(), request.targetStatus(), request.resolutionCode(), null, deliveredAt);
                 currentTicket = ticketRepository.saveAndFlush(currentTicket);
             }
 
             return new StaffMessageCreateResponse(
-                    toStaffMessageDto(outbound),
+                    toStaffMessageDto(committed.message()),
                     currentTicket.getStatus(),
                     currentTicket.getVersion()
             );
@@ -567,30 +606,58 @@ public class TicketService implements TicketIntakePort {
 
         RetryContext ctx = executeInRequiresNew(() -> {
             Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
+            if (ticket.getStatus().isTerminal()) {
+                throw BusinessException.unprocessable(
+                        ErrorCode.INVALID_STATE_TRANSITION,
+                        "Không thể thử gửi lại tin nhắn trên ticket đã đóng hoặc đã hủy."
+                );
+            }
             TicketMessage message = ticketMessageRepository.findByIdAndTicketId(messageId, ticketId)
                     .orElseThrow(() -> BusinessException.notFound("TicketMessage", messageId));
 
-            if (message.getVisibility() != MessageVisibility.PUBLIC || message.getDeliveryStatus() != MessageDeliveryStatus.FAILED) {
+            if (message.getVisibility() != MessageVisibility.PUBLIC
+                    || message.getDirection() != MessageDirection.OUTBOUND
+                    || message.getDeliveryStatus() != MessageDeliveryStatus.FAILED) {
                 throw BusinessException.unprocessable(
                         ErrorCode.VALIDATION_ERROR,
                         "Chỉ hỗ trợ thử gửi lại các tin nhắn PUBLIC có trạng thái FAILED."
                 );
             }
+            message.setDeliveryStatus(MessageDeliveryStatus.PENDING);
+            message = ticketMessageRepository.save(message);
             return new RetryContext(ticket, message);
         });
 
         // Gọi kênh ngoài NGOÀI transaction DB
-        MessageDeliveryStatus deliveryStatus = outboundChannelAdapter.deliver(ctx.ticket(), ctx.message());
+        MessageDeliveryStatus deliveryStatus;
+        try {
+            deliveryStatus = outboundChannelAdapter.deliver(ctx.ticket(), ctx.message());
+        } catch (RuntimeException ex) {
+            markDeliveryFailed(ctx.message());
+            throw ex;
+        }
+        MessageDeliveryStatus finalDeliveryStatus = deliveryStatus != null ? deliveryStatus : MessageDeliveryStatus.FAILED;
+        Instant deliveredAt = Instant.now(clock);
+        boolean deliverySucceeded = finalDeliveryStatus == MessageDeliveryStatus.SENT
+                || finalDeliveryStatus == MessageDeliveryStatus.DELIVERED;
 
         return executeInRequiresNew(() -> {
-            TicketMessage message = ctx.message();
-            message.setDeliveryStatus(deliveryStatus);
+            TicketMessage message = reloadOrFallback(ctx.message());
+            message.setDeliveryStatus(finalDeliveryStatus);
+            if (deliverySucceeded) {
+                message.setOccurredAt(deliveredAt);
+            }
             TicketMessage saved = ticketMessageRepository.save(message);
 
-            if (deliveryStatus == MessageDeliveryStatus.SENT || deliveryStatus == MessageDeliveryStatus.DELIVERED) {
-                eventPublisher.publishEvent(new TicketPublicReplySentEvent(
-                        ctx.ticket().getId(), saved.getId(), saved.getSenderType(), Instant.now(clock)
-                ));
+            if (deliverySucceeded) {
+                boolean terminalNow = ticketRepository.findById(ticketId)
+                        .map(t -> t.getStatus().isTerminal())
+                        .orElse(false);
+                if (!terminalNow) {
+                    eventPublisher.publishEvent(new TicketPublicReplySentEvent(
+                            ctx.ticket().getId(), saved.getId(), saved.getSenderType(), deliveredAt
+                    ));
+                }
             }
             return toStaffMessageDto(saved);
         });
@@ -770,6 +837,22 @@ public class TicketService implements TicketIntakePort {
         int year = now.atZone(ZoneOffset.UTC).getYear();
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
         return "HD-" + year + "-" + suffix;
+    }
+
+    private TicketMessage reloadOrFallback(TicketMessage detached) {
+        if (detached.getId() != null) {
+            return ticketMessageRepository.findById(detached.getId()).orElse(detached);
+        }
+        return detached;
+    }
+
+    private void markDeliveryFailed(TicketMessage detached) {
+        executeInRequiresNew(() -> {
+            TicketMessage message = reloadOrFallback(detached);
+            message.setDeliveryStatus(MessageDeliveryStatus.FAILED);
+            ticketMessageRepository.save(message);
+            return null;
+        });
     }
 
     private <T> T executeInRequiresNew(Supplier<T> action) {
