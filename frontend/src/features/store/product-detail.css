@@ -32,7 +32,7 @@
 .pd-desktop-redesign .pd-photo img { display: block; width: 100%; aspect-ratio: 1.45; object-fit: contain; }
 .pd-gallery-footer { display: flex; gap: 12px; align-items: center; padding: 14px 3px 2px; }
 .pd-thumb { width: 65px; height: 57px; padding: 3px; border: 1.5px solid var(--pd-red); border-radius: 7px; flex-shrink: 0; }
-.pd-thumb img { width: 100%; height: 100%; border-radius: 4px; object-fit: cover; }
+.pd-thumb img { width: 100%; height: 100%; border-radius: 4px; object-fit: contain; background: #fff; }
 .pd-gallery-footer strong { font-size: 13px; }
 .pd-gallery-footer p { font-size: 12px; }
 .pd-image-count { margin-left: auto; font-size: 12px; color: var(--pd-muted); white-space: nowrap; }
@@ -59,10 +59,10 @@
 .pd-service-grid a strong, .pd-service-grid a small { display: block; font-size: 12px; }
 .pd-service-grid a small { color: var(--pd-muted); font-size: 11px; }
 .pd-service-grid a:hover strong { color: var(--pd-red); }
-.pd-desktop-redesign .pd-nav { position: sticky; top: 0; z-index: 5; background: white; border: 1px solid var(--pd-border); border-radius: 9px; margin: 22px 0 20px; padding: 0 12px; gap: 10px; box-shadow: 0 2px 8px #22222208; overflow-x: auto; }
+.pd-desktop-redesign .pd-nav { position: sticky; top: 66px; z-index: 20; background: white; border: 1px solid var(--pd-border); border-radius: 9px; margin: 22px 0 20px; padding: 0 12px; gap: 10px; box-shadow: 0 2px 8px #22222208; overflow-x: auto; }
 .pd-desktop-redesign .pd-nav a { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: #474750; font-weight: 600; font-size: 13px; padding: 15px 14px; border-bottom: 2px solid transparent; }
 .pd-desktop-redesign .pd-nav a:hover, .pd-desktop-redesign .pd-nav a:focus-visible { color: var(--pd-red); border-bottom-color: var(--pd-red); }
-.pd-desktop-redesign [id] { scroll-margin-top: 78px; }
+.pd-desktop-redesign [id] { scroll-margin-top: 132px; }
 .pd-desktop-redesign .pd-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 22px; }
 .pd-main-column, .pd-side-column { display: grid; gap: 18px; min-width: 0; }
 .pd-desktop-redesign .pd-panel { border: 1px solid var(--pd-border); border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px #22222205; }
@@ -112,19 +112,24 @@
 .pd-empty-comment strong { color: #53535b; font-size: 13px; }
 .pd-empty-comment span { font-size: 12px; }
 .pd-all-products { margin-left: auto; color: var(--pd-red); font-size: 13px; font-weight: 600; white-space: nowrap; }
-.pd-related-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
+.pd-related-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; }
 .pd-related-card { border: 1px solid var(--pd-border); border-radius: 10px; overflow: hidden; color: var(--pd-ink); min-width: 0; transition: border-color .15s, box-shadow .15s; }
 .pd-related-card:hover { border-color: #d89ba9; box-shadow: 0 4px 14px #bd123510; }
-.pd-related-card img { display: block; width: 100%; aspect-ratio: 1.95; object-fit: cover; }
+.pd-related-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #ffffff; padding: 8px; }
 .pd-related-card > div { padding: 13px; }
 .pd-related-card small, .pd-related-card p { font-size: 12px; color: var(--pd-muted); margin: 3px 0 8px; }
 .pd-desktop-redesign .pd-related-card h3 { font-size: 15px; font-weight: 700; margin: 3px 0; }
 .pd-related-card strong { color: var(--pd-red); font-size: 18px; }
 /* Keep small screens usable; desktop remains the primary design. */
+@media (max-width: 960px) {
+  .pd-desktop-redesign .pd-nav { top: 0; }
+  .pd-desktop-redesign [id] { scroll-margin-top: 68px; }
+}
 @media (max-width: 920px) {
   .pd-desktop-redesign .pd-hero, .pd-desktop-redesign .pd-columns { grid-template-columns: minmax(0,1fr); }
   .pd-desktop-redesign .pd-hero { gap: 14px; }
   .pd-desktop-redesign .pd-photo img { aspect-ratio: 1.65; }
+  .pd-related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 600px) {
   .pd-title-row { align-items: flex-start; flex-direction: column; gap: 10px; }

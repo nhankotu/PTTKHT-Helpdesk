@@ -1,6 +1,6 @@
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Alert, Button, Card, Segmented, Space, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
@@ -43,6 +43,7 @@ function CustomerTicketsContent() {
         size,
         signal,
       ),
+    placeholderData: keepPreviousData,
   });
 
   const columns: ColumnsType<CustomerTicketDetailDto> = [

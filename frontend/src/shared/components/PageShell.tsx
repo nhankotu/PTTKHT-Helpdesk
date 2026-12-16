@@ -16,7 +16,7 @@ export function PageShell({
   children,
 }: PageShellProps) {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
+    <div className="min-h-screen overflow-x-clip bg-[#f6f7f9] text-slate-900">
       <SiteHeader />
       <StaffNavigation />
       <main
@@ -24,10 +24,10 @@ export function PageShell({
         className="mx-auto max-w-[1440px] min-w-0 px-4 py-6 sm:px-6"
       >
         {(title || extra) && (
-          <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-            <div>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+            <div className="min-w-0 flex-1">
               {title && (
-                <h1 className="m-0 text-2xl font-bold tracking-tight text-slate-900">
+                <h1 className="m-0 text-[22px] font-bold tracking-tight text-slate-900 sm:text-2xl">
                   {title}
                 </h1>
               )}
@@ -36,7 +36,9 @@ export function PageShell({
               )}
             </div>
             {extra && (
-              <div className="flex flex-wrap items-center gap-2">{extra}</div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                {extra}
+              </div>
             )}
           </div>
         )}

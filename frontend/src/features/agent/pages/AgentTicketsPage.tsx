@@ -1,9 +1,10 @@
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Input,
@@ -13,7 +14,6 @@ import {
   Table,
   Tabs,
   Tag,
-  message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ReloadOutlined, SearchOutlined } from "@ant-design/icons";
@@ -37,6 +37,7 @@ import { agentApi } from "../api/agent.api";
 type PresetTab = "all" | "mine" | "unassigned" | "in_progress" | "waiting";
 
 function AgentTicketsContent() {
+  const { message } = App.useApp();
   const { user, setUserAvailability } = useAuth();
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
 
@@ -131,6 +132,7 @@ function AgentTicketsContent() {
         },
         signal,
       ),
+    placeholderData: keepPreviousData,
   });
 
   const categoryMap = useMemo(() => {
@@ -266,8 +268,22 @@ function AgentTicketsContent() {
       subtitle="Quản lý hàng đợi yêu cầu, phân loại ưu tiên và phối hợp xử lý SLA."
       extra={
         <Space wrap>
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm">
-            <span className="text-slate-600">Sẵn sàng nhận việc:</span>
+          <div
+            className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+              user?.isAvailable
+                ? "border-emerald-200 bg-emerald-50/70"
+                : "border-slate-200 bg-white"
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                user?.isAvailable ? "bg-emerald-500" : "bg-slate-400"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="font-medium text-slate-700">
+              Sẵn sàng nhận việc:
+            </span>
             <Switch
               checked={Boolean(user?.isAvailable)}
               loading={availabilityLoading}
@@ -286,7 +302,7 @@ function AgentTicketsContent() {
         </Space>
       }
     >
-      <Card className="mb-4">
+      <Card className="mb-4 rounded-xl border-slate-200 shadow-xs">
         <Tabs
           activeKey={preset}
           onChange={(key) => {

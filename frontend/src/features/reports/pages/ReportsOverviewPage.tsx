@@ -1,7 +1,7 @@
 import { StaffNavigation } from "../../../shared/components/StaffNavigation";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Alert,
   Button,
@@ -33,6 +33,7 @@ import {
 } from "@ant-design/icons";
 import { SiteHeader } from "../../../shared/components/SiteHeader";
 import { apiErrorMessage } from "../../../shared/api/client";
+import { roleHome, staffQueue } from "../../../shared/utils/navigation";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { reportsApi } from "../api/reports.api";
 import type { TicketQuickPreview } from "../api/reports.api";
@@ -90,7 +91,7 @@ export function ReportsOverviewPage() {
       reportsApi.getOverview({ days, teamId: selectedTeamId }, signal),
     enabled: Boolean(user && hasReportAccess),
     retry: false,
-    placeholderData: (prev) => prev,
+    placeholderData: keepPreviousData,
   });
 
   function applyDays(nextValue: number | null) {
@@ -149,7 +150,7 @@ export function ReportsOverviewPage() {
             subTitle="Trang tổng quan Ticket, SLA và CSAT (UC08) chỉ dành cho Giám sát viên (Supervisor) và Quản trị viên (Admin)."
             extra={
               <Link
-                to="/login"
+                to="/staff/login"
                 state={{ from: location.pathname }}
                 className="button-link"
               >
@@ -173,8 +174,8 @@ export function ReportsOverviewPage() {
             title="403 — Không có quyền truy cập"
             subTitle="Tài khoản của bạn không thuộc vai trò SUPERVISOR hoặc ADMIN nên không thể xem báo cáo tổng quan."
             extra={
-              <Link to="/" className="button-link">
-                Quay về trang chủ
+              <Link to={roleHome(user.roles)} className="button-link">
+                Về khu vực của tôi
               </Link>
             }
           />
@@ -288,12 +289,12 @@ export function ReportsOverviewPage() {
   );
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50">
+    <div className="min-h-screen overflow-x-clip bg-slate-50">
       <SiteHeader />
       <StaffNavigation />
       <main
         id="main-content"
-        className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8"
+        className="mx-auto max-w-[1440px] min-w-0 space-y-6 px-4 py-6 sm:px-6"
       >
         {/* Header & Bộ lọc kỳ báo cáo + phạm vi nhóm */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -309,8 +310,7 @@ export function ReportsOverviewPage() {
                 </Tag>
               </div>
               <Text type="secondary" className="mt-1 block text-sm">
-                Theo dõi nhất quán 3 khối KPI Ticket, SLA (
-                <code>v_ticket_sla_summary</code>) và CSAT trên cùng một mốc
+                Theo dõi nhất quán 3 khối KPI Ticket, SLA và CSAT trên cùng một mốc
                 thời gian.
               </Text>
             </div>
@@ -334,9 +334,9 @@ export function ReportsOverviewPage() {
                   onChange={(val) =>
                     applyDays(typeof val === "number" ? val : null)
                   }
-                  addonAfter="ngày"
-                  className="w-32"
+                  className="w-24"
                 />
+                <Text className="text-xs text-slate-600">ngày</Text>
               </div>
 
               {isAdmin ? (
@@ -376,7 +376,7 @@ export function ReportsOverviewPage() {
               type="warning"
               showIcon
               className="mt-4"
-              message={daysError}
+              title={daysError}
             />
           )}
 
@@ -411,7 +411,7 @@ export function ReportsOverviewPage() {
           <Alert
             type="error"
             showIcon
-            message="Không thể tải dữ liệu báo cáo"
+            title="Không thể tải dữ liệu báo cáo"
             description={apiErrorMessage(overviewQuery.error)}
             action={
               <Button
@@ -432,7 +432,7 @@ export function ReportsOverviewPage() {
             showIcon
             closable
             onClose={() => setPreviewError(null)}
-            message={previewError}
+            title={previewError}
           />
         )}
 
@@ -441,7 +441,7 @@ export function ReportsOverviewPage() {
           <Alert
             type="info"
             showIcon
-            message="Chưa có dữ liệu phát sinh trong kỳ báo cáo này"
+            title="Chưa có dữ liệu phát sinh trong kỳ báo cáo này"
             description="Hệ thống hiển thị 0 cho các bộ đếm và — cho các chỉ số trung bình / tỷ lệ chưa có mẫu."
           />
         )}
@@ -475,26 +475,29 @@ export function ReportsOverviewPage() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <Card className="shadow-xs">
                     <Statistic
+                      className="tabular-nums-ui"
                       title="Tổng số Ticket trong kỳ"
                       value={data.ticketMetrics.totalTickets}
                     />
                   </Card>
                   <Card className="shadow-xs">
                     <Statistic
+                      className="tabular-nums-ui"
                       title="Ticket đang mở"
                       value={data.ticketMetrics.openTickets}
-                      valueStyle={{ color: "#d97706" }}
+                      styles={{ content: { color: "#d97706" } }}
                     />
                   </Card>
                   <Card className="shadow-xs">
                     <Statistic
+                      className="tabular-nums-ui"
                       title="Ticket đã kết thúc / hủy"
                       value={Math.max(
                         0,
                         data.ticketMetrics.totalTickets -
                           data.ticketMetrics.openTickets,
                       )}
-                      valueStyle={{ color: "#059669" }}
+                      styles={{ content: { color: "#15803d" } }}
                     />
                   </Card>
                 </div>
@@ -620,17 +623,20 @@ export function ReportsOverviewPage() {
                   </Card>
                   <Card className="shadow-xs">
                     <Statistic
+                      className="tabular-nums-ui"
                       title="Tỷ lệ tuân thủ SLA"
                       value={formatPercent(
                         data.slaMetrics.complianceRatePercent,
                       )}
-                      valueStyle={{
-                        color:
-                          data.slaMetrics.complianceRatePercent === null
-                            ? undefined
-                            : data.slaMetrics.complianceRatePercent >= 90
-                              ? "#059669"
-                              : "#d97706",
+                      styles={{
+                        content: {
+                          color:
+                            data.slaMetrics.complianceRatePercent === null
+                              ? undefined
+                              : data.slaMetrics.complianceRatePercent >= 90
+                                ? "#15803d"
+                                : "#d97706",
+                        },
                       }}
                     />
                     <Text type="secondary" className="mt-1 block text-xs">
@@ -640,13 +646,16 @@ export function ReportsOverviewPage() {
                   </Card>
                   <Card className="shadow-xs">
                     <Statistic
+                      className="tabular-nums-ui"
                       title="Ticket đang quá hạn"
                       value={data.slaMetrics.overdueTicketCount}
-                      valueStyle={{
-                        color:
-                          data.slaMetrics.overdueTicketCount > 0
-                            ? "#dc2626"
-                            : "#059669",
+                      styles={{
+                        content: {
+                          color:
+                            data.slaMetrics.overdueTicketCount > 0
+                              ? "#dc2626"
+                              : "#15803d",
+                        },
                       }}
                     />
                   </Card>
@@ -767,7 +776,7 @@ export function ReportsOverviewPage() {
         }
         open={previewTicket !== null}
         onClose={() => setPreviewTicket(null)}
-        size={480}
+        size="min(560px, 100vw)"
       >
         {previewTicket && (
           <div className="space-y-4">
@@ -813,7 +822,10 @@ export function ReportsOverviewPage() {
                 Cập nhật: {formatVietnamDateTime(previewTicket.updatedAt)}
               </div>
             </div>
-            <Link to={`/agent/tickets/${previewTicket.id}`} className="block">
+            <Link
+              to={`${staffQueue(user.roles)}/${previewTicket.id}`}
+              className="block"
+            >
               <Button type="primary" block>
                 Mở trang xử lý chi tiết
               </Button>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Card, Input, InputNumber, Select, message } from "antd";
+import { Alert, App, Button, Card, Input, InputNumber, Select } from "antd";
 import {
   apiErrorMessage,
   isOptimisticLockError,
@@ -24,6 +24,7 @@ export function TicketControlPanel({
   ticket,
   onTicketUpdated,
 }: TicketControlPanelProps) {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const roles = user?.roles ?? [];

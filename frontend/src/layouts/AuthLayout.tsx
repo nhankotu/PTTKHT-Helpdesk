@@ -1,73 +1,84 @@
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowLeftOutlined,
+  CheckCircleOutlined,
+  CustomerServiceOutlined,
   MobileOutlined,
   ShoppingOutlined,
-  CustomerServiceOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../features/auth/hooks/useAuth";
+import { roleHome } from "../shared/utils/navigation";
 import "./member.css";
 
-import { roleHome } from "../shared/utils/navigation";
+const customerHighlights = [
+  {
+    icon: <ShoppingOutlined aria-hidden="true" />,
+    title: "Chọn thiết bị & phụ kiện phù hợp",
+    description:
+      "So sánh cấu hình, giá niêm yết minh bạch và lưu giỏ hàng thuận tiện.",
+  },
+  {
+    icon: <CustomerServiceOutlined aria-hidden="true" />,
+    title: "Hỗ trợ kỹ thuật & bảo hành sau mua",
+    description:
+      "Tra cứu kho hướng dẫn công khai và theo dõi yêu cầu hỗ trợ mọi lúc.",
+  },
+];
 
 export function AuthLayout() {
   const { user } = useAuth();
-  const pathname = useLocation().pathname;
+  const { pathname } = useLocation();
   const isRegister = pathname === "/register";
-  const internal = pathname === "/staff/login";
   if (user) return <Navigate to={roleHome(user.roles)} replace />;
+
   return (
     <div className="member-shell">
       <aside className="member-story">
-        <Link to="/cua-hang" className="member-brand">
-          <MobileOutlined /> CellphoneHUST
+        <Link to="/" className="member-brand">
+          <MobileOutlined aria-hidden="true" />
+          <span>CellphoneHUST</span>
         </Link>
         <h2>
-          {internal ? "Không gian nội bộ" : "Góc thành viên"}
+          Mua sắm thông minh.
           <br />
-          CellphoneHUST
+          Đồng hành sau mua.
         </h2>
         <div className="member-card" aria-hidden="true">
-          <strong>CellphoneHUST</strong>
-          <span>Thẻ thành viên</span>
+          <div className="member-card-head">
+            <strong>CellphoneHUST</strong>
+            <span className="member-card-badge">
+              <CheckCircleOutlined /> Thành viên
+            </span>
+          </div>
+          <p className="member-card-note">
+            Lưu giỏ hàng · Tra cứu bảo hành · Theo dõi ticket hỗ trợ
+          </p>
           <i>CH</i>
         </div>
         <ul>
-          <li>
-            <ShoppingOutlined />
-            <div>
-              <strong>Chọn thiết bị phù hợp</strong>
-              <p>Xem cấu hình và phụ kiện đi kèm từng sản phẩm.</p>
-            </div>
-          </li>
-          <li>
-            <CustomerServiceOutlined />
-            <div>
-              <strong>Hỗ trợ mua sắm</strong>
-              <p>Tìm hướng dẫn ngay trong cửa hàng.</p>
-            </div>
-          </li>
+          {customerHighlights.map((item) => (
+            <li key={item.title}>
+              {item.icon}
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.description}</p>
+              </div>
+            </li>
+          ))}
         </ul>
       </aside>
       <main id="main-content" className="member-main">
-        <Link className="member-back" to="/cua-hang">
-          <ArrowLeftOutlined /> Về cửa hàng
-        </Link>
+        <div className="member-topbar">
+          <Link className="member-back" to="/">
+            <ArrowLeftOutlined aria-hidden="true" /> Về cửa hàng
+          </Link>
+        </div>
         <div className="member-form">
           <Outlet />
-          {!internal && (
-            <p className="member-switch">
-              {isRegister ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
-              <Link to={isRegister ? "/login" : "/register"}>
-                {isRegister ? "Đăng nhập" : "Đăng ký"}
-              </Link>
-            </p>
-          )}
           <p className="member-switch">
-            <Link to={internal ? "/login" : "/staff/login"}>
-              {internal
-                ? "Đăng nhập khách hàng"
-                : "Đăng nhập nhân viên / quản trị viên"}
+            {isRegister ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
+            <Link to={isRegister ? "/login" : "/register"}>
+              {isRegister ? "Đăng nhập" : "Đăng ký"}
             </Link>
           </p>
         </div>

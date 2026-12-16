@@ -1,45 +1,57 @@
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../features/auth/hooks/useAuth";
-import { roleHome, staffLinks } from "../utils/navigation";
+
+const MANAGER_CONSOLE_RE =
+  /^\/(admin\/(reports|routing|sla|kb|users-teams|settings)|reports)(?:\/|$)/;
 
 export function StaffNavigation() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const roles = user?.roles ?? [];
-  if (!roles.some((role) => ["ADMIN", "SUPERVISOR", "AGENT"].includes(role)))
+  const isAdmin = roles.includes("ADMIN");
+  const isManager = isAdmin || roles.includes("SUPERVISOR");
+
+  if (!isManager || !MANAGER_CONSOLE_RE.test(pathname)) {
     return null;
-  const area = roles.includes("ADMIN")
-    ? "Quản trị"
-    : roles.includes("SUPERVISOR")
-      ? "Giám sát nhóm"
-      : "Không gian Agent";
+  }
+
+  const tabs = [
+    { to: "/admin/reports", label: "Báo cáo" },
+    { to: "/admin/routing", label: "Phân công & Định tuyến" },
+    { to: "/admin/sla", label: "Chính sách & SLA" },
+    { to: "/admin/kb", label: "Duyệt tri thức" },
+    { to: "/admin/users-teams", label: "Tài khoản & Nhóm" },
+    {
+      to: "/admin/settings",
+      label: isAdmin ? "Danh mục & Kênh" : "Danh mục & Kênh (chỉ xem)",
+    },
+  ];
+
   return (
     <section
-      className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6"
-      aria-label="Khu vực nội bộ"
+      className="border-b border-slate-200 bg-white"
+      aria-label="Phân hệ quản trị"
     >
-      <div className="mx-auto max-w-[1392px]">
-        <div className="mb-2 flex items-center justify-between gap-3 text-sm">
-          <strong>{area}</strong>
-          {pathname !== roleHome(roles) && (
-            <NavLink to={roleHome(roles)}>Về khu vực {area}</NavLink>
-          )}
-        </div>
-        <nav className="flex flex-wrap gap-2" aria-label={`Điều hướng ${area}`}>
-          {staffLinks(roles).map(({ to, label }) => {
-            const queueRoute =
-              /^\/(agent|admin|supervisor)\/tickets(?:\/|$)/.test(pathname);
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+        <nav
+          className="-mb-px flex gap-5 overflow-x-auto"
+          aria-label="Điều hướng phân hệ quản trị"
+        >
+          {tabs.map(({ to, label }) => {
             const active =
               pathname === to ||
               pathname.startsWith(`${to}/`) ||
-              (to === roleHome(roles) && queueRoute) ||
               (to === "/admin/reports" && pathname === "/reports");
             return (
               <Link
                 key={to}
                 to={to}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium ${active ? "bg-rose-100 text-[#bd1235]" : "text-slate-600 hover:bg-slate-100"}`}
+                className={`shrink-0 whitespace-nowrap border-b-2 py-3 text-sm transition-[color,border-color] duration-150 ${
+                  active
+                    ? "border-[#bd1235] font-semibold text-[#bd1235]"
+                    : "border-transparent font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                }`}
               >
                 {label}
               </Link>

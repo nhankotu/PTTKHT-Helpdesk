@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Card, Drawer, Input, Space, Tag, message } from "antd";
+import { Alert, App, Button, Card, Drawer, Input, Space, Tag } from "antd";
 import {
   CheckOutlined,
   CloseOutlined,
@@ -21,6 +21,7 @@ interface AiRagPanelProps {
 }
 
 export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const canGenerate =
@@ -29,6 +30,13 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
   const [customQuery, setCustomQuery] = useState("");
   const [feedbackNote, setFeedbackNote] = useState<Record<number, string>>({});
   const [selectedChunkId, setSelectedChunkId] = useState<number | null>(null);
+  const [insertedRunId, setInsertedRunId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (insertedRunId === null) return undefined;
+    const timer = window.setTimeout(() => setInsertedRunId(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [insertedRunId]);
 
   const configQuery = useQuery({
     queryKey: ["ai", "rag", "config"],
@@ -146,6 +154,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
         <Card
           key={run.id}
           size="small"
+          className="helpdesk-enter"
           title={
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <Space size={6}>
@@ -154,7 +163,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
                 </Tag>
                 {run.fallbackReason && <Tag color="gold">{run.fallbackReason}</Tag>}
                 {run.confidence !== null && (
-                  <span className="text-slate-600">
+                  <span className="tabular-nums-ui text-slate-600">
                     Độ tin cậy: {(Number(run.confidence) * 100).toFixed(0)}%
                   </span>
                 )}
@@ -200,16 +209,20 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
             <div className="mb-3">
               <Button
                 size="small"
-                type="dashed"
-                icon={<CopyOutlined />}
+                type={insertedRunId === run.id ? "default" : "dashed"}
+                className="min-w-[215px]"
+                icon={insertedRunId === run.id ? <CheckOutlined /> : <CopyOutlined />}
                 onClick={() => {
                   onInsertDraft(run.answerText ?? "");
+                  setInsertedRunId(run.id);
                   void message.success(
                     "Đã chèn nháp AI vào khung Phản hồi công khai.",
                   );
                 }}
               >
-                Chèn vào phản hồi công khai
+                {insertedRunId === run.id
+                  ? "Đã chèn vào nháp"
+                  : "Chèn vào phản hồi công khai"}
               </Button>
             </div>
           )}
@@ -285,7 +298,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
         title={`Đoạn trích KB Chunk #${selectedChunkId ?? ""}`}
         open={selectedChunkId !== null}
         onClose={() => setSelectedChunkId(null)}
-        size={480}
+        size="min(520px, 100vw)"
       >
         {chunkQuery.isPending ? (
           <p className="text-sm text-slate-500">Đang tải nội dung đoạn trích...</p>

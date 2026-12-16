@@ -1,9 +1,15 @@
 import { useBackTarget } from "../../../shared/utils/useBackTarget";
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Input,
@@ -13,7 +19,6 @@ import {
   Skeleton,
   Space,
   Tag,
-  message,
 } from "antd";
 import {
   ArrowLeftOutlined,
@@ -37,18 +42,39 @@ import {
   formatFileSize,
 } from "../../../shared/utils/format";
 import { customerApi } from "../api/customer.api";
+import { useConversationDrafts } from "../../../shared/hooks/useConversationDrafts";
+import type { SubmittedDraft } from "../../../shared/hooks/useConversationDrafts";
+import { useAttachmentUploads } from "../../../shared/hooks/useAttachmentUploads";
+import { AttachmentUploadRecovery } from "../../../shared/components/AttachmentUploadRecovery";
 
 function CustomerTicketDetailContent() {
   const backTarget = useBackTarget("/yeu-cau-cua-toi");
   const { ticketId: rawId } = useParams();
   const ticketId = Number(rawId);
   const queryClient = useQueryClient();
+  const { message } = App.useApp();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [replyBody, setReplyBody] = useState("");
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
+  const { draft, updateDraft, clearSubmitted } =
+    useConversationDrafts(ticketId);
+  const replyBody = draft.body;
+  const pendingFile = draft.file;
+  const setReplyBody = (body: string) => updateDraft({ body });
+  const setPendingFile = (file: File | null) => updateDraft({ file });
+  const [fileErrors, setFileErrors] = useState<Record<number, string | null>>(
+    {},
+  );
+  const fileError = fileErrors[ticketId];
+  const setFileError = (error: string | null) =>
+    setFileErrors((prev) => ({ ...prev, [ticketId]: error }));
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const uploads = useAttachmentUploads((uploadedTicketId) => {
+    void queryClient.invalidateQueries({
+      queryKey: ["customer", "ticket", uploadedTicketId],
+    });
+  });
+  const replying =
+    useIsMutating({ mutationKey: ["customer", "send-message", ticketId] }) > 0;
 
   const [reopenOpen, setReopenOpen] = useState(false);
   const [reopenReason, setReopenReason] = useState("");
@@ -77,22 +103,29 @@ function CustomerTicketDetailContent() {
   }
 
   const replyMutation = useMutation({
-    mutationFn: async () => {
+    mutationKey: ["customer", "send-message", ticketId],
+    mutationFn: async (submitted: SubmittedDraft) => {
       const created = await customerApi.replyToTicket(
-        ticketId,
-        replyBody.trim(),
+        submitted.ticketId,
+        submitted.body.trim(),
       );
-      if (pendingFile && created.id) {
-        await attachmentsApi.upload(created.id, pendingFile);
+      if (submitted.file && created.id) {
+        await uploads.upload({
+          ticketId: submitted.ticketId,
+          messageId: created.id,
+          file: submitted.file,
+        });
       }
       return created;
     },
-    onSuccess: () => {
-      setReplyBody("");
-      setPendingFile(null);
-      setFileError(null);
+    onSuccess: (_created, submitted) => {
+      clearSubmitted(submitted);
+      setFileErrors((prev) => ({ ...prev, [submitted.ticketId]: null }));
       if (fileInputRef.current) fileInputRef.current.value = "";
-      refreshAll();
+      void queryClient.invalidateQueries({
+        queryKey: ["customer", "ticket", submitted.ticketId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ["customer", "tickets"] });
       void message.success("Đã gửi tin nhắn phản hồi.");
     },
     onError: (err) => void message.error(apiErrorMessage(err)),
@@ -207,11 +240,22 @@ function CustomerTicketDetailContent() {
           title={apiErrorMessage(ticketQuery.error)}
         />
       ) : ticketQuery.isPending || !ticket ? (
-        <Skeleton active paragraph={{ rows: 8 }} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-8">
+            <Card>
+              <Skeleton active paragraph={{ rows: 8 }} />
+            </Card>
+          </div>
+          <div className="min-w-0 lg:col-span-4">
+            <Card>
+              <Skeleton active paragraph={{ rows: 5 }} />
+            </Card>
+          </div>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Conversation + Reply */}
-          <div className="space-y-4 lg:col-span-8">
+          <div className="min-w-0 space-y-4 lg:col-span-8">
             <Card
               title={ticket.subject}
               extra={
@@ -264,7 +308,23 @@ function CustomerTicketDetailContent() {
             )}
 
             <Card title="Hội thoại công khai">
-              {messagesQuery.isPending ? (
+              {messagesQuery.error ? (
+                <Alert
+                  type="error"
+                  showIcon
+                  title="Không thể tải hội thoại."
+                  description={apiErrorMessage(messagesQuery.error)}
+                  action={
+                    <Button
+                      size="small"
+                      loading={messagesQuery.isFetching}
+                      onClick={() => void messagesQuery.refetch()}
+                    >
+                      Thử tải lại hội thoại
+                    </Button>
+                  }
+                />
+              ) : messagesQuery.isPending ? (
                 <Skeleton active paragraph={{ rows: 4 }} />
               ) : (messagesQuery.data ?? []).length === 0 ? (
                 <p className="text-sm text-slate-500">
@@ -320,10 +380,24 @@ function CustomerTicketDetailContent() {
               )}
             </Card>
 
+            <AttachmentUploadRecovery
+              failures={uploads.failures.filter(
+                (item) => item.ticketId === ticketId,
+              )}
+              retryingMessageId={
+                uploads.retry.isPending
+                  ? uploads.retry.variables?.messageId
+                  : undefined
+              }
+              onRetry={(upload) => uploads.retry.mutate(upload)}
+            />
+
             {!isTerminal && (
               <Card title="Gửi phản hồi bổ sung">
                 <div className="space-y-3">
                   <Input.TextArea
+                    aria-label="Nội dung phản hồi bổ sung"
+                    disabled={replying}
                     rows={3}
                     maxLength={10000}
                     value={replyBody}
@@ -333,8 +407,11 @@ function CustomerTicketDetailContent() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <input
+                        key={ticketId}
                         ref={fileInputRef}
                         type="file"
+                        aria-label="Đính kèm tệp"
+                        disabled={replying}
                         className="hidden"
                         accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.xlsx"
                         onChange={(e) => handleFileSelected(e.target.files)}
@@ -342,13 +419,14 @@ function CustomerTicketDetailContent() {
                       <Button
                         size="small"
                         icon={<PaperClipOutlined />}
+                        disabled={replying}
                         onClick={() => fileInputRef.current?.click()}
                       >
                         Đính kèm tệp
                       </Button>
                       {pendingFile && (
                         <Tag
-                          closable
+                          closable={!replying}
                           onClose={() => {
                             setPendingFile(null);
                             if (fileInputRef.current)
@@ -369,8 +447,16 @@ function CustomerTicketDetailContent() {
                       type="primary"
                       icon={<SendOutlined />}
                       disabled={!replyBody.trim()}
-                      loading={replyMutation.isPending}
-                      onClick={() => replyMutation.mutate()}
+                      loading={replying}
+                      onClick={() => {
+                        if (replying) return;
+                        replyMutation.mutate({
+                          ticketId,
+                          visibility: "PUBLIC",
+                          body: replyBody,
+                          file: pendingFile,
+                        });
+                      }}
                     >
                       Gửi phản hồi
                     </Button>
@@ -381,7 +467,7 @@ function CustomerTicketDetailContent() {
           </div>
 
           {/* Right: CSAT Evaluation */}
-          <div className="lg:col-span-4">
+          <div className="min-w-0 lg:col-span-4">
             <Card
               title={
                 <Space>

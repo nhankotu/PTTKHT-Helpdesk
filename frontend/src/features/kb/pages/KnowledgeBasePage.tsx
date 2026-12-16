@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Drawer,
@@ -13,7 +14,6 @@ import {
   Switch,
   Table,
   Tag,
-  message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -38,6 +38,7 @@ import { useAuth } from "../../auth/hooks/useAuth";
 import { kbApi } from "../api/kb.api";
 
 function KnowledgeBaseContent() {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isManager =
@@ -318,7 +319,7 @@ function KnowledgeBaseContent() {
         }
         open={selectedArticleId !== null}
         onClose={() => setSelectedArticleId(null)}
-        size={640}
+        size="min(720px, 100vw)"
       >
         {detailQuery.error ? (
           <Alert type="error" showIcon title={apiErrorMessage(detailQuery.error)} />

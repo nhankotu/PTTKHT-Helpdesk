@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Drawer,
@@ -11,7 +12,6 @@ import {
   Table,
   Tabs,
   Tag,
-  message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -35,6 +35,7 @@ interface VersionRow {
 }
 
 function KbReviewContent() {
+  const { message } = App.useApp();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<"in_review" | "published" | "all">("in_review");
   const [page, setPage] = useState(0);
@@ -251,7 +252,7 @@ function KbReviewContent() {
         }
         open={inspectRow !== null}
         onClose={() => setInspectRow(null)}
-        size={600}
+        size="min(720px, 100vw)"
       >
         {inspectRow && (
           <div className="space-y-4">

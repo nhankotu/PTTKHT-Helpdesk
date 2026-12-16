@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  App,
   Button,
   Card,
   Drawer,
@@ -13,7 +14,6 @@ import {
   Table,
   Tabs,
   Tag,
-  message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
@@ -35,6 +35,7 @@ import { adminApi } from "../api/admin.api";
 const ALL_ROLES: RoleCode[] = ["CUSTOMER", "AGENT", "SUPERVISOR", "ADMIN"];
 
 function AdminUsersTeamsContent() {
+  const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = user?.roles?.includes("ADMIN");
@@ -561,7 +562,7 @@ function AdminUsersTeamsContent() {
         }
         open={memberTeam !== null}
         onClose={() => setMemberTeam(null)}
-        size={480}
+        size="min(520px, 100vw)"
       >
         {memberTeam && (
           <div className="space-y-4">
