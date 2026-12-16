@@ -21,7 +21,9 @@ For substantial new UI or layout polish, establish a compact design direction fi
 These rules govern implementation and polish; do not assume existing code already satisfies every rule without inspecting it:
 
 - **Layout & visual zones:** Read [layout blueprints](references/layout-blueprints.md) for Zone A (Storefront/Entry) vs Zone B (Operational Helpdesk) contrast, canonical breakpoints (`390 / 768 / 1024 / 1440px`), typography scale (`tabular-nums`, Vietnamese diacritic clearance), and blueprints for Storefront, Customer Portal, Agent 3-Column Split-Pane, and Admin/KPI Consoles.
+- **Storefront, dual auth & states:** Read [e-commerce & dual-portal visual craft](references/ecommerce-visual-craft.md) for 3-layer token discipline, 7-state interactive priority, Zone A retail `/` polish, separated Customer vs Staff login craft, and zero cross-portal linking.
 - **Tokens & Ant Design 6:** Read [Ant Design and tokens](references/ant-design-tokens.md) for 4-level surface hierarchy, Brand Red (`#bd1235`) vs semantic danger/SLA disambiguation, verified `ConfigProvider` tokens, CSS layer discipline (`no Preflight`), and `App.useApp()` over static `message.*`/`Modal.*`.
+- **Design intelligence CLI:** Query [ui-ux-pro-max](../ui-ux-pro-max/SKILL.md) (`scripts/search.py`) for layout/UX/accessibility/interaction inspiration before major screen redesigns while enforcing Ant Design 6 + `Be Vietnam Pro` + `#bd1235`.
 - **Motion & micro-interactions:** Read [interaction and motion](references/interaction-motion.md) for `--dur-*` / `--ease-*` tokens, AntD motion/wave sync, the 8 micro-interaction recipes, zero-CLS refetch discipline, and non-freezing `prefers-reduced-motion` handling.
 
 ## Visual craft bar

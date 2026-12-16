@@ -54,7 +54,7 @@ test("an old login response cannot replace a newer registration session after na
     .getByRole("button", { name: "Tạo tài khoản", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Second" }),
+    page.getByRole("button", { name: "Tài khoản Second" }),
   ).toBeVisible();
   releaseFirst();
   await expect.poll(() => loginCompleted).toBe(true);
@@ -67,7 +67,7 @@ test("an old login response cannot replace a newer registration session after na
     )
     .toBe("mock-Second");
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Second" }),
+    page.getByRole("button", { name: "Tài khoản Second" }),
   ).toBeVisible();
 });
 
@@ -91,22 +91,25 @@ test("browser offline fails promptly instead of queuing authentication indefinit
   }
 });
 
-test("home navigation, preview channels, and responsive entry pages", async ({
+test("storefront root, quick-add cart, and responsive dual entry pages", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Mọi yêu cầu. Một nơi kết nối." }),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Email", exact: true }).click();
+    page.locator(".ts-hero-stage h1"),
+  ).toHaveText("iPhone 18 Pro 256GB");
+  await page.locator(".ts-hero-tab").nth(1).click();
   await expect(
-    page.getByRole("heading", { name: "Cần hỗ trợ cập nhật hóa đơn" }),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Live chat", exact: true }).click();
+    page.locator(".ts-hero-stage h1"),
+  ).toHaveText(/Samsung Galaxy S26 Ultra/);
+  await expect(page.locator(".ts-card")).toHaveCount(16);
+
+  await page.locator(".ts-card-add").first().click();
   await expect(
-    page.getByRole("heading", { name: "Mình cần đổi địa chỉ giao hàng" }),
+    page.getByRole("button", { name: "Giỏ hàng, 1 sản phẩm" }),
   ).toBeVisible();
-  for (const path of ["/", "/login", "/register"]) {
+
+  for (const path of ["/", "/login", "/register", "/staff/login"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
@@ -169,13 +172,16 @@ test("real registration, restored session, logout, duplicate registration and lo
     .getByRole("button", { name: "Tạo tài khoản", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Kiểm thử giao diện" }),
+    page.getByRole("button", { name: "Tài khoản Kiểm thử giao diện" }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Kiểm thử giao diện" }),
+    page.getByRole("button", { name: "Tài khoản Kiểm thử giao diện" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Tài khoản Kiểm thử giao diện" })
+    .click();
+  await page.getByRole("menuitem", { name: /Đăng xuất/ }).click();
   await expect(
     page.getByRole("link", { name: "Đăng nhập", exact: true }),
   ).toBeVisible();
@@ -204,6 +210,6 @@ test("real registration, restored session, logout, duplicate registration and lo
   await page.getByLabel("Mật khẩu", { exact: true }).fill("Password123!");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Kiểm thử giao diện" }),
+    page.getByRole("button", { name: "Tài khoản Kiểm thử giao diện" }),
   ).toBeVisible();
 });

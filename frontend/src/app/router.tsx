@@ -1,6 +1,6 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AuthLayout } from "../layouts/AuthLayout";
-import { HomePage } from "../features/home/pages/HomePage";
+import { CustomerOrGuestOnly } from "../shared/components/CustomerOrGuestOnly";
 import {
   NotFoundPage,
   RootLayout,
@@ -12,46 +12,61 @@ export const router = createBrowserRouter([
     element: <RootLayout />,
     HydrateFallback: RouterHydrateFallback,
     children: [
-      { path: "/", element: <HomePage /> },
       {
-        path: "/cua-hang/:productId?",
-        lazy: async () => ({
-          Component: (await import("../features/store/StorePage")).StorePage,
-        }),
-      },
-      {
-        path: "/store/:productId?",
-        lazy: async () => ({
-          Component: (await import("../features/store/StorePage")).StorePage,
-        }),
-      },
-      {
-        path: "/gio-hang",
-        lazy: async () => ({
-          Component: (await import("../features/store/CartPage")).CartPage,
-        }),
-      },
-      {
-        path: "/cart",
-        lazy: async () => ({
-          Component: (await import("../features/store/CartPage")).CartPage,
-        }),
-      },
-      {
-        path: "/ho-tro",
-        lazy: async () => ({
-          Component: (
-            await import("../features/customer/pages/SupportCenterPage")
-          ).SupportCenterPage,
-        }),
-      },
-      {
-        path: "/support",
-        lazy: async () => ({
-          Component: (
-            await import("../features/customer/pages/SupportCenterPage")
-          ).SupportCenterPage,
-        }),
+        element: <CustomerOrGuestOnly />,
+        children: [
+          {
+            path: "/",
+            lazy: async () => ({
+              Component: (await import("../features/store/StorePage"))
+                .StorePage,
+            }),
+          },
+          {
+            path: "/cua-hang/:productId?",
+            lazy: async () => ({
+              Component: (await import("../features/store/StorePage"))
+                .StorePage,
+            }),
+          },
+          {
+            path: "/store/:productId?",
+            lazy: async () => ({
+              Component: (await import("../features/store/StorePage"))
+                .StorePage,
+            }),
+          },
+          {
+            path: "/gio-hang",
+            lazy: async () => ({
+              Component: (await import("../features/store/CartPage"))
+                .CartPage,
+            }),
+          },
+          {
+            path: "/cart",
+            lazy: async () => ({
+              Component: (await import("../features/store/CartPage"))
+                .CartPage,
+            }),
+          },
+          {
+            path: "/ho-tro",
+            lazy: async () => ({
+              Component: (
+                await import("../features/customer/pages/SupportCenterPage")
+              ).SupportCenterPage,
+            }),
+          },
+          {
+            path: "/support",
+            lazy: async () => ({
+              Component: (
+                await import("../features/customer/pages/SupportCenterPage")
+              ).SupportCenterPage,
+            }),
+          },
+        ],
       },
       {
         path: "/yeu-cau-cua-toi",
@@ -186,15 +201,19 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "/staff/login",
+        lazy: async () => ({
+          Component: (await import("../features/auth/pages/StaffLoginPage"))
+            .StaffLoginPage,
+        }),
+      },
+      {
+        path: "/admin/login",
+        element: <Navigate to="/staff/login" replace />,
+      },
+      {
         element: <AuthLayout />,
         children: [
-          {
-            path: "/staff/login",
-            lazy: async () => ({
-              Component: (await import("../features/auth/pages/LoginPage"))
-                .LoginPage,
-            }),
-          },
           {
             path: "/login",
             lazy: async () => ({

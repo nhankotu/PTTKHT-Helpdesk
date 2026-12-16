@@ -5,6 +5,7 @@ This repository is the CellphoneHUST multichannel Helpdesk: a React/Vite fronten
 For frontend work, read [frontend/AGENTS.md](frontend/AGENTS.md). Read the relevant project-local skills before implementation:
 
 - [frontend-design](.agents/skills/frontend-design/SKILL.md): new UI, responsive layout and visual/interaction changes.
+- [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md): design intelligence search CLI and visual polish checklist constrained to Ant Design 6 and the existing stack.
 - [vercel-react-best-practices](.agents/skills/vercel-react-best-practices/SKILL.md): React implementation, data fetching and performance.
 - [web-design-guidelines](.agents/skills/web-design-guidelines/SKILL.md): review of affected UI and accessibility.
 - [helpdesk-frontend-testing](.agents/skills/helpdesk-frontend-testing/SKILL.md): regression testing, browser verification and choosing mocked versus real API tests for changed user flows.

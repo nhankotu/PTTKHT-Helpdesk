@@ -7,7 +7,8 @@ Thư mục này chứa toàn bộ tài liệu thiết kế **Use Case** và **C�
 - **Thiết kế Cơ sở dữ liệu tổng hợp (MySQL 8.0+):** [02_Thiet_Ke_Database_Tong_Hop.md](./02_Thiet_Ke_Database_Tong_Hop.md)
 - **Hướng dẫn tích hợp AI (OpenAI / ChatGPT API):** [03_Huong_Dan_Tich_Hop_AI_OpenAI.md](./03_Huong_Dan_Tich_Hop_AI_OpenAI.md)
 - **Hợp đồng REST API chi tiết (UC00–UC08, RBAC, DTO, RFC 7807):** [04_Hop_Dong_REST_API.md](./04_Hop_Dong_REST_API.md)
-- **Script DDL MySQL 8.0+ (34 bảng + 1 View):** [helpdesk_unified_schema_mysql.sql](./helpdesk_unified_schema_mysql.sql)
+- **Script DDL MySQL 8.0+ (37 bảng + 1 View):** [helpdesk_unified_schema_mysql.sql](./helpdesk_unified_schema_mysql.sql) *(bao gồm 34 bảng nền + 3 bảng bổ sung từ Flyway V3–V7: `rag_request`, `refresh_token`, `shedlock`)*
+- **Đặc tả AI RAG hai bước v1 (bổ sung cho UC07):** [2026-11-24-two-stage-rag-design.md](../docs/superpowers/specs/2026-11-24-two-stage-rag-design.md), [2026-11-24-model-adapters-design.md](../docs/superpowers/specs/2026-11-24-model-adapters-design.md) và [RAG_PIPELINE.md](../backend/docs/RAG_PIPELINE.md) *(là nguồn đặc tả chính thức cho triển khai UC07 v1)*
 
 ### Sơ đồ tổng thể
 - [UseCase_Tong_The.png](./Bieu_do/Tong_the/UseCase_Tong_The.png) — Sơ đồ Use Case Tổng thể (UC00–UC08, 5 Actor chuẩn)

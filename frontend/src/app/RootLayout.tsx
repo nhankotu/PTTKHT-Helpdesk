@@ -1,5 +1,7 @@
 import { Suspense, lazy, useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../features/auth/hooks/useAuth";
+import { isStaffRole, roleHome } from "../shared/utils/navigation";
 
 const FloatingContextualChat = lazy(() =>
   import("../features/store/FloatingContextualChat").then((mod) => ({
@@ -20,9 +22,14 @@ function isCustomerStoreRoute(pathname: string): boolean {
 export function RootLayout() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    document.title = `${["/login", "/staff/login"].includes(pathname) ? "Đăng nhập" : pathname === "/register" ? "Tạo tài khoản" : "Kết nối và hỗ trợ"} | CellphoneHUST`;
-    if (pathname.startsWith("/cua-hang") || pathname.startsWith("/store"))
-      document.title = "CellphoneHUST | Cửa hàng công nghệ";
+    document.title =
+      "CellphoneHUST | Cửa hàng điện thoại, laptop & phụ kiện";
+    if (pathname === "/login")
+      document.title = "Đăng nhập thành viên | CellphoneHUST";
+    if (pathname === "/register")
+      document.title = "Tạo tài khoản | CellphoneHUST";
+    if (pathname === "/staff/login")
+      document.title = "Cổng đăng nhập nội bộ | CellphoneHUST";
     if (pathname.startsWith("/gio-hang") || pathname.startsWith("/cart"))
       document.title = "Giỏ hàng | CellphoneHUST";
     if (pathname.startsWith("/ho-tro") || pathname.startsWith("/support"))
@@ -64,7 +71,9 @@ export function RootLayout() {
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
 
-  const showFloatingChat = isCustomerStoreRoute(pathname);
+  const { user } = useAuth();
+  const showFloatingChat =
+    isCustomerStoreRoute(pathname) && !(user && isStaffRole(user.roles));
 
   return (
     <>
@@ -90,13 +99,20 @@ export function RouterHydrateFallback() {
 }
 
 export function NotFoundPage() {
+  const { user } = useAuth();
+  const isStaff = Boolean(user && isStaffRole(user.roles));
+  const target = isStaff ? roleHome(user?.roles) : "/";
   return (
     <main id="main-content" className="not-found">
       <span>404</span>
       <h1>Trang này chưa có trên CellphoneHUST.</h1>
-      <p>Quay về trang chủ để tiếp tục khám phá.</p>
-      <Link to="/" className="button-link">
-        Về trang chủ
+      <p>
+        {isStaff
+          ? "Quay về không gian làm việc nội bộ của bạn."
+          : "Quay về trang chủ để tiếp tục khám phá."}
+      </p>
+      <Link to={target} className="button-link">
+        {isStaff ? "Về khu vực của tôi" : "Về trang chủ"}
       </Link>
     </main>
   );

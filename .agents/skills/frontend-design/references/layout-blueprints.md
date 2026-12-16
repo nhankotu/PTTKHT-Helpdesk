@@ -8,8 +8,8 @@ Keep the retail storefront visually engaging without diluting the operational sp
 
 | Zone | Routes | Visual character | Primary priorities |
 | --- | --- | --- | --- |
-| **Zone A — Storefront & Entry** | `/`, `/cua-hang`, `/cua-hang/:productId`, `/gio-hang`, `/login`, `/register` | CellphoneHUST retail red-and-white (`#bd1235`), generous editorial breathing room, structured product showcase | Clear product discovery, media/price scannability, clean conversion to `/ho-tro`, honest distinction from live commerce/backend orders |
-| **Zone B — Operational Helpdesk & Portals** | `/ho-tro`, `/yeu-cau-cua-toi/*`, `/agent/*`, `/kb`, `/notifications`, `/admin/*`, `/reports` | Neutral `colorBgLayout` canvas with crisp `colorBgContainer` cards; restrained `#bd1235` accents for primary CTA and active selection only | Task throughput, queue scannability, unmistakable `PUBLIC`/`INTERNAL` separation, draft safety, zero visual noise |
+| **Zone A — Storefront & Customer Entry** | `/`, `/cua-hang`, `/store`, `/cua-hang/:productId`, `/gio-hang`, `/cart`, `/login`, `/register` | CellphoneHUST retail red-and-white (`#bd1235`), generous editorial breathing room, structured product showcase | Clear product discovery, media/price scannability, clean conversion to `/ho-tro`, zero cross-links to internal `/staff/login`, honest distinction from live commerce/backend orders |
+| **Zone B — Operational Helpdesk & Staff Portal** | `/staff/login`, `/ho-tro`, `/yeu-cau-cua-toi/*`, `/agent/*`, `/kb`, `/notifications`, `/admin/*`, `/reports` | Neutral `colorBgLayout` canvas (and calm slate operational entry for `/staff/login`) with crisp `colorBgContainer` cards; restrained `#bd1235` accents for primary CTA and active selection only | Task throughput, strict Customer vs Staff boundary (no Register button on `/staff/login`), queue scannability, unmistakable `PUBLIC`/`INTERNAL` separation, draft safety, zero visual noise |
 
 Never import oversized marketing hero blocks, decorative gradients, or hover-lift animations into Zone B tables, queues, or ticket controls.
 

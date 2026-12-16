@@ -63,7 +63,7 @@
 ### 3.3. Phân hệ Ticket, Hội thoại & Kiểm toán (UC02–UC03)
 | Bảng | Khóa & Trường chính | Vai trò & Ràng buộc |
 |---|---|---|
-| `ticket` | `id` PK, `ticket_code` UQ, `conversation_id` FK, `customer_id` FK, `parent_ticket_id` FK, `channel_id` FK, `category_id` FK, `team_id` FK, `assigned_agent_id` FK, `subject`, `description`, `status` (7 giá trị), `priority` (4 giá trị), `resolution_code`, `cancel_reason`, `resolved_at`, `closed_at`, `version` | Thực thể trung tâm. **Ràng buộc nổi bật:** `FOREIGN KEY(team_id, assigned_agent_id) REFERENCES team_member(team_id, user_id)` bảo đảm Agent luôn thuộc nhóm xử lý; `CANCELLED` bắt buộc có `cancel_reason` ≥ 10 ký tự; `RESOLVED` bắt buộc có `resolution_code`. |
+| `ticket` | `id` PK, `ticket_code` UQ, `conversation_id` FK, `customer_id` FK, `parent_ticket_id` FK, `channel_id` FK, `category_id` FK, `team_id` FK, `assigned_agent_id` FK, `subject`, `description`, `status` (7 giá trị), `priority` (4 giá trị), `resolution_code`, `cancel_reason`, `resolved_at`, `closed_at`, `version` | Thực thể trung tâm. **Ràng buộc nổi bật:** `FOREIGN KEY(team_id, assigned_agent_id) REFERENCES team_member(team_id, user_id)` bảo đảm Agent luôn thuộc nhóm xử lý *(lưu ý vận hành: vì FK ràng buộc cả ticket lịch sử đã `CLOSED`/`CANCELLED`, khi gỡ thành viên khỏi nhóm cần kiểm tra/chuyển sang soft-leave `is_active` thay vì `DELETE` cứng)*; `CANCELLED` bắt buộc có `cancel_reason` ≥ 10 ký tự; `RESOLVED` bắt buộc có `resolution_code`. |
 | `ticket_message` | `id` PK, `conversation_id` FK, `ticket_id` FK, `sender_user_id` FK, `sender_type`, `direction`, `visibility` (`PUBLIC`/`INTERNAL`), `is_auto_ack`, `external_message_id`, `body`, `delivery_status`, `occurred_at` | Lưu hội thoại khách và ghi chú nội bộ. `CHECK` bảo đảm `INTERNAL` chỉ do `AGENT`/`SUPERVISOR`/`SYSTEM` tạo. `UNIQUE(conversation_id, external_message_id)` chống trùng tin nhắn. |
 | `attachment` | `id` PK, `message_id` FK, `file_name`, `mime_type`, `size_bytes` (≤ 25MB), `storage_key` | Metadata tệp đính kèm (file vật lý lưu Object Storage S3/MinIO). |
 | `inbound_event` | `id` PK, `channel_account_id` FK, `external_event_id`, `idempotency_key`, `payload_hash`, `payload_redacted`, `process_status`, `ticket_id` FK, `message_id` FK | Chống nhận trùng webhook/web form bằng `UNIQUE(channel_account_id, external_event_id)`. |
@@ -75,7 +75,7 @@
 |---|---|---|
 | `routing_rule` | `id` PK, `category_id` FK, `team_id` FK, `confidence_threshold`, `auto_assign_enabled`, `is_active`, `active_category_key` | Ánh xạ danh mục → nhóm; cột sinh `active_category_key` + `UNIQUE` bảo đảm mỗi danh mục chỉ có 1 luật đang bật. |
 | `classification_result` | `id` PK, `ticket_id` FK, `suggested_category_id` FK, `confidence`, `model_version`, `outcome`, `failure_reason` | Lưu mọi lần AI phân loại (kể cả khi thất bại/điểm thấp). |
-| `assignment_history` | `id` PK, `ticket_id` FK, `category_id` FK, `team_id` FK, `agent_id` FK, `assigned_by` FK, `assignment_source` (`AUTO`/`MANUAL`), `reason` | Bảo toàn lịch sử phân công kể cả khi Agent rời nhóm (không FK vào `team_member`). |
+| `assignment_history` | `id` PK, `ticket_id` FK, `category_id` FK, `team_id` FK, `agent_id` FK, `assigned_by` FK, `assignment_source` (`AUTO`/`MANUAL`), `reason` | Bảo toàn lịch sử phân công kể cả khi Agent rời nhóm (không FK vào `team_member`). *(Lưu ý: `agent_id` hiện đặt `NOT NULL`, nên nếu hỗ trợ transfer chỉ định nhóm với `assigned_agent_id = NULL` cần migrate cột này sang `NULL` hoặc bắt buộc chọn Agent khi transfer.)* |
 
 ### 3.5. Phân hệ SLA, Cảnh báo & Thông báo (UC05)
 | Bảng | Khóa & Trường chính | Vai trò & Ràng buộc |
@@ -111,7 +111,11 @@
 - **3NF & Phi chuẩn hóa có kiểm soát (Snapshot):** Toàn bộ danh mục, chính sách, phiên bản được tách riêng. Các trường snapshot như `ticket_sla.target_seconds`, `ticket_sla.warning_ratio` và `ai_citation.kb_version_id` được sao chép có chủ đích để **bảo toàn tính lịch sử kiểm toán** khi chính sách SLA hoặc bài KB thay đổi về sau.
 
 ### 4.2. Truy vấn chuẩn cho Báo cáo UC08 trên Schema MySQL 8.0
-Nhờ View `v_ticket_sla_summary`, UC08 tính chính xác toàn bộ KPI trên **MySQL 8.0** mà không bị nhân dòng khi JOIN:
+Nhờ View `v_ticket_sla_summary`, UC08 tính chính xác toàn bộ KPI trên **MySQL 8.0** mà không bị nhân dòng khi JOIN.
+
+> [!IMPORTANT]
+> - Các cột `first_response_status` và `resolution_status` trong `v_ticket_sla_summary` phản ánh nguyên trạng `ticket_sla.tracking_status` theo `chk_ticket_sla_status`: **`'RUNNING'`**, **`'PAUSED'`**, **`'COMPLETED'`**, **`'CANCELLED'`** (tuyệt đối không dùng các giá trị không tồn tại như `'MET'`, `'BREACHED'`, `'ACTIVE'`).
+> - Để giữ mốc đọc nhất quán tại `:as_of`, truy vấn UC08 nên tính khoảng tạm dừng mở tại `:as_of` (hoặc loại trừ pause chưa đóng trên ticket đã `RESOLVED`) thay vì phụ thuộc hoàn toàn vào `UTC_TIMESTAMP(6)` trong View khi xem lại mốc thời gian.
 
 ```sql
 -- 1. Tổng hợp KPI Ticket & Thời gian trung bình (kỳ [:from_ts, :as_of], UTC)

@@ -1136,6 +1136,7 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(
     page.getByRole("heading", { name: "Đăng nhập thành viên" }),
   ).toBeVisible();
+  await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Mật khẩu")).toBeVisible();
   await page.getByRole("button", { name: "Đăng nhập" }).click();
@@ -1151,6 +1152,7 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(
     page.getByRole("heading", { name: "Tạo tài khoản" }),
   ).toBeVisible();
+  await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Tạo tài khoản" }).click();
   await expect(page.getByRole("alert").first()).toBeVisible();
   expect(
@@ -1166,6 +1168,7 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(
     page.getByRole("link", { name: "Đăng ký", exact: true }),
   ).toHaveCount(0);
+  await expect(page.locator('a[href="/login"], a[href="/register"]')).toHaveCount(0);
 
   await page.goto("/gio-hang");
   await expect(page.getByText("Giỏ hàng của bạn đang trống")).toBeVisible();
@@ -1390,4 +1393,142 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await installApiMocks(page, "AGENT");
   await page.goto("/agent/tickets");
   await expect(page.getByTestId("floating-chat-toggle")).toHaveCount(0);
+});
+
+test("Strict 2-way portal isolation, token revocation, /admin/login redirect, and staff logout", async ({
+  page,
+}) => {
+  let logoutRevokeCount = 0;
+  await page.route("**/api/v1/auth/logout", (route) => {
+    logoutRevokeCount += 1;
+    return route.fulfill({ status: 204, body: "" });
+  });
+
+  // 1. /admin/login redirects cleanly to /staff/login
+  await page.goto("/admin/login");
+  await expect(page).toHaveURL("/staff/login");
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập nội bộ" }),
+  ).toBeVisible();
+  await expect(page.locator('a[href="/register"], a[href="/login"]')).toHaveCount(
+    0,
+  );
+
+  // 2. CUSTOMER attempting /staff/login is rejected + token revoked
+  await page.route("**/api/v1/auth/login", (route) =>
+    route.fulfill({
+      json: {
+        accessToken: "cust-token-blocked",
+        refreshToken: "cust-refresh-blocked",
+        user: makeProfile("CUSTOMER"),
+      },
+    }),
+  );
+  await page.getByLabel("Email", { exact: true }).fill("customer@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("Password123!");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Tài khoản khách hàng không có quyền đăng nhập tại cổng nội bộ.",
+  );
+  await expect(page).toHaveURL("/staff/login");
+  await expect.poll(() => logoutRevokeCount).toBe(1);
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("helpdesk.session")),
+  ).toBeNull();
+
+  // 3. AGENT attempting /login (customer portal) is rejected + token revoked
+  await page.goto("/login");
+  await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
+  await page.route("**/api/v1/auth/login", (route) =>
+    route.fulfill({
+      json: {
+        accessToken: "agent-token-blocked",
+        refreshToken: "agent-refresh-blocked",
+        user: makeProfile("AGENT"),
+      },
+    }),
+  );
+  await page.getByLabel("Email", { exact: true }).fill("agent@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("Password123!");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Tài khoản nội bộ không đăng nhập tại cổng khách hàng.",
+  );
+  await expect(page).toHaveURL("/login");
+  await expect.poll(() => logoutRevokeCount).toBe(2);
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("helpdesk.session")),
+  ).toBeNull();
+
+  // 4. Staff logout from workspace routes back to /staff/login
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.goto("/agent/tickets");
+  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await expect(page).toHaveURL("/staff/login");
+});
+
+test("Storefront / backTarget keeps product flow working cleanly", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".ts-card").first().click();
+  await expect(page).toHaveURL(/\/cua-hang\/.+/);
+  await page.getByRole("link", { name: "Quay lại", exact: true }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Customer routes and see zero retail links", async ({
+  page,
+}) => {
+  // 1. ADMIN session stays strictly in Admin layer
+  await seedSession(page, "ADMIN");
+  await installApiMocks(page, "ADMIN");
+
+  for (const blockedRetailPath of ["/", "/cua-hang", "/gio-hang", "/ho-tro"]) {
+    await page.goto(blockedRetailPath);
+    await expect(page).toHaveURL("/admin/tickets");
+  }
+  await expect(
+    page.locator(
+      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+    ),
+  ).toHaveCount(0);
+  await expect(page.locator("header.site-header--ops")).toBeVisible();
+
+  await page.goto("/yeu-cau-cua-toi");
+  await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Về khu vực của tôi/ }),
+  ).toHaveAttribute("href", "/admin/tickets");
+
+  // 2. AGENT session stays strictly in Agent layer (blocked from Storefront & Admin consoles)
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+
+  for (const blockedRetailPath of ["/", "/ho-tro"]) {
+    await page.goto(blockedRetailPath);
+    await expect(page).toHaveURL("/agent/tickets");
+  }
+  await expect(
+    page.locator(
+      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+    ),
+  ).toHaveCount(0);
+
+  await page.goto("/admin/reports");
+  await expect(page.getByText(/403 — Không có quyền truy cập/)).toBeVisible();
+  await page.goto("/admin/users-teams");
+  await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
+
+  // 3. CUSTOMER session stays in Customer/Storefront layer (blocked from Staff/Admin & /staff/login)
+  await seedSession(page, "CUSTOMER");
+  await installApiMocks(page, "CUSTOMER");
+
+  await page.goto("/staff/login");
+  await expect(page).toHaveURL("/");
+  for (const blockedStaffPath of ["/agent/tickets", "/admin/reports"]) {
+    await page.goto(blockedStaffPath);
+    await expect(page.getByText(/Không có quyền truy cập/)).toBeVisible();
+  }
 });

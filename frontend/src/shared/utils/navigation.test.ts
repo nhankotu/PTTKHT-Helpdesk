@@ -1,7 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { roleHome, safeReturnTo } from "./navigation";
+import {
+  isCustomerRole,
+  isStaffPath,
+  isStaffRole,
+  roleHome,
+  safeReturnTo,
+} from "./navigation";
 
 describe("navigation destinations", () => {
+  it("distinguishes staff vs customer roles and portal paths", () => {
+    expect(isStaffRole(["AGENT"])).toBe(true);
+    expect(isStaffRole(["SUPERVISOR"])).toBe(true);
+    expect(isStaffRole(["ADMIN"])).toBe(true);
+    expect(isStaffRole(["CUSTOMER"])).toBe(false);
+    expect(isCustomerRole(["CUSTOMER"])).toBe(true);
+    expect(isCustomerRole(["AGENT", "CUSTOMER"])).toBe(false);
+
+    expect(isStaffPath("/agent/tickets")).toBe(true);
+    expect(isStaffPath("/admin/reports")).toBe(true);
+    expect(isStaffPath("/supervisor/tickets/101")).toBe(true);
+    expect(isStaffPath("/")).toBe(false);
+    expect(isStaffPath("/cua-hang/headphones")).toBe(false);
+  });
+
   it("chooses the highest staff role and preserves customer entry", () => {
     expect(roleHome(["CUSTOMER"])).toBe("/");
     expect(roleHome(["AGENT"])).toBe("/agent/tickets");
@@ -37,5 +58,8 @@ describe("navigation destinations", () => {
       "/my-tickets?status=OPEN",
     );
     expect(safeReturnTo("/my-tickets", ["AGENT"])).toBeNull();
+    expect(safeReturnTo("/", ["ADMIN"])).toBeNull();
+    expect(safeReturnTo("/cua-hang", ["AGENT"])).toBeNull();
+    expect(safeReturnTo("/ho-tro", ["SUPERVISOR"])).toBeNull();
   });
 });

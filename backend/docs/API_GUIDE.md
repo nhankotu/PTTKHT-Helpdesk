@@ -13,7 +13,7 @@
 - **Base URL:** `http://localhost:8080`
 - **Health Check:** `GET http://localhost:8080/actuator/health`
 - **MySQL 8.0 (Docker):** `localhost:3307` (`helpdesk` / `helpdesk_user` / `helpdesk_pass`)
-- **Webhook Secret mặc định (dev):** `X-Webhook-Signature: dev-webhook-secret`
+- **Webhook Secret mặc định (dev):** `dev-webhook-secret` — ký `X-Webhook-Signature: sha256=<hmac_sha256_hex>` trên chuỗi `"<timestamp>.<rawBody>"` kèm `X-Webhook-Timestamp` (epoch seconds, lệch ≤ `300s`)
 - **4 Tài khoản mẫu (profile `dev`, mật khẩu chung: `Password123!`):**
 
 | Vai trò | Email | Phạm vi chính |
@@ -36,7 +36,7 @@
 
 ---
 
-## 3. Danh mục 72 REST Endpoints theo 6 Phân hệ (UC00–UC08)
+## 3. Danh mục 73 REST Endpoints theo 6 Phân hệ (UC00–UC08)
 
 ### Phân hệ 1 — `identity` (UC00 / FR01) — 20 endpoints
 | Method | Endpoint | Roles | Mô tả |
@@ -48,7 +48,7 @@
 | `GET` | `/api/v1/auth/me` | Authenticated | Thông tin hồ sơ người dùng hiện tại |
 | `PATCH` | `/api/v1/auth/me/availability` | `AGENT`, `SUPERVISOR`, `ADMIN` | Bật/tắt trạng thái sẵn sàng nhận ticket |
 | `GET` | `/api/v1/categories` | Public | Danh sách danh mục yêu cầu đang hoạt động |
-| `GET` | `/api/v1/teams` | Authenticated | Danh sách nhóm hỗ trợ và thành viên |
+| `GET` | `/api/v1/teams` | `AGENT`, `SUPERVISOR`, `ADMIN` | Danh sách nhóm hỗ trợ và thành viên |
 | `GET` | `/api/v1/admin/users` | `ADMIN`, `SUPERVISOR` | Danh sách tài khoản (lọc `role`, `teamId`, `isActive`, `isAvailable`) |
 | `POST` | `/api/v1/admin/users` | `ADMIN` | Tạo tài khoản nhân viên / người dùng mới |
 | `PATCH` | `/api/v1/admin/users/{userId}` | `ADMIN` | Cập nhật thông tin, khóa/mở khóa, đổi vai trò |
@@ -65,7 +65,7 @@
 ### Phân hệ 2 — `intake` & `attachments` (UC01–UC02) — 6 endpoints
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
-| `POST` | `/api/v1/attachments` | Authenticated | Upload tệp đính kèm (`multipart/form-data`, ≤ 25MB) |
+| `POST` | `/api/v1/attachments` | Authenticated | Upload tệp đính kèm cho tin nhắn đã tạo (`?messageId={id}`, `multipart/form-data`, ≤ 25MB) |
 | `GET` | `/api/v1/attachments/{attachmentId}/download` | Authenticated | Tải tệp đính kèm (chặn `CUSTOMER` tải file thuộc tin `INTERNAL`) |
 | `POST` | `/api/v1/intake/web-requests` | Public / `CUSTOMER` | Tiếp nhận Web Form (bắt buộc header `Idempotency-Key`, trả `202 Accepted`) |
 | `GET` | `/api/v1/intake/web-requests/{requestId}` | Authenticated | Tra cứu trạng thái `inbound_event` |
@@ -81,7 +81,7 @@
 | `GET` | `/api/v1/customer/tickets/{ticketId}/messages` | Hội thoại công khai (cách ly tuyệt đối `INTERNAL`) |
 | `POST` | `/api/v1/customer/tickets/{ticketId}/messages` | Khách hàng gửi phản hồi |
 | `POST` | `/api/v1/customer/tickets/{ticketId}/confirm-close` | Xác nhận đóng ticket (`RESOLVED → CLOSED`) |
-| `POST` | `/api/v1/customer/tickets/{ticketId}/reopen` | Mở lại ticket đã giải quyết/đóng |
+| `POST` | `/api/v1/customer/tickets/{ticketId}/reopen` | Mở lại ticket đang ở trạng thái `RESOLVED` (`CLOSED` là bất biến) |
 | `POST` | `/api/v1/customer/tickets/{ticketId}/csat` | Gửi đánh giá CSAT (`score: 1..5`) |
 
 **Không gian Nhân viên (`/api/v1/tickets` — `AGENT`, `SUPERVISOR`, `ADMIN`):**
@@ -106,7 +106,7 @@
 | `GET` | `/api/v1/routing/review-queue` | `SUPERVISOR`, `ADMIN` | Hàng đợi fallback cần Supervisor xử lý |
 | `POST` | `/api/v1/routing/tickets/{ticketId}/assign` | `SUPERVISOR`, `ADMIN` | Phân công thủ công vào nhóm/Agent |
 | `POST` | `/api/v1/routing/tickets/{ticketId}/reclassify` | `SUPERVISOR`, `ADMIN` | Kích hoạt AI phân loại lại (Gemini 2.5 Flash / Heuristic) |
-| `GET` | `/api/v1/routing/tickets/{ticketId}/classifications` | `SUPERVISOR`, `ADMIN` | Lịch sử phân loại AI của ticket |
+| `GET` | `/api/v1/routing/tickets/{ticketId}/classifications` | `AGENT`, `SUPERVISOR`, `ADMIN` | Lịch sử phân loại AI của ticket |
 
 ### Phân hệ 5 — `sla` (UC05) — 8 endpoints
 | Method | Endpoint | Roles | Mô tả |
@@ -136,12 +136,13 @@
 | `POST` | `/api/v1/kb/versions/{versionId}/revoke` | `SUPERVISOR`, `ADMIN` | Thu hồi (`PUBLISHED → ARCHIVED`), vô hiệu hóa `kb_chunk` ngay lập tức |
 | `GET` | `/api/v1/kb/chunks/{chunkId}` | `AGENT`, `SUPERVISOR`, `ADMIN` | Xem chi tiết đoạn chunk trích dẫn AI |
 
-**6B. AI RAG (UC07 — 3 endpoints):**
+**6B. AI RAG (UC07 — 4 endpoints):**
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
+| `GET` | `/api/v1/ai/rag/config` | `AGENT`, `SUPERVISOR`, `ADMIN` | Tên provider/model của hai bước RAG (không chứa secret) |
 | `POST` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR` | RAG hai bước, provider/model độc lập; bắt buộc `Idempotency-Key`; xem [RAG_PIPELINE.md](RAG_PIPELINE.md) |
 | `GET` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR`, `ADMIN` | Lịch sử gợi ý AI của ticket |
-| `POST` | `/api/v1/ai/runs/{aiRunId}/feedback` | `AGENT`, `SUPERVISOR` | Đánh giá gợi ý AI (`ACCEPTED_AS_IS`, `EDITED_AND_SENT`, `REJECTED`) |
+| `POST` | `/api/v1/ai/runs/{aiRunId}/feedback` | `AGENT`, `SUPERVISOR` | Đánh giá gợi ý AI (`ACCEPTED_AS_IS`, `EDITED_AND_SENT`, `REJECTED`, `ESCALATED`) |
 
 **6C. Báo cáo (UC08 — 1 endpoint):**
 | Method | Endpoint | Roles | Mô tả |
@@ -155,12 +156,14 @@
 Mọi lỗi đều trả về JSON theo chuẩn `ProblemDetail`:
 ```json
 {
-  "type": "urn:helpdesk:error:OPTIMISTIC_LOCK_CONFLICT",
+  "type": "https://helpdesk.local/errors/optimistic-lock-conflict",
   "title": "Conflict",
   "status": 409,
   "detail": "Ticket đã được cập nhật bởi người khác. Vui lòng tải lại dữ liệu mới nhất.",
+  "instance": "/api/v1/tickets/1042/status",
   "errorCode": "OPTIMISTIC_LOCK_CONFLICT",
-  "timestamp": "2026-11-21T18:45:00Z"
+  "timestamp": "2026-11-21T18:45:00Z",
+  "traceId": "req-8f2a9c10"
 }
 ```
 

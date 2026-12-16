@@ -233,12 +233,12 @@ Mặc định `URGENT` có `FIRST_RESPONSE = 900s` (15 phút). Nếu AI test mu�
    - `GET /api/v1/routing/tickets/{T1}/classifications`: có bản ghi `outcome = "APPLIED"`.
 
 #### Bước 2.2 — Hàng đợi Fallback & Phân công Thủ công (`UC04`)
-1. Tạo ticket `T2` qua `POST /api/v1/intake/web-requests` (với `Idempotency-Key: <UUID-2>`) **không chứa từ khóa** của 4 nhóm chuyên biệt (và không truyền hoặc truyền nội dung chung):
+1. Tạo ticket `T2` qua `POST /api/v1/intake/web-requests` (với `Idempotency-Key: <UUID-2>`) **không chứa từ khóa** của 4 nhóm chuyên biệt và **để `categoryId: null`** *(lưu ý: nếu truyền sẵn `categoryId: 5`, `RoutingService` hiện tại coi là `customer-selected` với `confidence = 1.0000` và bỏ qua `HeuristicTicketClassifier` — đã ghi nhận là bug `[HIGH-1]` cần sửa; vì vậy để test Fallback do điểm tin cậy AI thấp trước khi sửa `[HIGH-1]`, hãy bỏ qua hoặc truyền `categoryId: null`)*:
    ```json
    {
      "subject": "Hỏi thông tin chung về cửa hàng",
      "description": "Cho mình hỏi cuối tuần bên mình làm việc từ mấy giờ đến mấy giờ vậy?",
-     "categoryId": 5
+     "categoryId": null
    }
    ```
 2. **Chờ 4–5 giây**, gọi `GET /api/v1/tickets/{T2}`:

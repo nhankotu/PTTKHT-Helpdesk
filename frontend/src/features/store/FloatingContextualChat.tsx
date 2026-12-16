@@ -42,7 +42,6 @@ interface UiChatMessage extends ChatTurn {
 }
 
 function resolvePageKind(pathname: string): ChatPageKind {
-  if (pathname === "/") return "home";
   if (pathname.startsWith("/gio-hang") || pathname.startsWith("/cart")) {
     return "cart";
   }

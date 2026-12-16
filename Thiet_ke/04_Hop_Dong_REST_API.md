@@ -4,7 +4,7 @@
 **Phiên bản hợp đồng:** `v1.0.0` (OpenAPI 3.1 compatible)  
 **Ngày chốt:** 21/11/2026  
 **Nguồn chân lý đối chiếu:**
-- Lược đồ CSDL: [helpdesk_unified_schema_mysql.sql](./helpdesk_unified_schema_mysql.sql) (34 bảng MySQL 8.0+ & View `v_ticket_sla_summary`)
+- Lược đồ CSDL: [helpdesk_unified_schema_mysql.sql](./helpdesk_unified_schema_mysql.sql) (37 bảng MySQL 8.0+ theo Flyway `V1`–`V7` & View `v_ticket_sla_summary`)
 - Đặc tả Use Case hợp nhất: [01_Thiet_Ke_Use_Case_Tong_Hop.md](./01_Thiet_Ke_Use_Case_Tong_Hop.md) (UC00–UC08)
 - Tích hợp AI: [03_Huong_Dan_Tich_Hop_AI_OpenAI.md](./03_Huong_Dan_Tich_Hop_AI_OpenAI.md)
 
@@ -48,14 +48,14 @@ Mọi endpoint trả danh sách đều dùng query params thống nhất:
 - **4 vai trò chuẩn (`role.code`):** `CUSTOMER`, `AGENT`, `SUPERVISOR`, `ADMIN`.
 - **Kiểm soát phạm vi (Data Scope & Ownership):**
   - `CUSTOMER`: Chỉ được gọi nhóm API `/api/v1/customer/**` và `/api/v1/intake/**`. Chỉ xem/thao tác ticket có `ticket.customer_id = currentCustomerId`. **Tuyệt đối không trả dữ liệu `visibility = INTERNAL`** (lọc cứng ở SQL/JPQL và dùng DTO riêng).
-  - `AGENT`: Chỉ xem/xử lý ticket được phân công cho mình hoặc thuộc hàng đợi nhóm (`team_member`) của mình. Không được duyệt/xuất bản/thu hồi KB, không xem báo cáo UC08.
-  - `SUPERVISOR`: Quản lý hàng đợi, phân công thủ công, xử lý escalation, duyệt/xuất bản/thu hồi KB và xem báo cáo UC08 trong phạm vi các nhóm mình quản lý (`support_team.supervisor_id = currentUserId`).
+  - `AGENT`: Chỉ xem/xử lý ticket được phân công cho mình hoặc thuộc hàng đợi nhóm (`team_member`) của mình (**không** xem/xử lý hàng chờ chung chưa gán nhóm `team_id IS NULL`). Không được duyệt/xuất bản/thu hồi KB, không xem báo cáo UC08.
+  - `SUPERVISOR`: Quản lý hàng đợi nhóm mình phụ trách và hàng chờ chung chưa gán nhóm (`team_id IS NULL`), phân công thủ công vào nhóm mình quản lý (`support_team.supervisor_id = currentUserId`), xử lý escalation, duyệt/xuất bản/thu hồi KB và xem báo cáo UC08 trong phạm vi các nhóm mình quản lý.
   - `ADMIN`: Toàn quyền quản trị nền tảng (`app_user`, `support_team`, `category`, `channel_account`, `routing_rule`, `sla_policy`) và xem báo cáo toàn hệ thống.
 
 ### 1.5. Headers đặc biệt (Idempotency, Webhook, Tracing)
 | Header | Bắt buộc cho | Ý nghĩa |
 |---|---|---|
-| `Idempotency-Key` | `POST /api/v1/intake/web-requests` | Chuỗi duy nhất (≤ 128 ký tự, khuyến nghị UUIDv4). Trùng key + cùng `payload_hash` → trả lại kết quả cũ (không tạo bản ghi mới). Trùng key + khác `payload_hash` → `409 Conflict`. |
+| `Idempotency-Key` | `POST /api/v1/intake/web-requests`, `POST /api/v1/tickets/{ticketId}/ai/suggestions` | Chuỗi duy nhất (1–100 ký tự `[A-Za-z0-9._:-]` cho RAG hoặc ≤ 128 ký tự cho Intake, khuyến nghị UUIDv4). Trùng key + cùng `payload_hash` / ngữ cảnh → trả lại kết quả cũ (không tạo bản ghi / không gọi lại model). Trùng key + khác `payload_hash` hoặc key đang chạy → `409 Conflict`. |
 | `X-Webhook-Signature` | `POST /api/v1/webhooks/{channelCode}` | Chữ ký `HMAC-SHA256` của raw payload bằng secret của `channel_account`. Sai chữ ký → `401 Unauthorized`. |
 | `X-Webhook-Timestamp` | `POST /api/v1/webhooks/{channelCode}` | Unix epoch seconds chống replay attack (lệch > 300s → `401`). |
 | `X-Request-Id` | Tùy chọn (Request & Response) | Mã truy vết request, được phản hồi lại trong header và `ProblemDetail.traceId`. |
@@ -124,7 +124,7 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
 | `MessageDirection` | `INBOUND`, `OUTBOUND`, `INTERNAL` |
 | `MessageVisibility` | `PUBLIC`, `INTERNAL` |
 | `MessageDeliveryStatus` | `PENDING`, `SENT`, `DELIVERED`, `FAILED` |
-| `InboundProcessStatus` | `RECEIVED`, `PROCESSED`, `FAILED` |
+| `InboundProcessStatus` | `RECEIVED`, `PROCESSED`, `FAILED` *(SQL schema có thêm `DUPLICATE_IGNORED` cho webhook log trùng)* |
 | `TicketEventAction` | `CREATED`, `STATUS_CHANGE`, `ASSIGNMENT_CHANGE`, `PRIORITY_CHANGE`, `CATEGORY_CHANGE`, `REOPENED`, `CANCELLED` |
 | `ClassificationOutcome` | `APPLIED`, `REVIEW_REQUIRED`, `FAILED`, `SKIPPED` |
 | `AssignmentSource` | `AUTO`, `MANUAL` |
@@ -135,8 +135,8 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
 | `KbAccessScope` | `PUBLIC`, `INTERNAL_AGENT` |
 | `KbVersionStatus` | `DRAFT`, `IN_REVIEW`, `PUBLISHED`, `REJECTED`, `ARCHIVED` |
 | `AiTaskType` | `RAG_SUGGESTION`, `AUTO_REPLY` |
-| `AiRunOutcome` | `SUGGESTED`, `AUTO_SENT`, `FALLBACK_TO_AGENT`, `FAILED` |
-| `AiFallbackReason` | `NO_RELEVANT_KB`, `CONFLICTING_SOURCES`, `OUTDATED_OR_REVOKED_KB`, `LOW_CONFIDENCE`, `OUT_OF_AUTO_SCOPE`, `CUSTOMER_REQUESTED_HUMAN`, `CITATION_INVALID`, `AI_SERVICE_ERROR` |
+| `AiRunOutcome` | `SUGGESTED`, `CLARIFICATION_REQUIRED`, `AUTO_SENT`, `FALLBACK_TO_AGENT`, `FAILED` |
+| `AiFallbackReason` | `NO_RELEVANT_KB`, `CONFLICTING_SOURCES`, `OUTDATED_OR_REVOKED_KB`, `LOW_CONFIDENCE`, `OUT_OF_AUTO_SCOPE`, `CUSTOMER_REQUESTED_HUMAN`, `CITATION_INVALID`, `AI_SERVICE_ERROR`, `QUERY_NEEDS_CLARIFICATION`, `QUERY_PLAN_INVALID`, `RAG_OUTPUT_INVALID`, `INPUT_LIMIT_EXCEEDED`, `RULE_SOURCE_MISMATCH`, `CONTEXT_LIMIT_EXCEEDED`, `REQUEST_DEADLINE_EXCEEDED` |
 | `AiFeedbackDecision` | `ACCEPTED_AS_IS`, `EDITED_AND_SENT`, `REJECTED`, `ESCALATED` |
 
 ---
@@ -213,10 +213,10 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
 #### Bảng tổng hợp Endpoint
 | Method | Endpoint | Roles / Auth | Headers bắt buộc | Mô tả |
 |---|---|---|---|---|
-| `POST` | `/api/v1/attachments` | Authenticated / Guest | — | Upload 1 tệp đính kèm (`multipart/form-data`, ≤ 25MB) |
+| `POST` | `/api/v1/attachments` | Authenticated *(yêu cầu quyền trên `messageId`)* | — | Upload 1 tệp đính kèm vào tin nhắn đã tạo qua `?messageId={id}` (`multipart/form-data`, ≤ 25MB; khớp `attachment.message_id NOT NULL`) |
 | `GET` | `/api/v1/attachments/{attachmentId}/download` | Authenticated (có quyền đọc ticket) | — | Tải tệp đính kèm (chặn `CUSTOMER` tải file từ tin `INTERNAL`) |
 | `POST` | `/api/v1/intake/web-requests` | `CUSTOMER` hoặc Public (Guest) | `Idempotency-Key` | **UC01:** Gửi yêu cầu hỗ trợ từ Web Form → lưu `inbound_event` & tạo/ghép ticket |
-| `GET` | `/api/v1/intake/web-requests/{requestId}` | `CUSTOMER` (chủ sở hữu) / Tracking token | — | Tra cứu trạng thái `inbound_event` (`RECEIVED`/`PROCESSED`/`FAILED`) & `ticketCode` |
+| `GET` | `/api/v1/intake/web-requests/{requestId}` | `CUSTOMER` (chủ sở hữu), `SUPERVISOR`/`ADMIN`, `AGENT` (trong nhóm) hoặc Guest có `trackingToken` | — | Tra cứu trạng thái `inbound_event` (`RECEIVED`/`PROCESSED`/`FAILED`) & `ticketCode` *(nếu mở cho Guest phải xác thực bằng tracking token khó đoán, không chỉ theo ID tuần tự)* |
 | `POST` | `/api/v1/webhooks/{channelCode}` | External Channel (`EMAIL`, `LIVE_CHAT`, `FACEBOOK`, `ZALO`) | `X-Webhook-Signature`, `X-Webhook-Timestamp` | **UC02:** Nhận sự kiện webhook từ kênh ngoài, chuẩn hóa qua `ChannelAdapter` & chống trùng |
 | `GET` | `/api/v1/admin/inbound-events` | `ADMIN`, `SUPERVISOR` | — | Giám sát nhật ký `inbound_event` (`?processStatus=FAILED&page=0&size=20`) |
 
@@ -233,11 +233,10 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
     "fullName": "Trần Minh Quân",
     "email": "quan.tran@example.com",
     "phone": "0912345678"
-  },
-  "attachmentIds": [501, 502]
+  }
 }
 ```
-*(Ghi chú: Nếu người dùng đã đăng nhập với role `CUSTOMER`, trường `contact` là tùy chọn và sẽ tự lấy từ hồ sơ `customer` hiện tại.)*
+*(Ghi chú: Nếu người dùng đã đăng nhập với role `CUSTOMER`, trường `contact` là tùy chọn và sẽ tự lấy từ hồ sơ `customer` hiện tại; nếu là Guest chưa đăng nhập thì bắt buộc cung cấp thông tin liên hệ hợp lệ. Để đính kèm tệp trong luồng v1 theo `attachment.message_id NOT NULL`, client upload sau khi tạo ticket qua `POST /api/v1/attachments?messageId={messageId}`.)*
 
 - Response `202 Accepted` (tạo mới hoặc trả lại kết quả cũ nếu trùng `Idempotency-Key` & cùng `payload_hash`):
 ```json
@@ -314,7 +313,7 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
 | `GET` | `/api/v1/customer/tickets` | `CUSTOMER` | Danh sách ticket của chính khách hàng (`?status=&page=0&size=20`) |
 | `GET` | `/api/v1/customer/tickets/{ticketId}` | `CUSTOMER` | Chi tiết ticket (`CustomerTicketDetailDto` — **không có trường nội bộ**) |
 | `GET` | `/api/v1/customer/tickets/{ticketId}/messages` | `CUSTOMER` | Danh sách tin nhắn **`PUBLIC` duy nhất** kèm đính kèm & trích dẫn AI |
-| `POST` | `/api/v1/customer/tickets/{ticketId}/messages` | `CUSTOMER` | Khách bổ sung thông tin (nếu `WAITING_CUSTOMER` → tự chuyển `IN_PROGRESS` & đóng `sla_pause`) |
+| `POST` | `/api/v1/customer/tickets/{ticketId}/messages` | `CUSTOMER` | Khách bổ sung thông tin (nếu `WAITING_CUSTOMER` hoặc `RESOLVED` → tự chuyển/mở lại `IN_PROGRESS` & cập nhật `sla_pause`; chặn `422` nếu `CLOSED`/`CANCELLED`) |
 | `POST` | `/api/v1/customer/tickets/{ticketId}/confirm-close` | `CUSTOMER` | Khách xác nhận hoàn tất (`RESOLVED → CLOSED`, yêu cầu `version`) |
 | `POST` | `/api/v1/customer/tickets/{ticketId}/reopen` | `CUSTOMER` | Khách yêu cầu mở lại (`RESOLVED → IN_PROGRESS`, yêu cầu `version` & `reason`) |
 | `POST` | `/api/v1/customer/tickets/{ticketId}/csat` | `CUSTOMER` | Nộp khảo sát CSAT (`score` 1..5, `comment`) cho ticket `RESOLVED`/`CLOSED` |
@@ -390,7 +389,7 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
 | `POST` | `/api/v1/tickets/{ticketId}/transfer` | `AGENT`, `SUPERVISOR`, `ADMIN` | **Có (Bắt buộc)** | Chuyển giao ticket sang nhóm/Agent khác (`team_member`), giữ nguyên SLA |
 | `GET` | `/api/v1/tickets/{ticketId}/events` | `AGENT`, `SUPERVISOR`, `ADMIN` | Không | Lịch sử kiểm toán (`ticket_event` + `assignment_history`) |
 
-**DTO `StaffTicketDetailDto`** (`GET /api/v1/tickets/{ticketId}`):
+**DTO `StaffTicketDetailDto`** (`GET /api/v1/tickets/{ticketId}` — *lưu ý tích hợp: bản backend hiện hành trả các trường định danh dạng phẳng `categoryId`, `teamId`, `assignedAgentId` song song với thông tin SLA/rating tổng hợp*):
 ```json
 {
   "id": 1042,
@@ -455,18 +454,16 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
 {
   "visibility": "PUBLIC",
   "body": "Bạn vui lòng gửi giúp mình ảnh chụp biên lai giao dịch nhé.",
-  "attachmentIds": [],
   "targetStatus": "WAITING_CUSTOMER",
   "resolutionCode": null,
   "version": 2
 }
 ```
-- Request (Ghi chú nội bộ `INTERNAL` — không đổi trạng thái, không đẩy kênh ngoài):
+- Request (Ghi chú nội bộ `INTERNAL` — không đổi trạng thái, không đẩy kênh ngoài; tệp đính kèm upload tiếp bằng `POST /api/v1/attachments?messageId={messageId}` theo `message.id` trả về):
 ```json
 {
   "visibility": "INTERNAL",
-  "body": "Đã kiểm tra cổng thanh toán, thấy lệnh treo ở ngân hàng, đang chờ đối soát.",
-  "attachmentIds": [512]
+  "body": "Đã kiểm tra cổng thanh toán, thấy lệnh treo ở ngân hàng, đang chờ đối soát."
 }
 ```
 - Response `201 Created`:
@@ -518,7 +515,7 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
   "reason": "Chuyển sang nhóm Kỹ thuật kiểm tra log hệ thống."
 }
 ```
-- Ràng buộc: `assignedAgentId` (nếu khác `null`) **bắt buộc** thuộc `team_member(teamId)` (khớp `fk_ticket_team_member` trong MySQL; vi phạm → `422 AGENT_NOT_IN_TEAM`).
+- Ràng buộc: `assignedAgentId` (nếu khác `null`) **bắt buộc** thuộc `team_member(teamId)` và có vai trò `AGENT` khi tự động phân công (khớp `fk_ticket_team_member` trong MySQL; vi phạm → `422 AGENT_NOT_IN_TEAM`). `SUPERVISOR` chỉ được gán vào nhóm mình quản lý.
 
 ---
 
@@ -671,36 +668,40 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
 
 ---
 
-#### 6B. AI RAG Gợi ý có dẫn nguồn (UC07)
+#### 6B. AI RAG Gợi ý có dẫn nguồn — Two-Stage RAG v1 (UC07)
 
-| Method | Endpoint | Roles | Mô tả |
-|---|---|---|---|
-| `POST` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR` | Chạy AI RAG sinh gợi ý nháp có dẫn nguồn (chỉ đọc tin `PUBLIC` + `kb_chunk` đang `PUBLISHED` & `is_active = true`) |
-| `GET` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR`, `ADMIN` | Lấy danh sách các lần chạy `ai_run` kèm `citations[]` và `feedback` của ticket |
-| `POST` | `/api/v1/ai/runs/{aiRunId}/feedback` | `AGENT`, `SUPERVISOR` | Ghi nhận quyết định của Agent vào `ai_suggestion_feedback` |
+*(Đặc tả chi tiết luồng 2 bước, guardrails G1/G3 và model adapters xem tại [2026-11-24-two-stage-rag-design.md](../docs/superpowers/specs/2026-11-24-two-stage-rag-design.md) và [RAG_PIPELINE.md](../backend/docs/RAG_PIPELINE.md). Trong phạm vi v1, hệ thống chỉ hỗ trợ gợi ý cho Agent duyệt — tạm hoãn `AUTO_REPLY` tự động gửi khách.)*
+
+| Method | Endpoint | Roles | Header bắt buộc | Mô tả |
+|---|---|---|---|---|
+| `POST` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR` | `Idempotency-Key` | Chạy pipeline RAG 2 bước (chỉ đọc tin `PUBLIC` + `kb_chunk` đang `PUBLISHED` & `is_active = true`, tối đa 1 lần gọi model/stage) |
+| `GET` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR`, `ADMIN` | — | Lấy danh sách các lần chạy `ai_run` kèm `citations[]` và `feedback` (ẩn answer/citations nếu nguồn đã bị thu hồi/chỉnh sửa) |
+| `POST` | `/api/v1/ai/runs/{aiRunId}/feedback` | `AGENT`, `SUPERVISOR` | — | Ghi nhận quyết định của Agent vào `ai_suggestion_feedback` |
+| `GET` | `/api/v1/ai/rag/config` | `AGENT`, `SUPERVISOR`, `ADMIN` | — | Kiểm tra cấu hình adapter & trạng thái RAG pipeline hiện hành (không lộ secret/API key) |
 
 **`POST /api/v1/tickets/{ticketId}/ai/suggestions`**
+- Header bắt buộc: `Idempotency-Key: <1..100 ký tự [A-Za-z0-9._:-]>` (cùng key + actor + input/ngữ cảnh → replay `ai_run` cũ nếu nguồn còn hiệu lực; khác payload hoặc key đang chạy hoặc nguồn đã thu hồi → `409`).
 - Request (tùy chọn):
 ```json
 {
   "customQuery": null,
-  "topK": 5
+  "topK": 10
 }
 ```
-- Response `201 Created` (Trường hợp có nguồn hợp lệ — `SUGGESTED`):
+- Response `201 Created` (Trường hợp có nguồn hợp lệ — `SUGGESTED`, server dựng nguyên section chính sách từ trích dẫn nguyên văn):
 ```json
 {
   "id": 7001,
   "ticketId": 1042,
   "taskType": "RAG_SUGGESTION",
-  "modelName": "gpt-4o-mini",
-  "promptVersion": "rag-v1.0",
+  "modelName": "openai/gpt-oss-120b",
+  "promptVersion": "two-stage-v1.7",
   "outcome": "SUGGESTED",
-  "answerText": "Thông thường giao dịch chuyển khoản sẽ tự động kích hoạt sau 5–15 phút. Bạn vui lòng kiểm tra lại đúng nội dung chuyển khoản và gửi ảnh biên lai nếu quá 15 phút.",
-  "confidence": 0.8900,
+  "answerText": "### 1. Thời gian kích hoạt tự động\nGiao dịch chuyển khoản hợp lệ sẽ được hệ thống đối soát và kích hoạt trong vòng 5–15 phút...",
+  "confidence": 0.9100,
   "fallbackReason": null,
   "latencyMs": 1420,
-  "createdAt": "2026-11-21T16:18:00Z",
+  "createdAt": "2026-11-24T16:18:00Z",
   "citations": [
     {
       "id": 8101,
@@ -712,26 +713,45 @@ Mọi lỗi `4xx/5xx` trả về `Content-Type: application/problem+json`:
       "heading": "1. Thời gian kích hoạt tự động",
       "excerpt": "Giao dịch chuyển khoản hợp lệ sẽ được hệ thống đối soát và kích hoạt trong vòng 5–15 phút...",
       "relevanceScore": 0.9320,
-      "citationOrder": 1
+      "citationOrder": 1,
+      "intentIds": ["intent-1"]
     }
   ],
+  "feedback": null
+}
+```
+- Response `201 Created` (Trường hợp thiếu dữ kiện — `CLARIFICATION_REQUIRED`, mẫu câu hỏi do server dựng, không có citation giả):
+```json
+{
+  "id": 7002,
+  "ticketId": 1045,
+  "taskType": "RAG_SUGGESTION",
+  "modelName": "gemini-3.5-flash-lite",
+  "promptVersion": "two-stage-v1.7",
+  "outcome": "CLARIFICATION_REQUIRED",
+  "answerText": "Để kiểm tra chính xác điều kiện bảo hành/đổi trả, vui lòng cho biết ngày mua hàng hoặc tình trạng kích hoạt máy.",
+  "confidence": 0.8500,
+  "fallbackReason": "QUERY_NEEDS_CLARIFICATION",
+  "latencyMs": 580,
+  "createdAt": "2026-11-24T16:18:30Z",
+  "citations": [],
   "feedback": null
 }
 ```
 - Response `201 Created` (Trường hợp Fallback an toàn — `FALLBACK_TO_AGENT`, không bịa câu trả lời):
 ```json
 {
-  "id": 7002,
+  "id": 7003,
   "ticketId": 1046,
   "taskType": "RAG_SUGGESTION",
-  "modelName": "gpt-4o-mini",
-  "promptVersion": "rag-v1.0",
+  "modelName": "two-stage-pipeline",
+  "promptVersion": "two-stage-v1.7",
   "outcome": "FALLBACK_TO_AGENT",
   "answerText": null,
-  "confidence": 0.2100,
+  "confidence": 0.0000,
   "fallbackReason": "NO_RELEVANT_KB",
   "latencyMs": 310,
-  "createdAt": "2026-11-21T16:19:00Z",
+  "createdAt": "2026-11-24T16:19:00Z",
   "citations": [],
   "feedback": null
 }

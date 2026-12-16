@@ -40,10 +40,13 @@ Tiêu chí hoàn thành từng nhóm: kiểm tra trên desktop (`1440px`) và m�
 - [x] **Issue #10:** Đồng bộ `/login`, `/register`, `/staff/login`, `/gio-hang` theo tông đỏ CellphoneHUST + nền sáng, hiển thị đơn giá/thành tiền từng dòng, nút `"Tiến hành thanh toán"` + modal tóm tắt đơn mẫu và nút `"Tiếp tục mua sắm"` khi giỏ trống trên cả desktop và `390px`.
 - [x] **Issue #11:** Bổ sung nút chat nổi theo ngữ cảnh tại `/`, `/cua-hang*`, `/gio-hang` (có đệm đáy mobile không che CTA mua/thanh toán), cập nhật ngữ cảnh sống khi chuyển máy A→B, giải giá/giỏ hàng/thông số cơ bản với 0 lần gọi LLM, hỏi làm rõ khi thiếu tên sản phẩm, rút gọn payload đúng trường + ngân sách `maxInputTokens` có thể cấu hình và hiển thị bộ đếm LLM/token. *(Khi chưa cấu hình `VITE_STORE_CHAT_LLM_ENDPOINT` trên frontend, câu hỏi đối chiếu phức tạp dùng bộ tổng hợp cục bộ từ payload rút gọn.)*
 
+- [x] **Trang chính `/` là Cửa hàng bán hàng (`StorePage`):** Đưa trang bán hàng làm trang chủ `/` (giữ `/cua-hang` và `/store` tương thích ngược), nâng cấp Sticky Header (tìm kiếm có nút xóa nhanh, menu tài khoản khách, badge giỏ hàng), Hero sản phẩm nổi bật + dải chọn nhanh danh mục, Product Card có nút `"Thêm"` trực tiếp, Footer 4 cột tách biệt khu nội bộ, và `frontend/vercel.json` rewrite sửa lỗi 404 khi F5/reload SPA trên Vercel.
+- [x] **Tách biệt hoàn toàn 2 cổng đăng nhập (`/login`, `/register` vs `/staff/login`):** Khách hàng dùng `AuthLayout` + `LoginPage`/`RegisterPage`; Nhân viên/Quản trị dùng `StaffLoginPage` độc lập hoàn toàn (ẩn nút đăng ký, không link chéo sang trang khách, redirect `/admin/login` → `/staff/login`), chặn cứng 2 chiều kèm thu hồi token khi đăng nhập nhầm cổng, và điều hướng đăng xuất staff về `/staff/login`.
+
 ## Khách hàng
 
-- [x] **Trang chính của cửa hàng** — Đã có danh mục, tìm kiếm, sản phẩm nổi bật tại `/cua-hang` và kết nối đồng bộ lối vào từ `/` (`HomePage` + `SiteHeader`) sang `/cua-hang`, `/ho-tro`, `/yeu-cau-cua-toi`.
-- [x] **Đăng nhập và đăng ký** — Đã có hai màn hình tài khoản thành viên tại `/login` và `/register` (kèm thu hồi Refresh/Access Token khi đăng xuất).
+- [x] **Trang chính của cửa hàng** — Đã đưa lên trang chủ `/` (đồng bộ `/cua-hang`, `/store`) với danh mục nổi bật, bộ lọc/chip, tìm kiếm, thêm nhanh vào giỏ và kết nối sang `/ho-tro`, `/yeu-cau-cua-toi`.
+- [x] **Đăng nhập và đăng ký** — Đã tách riêng 2 cổng `/login` + `/register` (chỉ nhận `CUSTOMER`, không chứa link nội bộ) và `/staff/login` (chỉ nhận `AGENT`/`SUPERVISOR`/`ADMIN`, không có nút đăng ký).
 - [x] **Trang chi tiết sản phẩm** — Đã có ảnh phóng to, giá, thông số, phụ kiện, nút thêm vào giỏ tại `/cua-hang/:productId` và CTA chuyển tiếp sang `/ho-tro`.
 - [ ] **Khu vực bình luận trên trang sản phẩm** — Hiện đang lưu bình luận cục bộ trên trình duyệt (chưa có API bình luận sản phẩm chung phía Backend).
 - [x] **Khung hỏi đáp AI trên trang sản phẩm** — Đã kết nối `GET /api/v1/customer/kb/articles` hiển thị trích dẫn bài KB công khai kèm link gửi yêu cầu hỗ trợ.

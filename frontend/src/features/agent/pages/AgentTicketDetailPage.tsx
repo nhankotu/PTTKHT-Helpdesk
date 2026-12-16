@@ -222,7 +222,7 @@ function AgentTicketDetailContent() {
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-start">
           {/* Column 1: Compact Ticket Rail (Desktop >= 1280px) */}
-          <div className="hidden min-w-0 xl:sticky xl:top-6 xl:block xl:col-span-2">
+          <div className="hidden min-w-0 xl:sticky xl:top-20 xl:block xl:col-span-2">
             <Card
               size="small"
               title="Hàng đợi nhanh"

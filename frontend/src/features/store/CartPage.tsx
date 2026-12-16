@@ -66,7 +66,7 @@ export function CartPage() {
       subtitle="Kiểm tra sản phẩm đã chọn, số lượng và tổng tiền trước khi thanh toán hoặc gửi yêu cầu hỗ trợ."
       extra={
         <Space wrap>
-          <Link to="/cua-hang">
+          <Link to="/">
             <Button icon={<ArrowLeftOutlined aria-hidden="true" />}>
               Tiếp tục xem sản phẩm
             </Button>
@@ -99,7 +99,7 @@ export function CartPage() {
               </div>
             }
           >
-            <Link to="/cua-hang">
+            <Link to="/">
               <Button type="primary" size="large">
                 Tiếp tục mua sắm
               </Button>

@@ -22,7 +22,7 @@ Khách hàng gửi yêu cầu hỗ trợ qua nhiều kênh khác nhau (Web Form,
 | **Kiến trúc** | **Modular Monolith** (phân lớp Controller – Service – Repository – Adapter) | Tách 6 phân hệ nghiệp vụ rõ ràng; áp dụng **Adapter**, **Strategy**, **Repository**, **Facade** theo nguyên lý SOLID. |
 | **Backend** | **Java 17/21 + Spring Boot 3.x** | Spring Web, Spring Security + JWT/RBAC, Spring Data JPA (Hibernate, `@Version`), Spring Scheduling (SLA Worker & Outbox Worker), Bean Validation, OpenAPI/Swagger. |
 | **Frontend** | **React 18+ (TypeScript + Vite)** | React Router, TanStack Query / Axios, Tailwind CSS. Giao diện chính: Cổng khách hàng, Không gian Agent 3 cột, Bảng điều khiển Supervisor/Admin & Báo cáo. |
-| **Database** | **MySQL 8.0+ (InnoDB, `utf8mb4_unicode_ci`)** | 34 bảng chuẩn hóa 3NF + 1 View (`v_ticket_sla_summary`), `BIGINT AUTO_INCREMENT`, `DATETIME(6)` UTC (hiển thị `Asia/Ho_Chi_Minh`), Generated Column + `UNIQUE` cho ràng buộc duy nhất có điều kiện, Flyway migration. |
+| **Database** | **MySQL 8.0+ (InnoDB, `utf8mb4_unicode_ci`)** | 37 bảng chuẩn hóa 3NF (34 bảng nền + 3 bảng bổ sung Flyway `V3–V7`) + 1 View (`v_ticket_sla_summary`), `BIGINT AUTO_INCREMENT`, `DATETIME(6)` UTC (hiển thị `Asia/Ho_Chi_Minh`), Generated Column + `UNIQUE` cho ràng buộc duy nhất có điều kiện, Flyway migration. |
 | **AI Service** | **LLM API + RAG Pipeline** | Tách 2 luồng: AI phân loại JSON có cấu trúc (`UC04`) và AI RAG truy xuất `kb_chunk` + kiểm chứng trích dẫn (`UC07`). |
 | **Kiểm thử & Triển khai** | **JUnit 5, Mockito, Testcontainers (MySQL), Playwright, Docker Compose** | Bao phủ các ca kiểm thử trọng tâm: chống trùng webhook, cách ly ghi chú nội bộ, xung đột `version`, fallback AI, thu hồi KB, chống trùng cảnh báo SLA. |
 
@@ -63,12 +63,15 @@ D:\PTTKHT-Helpdesk\
 │   ├── Topics-TK và XD phần mềm-20261.pdf
 │   ├── Phan-tich-thiet-ke-Chu-de-07-Helpdesk.md
 │   └── Ke-hoach-tuan-1-Use-Case-Chu-de-07.md
+├── docs/
+│   └── superpowers/specs/2026-11-24-two-stage-rag-design.md  # Đặc tả AI RAG 2 bước v1 (bổ sung cho UC07)
 └── Thiet_ke/                                        # Hồ sơ thiết kế hợp nhất (đã xử lý xung đột)
     ├── README.md                                    # Mục lục chi tiết bộ thiết kế
     ├── 01_Thiet_Ke_Use_Case_Tong_Hop.md             # Bảng xử lý xung đột, Actor, vòng đời & UC00–UC08
-    ├── 02_Thiet_Ke_Database_Tong_Hop.md             # Thiết kế CSDL MySQL 8.0+ (34 bảng + 1 View, 3NF)
+    ├── 02_Thiet_Ke_Database_Tong_Hop.md             # Thiết kế CSDL MySQL 8.0+ (37 bảng sau V3–V7 + 1 View, 3NF)
     ├── 03_Huong_Dan_Tich_Hop_AI_OpenAI.md           # Hướng dẫn tích hợp OpenAI API cho UC04 & UC07
-    ├── helpdesk_unified_schema_mysql.sql            # Script DDL MySQL 8.0+ InnoDB hoàn chỉnh
+    ├── 04_Hop_Dong_REST_API.md                      # Hợp đồng REST API chi tiết (UC00–UC08, RBAC, DTO, RFC 7807)
+    ├── helpdesk_unified_schema_mysql.sql            # Script DDL MySQL 8.0+ InnoDB hoàn chỉnh (V1–V7)
     ├── UseCase_Theo_Thanh_Vien/                     # 5 tài liệu Use Case tách theo từng thành viên
     │   ├── TV1_Thiet_Ke_UC01_UC02.md
     │   ├── TV2_Thiet_Ke_UC03.md

@@ -33,6 +33,7 @@ import {
 } from "@ant-design/icons";
 import { SiteHeader } from "../../../shared/components/SiteHeader";
 import { apiErrorMessage } from "../../../shared/api/client";
+import { roleHome, staffQueue } from "../../../shared/utils/navigation";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { reportsApi } from "../api/reports.api";
 import type { TicketQuickPreview } from "../api/reports.api";
@@ -173,8 +174,8 @@ export function ReportsOverviewPage() {
             title="403 — Không có quyền truy cập"
             subTitle="Tài khoản của bạn không thuộc vai trò SUPERVISOR hoặc ADMIN nên không thể xem báo cáo tổng quan."
             extra={
-              <Link to="/" className="button-link">
-                Quay về trang chủ
+              <Link to={roleHome(user.roles)} className="button-link">
+                Về khu vực của tôi
               </Link>
             }
           />
@@ -288,12 +289,12 @@ export function ReportsOverviewPage() {
   );
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50">
+    <div className="min-h-screen overflow-x-clip bg-slate-50">
       <SiteHeader />
       <StaffNavigation />
       <main
         id="main-content"
-        className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8"
+        className="mx-auto max-w-[1440px] min-w-0 space-y-6 px-4 py-6 sm:px-6"
       >
         {/* Header & Bộ lọc kỳ báo cáo + phạm vi nhóm */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -309,8 +310,7 @@ export function ReportsOverviewPage() {
                 </Tag>
               </div>
               <Text type="secondary" className="mt-1 block text-sm">
-                Theo dõi nhất quán 3 khối KPI Ticket, SLA (
-                <code>v_ticket_sla_summary</code>) và CSAT trên cùng một mốc
+                Theo dõi nhất quán 3 khối KPI Ticket, SLA và CSAT trên cùng một mốc
                 thời gian.
               </Text>
             </div>
@@ -334,9 +334,9 @@ export function ReportsOverviewPage() {
                   onChange={(val) =>
                     applyDays(typeof val === "number" ? val : null)
                   }
-                  addonAfter="ngày"
-                  className="w-32"
+                  className="w-24"
                 />
+                <Text className="text-xs text-slate-600">ngày</Text>
               </div>
 
               {isAdmin ? (
@@ -822,7 +822,10 @@ export function ReportsOverviewPage() {
                 Cập nhật: {formatVietnamDateTime(previewTicket.updatedAt)}
               </div>
             </div>
-            <Link to={`/agent/tickets/${previewTicket.id}`} className="block">
+            <Link
+              to={`${staffQueue(user.roles)}/${previewTicket.id}`}
+              className="block"
+            >
               <Button type="primary" block>
                 Mở trang xử lý chi tiết
               </Button>

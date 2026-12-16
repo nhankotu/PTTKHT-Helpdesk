@@ -311,6 +311,7 @@ export function ProductDetail({
   supportPath?: string;
   backTarget?: string;
 }) {
+  const productBase = storeRoot === "/" ? "/cua-hang" : storeRoot;
   const related = getRelatedProducts(product, 4);
   const pct = discountPercent(product.price, product.originalPrice);
   const fallbackImg = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -343,12 +344,13 @@ export function ProductDetail({
               alt={product.name}
               src={product.image}
               fallback={product.fallbackImage}
-              preview={{ mask: <><ExpandOutlined /> Phóng to ảnh</> }}
+              referrerPolicy="no-referrer"
+              preview={{ cover: <><ExpandOutlined /> Phóng to ảnh</> }}
             />
           </div>
           <div className="pd-gallery-footer">
             <div className="pd-thumb">
-              <img src={product.image} alt="Ảnh sản phẩm" onError={fallbackImg} />
+              <img src={product.image} alt="Ảnh sản phẩm" referrerPolicy="no-referrer" onError={fallbackImg} />
             </div>
             <div><strong>Hình ảnh sản phẩm</strong><p>Nhấn vào ảnh lớn để xem chi tiết</p></div>
             <span className="pd-image-count">1 ảnh</span>
@@ -407,7 +409,7 @@ export function ProductDetail({
       </div>
       <section className="pd-related pd-panel" aria-labelledby="pd-related-title">
         <div className="pd-section-heading"><div><h2 id="pd-related-title">Khám phá thêm sản phẩm</h2><p>Các sản phẩm khác tại CellphoneHUST</p></div><Link to={storeRoot} className="pd-all-products">Xem tất cả <ArrowRightOutlined /></Link></div>
-        <div className="pd-related-grid">{related.map((item) => <ContextLink key={item.id} to={`${storeRoot}/${item.id}`} className="pd-related-card"><img src={item.image} alt={item.name} loading="lazy" onError={(e) => { const img = e.currentTarget; if (img.dataset.fallbackApplied) return; img.dataset.fallbackApplied = "1"; img.src = item.fallbackImage; }} /><div><small>{item.group}</small><h3>{item.name}</h3><p>{item.summary}</p><strong className="tabular-nums-ui">{price(item.price)}</strong></div></ContextLink>)}</div>
+        <div className="pd-related-grid">{related.map((item) => <ContextLink key={item.id} to={`${productBase}/${item.id}`} className="pd-related-card"><img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { const img = e.currentTarget; if (img.dataset.fallbackApplied) return; img.dataset.fallbackApplied = "1"; img.src = item.fallbackImage; }} /><div><small>{item.group}</small><h3>{item.name}</h3><p>{item.summary}</p><strong className="tabular-nums-ui">{price(item.price)}</strong></div></ContextLink>)}</div>
       </section>
     </div>
   );
