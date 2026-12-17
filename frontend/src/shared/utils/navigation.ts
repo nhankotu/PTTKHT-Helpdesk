@@ -11,7 +11,7 @@ export function isCustomerRole(roles: readonly string[] = []): boolean {
 }
 
 export function isStaffPath(pathname: string): boolean {
-  return /^\/(agent|admin|supervisor|kb|notifications|reports)(?:\/|$)/.test(
+  return pathname === "/staff/profile" || /^\/(agent|admin|supervisor|kb|notifications|reports)(?:\/|$)/.test(
     pathname,
   );
 }

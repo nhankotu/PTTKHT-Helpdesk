@@ -37,6 +37,12 @@ export const router = createBrowserRouter([
             }),
           },
           {
+            path: "/tai-khoan",
+            lazy: async () => ({
+              Component: (await import("../features/account/CustomerAccountPage")).CustomerAccountPage,
+            }),
+          },
+          {
             path: "/gio-hang",
             lazy: async () => ({
               Component: (await import("../features/store/CartPage"))
@@ -67,6 +73,12 @@ export const router = createBrowserRouter([
             }),
           },
         ],
+      },
+      {
+        path: "/staff/profile",
+        lazy: async () => ({
+          Component: (await import("../features/account/StaffProfilePage")).StaffProfilePage,
+        }),
       },
       {
         path: "/yeu-cau-cua-toi",

@@ -14,6 +14,9 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     @EntityGraph(attributePaths = "roles")
     Optional<AppUser> findWithRolesById(Long id);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    Optional<AppUser> findForUpdateById(Long id);
+
     boolean existsByEmailIgnoreCase(String email);
 
     @EntityGraph(attributePaths = "roles")

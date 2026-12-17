@@ -1514,7 +1514,8 @@ test("Strict 2-way portal isolation, token revocation, /admin/login redirect, an
   await seedSession(page, "AGENT");
   await installApiMocks(page, "AGENT");
   await page.goto("/agent/tickets");
-  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await page.getByRole("button", { name: /^Tài khoản / }).click();
+  await page.getByRole("menuitem", { name: /Đăng xuất/ }).click();
   await expect(page).toHaveURL("/staff/login");
 });
 

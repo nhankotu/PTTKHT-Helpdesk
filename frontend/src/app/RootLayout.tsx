@@ -24,6 +24,8 @@ export function RootLayout() {
   useEffect(() => {
     document.title =
       "CellphoneHUST | Cửa hàng điện thoại, laptop & phụ kiện";
+    if (pathname === "/tai-khoan") document.title = "Tài khoản của tôi | CellphoneHUST";
+    if (pathname === "/staff/profile") document.title = "Hồ sơ nội bộ | CellphoneHUST";
     if (pathname === "/login")
       document.title = "Đăng nhập thành viên | CellphoneHUST";
     if (pathname === "/register")

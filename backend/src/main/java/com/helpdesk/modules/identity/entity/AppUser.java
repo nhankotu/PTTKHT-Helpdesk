@@ -100,6 +100,10 @@ public class AppUser {
         return email;
     }
 
+    public void changePasswordHash(String hash) {
+        this.passwordHash = hash;
+    }
+
     public String getPasswordHash() {
         return passwordHash;
     }

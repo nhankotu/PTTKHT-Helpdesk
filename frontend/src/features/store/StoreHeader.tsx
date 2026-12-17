@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { Drawer, Dropdown, Popover, type MenuProps } from "antd";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
+import { accountLinks } from "../../shared/components/accountLinks";
 import { useAuth } from "../auth/hooks/useAuth";
 import { price } from "./catalog";
 import type { summarizeCart } from "./cartStorage";
@@ -71,6 +72,8 @@ export function StoreHeader({
             </div>
           ),
         },
+        { type: "divider" },
+        ...accountLinks(false),
         { type: "divider" },
         ...(user.roles?.includes("CUSTOMER")
           ? [
@@ -216,7 +219,7 @@ export function StoreHeader({
             ) : user ? (
               <Dropdown
                 menu={{ items: accountMenuItems }}
-                trigger={["click"]}
+                trigger={["hover", "click"]}
                 placement="bottomRight"
               >
                 <button

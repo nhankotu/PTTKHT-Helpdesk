@@ -30,6 +30,9 @@ export const authApi = {
     ).data,
   me: async (signal?: AbortSignal) =>
     (await api.get<UserProfile>("/auth/me", { signal })).data,
+  changePassword: async (values: components["schemas"]["ChangePasswordRequest"]) => {
+    await api.patch("/auth/me/password", values);
+  },
   updateAvailability: async (isAvailable: boolean) =>
     (
       await api.patch<AvailabilityResponse>("/auth/me/availability", {
