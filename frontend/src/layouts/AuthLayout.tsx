@@ -1,39 +1,23 @@
-import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+﻿import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
-  ArrowLeftOutlined,
-  CheckCircleOutlined,
   CustomerServiceOutlined,
+  FileSearchOutlined,
   MobileOutlined,
-  ShoppingOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import {
-  roleHome,
   cartReturnPath,
   isStaffRole,
+  roleHome,
 } from "../shared/utils/navigation";
 import "./member.css";
-
-const customerHighlights = [
-  {
-    icon: <ShoppingOutlined aria-hidden="true" />,
-    title: "Chọn thiết bị & phụ kiện phù hợp",
-    description:
-      "So sánh cấu hình, giá niêm yết minh bạch và lưu giỏ hàng thuận tiện.",
-  },
-  {
-    icon: <CustomerServiceOutlined aria-hidden="true" />,
-    title: "Hỗ trợ kỹ thuật & bảo hành sau mua",
-    description:
-      "Tra cứu kho hướng dẫn công khai và theo dõi yêu cầu hỗ trợ mọi lúc.",
-  },
-];
 
 export function AuthLayout() {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
   const cartPath = cartReturnPath(new URLSearchParams(search));
   const isRegister = pathname === "/register";
+
   if (user)
     return (
       <Navigate
@@ -45,60 +29,45 @@ export function AuthLayout() {
     );
 
   return (
-    <div className="member-shell">
-      <aside className="member-story">
-        <Link to="/" className="member-brand">
-          <MobileOutlined aria-hidden="true" />
-          <span>CellphoneHUST</span>
-        </Link>
-        <h2>
-          Mua sắm thông minh.
-          <br />
-          Đồng hành sau mua.
-        </h2>
-        <div className="member-card" aria-hidden="true">
-          <div className="member-card-head">
-            <strong>CellphoneHUST</strong>
-            <span className="member-card-badge">
-              <CheckCircleOutlined /> Thành viên
-            </span>
-          </div>
-          <p className="member-card-note">
-            Lưu giỏ hàng · Tra cứu bảo hành · Theo dõi ticket hỗ trợ
-          </p>
-          <i>CH</i>
-        </div>
-        <ul>
-          {customerHighlights.map((item) => (
-            <li key={item.title}>
-              {item.icon}
-              <div>
-                <strong>{item.title}</strong>
-                <p>{item.description}</p>
-              </div>
+    <div className={isRegister ? "member-registration" : "member-shell"}>
+      {!isRegister && (
+        <aside className="member-story">
+          <span className="member-brand">
+            <MobileOutlined aria-hidden="true" /> CellphoneHUST
+          </span>
+          <h2>
+            Trở thành thành viên <strong>CellphoneHUST</strong>
+          </h2>
+          <ul>
+            <li>
+              <CustomerServiceOutlined aria-hidden="true" />
+              <span>
+                <b>Gửi yêu cầu hỗ trợ</b> khi bạn cần trợ giúp.
+              </span>
             </li>
-          ))}
-        </ul>
-      </aside>
+            <li>
+              <FileSearchOutlined aria-hidden="true" />
+              <span>
+                <b>Theo dõi phản hồi</b> từ đội ngũ CellphoneHUST.
+              </span>
+            </li>
+          </ul>
+          <img src="/member.svg" alt="" width="300" height="240" />
+        </aside>
+      )}
       <main id="main-content" className="member-main">
-        <div className="member-topbar">
-          <Link className="member-back" to="/">
-            <ArrowLeftOutlined aria-hidden="true" /> Về cửa hàng
-          </Link>
-        </div>
         <div className="member-form">
           <Outlet />
-          <p className="member-switch">
-            {isRegister ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
-            <Link
-              to={
-                (isRegister ? "/login" : "/register") +
-                (cartPath ? "?returnTo=" + cartPath : "")
-              }
-            >
-              {isRegister ? "Đăng nhập" : "Đăng ký"}
-            </Link>
-          </p>
+          {!isRegister && (
+            <p className="member-switch">
+              Bạn chưa có tài khoản?{" "}
+              <Link
+                to={"/register" + (cartPath ? "?returnTo=" + cartPath : "")}
+              >
+                Đăng ký
+              </Link>
+            </p>
+          )}
         </div>
       </main>
     </div>

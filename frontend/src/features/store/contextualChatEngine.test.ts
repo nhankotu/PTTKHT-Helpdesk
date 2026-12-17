@@ -15,7 +15,7 @@ const phone = products.find((p) => p.id === "phone")!;
 function makeContext(overrides: Partial<ChatPageContext> = {}): ChatPageContext {
   return {
     pageKind: "store",
-    route: "/cua-hang",
+    route: "/store",
     activeProduct: null,
     cartItems: [],
     cartTotalCount: 0,

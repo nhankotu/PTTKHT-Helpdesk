@@ -20,7 +20,7 @@ describe("navigation destinations", () => {
     expect(isStaffPath("/admin/reports")).toBe(true);
     expect(isStaffPath("/supervisor/tickets/101")).toBe(true);
     expect(isStaffPath("/")).toBe(false);
-    expect(isStaffPath("/cua-hang/headphones")).toBe(false);
+    expect(isStaffPath("/store/headphones")).toBe(false);
   });
 
   it("chooses the highest staff role and preserves customer entry", () => {
@@ -46,8 +46,8 @@ describe("navigation destinations", () => {
       expect(safeReturnTo(target, ["CUSTOMER"])).toBeNull();
     }
     expect(safeReturnTo("/admin/tickets", ["AGENT"])).toBeNull();
-    expect(safeReturnTo("/cua-hang?q=phone#san-pham")).toBe(
-      "/cua-hang?q=phone#san-pham",
+    expect(safeReturnTo("/store?q=phone#san-pham")).toBe(
+      "/store?q=phone#san-pham",
     );
     expect(safeReturnTo("/store?q=iphone", ["CUSTOMER"])).toBe(
       "/store?q=iphone",
@@ -59,7 +59,8 @@ describe("navigation destinations", () => {
     );
     expect(safeReturnTo("/my-tickets", ["AGENT"])).toBeNull();
     expect(safeReturnTo("/", ["ADMIN"])).toBeNull();
-    expect(safeReturnTo("/cua-hang", ["AGENT"])).toBeNull();
+    expect(safeReturnTo("/store", ["AGENT"])).toBeNull();
+    expect(safeReturnTo("/cua-hang")).toBeNull();
     expect(safeReturnTo("/ho-tro", ["SUPERVISOR"])).toBeNull();
   });
 });

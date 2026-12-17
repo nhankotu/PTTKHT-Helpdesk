@@ -44,12 +44,12 @@ function resolvePageKind(pathname: string): ChatPageKind {
   if (pathname.startsWith("/gio-hang") || pathname.startsWith("/cart")) {
     return "cart";
   }
-  if (/^\/(?:cua-hang|store)\/[^/]+/.test(pathname)) return "product";
+  if (/^\/store\/[^/]+/.test(pathname)) return "product";
   return "store";
 }
 
 function extractRouteProductId(pathname: string): string | undefined {
-  const match = pathname.match(/^\/(?:cua-hang|store)\/([^/?#]+)/);
+  const match = pathname.match(/^\/store\/([^/?#]+)/);
   return match?.[1] ? decodeURIComponent(match[1]) : undefined;
 }
 

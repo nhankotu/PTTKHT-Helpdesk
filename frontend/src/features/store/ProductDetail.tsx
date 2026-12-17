@@ -279,10 +279,10 @@ export function ProductDetail({
   product,
   atLimit,
   onAdd,
-  storeRoot = "/cua-hang",
+  storeRoot = "/store",
   cartPath = "/gio-hang",
   supportPath = "/ho-tro",
-  backTarget = "/cua-hang",
+  backTarget = "/store",
 }: {
   related: Product[];
   product: Product;
@@ -293,7 +293,7 @@ export function ProductDetail({
   supportPath?: string;
   backTarget?: string;
 }) {
-  const productBase = storeRoot === "/" ? "/cua-hang" : storeRoot;
+  const productBase = "/store";
 
   const pct = discountPercent(product.price, product.originalPrice);
   const fallbackImg = (e: React.SyntheticEvent<HTMLImageElement>) => {

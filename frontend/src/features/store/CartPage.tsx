@@ -157,13 +157,7 @@ export function CartPage() {
                           }
                         />
                         <div>
-                          <ContextLink
-                            to={
-                              (pathname === "/cart"
-                                ? "/store/"
-                                : "/cua-hang/") + p.id
-                            }
-                          >
+                          <ContextLink to={"/store/" + p.id}>
                             {p.name}
                           </ContextLink>
                           <div>

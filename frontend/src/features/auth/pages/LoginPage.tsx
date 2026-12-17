@@ -1,12 +1,8 @@
-import { cartReturnPath } from "../../../shared/utils/navigation";
+import { cartReturnPath, isStaffRole } from "../../../shared/utils/navigation";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Input } from "antd";
-import {
-  ArrowRightOutlined,
-  LockOutlined,
-  MailOutlined,
-} from "@ant-design/icons";
+import { LockOutlined } from "@ant-design/icons";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -17,7 +13,6 @@ import { useAuth } from "../hooks/useAuth";
 import { PortalAccessError, useAuthRequest } from "../hooks/useAuthRequest";
 import { AuthField } from "../components/AuthField";
 import { apiErrorMessage } from "../../../shared/api/client";
-import { isStaffRole } from "../../../shared/utils/navigation";
 
 export function LoginPage() {
   const { restoring } = useAuth();
@@ -52,9 +47,6 @@ export function LoginPage() {
   return (
     <div className="auth-form-container">
       <h1>Đăng nhập thành viên</h1>
-      <p className="auth-description">
-        Sử dụng email khách hàng đã đăng ký với CellphoneHUST.
-      </p>
       <form
         noValidate
         onSubmit={handleSubmit((values) => {
@@ -85,8 +77,7 @@ export function LoginPage() {
                 id="email"
                 type="email"
                 autoComplete="username"
-                placeholder="ban@example.com"
-                prefix={<MailOutlined aria-hidden="true" />}
+                placeholder="Nhập email của bạn"
                 size="large"
                 status={errors.email ? "error" : undefined}
                 aria-invalid={!!errors.email}
@@ -110,7 +101,6 @@ export function LoginPage() {
                 id="password"
                 autoComplete="current-password"
                 placeholder="Nhập mật khẩu của bạn"
-                prefix={<LockOutlined aria-hidden="true" />}
                 size="large"
                 status={errors.password ? "error" : undefined}
                 aria-invalid={!!errors.password}
@@ -120,10 +110,6 @@ export function LoginPage() {
             )}
           />
         </AuthField>
-        <p className="session-note">
-          <LockOutlined aria-hidden="true" /> Phiên đăng nhập được lưu trong tab
-          trình duyệt này.
-        </p>
         <Button
           type="primary"
           htmlType="submit"
@@ -134,9 +120,12 @@ export function LoginPage() {
           aria-label={restoring ? "Đang kiểm tra phiên..." : "Đăng nhập"}
           className="auth-submit"
         >
-          {restoring ? "Đang kiểm tra phiên..." : "Đăng nhập"}{" "}
-          <ArrowRightOutlined aria-hidden="true" />
+          {restoring ? "Đang kiểm tra phiên..." : "Đăng nhập"}
         </Button>
+        <p className="session-note">
+          <LockOutlined aria-hidden="true" /> Phiên đăng nhập được lưu trong tab
+          trình duyệt này.
+        </p>
       </form>
     </div>
   );

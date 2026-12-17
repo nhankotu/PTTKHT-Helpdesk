@@ -892,7 +892,7 @@ test("Storefront keeps guest items on conflict and merges only after confirmatio
   expect(writes).toBe(2);
 });
 
-test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang KB QA, /gio-hang", async ({
+test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /store KB QA, /gio-hang", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -916,7 +916,7 @@ test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang K
   await page.getByRole("button", { name: "Gửi đánh giá CSAT" }).click();
   await expect.poll(() => captured.submittedCsatScore).toBe(5);
 
-  await page.goto("/cua-hang/headphones");
+  await page.goto("/store/headphones");
   await page
     .getByPlaceholder("Hỏi về cấu hình, bảo hành hoặc phụ kiện…")
     .fill("Chính sách bảo hành");
@@ -1112,14 +1112,14 @@ for (const [role, base] of [
 test("product back retains source search while named store links have a fixed destination", async ({
   page,
 }) => {
-  await page.goto("/cua-hang?q=Studio");
+  await page.goto("/store?q=Studio");
   await page.locator(".ts-card").first().click();
   await page.reload();
   await page.getByRole("link", { name: "Quay lại", exact: true }).click();
-  await expect(page).toHaveURL("/cua-hang?q=Studio");
-  await page.goto("/cua-hang/headphones");
+  await expect(page).toHaveURL("/store?q=Studio");
+  await page.goto("/store/headphones");
   await page.getByRole("link", { name: "Quay lại", exact: true }).click();
-  await expect(page).toHaveURL("/cua-hang");
+  await expect(page).toHaveURL("/store");
 });
 
 test("customer and agent cannot enter manager ticket routes", async ({
@@ -1174,6 +1174,16 @@ test("admin returns from a ticket to the original routing page and pagination", 
   await expect(page.locator(".ant-pagination-item-active")).toHaveText("2");
 });
 
+test("Member forms keep home and staff links hidden and the retired store route shows 404", async ({ page }) => {
+  for (const path of ["/login", "/register"]) {
+    await page.goto(path);
+    await expect(page.locator("#email")).toBeVisible();
+    await expect(page.locator('a[href="/"], a[href="/staff/login"]')).toHaveCount(0);
+  }
+  await page.goto("/cua-hang");
+  await expect(page.getByText("404", { exact: true })).toBeVisible();
+});
+
 test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, and spinner safety", async ({
   page,
 }) => {
@@ -1198,7 +1208,7 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await page.getByRole("link", { name: "Đăng ký", exact: true }).click();
   await expect(page).toHaveURL("/register");
   await expect(
-    page.getByRole("heading", { name: "Tạo tài khoản" }),
+    page.getByRole("heading", { name: "Đăng ký thành viên CellphoneHUST" }),
   ).toBeVisible();
   await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Tạo tài khoản" }).click();
@@ -1341,7 +1351,7 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
 
   // 1. Mobile 390x844: floating button visible & must not overlap add-to-cart or checkout CTAs
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/cua-hang/headphones");
+  await page.goto("/store/headphones");
   const fab = page.getByTestId("floating-chat-toggle");
   await expect(fab).toBeVisible();
   const addBtn = page.getByRole("button", { name: "Thêm vào giỏ hàng" });
@@ -1377,7 +1387,7 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await page.goto("/");
   await expect(fab).toBeVisible();
 
-  await page.goto("/cua-hang");
+  await page.goto("/store");
   await fab.click();
   const chatDialog = page.getByRole("dialog", {
     name: "Trợ lý mua sắm theo ngữ cảnh",
@@ -1523,7 +1533,7 @@ test("Storefront / backTarget keeps product flow working cleanly", async ({
 }) => {
   await page.goto("/");
   await page.locator(".ts-card").first().click();
-  await expect(page).toHaveURL(/\/cua-hang\/.+/);
+  await expect(page).toHaveURL(/\/store\/.+/);
   await page.getByRole("link", { name: "Quay lại", exact: true }).click();
   await expect(page).toHaveURL("/");
 });
@@ -1535,13 +1545,13 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
   await seedSession(page, "ADMIN");
   await installApiMocks(page, "ADMIN");
 
-  for (const blockedRetailPath of ["/", "/cua-hang", "/gio-hang", "/ho-tro"]) {
+  for (const blockedRetailPath of ["/", "/store", "/gio-hang", "/ho-tro"]) {
     await page.goto(blockedRetailPath);
     await expect(page).toHaveURL("/admin/tickets");
   }
   await expect(
     page.locator(
-      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+      'header a[href="/"], header a[href="/store"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
     ),
   ).toHaveCount(0);
   await expect(page.locator("header.site-header--ops")).toBeVisible();
@@ -1562,7 +1572,7 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
   }
   await expect(
     page.locator(
-      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+      'header a[href="/"], header a[href="/store"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
     ),
   ).toHaveCount(0);
 

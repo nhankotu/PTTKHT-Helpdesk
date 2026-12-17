@@ -12,7 +12,6 @@ const FloatingContextualChat = lazy(() =>
 function isCustomerStoreRoute(pathname: string): boolean {
   return (
     pathname === "/" ||
-    pathname.startsWith("/cua-hang") ||
     pathname.startsWith("/store") ||
     pathname.startsWith("/gio-hang") ||
     pathname.startsWith("/cart")

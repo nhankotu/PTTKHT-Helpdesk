@@ -63,7 +63,6 @@ export function safeReturnTo(
 
   const allowedPublic = [
     "/",
-    "/cua-hang",
     "/store",
     "/gio-hang",
     "/cart",
