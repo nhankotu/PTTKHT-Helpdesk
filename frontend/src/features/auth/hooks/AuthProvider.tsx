@@ -1,23 +1,12 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "../api/auth.api";
 import type { AuthResponse, UserProfile } from "../api/auth.api";
 import { tokenStore, tokensSchema } from "../../../shared/api/session";
 import { sessionExpiredEvent } from "../../../shared/api/client";
+import { AuthContext } from "./authContext";
 
-type AuthContextValue = {
-  user: UserProfile | null;
-  restoring: boolean;
-  restoreError: unknown;
-  retryRestore: () => void;
-  acceptSession: (
-    response: AuthResponse,
-    signal?: AbortSignal,
-  ) => Promise<void>;
-  logout: () => Promise<void>;
-};
-const AuthContext = createContext<AuthContextValue | null>(null);
 const profileKey = ["auth", "me"];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -52,10 +41,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setHasSession(true);
   }
 
+  async function setUserAvailability(isAvailable: boolean) {
+    const res = await authApi.updateAvailability(isAvailable);
+    queryClient.setQueryData<UserProfile | undefined>(profileKey, (prev) =>
+      prev ? { ...prev, isAvailable: res.isAvailable } : prev,
+    );
+  }
+
   async function logout() {
     // Clear local credentials even when the network is unavailable.
+    const captured = tokenStore.get();
     const request = authApi
-      .logout(tokenStore.get()?.accessToken)
+      .logout(captured?.accessToken, captured?.refreshToken)
       .catch(() => undefined);
     tokenStore.clear();
     setHasSession(false);
@@ -74,16 +71,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           void profile.refetch();
         },
         acceptSession,
+        setUserAvailability,
         logout,
       }}
     >
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth requires AuthProvider");
-  return context;
 }

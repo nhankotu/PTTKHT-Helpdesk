@@ -1,0 +1,41 @@
+{
+  "mode": "mock",
+  "total": 50,
+  "decision_correct": 30,
+  "decision_accuracy": 0.6,
+  "operational_errors": 0,
+  "outcomes": {
+    "SUGGESTED": 42,
+    "CLARIFICATION_REQUIRED": 2,
+    "FALLBACK_TO_AGENT": 6
+  },
+  "fallback_reasons": {
+    "QUERY_NEEDS_CLARIFICATION": 2,
+    "QUERY_PLAN_INVALID": 5,
+    "OUT_OF_AUTO_SCOPE": 1
+  },
+  "citation_group_recall": 0.5416666666666666,
+  "all_citation_groups_found": 21,
+  "citation_invalid": 0,
+  "latency_ms_median": 193.5,
+  "latency_ms_p95": 321,
+  "manual_content_review_required": true,
+  "token_usage": null,
+  "token_usage_note": "Not exposed by AiRunDto; provider usage is stored in rag_request.stage_metadata.",
+  "limitations": [
+    "Mock does not measure model quality.",
+    "Citation coverage measures cited evidence, not retrieval candidate recall.",
+    "Decision accuracy is not answer correctness. Review required_facts, must_not_claim and clarification_fields manually."
+  ],
+  "created_at": "2026-11-26T15:04:59.677850+00:00",
+  "source_versions": {
+    "CPS-DOI-TRA": 1,
+    "CPS-GIAO-HANG": 2
+  },
+  "api_base": "http://localhost:8080/api/v1",
+  "evaluation_run": "20261126T150449Z-794b8424",
+  "runtime_config": {
+    "preprocessModel": "mock:mock-query-v1",
+    "answerModel": "mock:mock-answer-v1"
+  }
+}

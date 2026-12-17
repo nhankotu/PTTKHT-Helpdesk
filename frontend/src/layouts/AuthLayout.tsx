@@ -5,13 +5,14 @@ import {
   FileSearchOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../features/auth/hooks/useAuth";
+import { roleHome } from "../shared/utils/navigation";
 import "./member.css";
 
 export function AuthLayout() {
   const { user } = useAuth();
   const isRegister = !!useMatch("/register");
   const isStaff = !!useMatch("/staff/login");
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={roleHome(user.roles)} replace />;
   return (
     <div className={isRegister ? "member-registration" : "member-shell"}>
       {!isRegister && (

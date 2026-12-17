@@ -1,0 +1,43 @@
+{
+  "started_at": "2026-11-28T03:29:16.539128600Z",
+  "prompt_sha256": "40cd28b7b73c52d57273edcbc4775fcb7fe80ce1d2164e65bb5f7bd8b87016e1",
+  "input_sha256": "ea4ea786f10cd1885de36567e98b24627639ece47065c649459d8c79a7c4998e",
+  "model": "gemini-3.5-flash-lite",
+  "stage": 1,
+  "stage2_executed": false,
+  "groq_calls": 0,
+  "timeout_ms": 5000,
+  "max_output_tokens": 2500,
+  "start_interval_ms": 8000,
+  "planned_cases": 10,
+  "automatic_retries": 0,
+  "fact_contract": "model-4-fields/server-offsets-v3",
+  "completed_cases": 10,
+  "completed_at": "2026-11-28T03:30:29.923244600Z",
+  "complete": true,
+  "assessed_cases": 10,
+  "cases_passed": 8,
+  "cases_failed": 2,
+  "routing_correct": 10,
+  "guard_accepted": 9,
+  "ready_and_guard_accepted": 9,
+  "provider_calls": 10,
+  "provider_json_replies": 10,
+  "input_blocked": 0,
+  "operational_errors": 0,
+  "decisions": {
+    "READY": 10
+  },
+  "failed_ids": [
+    "CPS-QA-018",
+    "CPS-QA-029"
+  ],
+  "failure_issues": {
+    "QUERY_FACT_MISSING:purchaseChannel": 1,
+    "INTENT_CODES_MISMATCH": 1
+  },
+  "reported_input_tokens": 25682,
+  "reported_output_tokens": 1862,
+  "usage_unknown_attempts": 0,
+  "accuracy_note": "Stage-1 routing, intent codes, special-topic regression checks and deterministic guards only; no proof of complete semantic correctness and no stage-2 score."
+}

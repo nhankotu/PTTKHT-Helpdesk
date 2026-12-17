@@ -21,6 +21,7 @@ public class OpenAiCompatibleAdapter implements StructuredModelAdapter {
         payload.put("response_format", Map.of("type", "json_object"));
         payload.put(properties.resolvedTokenLimitField(), request.maxOutputTokens());
         payload.put("stream", false);
+        if (properties.resolvedThinkingMode() != null) payload.put("thinking", Map.of("type", properties.resolvedThinkingMode()));
         JsonNode outer = transport.post(properties.resolvedBaseUrl() + "/chat/completions", "Authorization", noKey ? null : "Bearer " + properties.apiKey().trim(), payload, request.timeoutMs());
         JsonNode choices = outer.path("choices"), choice = choices.path(0), message = choice.path("message");
         if (!choices.isArray() || choices.size() != 1 || !"stop".equals(choice.path("finish_reason").asText())

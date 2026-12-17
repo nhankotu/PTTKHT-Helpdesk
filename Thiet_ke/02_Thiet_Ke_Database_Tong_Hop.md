@@ -24,16 +24,16 @@
 
 ---
 
-## 2. Bảng ánh xạ từ thiết kế cũ sang Lược đồ hợp nhất (34 bảng + 1 View)
+## 2. Bảng ánh xạ từ thiết kế cũ sang Lược đồ hợp nhất (37 bảng + 1 View)
 
-| Phân hệ | Bảng hợp nhất (34 bảng) | Nguồn cũ đã được hợp nhất / thay thế |
+| Phân hệ | Bảng hợp nhất (37 bảng) | Nguồn cũ đã được hợp nhất / thay thế |
 |---|---|---|
-| **1. Tài khoản & RBAC (5 bảng)** | `app_user`, `role`, `user_role`, `support_team`, `team_member` | Thay thế `users`/`support_groups` (UC03), `app_user` (UC04–05), `USERS`/`TEAMS` (UC08). |
+| **1. Tài khoản & RBAC (6 bảng)** | `app_user`, `role`, `user_role`, `support_team`, `team_member`, `refresh_token` | Thay thế `users`/`support_groups` (UC03), `app_user` (UC04–05), `USERS`/`TEAMS` (UC08). |
 | **2. Tiếp nhận đa kênh (6 bảng)** | `channel`, `channel_account`, `customer`, `customer_identity`, `conversation`, `category` | Hợp nhất từ UC01–02 (10 bảng), `category` (UC04–05), `CATEGORIES` (UC08). |
 | **3. Ticket & Hội thoại (6 bảng)** | `ticket`, `ticket_message`, `attachment`, `inbound_event`, `outbox_event`, `ticket_event` | Hợp nhất `ticket`/`tickets`, `ticket_message`/`ticket_messages`, `attachment`/`ticket_attachments`, `ticket_audit_logs` → `ticket_event`. |
 | **4. Phân loại & Định tuyến (3 bảng)** | `routing_rule`, `classification_result`, `assignment_history` | Giữ nguyên thiết kế chuẩn hóa của UC04 (TV3). |
-| **5. SLA & Thông báo (7 bảng)** | `sla_policy`, `sla_policy_target`, `ticket_sla`, `sla_pause`, `sla_event`, `escalation_action`, `notification` | Giữ khung chuẩn hóa của UC05 (TV3); thay thế `SLA_POLICIES`/`SLA_ALERTS` (UC08) và 3 cột SLA trong `tickets` (UC03). |
-| **6. KB, AI RAG & CSAT (7 bảng)** | `kb_article`, `kb_version`, `kb_chunk`, `ai_run`, `ai_citation`, `ai_suggestion_feedback`, `satisfaction_rating` | Hợp nhất UC06–UC07 (TV4) + gộp `ticket_csat_surveys` (UC03) và `RATINGS` (UC08) thành `satisfaction_rating`. |
+| **5. SLA & Thông báo (8 bảng)** | `sla_policy`, `sla_policy_target`, `ticket_sla`, `sla_pause`, `sla_event`, `escalation_action`, `notification`, `shedlock` | Giữ khung chuẩn hóa của UC05 (TV3); thay thế `SLA_POLICIES`/`SLA_ALERTS` (UC08) và 3 cột SLA trong `tickets` (UC03). |
+| **6. KB, AI RAG & CSAT (8 bảng)** | `kb_article`, `kb_version`, `kb_chunk`, `ai_run`, `ai_citation`, `ai_suggestion_feedback`, `satisfaction_rating`, `rag_request` | Hợp nhất UC06–UC07 (TV4) + gộp `ticket_csat_surveys` (UC03) và `RATINGS` (UC08) thành `satisfaction_rating`. |
 | **Báo cáo (1 View)** | `v_ticket_sla_summary` | Cầu nối dữ liệu chuẩn giữa `ticket_sla` (UC05) và truy vấn báo cáo của UC08 (TV5). |
 
 ---
@@ -43,7 +43,8 @@
 ### 3.1. Phân hệ Tài khoản, Vai trò & Nhóm hỗ trợ (FR01)
 | Bảng | Khóa & Trường chính | Vai trò & Ràng buộc |
 |---|---|---|
-| `app_user` | `id` PK, `full_name`, `email` UQ, `password_hash`, `phone`, `is_active`, `is_available` | Tài khoản nội bộ và khách hàng đã đăng ký; `is_available` phục vụ định tuyến tự động UC04. |
+| `refresh_token` | `id` PK, `user_id` FK, `token_hash` UQ, `expires_at`, `revoked_at`, `created_at` | Quản lý phiên đăng nhập. |
+| `app_user` | `id` PK, `full_name`, `email` UQ, `password_hash`, `phone`, `is_active`, `is_available`, `token_version` | Tài khoản nội bộ và khách hàng đã đăng ký; `is_available` phục vụ định tuyến tự động UC04. |
 | `role` | `id` PK, `code` UQ (`CUSTOMER`, `AGENT`, `SUPERVISOR`, `ADMIN`), `name` | Danh mục vai trò chuẩn hóa. |
 | `user_role` | `(user_id, role_id)` PK, FK | Quan hệ N-N giữa người dùng và vai trò (không lưu chuỗi danh sách vai trò). |
 | `support_team` | `id` PK, `code` UQ, `name` UQ, `supervisor_id` FK → `app_user` | Nhóm hỗ trợ và trưởng nhóm phụ trách. |
@@ -66,7 +67,7 @@
 | `ticket_message` | `id` PK, `conversation_id` FK, `ticket_id` FK, `sender_user_id` FK, `sender_type`, `direction`, `visibility` (`PUBLIC`/`INTERNAL`), `is_auto_ack`, `external_message_id`, `body`, `delivery_status`, `occurred_at` | Lưu hội thoại khách và ghi chú nội bộ. `CHECK` bảo đảm `INTERNAL` chỉ do `AGENT`/`SUPERVISOR`/`SYSTEM` tạo. `UNIQUE(conversation_id, external_message_id)` chống trùng tin nhắn. |
 | `attachment` | `id` PK, `message_id` FK, `file_name`, `mime_type`, `size_bytes` (≤ 25MB), `storage_key` | Metadata tệp đính kèm (file vật lý lưu Object Storage S3/MinIO). |
 | `inbound_event` | `id` PK, `channel_account_id` FK, `external_event_id`, `idempotency_key`, `payload_hash`, `payload_redacted`, `process_status`, `ticket_id` FK, `message_id` FK | Chống nhận trùng webhook/web form bằng `UNIQUE(channel_account_id, external_event_id)`. |
-| `outbox_event` | `id` PK, `aggregate_type`, `aggregate_id`, `event_type`, `payload` JSON, `publish_status`, `retry_count` | Mẫu Transactional Outbox phát `TicketCreated` nguyên tử cùng transaction tạo ticket. |
+| `outbox_event` | `id` PK, `aggregate_type`, `aggregate_id`, `event_type`, `payload` JSON, `publish_status`, `retry_count`, `locked_until`, `next_retry_at` | Mẫu Transactional Outbox phát `TicketCreated` nguyên tử cùng transaction tạo ticket. |
 | `ticket_event` | `id` PK, `ticket_id` FK, `actor_id` FK, `action_type`, `field_name`, `old_value`, `new_value`, `reason` | Nhật ký kiểm toán (Audit Log) cho mọi biến đổi vòng đời ticket. |
 
 ### 3.4. Phân hệ AI Phân loại & Định tuyến (UC04)
@@ -85,16 +86,18 @@
 | `sla_pause` | `id` PK, `ticket_sla_id` FK, `paused_at`, `resumed_at`, `reason` (`WAITING_CUSTOMER`/`RESOLVED_UNTIL_REOPEN`) | Lịch sử khoảng tạm dừng; `one_open_pause` đảm bảo không có 2 pause đang mở chồng lên nhau. |
 | `sla_event` | `id` PK, `ticket_sla_id` FK, `event_type` (`WARNING`/`BREACH`) | Chống phát cảnh báo trùng bằng `UNIQUE(ticket_sla_id, event_type)`. |
 | `escalation_action` | `id` PK, `sla_event_id` FK, `handled_by` FK, `action`, `note`, `handled_at` | Ghi nhận nhiều hành động can thiệp của Supervisor cho 1 sự kiện vi phạm. |
+| `shedlock` | `name` PK, `lock_until`, `locked_at`, `locked_by` | Điều phối tác vụ định kỳ. |
 | `notification` | `id` PK, `recipient_id` FK, `ticket_id` FK, `sla_event_id` FK, `assignment_history_id` FK, `delivery_status` | Dùng chung cho thông báo phân công (UC04) và cảnh báo/chuyển cấp (UC05); `CHECK` bảo đảm chỉ đúng 1 trong 2 khóa ngoại nguồn khác `NULL`. |
 
 ### 3.6. Phân hệ Knowledge Base, AI RAG & CSAT (UC06–UC08)
 | Bảng | Khóa & Trường chính | Vai trò & Ràng buộc |
 |---|---|---|
 | `kb_article` | `id` PK, `article_code` UQ, `category_id` FK, `access_scope`, `allow_auto_reply`, `current_published_version_id` FK, `created_by` FK | Định danh bài viết KB xuyên suốt các phiên bản. |
-| `kb_version` | `id` PK, `article_id` FK, `version_number`, `title`, `content`, `status`, `created_by`, `reviewed_by`, `review_note`, `published_at`, `archived_at` | Vòng đời phiên bản; `one_published_version_per_article` đảm bảo tối đa 1 bản `PUBLISHED`/bài. |
+| `kb_version` | `id` PK, `article_id` FK, `version_number`, `title`, `content`, `status`, `created_by`, `reviewed_by`, `review_note`, `published_at`, `archived_at`, `revoked_by` FK, `revoke_reason` | Vòng đời phiên bản; `one_published_version_per_article` đảm bảo tối đa 1 bản `PUBLISHED`/bài. |
 | `kb_chunk` | `id` PK, `version_id` FK, `chunk_index`, `heading`, `content`, `token_count`, `embedding_ref`, `is_active` | Đoạn nội dung đã lập chỉ mục cho RAG; đặt `is_active = FALSE` ngay khi thu hồi bài. |
 | `ai_run` | `id` PK, `ticket_id` FK, `requested_by` FK, `task_type`, `model_name`, `prompt_version`, `query_text`, `answer_text`, `confidence`, `outcome`, `fallback_reason`, `latency_ms` | Nhật ký chạy AI RAG, tách biệt với trạng thái ticket. |
-| `ai_citation` | `id` PK, `ai_run_id` FK, `kb_chunk_id` FK, `kb_version_id` FK, `relevance_score`, `citation_order` | Nguồn trích dẫn có thứ tự cho từng câu trả lời AI. |
+| `rag_request` | PK (`actor_id`, `request_key`), `ai_run_id` FK, `input_hash`, `stage_metadata`, `evidence_fingerprint` | Theo dõi các bước xử lý và nguồn của yêu cầu RAG. |
+| `ai_citation` | `id` PK, `ai_run_id` FK, `kb_chunk_id` FK, `kb_version_id` FK, `relevance_score`, `citation_order`, `quoted_text`, `intent_ids` | Nguồn trích dẫn có thứ tự cho từng câu trả lời AI. |
 | `ai_suggestion_feedback` | `id` PK, `ai_run_id` UQ FK, `agent_id` FK, `decision`, `note` | Phản hồi của Agent về gợi ý AI phục vụ đánh giá chất lượng. |
 | `satisfaction_rating` | `id` PK, `ticket_id` UQ FK, `customer_id` FK, `score` (1–5), `comment`, `sent_at`, `submitted_at` | Khảo sát CSAT (1-1 với ticket đã giải quyết); `CHECK` bảo đảm `score` và `submitted_at` luôn đồng bộ NULL/NOT NULL. |
 

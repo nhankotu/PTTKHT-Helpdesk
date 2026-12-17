@@ -1,0 +1,4209 @@
+[
+  {
+    "id": "iphone-18-pro-512gb",
+    "name": "iPhone 18 Pro 512GB",
+    "group": "Điện thoại",
+    "price": 44990000,
+    "originalPrice": 45490000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-01_1.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.3 inches, 2622 x 1206 pixels · A20 Pro",
+    "description": "Màn hình 6,3 inch với ProMotion lên đến 120Hz. Thiết kế nguyên khối nhôm rèn và mặt trước Ceramic Shield 2. · Hệ thống camera pro. Camera 48MP Fusion Main với khẩu độ thay đổi giúp cải tiến chất lượng ảnh và video thiếu sáng, cũng như mang…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.3 inches, 2622 x 1206 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "A20 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 7 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "512 GB"
+      ],
+      [
+        "Camera sau",
+        "48 MP Fusion Main, f/1,48 / f/1,8 / f/2,8 / f/4,0, 48 MP Fusion Ultra Wide, f/2,2, 48 MP Fusion Telephoto, f/2,8,…"
+      ],
+      [
+        "Camera trước",
+        "18 MP Center Stage, f/1,9 Tự động lấy nét theo pha Focus Pixels"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type C"
+  },
+  {
+    "id": "iphone-18-pro",
+    "name": "iPhone 18 Pro 256GB",
+    "group": "Điện thoại",
+    "price": 38690000,
+    "originalPrice": 38990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-01.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.3 inches, 2622 x 1206 pixels · A20 Pro",
+    "description": "Giá bán tại CellphoneS: 38.990.000đ (bản 256GB, cả 4 màu) · Màn hình: OLED Super Retina XDR 6,3 inch, ProMotion 120Hz, độ sáng tối đa 3.000 nit. · Hiệu năng: Chip A20 Pro tiến trình 2nm, GPU 7 lõi, hỗ trợ AI. · Camera: Bộ 3 camera sau…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.3 inches, 2622 x 1206 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "A20 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 7 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "48 MP Fusion Main, f/1,48 / f/1,8 / f/2,8 / f/4,0, 48 MP Fusion Ultra Wide, f/2,2, 48 MP Fusion Telephoto, f/2,8,…"
+      ],
+      [
+        "Camera trước",
+        "18 MP Center Stage, f/1,9 Tự động lấy nét theo pha Focus Pixels"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type C",
+    "rating": 5,
+    "reviewCount": 6
+  },
+  {
+    "id": "iphone-18-pro-max",
+    "name": "iPhone 18 Pro Max 256GB",
+    "group": "Điện thoại",
+    "price": 41290000,
+    "originalPrice": 41990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-max-01.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.9 inches, 2868 x 1320 pixels · Apple A20 Pro",
+    "description": "Camera chính 48MP Fusion Main khẩu độ thay đổi cơ học: Chuyển linh hoạt giữa 4 mức f/1,48, f/1,8, f/2,8 và f/4,0, giúp bạn thu nhiều sáng khi chụp đêm hoặc tăng độ sâu trường ảnh để ảnh nhóm rõ nét cả hậu cảnh. · Ống kính Telephoto 48MP và…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.9 inches, 2868 x 1320 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Apple A20 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 7 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "48 MP Fusion Main, f/1,48 / f/1,8 / f/2,8 / f/4,0, 48 MP Fusion Ultra Wide, f/2,2, 48 MP Fusion Telephoto, f/2,8,…"
+      ],
+      [
+        "Camera trước",
+        "18 MP Center Stage, f/1,9, Tự động lấy nét theo pha Focus Pixels"
+      ]
+    ],
+    "box": "Điện thoại, Sách hướng dẫn, Cáp Type C",
+    "rating": 4.9,
+    "reviewCount": 12
+  },
+  {
+    "id": "iphone-17-pro",
+    "name": "iPhone 17 Pro 256GB | Chính hãng",
+    "group": "Điện thoại",
+    "price": 31990000,
+    "originalPrice": 34990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-256-gb.png",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.3 inches, 2622 x 1206 pixels · Chip A19 Pro",
+    "description": "Thiết kế điện thoại iPhone 17 pro 256GB nguyên khối cho sức mạnh vượt trội nhôm rèn nhiệt tạo nên chiếc iphone mạnh mẽ nhất từng được chế tác · Ceramic shield bền chắc mặt trước và sau bảo vệ chống nứt gấp 4 lần và chống trầy xước gấp 3…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.3 inches, 2622 x 1206 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A19 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 6 lõi với Neural Accelerator"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Chính: 48MP khẩu độ ƒ/1.6 OIS hỗ trợ chụp 24MP hoặc 48MP, Góc Siêu Rộng: 48MP khẩu độ ƒ/2.2 góc nhìn 120°, Telephoto:…"
+      ],
+      [
+        "Camera trước",
+        "Camera 18MP Center Stage Khẩu độ ƒ/1.9"
+      ]
+    ],
+    "box": "Máy, Sách hướng dẫn, Cây lấy sim, Cáp Type C",
+    "rating": 5,
+    "reviewCount": 38
+  },
+  {
+    "id": "iphone-17-pro-max",
+    "name": "iPhone 17 Pro Max 256GB | Chính hãng",
+    "group": "Điện thoại",
+    "price": 33990000,
+    "originalPrice": 39990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-17-pro-max_3.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.9 inches, 2868 x 1320 pixels · Chip A19 Pro",
+    "description": "Thiết kế iPhone 17 Pro Max nguyên khối nhôm rèn nhiệt mang đến sức mạnh vượt trội và dung lượng pin lớn hơn bao giờ hết · Ceramic Shield bền chắc bảo vệ mặt trước và sau chống nứt gấp 4 lần và chống trầy xước gấp 3 lần · Hệ thống camera…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.9 inches, 2868 x 1320 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A19 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 6 lõi với Neural Accelerator"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Chính: 48MP khẩu độ ƒ/1.6 OIS hỗ trợ chụp 24MP hoặc 48MP, Góc Siêu Rộng: 48MP khẩu độ ƒ/2.2 góc nhìn 120°, Telephoto:…"
+      ],
+      [
+        "Camera trước",
+        "Camera 18MP Center Stage Khẩu độ ƒ/1.9"
+      ]
+    ],
+    "box": "Máy, Sách hướng dẫn, Cây lấy sim, Cáp Type C",
+    "rating": 5,
+    "reviewCount": 42
+  },
+  {
+    "id": "iphone-18-pro-max-512gb",
+    "name": "iPhone 18 Pro Max 512GB",
+    "group": "Điện thoại",
+    "price": 47990000,
+    "originalPrice": 48490000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-18-pro-max-01_1.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.9 inches, 2868 x 1320 pixels · Chip A20 Pro",
+    "description": "Bộ nhớ trong 512GB gấp đôi không gian lưu trữ: Lưu giữ hàng chục nghìn bức ảnh, video 4K dài ngày và cài đặt nhiều ứng dụng nặng suốt nhiều năm mà chưa cần xóa bớt dữ liệu cũ. · Camera chính 48MP Fusion Main khẩu độ thay đổi f/1,48 đến…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.9 inches, 2868 x 1320 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A20 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 7 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "512 GB"
+      ],
+      [
+        "Camera sau",
+        "48 MP Fusion Main, f/1,48 / f/1,8 / f/2,8 / f/4,0, 48 MP Fusion Ultra Wide, f/2,2, 48 MP Fusion Telephoto, f/2,8,…"
+      ],
+      [
+        "Camera trước",
+        "18 MP Center Stage, f/1,9, Tự động lấy nét theo pha Focus Pixels"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type C",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "iphone-duo-256gb",
+    "name": "iPhone Duo 256GB",
+    "group": "Điện thoại",
+    "price": 64990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-duo-01.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "Trong 7.6 inches - Ngoài 5.4 inches, Trong 1878 x 2670 pixel - Ngoài 1398…",
+    "description": "Màn hình trong Nano-texture 7,6”. Màn hình ngoài Super Retina XDR 5,4”. · Khung máy và ốp bản lề titan Cấp 5, mặt trước Ceramic Shield 2 và mặt sau Ceramic Shield. Được thiết kế cho độ bền. · Trải nghiệm iOS được thiết kế mới nâng cao năng…",
+    "specs": [
+      [
+        "Màn hình",
+        "Trong 7.6 inches - Ngoài 5.4 inches, Trong 1878 x 2670 pixel - Ngoài 1398 x 2034 pixel"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A20 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 7 lõi với Neural Accelerators"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "48 MP, f/1,6 Fusion Main, 12 MP, f/1,6 Telephoto 2x chất lượng quang học, 48 MP, f/2,2 Fusion Ultra Wide, góc nhìn 120°"
+      ],
+      [
+        "Camera trước",
+        "Bên ngoài: 12 MP Center Stage, ƒ/2.2, Flash Retina, Bên trong: Camera FaceTime dưới màn…"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type C"
+  },
+  {
+    "id": "dien-thoai-samsung-galaxy-s26-ultra",
+    "name": "Samsung Galaxy S26 Ultra 5G 12GB 256GB",
+    "group": "Điện thoại",
+    "price": 31990000,
+    "originalPrice": 40990000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-s26-ultra-1.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.9 inches, 3120 x 1440 pixels (Quad HD+) · Snapdragon 8 Elite Gen 5",
+    "description": "Hiệu năng vượt trội với Snapdragon 8 Elite Gen 5 For Galaxy, RAM 12GB xử lý đa nhiệm mượt mà. · Camera 200MP kết hợp zoom 100x, OIS và quay 8K cho trải nghiệm chụp quay chuyên nghiệp. · Màn hình Dynamic AMOLED 2X 6.9 inch, độ phân giải 2K+…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.9 inches, 3120 x 1440 pixels (Quad HD+)"
+      ],
+      [
+        "Vi xử lý",
+        "Snapdragon 8 Elite Gen 5"
+      ],
+      [
+        "Đồ họa",
+        "Adreno 840"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Góc rộng 200 MP, f/1.4, Góc siêu rộng 50 MP, f/1.9, Tele 50 MP, f/2.9, Tele 10 MP, f/2.4"
+      ],
+      [
+        "Camera trước",
+        "12 MP, f/2.2"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type C, Cây lấy sim, Sách hướng dẫn",
+    "rating": 5,
+    "reviewCount": 25
+  },
+  {
+    "id": "iphone-air-256gb",
+    "name": "iPhone Air 256GB | Chính hãng",
+    "group": "Điện thoại",
+    "price": 23990000,
+    "originalPrice": 31990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone_air-3_2.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.5 inches, 2736 x 1260 pixels · Chip A19 Pro",
+    "description": "Siêu mỏng nhẹ mạnh mẽ iPhone Air mỏng nhất từng có chỉ 5,6 mm nhưng vẫn sở hữu sức mạnh chip pro · Bền chắc vượt trội khung titan siêu nhẹ kết hợp Ceramic Shield bảo vệ chống nứt gấp 4 lần và chống trầy xước gấp 3 lần · Hệ thống camera…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.5 inches, 2736 x 1260 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A19 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 5 lõi với Neural Accelerator"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "48MP Fusion Main f/1.6"
+      ],
+      [
+        "Camera trước",
+        "18MP Center Stage f/1.6"
+      ]
+    ],
+    "box": "Máy, Sách hướng dẫn, Cây lấy sim, Cáp Type C",
+    "rating": 4.9,
+    "reviewCount": 11
+  },
+  {
+    "id": "dien-thoai-samsung-galaxy-z-fold-8",
+    "name": "Samsung Galaxy Z Fold8 5G 12GB 256GB",
+    "group": "Điện thoại",
+    "price": 40490000,
+    "originalPrice": 46990000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-z-fold-8-lavender-01.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "Chính: 7.6 inches - Phụ: 5.5 inches, Chính: 2448 x 1848 pixels (QXGA+) -…",
+    "description": "Màn hình gập Dynamic AMOLED 2X 7,6 inch, tần số quét 120 Hz cho trải nghiệm mượt mà. · Snapdragon 8 Elite Gen 5 for Galaxy mang lại hiệu năng mạnh mẽ cho đa nhiệm và chơi game. · Cụm camera kép 50 MP hỗ trợ quay video 8K, Nightography và…",
+    "specs": [
+      [
+        "Màn hình",
+        "Chính: 7.6 inches - Phụ: 5.5 inches, Chính: 2448 x 1848 pixels (QXGA+) - Phụ: 1972 x 1248…"
+      ],
+      [
+        "Vi xử lý",
+        "Snapdragon® 8 Elite Gen 5"
+      ],
+      [
+        "Đồ họa",
+        "8 nhân: 2 nhân 4.74 GHz và 6 nhân 3.62 GHz"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Góc rộng 50 MP, f/1.9, Góc siêu rộng 50 MP, f/1.8"
+      ],
+      [
+        "Camera trước",
+        "10 MP, f/2.2, 10 MP"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type-C, Cây lấy SIM, Sách hướng dẫn"
+  },
+  {
+    "id": "dien-thoai-oppo-find-x10",
+    "name": "OPPO Find X10 5G 12GB 256GB",
+    "group": "Điện thoại",
+    "price": 31990000,
+    "originalPrice": 34990000,
+    "brand": "OPPO",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/o/p/oppo-find-x10-glow-01.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.59 inches · MediaTek Dimensity 9600M 5G",
+    "description": "Màn hình AMOLED 6,59 inch, tần số quét thích ứng 120 Hz, tối đa 144 Hz khi chơi game. · Bộ ba camera sau 200 MP, 200 MP và 50 MP, hỗ trợ chống rung quang học OIS. · Pin 8000 mAh đi cùng sạc nhanh SUPERVOOC 80 W và sạc không dây AIRVOOC 50…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.59 inches"
+      ],
+      [
+        "Vi xử lý",
+        "MediaTek Dimensity 9600M 5G"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Chính 200 MP, f/1.6, Tele 200 MP, f/2.6, Góc siêu rộng 50 MP, f/2.0, Camera đa quang phổ 3.2 MP, f/2.4"
+      ],
+      [
+        "Camera trước",
+        "50 MP, f/2.0"
+      ],
+      [
+        "Pin",
+        "8000 mAh"
+      ]
+    ],
+    "box": "Điện thoại, Cáp USB Type-C, Củ sạc, Cây lấy SIM, Ốp lưng, Sách hướng dẫn, Miếng dán màn hình đã dán sẵn",
+    "rating": 5,
+    "reviewCount": 4
+  },
+  {
+    "id": "dien-thoai-samsung-galaxy-a37",
+    "name": "Samsung Galaxy A37 5G 8GB 128GB",
+    "group": "Điện thoại",
+    "price": 10090000,
+    "originalPrice": 11790000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-a37-2_2.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.7 inches, 1080 x 2340 pixels (FullHD+) · Exynos 1480",
+    "description": "Màn hình Super AMOLED 6.7 inch, độ phân giải Full HD+, tần số quét 120Hz siêu mượt, hiển thị sắc nét ngay cả ngoài trời · Trang bị chip Exynos 8 nhân, xử lý mượt mà từ tác vụ hằng ngày đến chơi game · Camera 50MP tích hợp chống rung OIS,…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.7 inches, 1080 x 2340 pixels (FullHD+)"
+      ],
+      [
+        "Vi xử lý",
+        "Exynos 1480"
+      ],
+      [
+        "Đồ họa",
+        "Xclipse 530"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera chính: 50MP, Góc siêu rộng 12MP, Macro 5MP"
+      ],
+      [
+        "Camera trước",
+        "12MP"
+      ]
+    ],
+    "box": "Điện thoại, Sách hướng dẫn, Cây lấy sim, Cáp Type C"
+  },
+  {
+    "id": "iphone-15",
+    "name": "iPhone 15 128GB | Chính hãng VN/A",
+    "group": "Điện thoại",
+    "price": 21990000,
+    "originalPrice": 22990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-15-plus_1__1.png",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.1 inches, 2556 x 1179 pixels · Apple A16 Bionic 6 nhân",
+    "description": "iPhone 15 thường có Dynamic Island hiển thị linh hoạt các cảnh báo và hoạt động trực tiếp, giúp bạn không bỏ lỡ thông tin quan trọng. · Thiết kế bằng kính pha màu và nhôm bền bỉ, cùng khả năng chống nước và bụi, với màn hình Super Retina…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.1 inches, 2556 x 1179 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Apple A16 Bionic 6 nhân"
+      ],
+      [
+        "Đồ họa",
+        "5‑core GPU"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "Chính 48 MP & Phụ 12 MP"
+      ],
+      [
+        "Camera trước",
+        "12MP, ƒ/1.9"
+      ]
+    ],
+    "box": "Hộp, Sách hướng dẫn, Cây lấy sim, Cáp Type C",
+    "rating": 4.9,
+    "reviewCount": 102
+  },
+  {
+    "id": "dien-thoai-oppo-find-x10-pro-max",
+    "name": "OPPO Find X10 Pro Max 16GB 512GB",
+    "group": "Điện thoại",
+    "price": 46990000,
+    "originalPrice": 49990000,
+    "brand": "OPPO",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/o/p/oppo-find-x10-pro-max-white-01_1.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.78 inches · Dimensity 9600 Pro 5G",
+    "description": "Màn hình AMOLED 6,78 inch hỗ trợ tần số quét thích ứng 120Hz và tối đa 144Hz khi chơi game. · Ba camera 200MP gồm góc rộng, siêu rộng, tele; hai camera hỗ trợ chống rung quang học OIS. · Chip Dimensity 9600 Pro tám nhân, RAM 16GB LPDDR5X…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.78 inches"
+      ],
+      [
+        "Vi xử lý",
+        "Dimensity 9600 Pro 5G"
+      ],
+      [
+        "Bộ nhớ",
+        "512 GB"
+      ],
+      [
+        "Camera sau",
+        "Góc siêu rộng 200 MP, f/2.2, Góc rộng 200 MP, f/1.5, Camera tele 200 MP, f/2.1, Camera đa phổ 3,2 MP, f/2.4"
+      ],
+      [
+        "Camera trước",
+        "50 MP, f/2.0"
+      ],
+      [
+        "Pin",
+        "8000 mAh"
+      ]
+    ],
+    "box": "Điện thoại, Cáp USB Type-C, Củ sạc, Cây lấy SIM, Ốp lưng, Sách hướng dẫn, Miếng dán màn hình đã dán sẵn",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "dien-thoai-samsung-galaxy-s25-ultra",
+    "name": "Samsung Galaxy S25 Ultra 12GB 256GB",
+    "group": "Điện thoại",
+    "price": 25490000,
+    "originalPrice": 33380000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/i/dien-thoai-samsung-galaxy-s25-ultra_3__3.png",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.9 inches, 3120 x 1440 pixels (Quad HD+) · Snapdragon 8 Elite dành cho…",
+    "description": "Chuẩn IP68 trên Samsung Galaxy S25 Ultra – Chống nước, chống bụi, thiết kế cao cấp, sang trọng. · Âm thanh Dolby Atmos, loa kép AKG – Trải nghiệm âm thanh sống động, chân thực. · Màn hình S25 Ultra Dynamic AMOLED 2X 6.9 inch, 120Hz – Hiển…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.9 inches, 3120 x 1440 pixels (Quad HD+)"
+      ],
+      [
+        "Vi xử lý",
+        "Snapdragon 8 Elite dành cho Galaxy (3nm)"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera siêu rộng 50MP, Camera góc rộng 200 MP, Camera Tele (5x) 50MP, Camera Tele (3x) 10MP\""
+      ],
+      [
+        "Camera trước",
+        "12 MP"
+      ],
+      [
+        "Pin",
+        "5000 mAh"
+      ]
+    ],
+    "box": "Samsung Galaxy S25 Ultra, hộp đựng, khe sim,...",
+    "rating": 4.7,
+    "reviewCount": 46
+  },
+  {
+    "id": "iphone-17-256gb",
+    "name": "iPhone 17 256GB | Chính hãng",
+    "group": "Điện thoại",
+    "price": 28990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone_17_256gb-3_2.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.3 inches, 2622 x 1206 pixels · Apple A19",
+    "description": "Thiết kế bền bỉ với thời gian năm màu sắc nổi bật màn hình 6,3 inch sáng hơn và Ceramic shield 2 chống trầy gấp 3 lần · Màn hình 6,3 inch với promotion hỗ trợ 120Hz độ sáng đỉnh 3000 nit hiển thị ngoài trời rõ ràng và ít phản chiếu hơn ·…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.3 inches, 2622 x 1206 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Apple A19"
+      ],
+      [
+        "Đồ họa",
+        "GPU 5 lõi với Neural Accelerator"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "48MP Fusion Main f/1.6 OIS, 12MP Tele 2x f/1.6 OIS, 48MP Ultra Wide f/2.2 120°"
+      ],
+      [
+        "Camera trước",
+        "18MP Center Stage, f/1.9, PDAF"
+      ]
+    ],
+    "box": "Máy, Sách hướng dẫn, Cây lấy sim, Cáp Type C",
+    "rating": 5,
+    "reviewCount": 19
+  },
+  {
+    "id": "dien-thoai-xiaomi-redmi-note-17",
+    "name": "Xiaomi Redmi Note 17 4GB 128GB",
+    "group": "Điện thoại",
+    "price": 6690000,
+    "originalPrice": 6990000,
+    "brand": "Xiaomi",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/x/i/xiaomi-redmi-note-17-purple.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "Snapdragon 6s Gen 2 4G 8 nhân · Adreno 610",
+    "description": "Màn hình AMOLED 6.99 inch Full HD+ 120Hz, độ sáng tối đa 1800 nits, mang lại trải nghiệm hiển thị mượt mà và rõ nét. · Snapdragon 6s Gen 2 4G kết hợp RAM 4GB, bộ nhớ 128GB và hỗ trợ mở rộng qua thẻ nhớ MicroSD lên đến 1TB. · Pin…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Snapdragon 6s Gen 2 4G 8 nhân"
+      ],
+      [
+        "Đồ họa",
+        "Adreno 610"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "Chính 50 MP & Ống kính phụ"
+      ],
+      [
+        "Camera trước",
+        "16 MP"
+      ],
+      [
+        "Pin",
+        "7700 mAh"
+      ]
+    ],
+    "box": "Điện thoại, Củ sạc, Cáp sạc, Cây lấy sim, Sách hướng dẫn, Ốp lưng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "dien-thoai-samsung-galaxy-z-fold-8-ultra",
+    "name": "Samsung Galaxy Z Fold8 Ultra 5G 12GB 256GB",
+    "group": "Điện thoại",
+    "price": 46490000,
+    "originalPrice": 52990000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/s/a/samsung-galaxy-z-fold-8-violet-01.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "Chính: 8.0 inches - Phụ: 6.5 inches, Chính: 2184 x 1968 Chính: 1080 × 2520…",
+    "description": "Màn hình gập Dynamic AMOLED 2X 8 inch, tần số quét 120Hz và độ sáng tối đa 3000 nit. · Camera chính 200MP hỗ trợ quay video 8K, chụp đêm, HDR và góc siêu rộng linh hoạt. · Snapdragon 8 Elite Gen 5 for Galaxy tiến trình 3nm mang lại hiệu…",
+    "specs": [
+      [
+        "Màn hình",
+        "Chính: 8.0 inches - Phụ: 6.5 inches, Chính: 2184 x 1968 Chính: 1080 × 2520 pixels (FHD+)…"
+      ],
+      [
+        "Vi xử lý",
+        "Snapdragon® 8 Elite Gen 5"
+      ],
+      [
+        "Đồ họa",
+        "8 nhân - 2 nhân 4.74 GHz và 6 nhân 3.62 GHz"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Góc rộng 200 MP, f/1.7, Góc siêu rộng 50 MP, f/2.2, Tele 10 MP, f/2.4"
+      ],
+      [
+        "Camera trước",
+        "10 MP, f/2.2, 10 MP"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type-C, Cây lấy SIM, Sách hướng dẫn"
+  },
+  {
+    "id": "iphone-16-pro-max",
+    "name": "Điện thoại iPhone 16 Pro Max 256GB",
+    "group": "Điện thoại",
+    "price": 30990000,
+    "originalPrice": 34990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/iphone-16-pro-max.png",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.9 inches, 2868 x 1320 pixels · Apple A18 Pro",
+    "description": "iPhone 16 Pro Max có thiết kế titan nhẹ và bền bỉ, với màn hình Super Retina XDR 6,9 inch lớn hơn. · Tính năng Điều Khiển Camera cho phép truy cập nhanh các công cụ như thu phóng, giúp chụp ảnh dễ dàng. · Camera Ultra Wide 48MP ghi lại chi…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.9 inches, 2868 x 1320 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Apple A18 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 6 lõi mới"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera chính: 48MP, f/1.78, 24mm, 2µm, chống rung quang học dịch chuyển cảm biến thế hệ thứ hai, Focus Pixels 100%,…"
+      ],
+      [
+        "Camera trước",
+        "12MP, ƒ/1.9, Tự động lấy nét theo pha Focus Pixels"
+      ]
+    ],
+    "box": "iPhone 16 Pro Max sử dụng iOS 18, Cáp Sạc USB‑C (1m), Tài liệu",
+    "rating": 4.9,
+    "reviewCount": 370
+  },
+  {
+    "id": "dien-thoai-xiaomi-poco-f9-ultra",
+    "name": "Xiaomi POCO F9 Ultra 5G 12GB 256GB",
+    "group": "Điện thoại",
+    "price": 22990000,
+    "originalPrice": 29990000,
+    "brand": "Xiaomi",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/x/i/xiaomi-poco-f9-ultra-red.jpg",
+    "fallbackImage": "/store/phone.jpg",
+    "summary": "6.9 inches · Snapdragon 8 Elite Gen 5",
+    "description": "Snapdragon 8 Elite Gen 5 tiến trình 3 nm mang hiệu năng mạnh, kết hợp VisionBoost D8 chuyên biệt. · Màn hình AMOLED 6,9 inch hỗ trợ 185 Hz, độ sáng đỉnh 10.000 nit và Dolby Vision. · Camera chính 200 MP chống rung OIS, đi cùng tele tiềm…",
+    "specs": [
+      [
+        "Màn hình",
+        "6.9 inches"
+      ],
+      [
+        "Vi xử lý",
+        "Snapdragon 8 Elite Gen 5"
+      ],
+      [
+        "Đồ họa",
+        "Adreno"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Chính 200 MP, f/1.68, OIS, Tele tiềm vọng 50 MP, f/3.0, Góc siêu rộng 50 MP, f/2.4"
+      ],
+      [
+        "Camera trước",
+        "32 MP"
+      ]
+    ],
+    "box": "Điện thoại, Cáp Type C, Cây lấy sim, Củ sạc, Sách hướng dẫn, Ốp lưng"
+  },
+  {
+    "id": "laptop-lenovo-loq-15irh11e-83y9003vvn",
+    "name": "Laptop Lenovo LOQ 15IRH11E 83Y9003VVN",
+    "group": "Laptop",
+    "price": 24990000,
+    "originalPrice": 36990000,
+    "brand": "Lenovo",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/t/e/text_d_i_1__4_87.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 300 nits, Màn hình chống chói , Độ phủ màu 100% sRGB, Giảm ánh…",
+    "description": "Thiết kế gaming với màu xám hiện đại, trang bị màn hình 15.3 inch WUXGA sắc nét cùng tần số quét 165Hz mượt mà, cho trải nghiệm thị giác sống động chuẩn thi đấu. · Sức mạnh ấn tượng từ vi xử lý Intel Core 5 205H kết hợp card đồ họa NVIDIA…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 300 nits, Màn hình chống chói , Độ phủ màu 100% sRGB, Giảm ánh sáng xanh, 15.3…"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core 5 205H, 8 lõi (4P + 4E) / 12 luồng, P-core 2.2 / 4.8GHz, E-core 1.6…"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "60Wh, 135W Slim Tip (3-pin)"
+      ]
+    ],
+    "box": "Bộ nguồn, máy , sách hdsd"
+  },
+  {
+    "id": "laptop-lenovo-ideapad-slim-3-14ahp10-83k9004rvn",
+    "name": "Laptop Lenovo IdeaPad Slim 3 14AHP10 83K9004RVN",
+    "group": "Laptop",
+    "price": 20990000,
+    "originalPrice": 27990000,
+    "brand": "Lenovo",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_1099_4_.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 300 nits, Màn hình chống chói, Độ phủ màu 45% NTSC, 14 inches,…",
+    "description": "Thiết kế mỏng nhẹ sắc xám thanh lịch, sở hữu màn hình 14.0 inch WUXGA sắc nét mang lại trải nghiệm hiển thị rõ ràng. · Sức mạnh từ AMD Ryzen 7 155 cùng RAM 8GB, xử lý mượt mà mọi tác vụ văn phòng, học tập và đa nhiệm. · Ổ cứng SSD 512GB…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 300 nits, Màn hình chống chói, Độ phủ màu 45% NTSC, 14 inches, 1920 x 1200 pixels…"
+      ],
+      [
+        "Vi xử lý",
+        "AMD Ryzen 7 155 (6 lõi / 12 luồng, 3 / 4.7GHz, 6MB L2 / 16MB L3)"
+      ],
+      [
+        "Đồ họa",
+        "AMD Radeon Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "50Wh, 65W Round Tip (3-pin)"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "macbook-air-13-m5-10-cpu-8-gpu-16gb-512gb",
+    "name": "MacBook Air M5 13 inch 2026 10CPU 8GPU 16GB 512GB | Chính hãng Apple Việt Nam",
+    "group": "Laptop",
+    "price": 34890000,
+    "originalPrice": 35990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/macbook_13_17.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình Liquid Retina, Màn hình có đèn nền LED với công nghệ IPS, Độ sáng…",
+    "description": "Hiệu năng đột phá với chip M5 và Neural Engine mạnh mẽ tối ưu hóa các tác vụ AI cùng khả năng đa nhiệm mượt mà cho mọi quy trình sáng tạo. · Hệ thống trí tuệ cá nhân Apple Intelligence hỗ trợ viết lách và xử lý công việc thông minh đi kèm…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình Liquid Retina, Màn hình có đèn nền LED với công nghệ IPS, Độ sáng 500 nit, Hỗ…"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple M5 , CPU 10 lõi với 4 lõi siêu xử lý và 6 lõi tiết kiệm điện"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "Pin Li-Po 53,8 watt‑giờ tích hợp, Thời gian xem video trực tuyến lên đến…"
+      ]
+    ],
+    "box": "MacBook Air , Bộ Tiếp Hợp Nguồn , Cáp USB-C sang MagSafe 3 (2 m)",
+    "rating": 5,
+    "reviewCount": 13
+  },
+  {
+    "id": "laptop-asus-zenbook-14-ux3405ca-st1713w",
+    "name": "Laptop ASUS Zenbook 14 UX3405CA-ST1713W",
+    "group": "Laptop",
+    "price": 30960000,
+    "originalPrice": 38990000,
+    "brand": "ASUS",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/t/e/text_d_i_1__4_72.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 500 nits (tối đa 1000 nits HDR), Thời gian phản hồi 0.2ms, Độ phủ…",
+    "description": "Hiệu năng đỉnh cao với bộ vi xử lý Intel Core Ultra 5 225H mạnh mẽ, kết hợp 16GB RAM và 512GB SSD PCIe giúp xử lý siêu tốc mọi tác vụ nặng. · Màn hình 14.0 inch 3K OLED 120Hz mang đến không gian hiển thị siêu sắc nét, màu sắc rực rỡ và các…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 500 nits (tối đa 1000 nits HDR), Thời gian phản hồi 0.2ms, Độ phủ màu 100%…"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core Ultra 5 225H 1.7 GHz (18MB Cache, up to 4.9 GHz, 14 lõi, 14 luồng)"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "75WHrs, 2S2P, 4-cell Li-ion"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, túi, sách hdsd"
+  },
+  {
+    "id": "apple-macbook-air-13-m4-10cpu-8gpu-16gb-256gb-2025",
+    "name": "MacBook Air M4 13 inch 2025 10CPU 8GPU 16GB 256GB | Chính hãng Apple Việt Nam",
+    "group": "Laptop",
+    "price": 24990000,
+    "originalPrice": 26990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/macbook_11_1.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình Liquid Retina , Có đèn nền LED, Mật độ 224 pixel mỗi inch, Độ…",
+    "description": "MacBook Air M4 13 inch được trang bị chip M4 mạnh mẽ, mang lại tốc độ và mượt mà cho mọi tác vụ từ đa nhiệm đến chơi game đồ họa cao. · Với thời lượng pin lên đến 18 giờ, máy duy trì hiệu suất ổn định cả khi sử dụng pin hoặc cắm sạc. ·…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình Liquid Retina , Có đèn nền LED, Mật độ 224 pixel mỗi inch, Độ sáng 500 nit, Hỗ…"
+      ],
+      [
+        "Vi xử lý",
+        "CPU 10 lõi với 4 lõi hiệu năng và 6 lõi tiết kiệm điện"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ],
+      [
+        "Pin",
+        "Thời gian xem video trực tuyến lên đến 18 giờ, Thời gian duyệt web trên…"
+      ]
+    ],
+    "box": "MacBook Air, Bộ Tiếp Hợp Nguồn USB-C, Cáp USB-C sang MagSafe 3 (2 m)",
+    "rating": 4.9,
+    "reviewCount": 19
+  },
+  {
+    "id": "laptop-dell-14-dc14250-dc4c5375w1",
+    "name": "Laptop Dell 14 DC14250 DC4C5375W1 - Bảo hành 2 năm",
+    "group": "Laptop",
+    "price": 26590000,
+    "originalPrice": 31390000,
+    "brand": "Dell",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_1102_12_.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ phủ màu 45% NTSC, Độ sáng 300 nits, Màn hình chống chói, 14 inches,…",
+    "description": "Hiệu năng mượt mà từ chip Core 5-120U và 16GB RAM, đáp ứng hoàn hảo mọi tác vụ văn phòng, học tập và xử lý đa nhiệm nhanh chóng. · Ổ cứng 512GB SSD PCIe tốc độ cao mang lại không gian lưu trữ thoải mái và khả năng khởi động máy, ứng dụng…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ phủ màu 45% NTSC, Độ sáng 300 nits, Màn hình chống chói, 14 inches, 1920 x 1200 pixels…"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core 5 120U (10 lõi, up to 5.0 GHz)"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "4-Cell Battery, 54WHr"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "macbook-neo-13-a18-pro-6-cpu-5-gpu-8gb-256gb",
+    "name": "MacBook Neo 13 inch A18 Pro 2026 6CPU 5GPU 8GB 256GB | Chính hãng Apple Việt Nam",
+    "group": "Laptop",
+    "price": 18790000,
+    "originalPrice": 19490000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/macbook_13_19.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình Liquid Retina, Màn hình có đèn nền LED , Mật độ 219 pixel mỗi…",
+    "description": "Máy tính xách tay thiết kế nhôm siêu nhẹ và bền, 4 màu thời thượng (Bạc, Hồng Phớt, Vàng Citrus, Xanh Indigo) kèm bàn phím cùng tông hoàn hảo để mang theo học tập mọi lúc mọi nơi. · Màn hình Liquid Retina 13 inch sắc nét (2408 x 1506, 500…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình Liquid Retina, Màn hình có đèn nền LED , Mật độ 219 pixel mỗi inch, Độ sáng 500…"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple A18 Pro , CPU 6 lõi với 2 lõi hiệu năng và 4 lõi tiết kiệm điện"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ],
+      [
+        "Pin",
+        "Thời gian xem video trực tuyến lên đến 16 giờ, Thời gian duyệt web trên…"
+      ]
+    ],
+    "box": "MacBook Neo, Bộ Tiếp Hợp Nguồn USB-C 20W, Cáp Sạc USB-C (1,5 m)",
+    "rating": 5,
+    "reviewCount": 2
+  },
+  {
+    "id": "laptop-hp-250r-g10-c3sh6at",
+    "name": "Laptop HP 250R G10 C3SH6AT",
+    "group": "Laptop",
+    "price": 19790000,
+    "originalPrice": 28590000,
+    "brand": "HP",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_744_1__1_14.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình chống chói, Viền mỏng, 15.6 inches, 1920 x 1080 pixels (FullHD) ·…",
+    "description": "Laptop được trang bị bộ vi xử lý Intel Core 5-120U, phù hợp cho các tác vụ văn phòng cơ bản và học tập hàng ngày. · Máy có 8GB RAM, hỗ trợ đa nhiệm ở mức cơ bản, giúp bạn mở nhiều ứng dụng văn phòng và duyệt web nhiều tab một cách ổn định.…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình chống chói, Viền mỏng, 15.6 inches, 1920 x 1080 pixels (FullHD)"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core 5 120U (10 lõi) - Max Turbo Frequency: 5.00 GHz"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "3 Cell Int (41.04Wh)"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "laptop-acer-aspire-lite-14-al14-44p-r0sp",
+    "name": "Laptop Acer Aspire Lite 14 AL14-44P-R0SP",
+    "group": "Laptop",
+    "price": 20790000,
+    "originalPrice": 21990000,
+    "brand": "Acer",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_945_42.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 300 nits, Độ phủ màu 45% NTSC, Acer ComfyView LED-backlit TFT LCD,…",
+    "description": "Hiệu năng mạnh mẽ từ bộ vi xử lý AMD Ryzen 7 7730U và 8GB RAM giúp xử lý mượt mà, nhanh chóng các tác vụ văn phòng và học tập. · Ổ cứng 512GB SSD PCIe đem đến tốc độ phản hồi nhanh chóng cùng không gian lưu trữ dữ liệu thoải mái. · Màn…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 300 nits, Độ phủ màu 45% NTSC, Acer ComfyView LED-backlit TFT LCD, Tỷ lệ 16:10,…"
+      ],
+      [
+        "Vi xử lý",
+        "AMD Ryzen 7 7730U (8 lõi / 16 luồng, 2 GHz - 4.5 GHz, 16 MB)"
+      ],
+      [
+        "Đồ họa",
+        "AMD Radeon Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "Pin Li-ion 3 cell 58Wh, Sạc USB-C 65W"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "macbook-neo-13-a18-pro-6-cpu-5-gpu-8gb-512gb",
+    "name": "MacBook Neo 13 inch A18 Pro 2026 6CPU 5GPU 8GB 512GB Touch ID | Chính hãng Apple Việt Nam",
+    "group": "Laptop",
+    "price": 21290000,
+    "originalPrice": 21990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/macbook_1__7_10.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình Liquid Retina, Màn hình có đèn nền LED , Mật độ 219 pixel mỗi…",
+    "description": "Máy tính xách tay thiết kế nhôm siêu nhẹ và bền, 4 màu thời thượng (Bạc, Hồng Phớt, Vàng Citrus, Xanh Indigo) kèm bàn phím cùng tông hoàn hảo để mang theo học tập mọi lúc mọi nơi. · Màn hình Liquid Retina 13 inch sắc nét (2408 x 1506, 500…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình Liquid Retina, Màn hình có đèn nền LED , Mật độ 219 pixel mỗi inch, Độ sáng 500…"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple A18 Pro , CPU 6 lõi với 2 lõi hiệu năng và 4 lõi tiết kiệm điện"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "Thời gian xem video trực tuyến lên đến 16 giờ, Thời gian duyệt web trên…"
+      ]
+    ],
+    "box": "MacBook Neo, Bộ Tiếp Hợp Nguồn USB-C 20W, Cáp Sạc USB-C (1,5 m)",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "laptop-acer-aspire-lite-15-al15-53p-56ec",
+    "name": "Laptop Acer Aspire Lite 15 AL15-53P-56EC",
+    "group": "Laptop",
+    "price": 20490000,
+    "originalPrice": 22990000,
+    "brand": "Acer",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_945_1_25.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 250nits, Độ phủ màu NTSC 45%, Màn hình LCD TFT đèn nền LED Acer…",
+    "description": "Hiệu năng văn phòng mạnh mẽ với chip Core 5-120U, 16GB RAM và 512GB SSD, xử lý mượt mà các tác vụ học tập, văn phòng và đa nhiệm nhanh chóng. · Màn hình lớn 15.6 inch FHD sắc nét, không gian hiển thị rộng rãi, mang lại trải nghiệm làm việc…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 250nits, Độ phủ màu NTSC 45%, Màn hình LCD TFT đèn nền LED Acer ComfyView, 15.6…"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core 5 120U (10 lõi / 12 luồng, Efficient-core Base Frequency: 900 MHz,…"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "58 Wh 3-cell Li-ion battery , 65 W USB Type-C adapter"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "laptop-asus-vivobook-14-x1407ca-ly203w",
+    "name": "Laptop ASUS Vivobook 14 X1407CA-LY203W",
+    "group": "Laptop",
+    "price": 23645000,
+    "originalPrice": 33490000,
+    "brand": "ASUS",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_945_2_6.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 300 nits, Độ phủ màu 45% NTSC, Màn hình chống chói, 14 inches,…",
+    "description": "Laptop sở hữu thiết kế tông màu bạc hiện đại, gọn nhẹ cùng màn hình 14.0 inch WUXGA sắc nét mang lại trải nghiệm hình ảnh sống động. · Sức mạnh vượt trội từ vi xử lý Intel Core Ultra 5-225H thế hệ mới, tối ưu tốt cho mọi tác vụ học tập,…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 300 nits, Độ phủ màu 45% NTSC, Màn hình chống chói, 14 inches, 1920 x 1200 pixels…"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core Ultra 5 225H 1.7 GHz (18MB Cache, up to 4.9 GHz, 14 lõi, 14 luồng)"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "42WHrs, 3S1P, 3-cell Li-ion"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "laptop-acer-gaming-nitro-propanel-anv15-52-50rb",
+    "name": "Laptop Acer Gaming Nitro ProPanel ANV15-52-50RB",
+    "group": "Laptop",
+    "price": 32490000,
+    "originalPrice": 37990000,
+    "brand": "Acer",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/t/e/text_d_i_1__4_64.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 300 nits, Màn hình Acer ComfyView LED-backlit TFT LCD, 3 ms…",
+    "description": "Hiệu năng xử lý mạnh mẽ với bộ vi xử lý Intel Core 5-210H thế hệ mới, tối ưu hóa khả năng vận hành mượt mà cho các tác vụ chơi game, học tập và làm việc đa nhiệm hàng ngày. · Đồ họa sống động và chân thực nhờ card rời RTX 4050 6GB, hỗ trợ…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 300 nits, Màn hình Acer ComfyView LED-backlit TFT LCD, 3 ms (Overdrive), Độ phủ…"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core 5 210H (8 lõi / 12 luồng, Efficient-core Max Turbo Frequency: 3.6…"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "57 Wh 4-cell Li-ion batter, 135W 5.5PHY Adapter"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "laptop-dell-pro-15-essential-pv15250-vkvkd",
+    "name": "Laptop Dell Pro 15 Essential PV15250 VKVKD - Nhập khẩu chính hãng",
+    "group": "Laptop",
+    "price": 15690000,
+    "originalPrice": 17990000,
+    "brand": "Dell",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/t/e/text_ng_n_2__13_50.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ phủ màu 45% NTSC, 15.6 inches, 1920 x 1080 pixels (FullHD) · Intel Core…",
+    "description": "Laptop được trang bị vi xử lý Core 3-100U, cung cấp hiệu suất ổn định cho công việc văn phòng và học tập hàng ngày. · Với 8GB RAM và 512GB ổ cứng PCIE, thiết bị đảm bảo khả năng lưu trữ hợp lý và tốc độ truy xuất nhanh chóng, phục vụ tốt…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ phủ màu 45% NTSC, 15.6 inches, 1920 x 1080 pixels (FullHD)"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core 3 -100U"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "3-cell, 41 Wh"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd, Tìm hiểu thêm về laptop nhập khẩu",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "laptop-hp-victus-15-fa2451tx-d17wppa",
+    "name": "Laptop HP Victus 15-FA2451TX D17WPPA",
+    "group": "Laptop",
+    "price": 30490000,
+    "originalPrice": 31190000,
+    "brand": "HP",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/t/e/text_d_i_8_50.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình chống chói, Viền mỏng, 15.6 inches, 1920 x 1080 pixels (FullHD) ·…",
+    "description": "Laptop trang bị bộ vi xử lý Intel Core i5-13420H, mang lại hiệu năng mạnh mẽ cho chơi game và làm việc đa nhiệm. · Máy có 16GB RAM, hỗ trợ đa nhiệm mượt mà và đáp ứng tốt khi chạy nhiều ứng dụng cùng lúc. · Card đồ họa rời 6GB NVIDIA…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình chống chói, Viền mỏng, 15.6 inches, 1920 x 1080 pixels (FullHD)"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core i5-13420H (8 lõi) - Max Turbo Frequency: 4.60 GHz"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "4 Cell Int (70.07Wh)"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "macbook-pro-14-inch-m6-12-cpu-12-gpu-16gb-1tb-2026",
+    "name": "Apple MacBook Pro 14 M6 12 CPU 12 GPU 16GB 1TB 2026",
+    "group": "Laptop",
+    "price": 54690000,
+    "originalPrice": 54990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/macbook_13_66.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình Liquid Retina XDR, Tỷ lệ tương phản 1.000.000:1, Độ sáng SDR tối…",
+    "description": "Thiết kế chuyên nghiệp, màn hình Liquid Retina XDR 14.2 inch sắc nét với độ sáng đỉnh 1600 nit, độ sáng liên tục 1000 nit và độ tương phản 1.000.000:1. · Hiệu năng mạnh mẽ từ chip Apple M6 tích hợp Neural Accelerator trong từng lõi GPU và…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình Liquid Retina XDR, Tỷ lệ tương phản 1.000.000:1, Độ sáng SDR tối đa 1000 nits…"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple M6, CPU 12 lõi với:, 2 lõi siêu xử lý, 4 lõi hiệu năng, 6 lõi tiết…"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "1TB"
+      ],
+      [
+        "Pin",
+        "Lên đến 24 giờ xem video trực tuyến, 16 giờ duyệt web không dây, Dung…"
+      ]
+    ],
+    "box": "MacBook Pro 14 inch, Bộ Tiếp Hợp Nguồn USB-C 70W, Cáp USB-C sang MagSafe 3 (2 m), Khăn lau màn hình (chỉ với phiên bản…"
+  },
+  {
+    "id": "laptop-gigabyte-gaming-a16-ga6h-cmhh2vn893sh",
+    "name": "Laptop Gigabyte Gaming A16 GA6H-CMHH2VN893SH",
+    "group": "Laptop",
+    "price": 990000,
+    "brand": "Gigabyte",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/t/e/text_d_i_7_29.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình chống chói, Độ phủ màu 45% NTSC, 16 inches, 1920 x 1200 pixels…",
+    "description": "Trang bị vi xử lý Intel Core i5-13420H, mang lại hiệu suất ấn tượng cho các game thủ và người dùng chuyên nghiệp. · Với 16GB RAM và ổ cứng 512GB PCIe, thiết bị cung cấp khả năng xử lý mượt mà và không gian lưu trữ lớn. · Màn hình 16.0 inch…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình chống chói, Độ phủ màu 45% NTSC, 16 inches, 1920 x 1200 pixels (FullHD+)"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core i5-13420H (8 lõi) - Max Turbo Frequency: 4.60 GHz"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "4 Cell Int (76.1Wh)"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "laptop-hp-omnibook-5-ai-16-af1048tu-bz7q9pa",
+    "name": "Laptop HP Omnibook 5 AI 16-AF1048TU BZ7Q9PA",
+    "group": "Laptop",
+    "price": 26990000,
+    "originalPrice": 27190000,
+    "brand": "HP",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_1102_22_.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình chống chói, 16 inches, 1920 x 1200 pixels (WUXGA) · Intel Core…",
+    "description": "Laptop mang đến hiệu suất vượt trội với vi xử lý U5-225U, 16GB RAM và ổ cứng 512GB PCIe, hoàn hảo cho cả công việc lẫn giải trí. · Màn hình 16.0 inch WUXGA cung cấp hình ảnh sắc nét và sống động, giúp bạn thoải mái làm việc và xem phim. ·…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình chống chói, 16 inches, 1920 x 1200 pixels (WUXGA)"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core Ultra 5 225U (12 lõi) - Max Turbo Frequency: 4. 80 GHz"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "3 Cell Int (59.16Wh)"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd"
+  },
+  {
+    "id": "laptop-acer-gaming-aspire-7-a715-59g-59rd",
+    "name": "Laptop Acer Gaming Aspire 7 A715-59G-59RD",
+    "group": "Laptop",
+    "price": 24690000,
+    "originalPrice": 35990000,
+    "brand": "Acer",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_1042.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Độ sáng 350 nits (chế độ HDR), Độ phủ màu 45% NTSC, Acer ComfyView…",
+    "description": "Hiệu năng mạnh mẽ từ bộ vi xử lý Intel Core 5 và 16GB RAM giúp giải quyết mượt mà các tác vụ học tập, văn phòng và chạy đa nhiệm hiệu quả. · Card đồ họa rời RTX 3050 4GB mang lại khả năng xử lý đồ họa mượt mà, hỗ trợ tốt cho việc chỉnh sửa…",
+    "specs": [
+      [
+        "Màn hình",
+        "Độ sáng 350 nits (chế độ HDR), Độ phủ màu 45% NTSC, Acer ComfyView LED-backlit TFT LCD,…"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core 5 210H (8 lõi / 12 luồng, 1.6 GHz - 4.8 GHz, 12 MB Intel Smart Cache)"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Pin",
+        "Pin Li-ion 3 cell 54.8Wh, Sạc AC 150W"
+      ]
+    ],
+    "box": "Bộ nguồn, máy, sách hdsd",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "macbook-air-15-m5-10-cpu-10-gpu-24gb-1tb",
+    "name": "MacBook Air M5 15 inch 2026 10CPU 10GPU 24GB 1TB | Chính hãng Apple Việt Nam",
+    "group": "Laptop",
+    "price": 52990000,
+    "originalPrice": 55750000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/macbook_5__10.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Màn hình Liquid Retina, Màn hình có đèn nền LED với công nghệ IPS, Độ sáng…",
+    "description": "Hiệu năng đột phá với chip M5, GPU thế hệ mới cùng Neural Engine mạnh mẽ mang lại tốc độ xử lý vượt trội, đa nhiệm mượt mà và tối ưu cho các tác vụ AI hiện đại. · Apple Intelligence thông minh & riêng tư hỗ trợ viết lách, sáng tạo và làm…",
+    "specs": [
+      [
+        "Màn hình",
+        "Màn hình Liquid Retina, Màn hình có đèn nền LED với công nghệ IPS, Độ sáng 500 nit, Hỗ…"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple M5 , CPU 10 lõi với 4 lõi siêu xử lý và 6 lõi tiết kiệm điện"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "24GB"
+      ],
+      [
+        "Bộ nhớ",
+        "1TB"
+      ],
+      [
+        "Pin",
+        "Pin Li-Po 66,5 watt‑giờ tích hợp, Thời gian xem video trực tuyến lên đến…"
+      ]
+    ],
+    "box": "MacBook Air , Bộ Tiếp Hợp Nguồn , Cáp USB-C sang MagSafe 3 (2 m)"
+  },
+  {
+    "id": "ipad-a16-11-inch",
+    "name": "iPad A16 Wifi 128GB 2025 | Chính hãng Apple Việt Nam",
+    "group": "Máy tính bảng",
+    "price": 11990000,
+    "originalPrice": 12790000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/ipad-a16-11-inch_10_.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11 inches, 2360 x 1640 pixel · Chip A16",
+    "description": "Màn hình Liquid Retina mang đến trải nghiệm xem tuyệt vời, với công nghệ True Tone điều chỉnh ánh sáng cho sự thoải mái khi thưởng thức phim và sáng tạo. · Chip A16 siêu nhanh cung cấp hiệu suất mạnh mẽ, cho phép bạn chơi game và chỉnh sửa…",
+    "specs": [
+      [
+        "Màn hình",
+        "11 inches, 2360 x 1640 pixel"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A16"
+      ],
+      [
+        "Đồ họa",
+        "GPU 4 lõi, Neural Engine 16 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera góc rộng: 12MP, ƒ/1.8, Độ thu phóng kỹ thuật số lên đến 5x, Chụp ảnh toàn cảnh Panorama: 63MP"
+      ],
+      [
+        "Camera trước",
+        "Camera 12MP, ƒ/2.4"
+      ]
+    ],
+    "box": "iPad, Cáp Sạc USB-C (1 mét), Bộ Tiếp Hợp Nguồn USB-C 20W",
+    "rating": 4.9,
+    "reviewCount": 34
+  },
+  {
+    "id": "may-tinh-bang-lenovo-idea-tab-pro-gen-2-zahd0452vn-kem-but-ban-phim",
+    "name": "Lenovo Idea Tab Pro Gen 2 Matte Edition 8GB 256GB ZAHD0452VN - Kèm bút, bàn phím",
+    "group": "Máy tính bảng",
+    "price": 15490000,
+    "originalPrice": 16990000,
+    "brand": "Lenovo",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-bang-lenovo-legion-tab-pro-gen-2-zahd0452vn-kem-but-ban-phim.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "13 inches, 3504 x 2190 pixels · Qualcomm Snapdragon 8s Gen 4",
+    "description": "Chip Snapdragon 8s Gen 4 mạnh mẽ, RAM 8GB cho đa nhiệm mượt mà, xử lý nhanh chóng. · Màn hình 13 inch 3.5K sắc nét, tần số quét 144Hz, chống chói Paper-like dễ nhìn. · Pin 10200mAh kết hợp sạc nhanh 45W, đáp ứng tốt nhu cầu học tập và giải…",
+    "specs": [
+      [
+        "Màn hình",
+        "13 inches, 3504 x 2190 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Qualcomm Snapdragon 8s Gen 4"
+      ],
+      [
+        "Đồ họa",
+        "Integrated Qualcomm Adreno 825"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "13MP"
+      ],
+      [
+        "Camera trước",
+        "8MP"
+      ]
+    ],
+    "box": "Máy tính bảng, Cáp Type C, Bàn phím, Bút cảm ứng"
+  },
+  {
+    "id": "may-tinh-bang-lenovo-yoga-tab-tb710",
+    "name": "Lenovo Yoga Tab Wifi 12GB 256GB TB710 ZAG60105VN - Kèm bút, bàn phím",
+    "group": "Máy tính bảng",
+    "price": 16190000,
+    "originalPrice": 18990000,
+    "brand": "Lenovo",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/l/e/lenovo-yoga-tab-tb710-4_1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11.1 inches, 3200 x 2000 pixel (3.2K) · Qualcomm® Snapdragon® 8 Gen 3",
+    "description": "Trang bị vi xử lý Snapdragon 8 Gen 3 mạnh mẽ, tối ưu hiệu suất cho học tập, làm việc và giải trí. · Màn hình LTPS 11.1 inch 3.2K, 144Hz siêu mượt với độ sáng tối đa 800 nits, chuẩn màu DCI-P3. · Bút Lenovo Tab Pen Pro và bàn phím rời đi…",
+    "specs": [
+      [
+        "Màn hình",
+        "11.1 inches, 3200 x 2000 pixel (3.2K)"
+      ],
+      [
+        "Vi xử lý",
+        "Qualcomm® Snapdragon® 8 Gen 3"
+      ],
+      [
+        "Đồ họa",
+        "Qualcomm® Adreno™ 750"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "13MP + 2MP"
+      ],
+      [
+        "Camera trước",
+        "13MP"
+      ]
+    ],
+    "box": "Máy tính bảng, Sách hướng dẫn, Cáp Type C, Củ sạc nhanh, Cây lấy sim, Bút cảm ứng, Bàn phím"
+  },
+  {
+    "id": "may-tinh-bang-lenovo-legion-tab-gen-5-12gb-256gb-zah20030vn",
+    "name": "Lenovo Legion Tab Gen 5 12GB 256GB",
+    "group": "Máy tính bảng",
+    "price": 19990000,
+    "originalPrice": 23990000,
+    "brand": "Lenovo",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/l/e/lenovo-legion-tab-gen-5_1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "8.8 inches, 3040 x 1904 pixels · Snapdragon 8 Elite Gen 5",
+    "description": "Snapdragon 8 Elite Gen 5 mang lại hiệu năng mạnh mẽ cho trải nghiệm gaming cao cấp. · Màn hình 8.8 inch 3K, 165Hz hiển thị sắc nét và chuyển động mượt mà. · Pin 9000mAh hỗ trợ chơi game lâu hơn trong các phiên sử dụng liên tục. · Tản nhiệt…",
+    "specs": [
+      [
+        "Màn hình",
+        "8.8 inches, 3040 x 1904 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Snapdragon 8 Elite Gen 5"
+      ],
+      [
+        "Đồ họa",
+        "Qualcomm Adreno A840 GPU"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "50MP"
+      ],
+      [
+        "Camera trước",
+        "8 MP"
+      ]
+    ],
+    "box": "Máy tính bảng, Sách hướng dẫn, Bao da, Miếng dán màn hình, Cáp Type C, Củ sạc",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "may-tinh-bang-lenovo-legion-tab-gen-3",
+    "name": "Lenovo Legion Tab Gen 3 12GB 256GB",
+    "group": "Máy tính bảng",
+    "price": 11590000,
+    "originalPrice": 15990000,
+    "brand": "Lenovo",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/l/e/lenovo-legion-tab-gen-3-3_1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "8.8 inches, 2560 x 1600 pixels (2.5K) · Snapdragon 8 Gen 3",
+    "description": "Chip Snapdragon 8 Gen 3 cùng RAM 12GB mang lại hiệu suất xử lý cực đỉnh cho mọi tác vụ nặng · Hệ thống camera sau hỗ trợ lấy nét tự động cùng đèn flash giúp ghi lại hình ảnh rõ ràng và chi tiết · Viên pin 6550mAh kết hợp bộ sạc 65W đảm bảo…",
+    "specs": [
+      [
+        "Màn hình",
+        "8.8 inches, 2560 x 1600 pixels (2.5K)"
+      ],
+      [
+        "Vi xử lý",
+        "Snapdragon 8 Gen 3"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "AF 13 MP + 2 MP (macro)"
+      ],
+      [
+        "Camera trước",
+        "8 MP FF"
+      ],
+      [
+        "Pin",
+        "6550 mAh"
+      ]
+    ],
+    "box": "Máy tính bảng, Sách hướng dẫn, Bao da, Miếng dán màn hình, Cáp Type C, Củ sạc"
+  },
+  {
+    "id": "may-tinh-bang-huawei-matepad-11-5-s-2026",
+    "name": "Huawei MatePad 11.5 S 2026 12GB 256GB - Kèm bàn phím",
+    "group": "Máy tính bảng",
+    "price": 11990000,
+    "originalPrice": 18490000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/h/u/huawei-matepad-11-5-s-2026_1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11.5 inches, 2800 x 1840 pixels · 256 GB",
+    "description": "Màn hình 11.5 inch 2.8K, tần số quét 144Hz cho hình ảnh sắc nét, mượt mà. · Hỗ trợ HUAWEI M-Pencil thế hệ 3 cùng GoPaint, phù hợp ghi chú và sáng tạo nội dung. · WPS Office 3.0 kết hợp bàn phím rời giúp xử lý công việc như máy tính chuẩn…",
+    "specs": [
+      [
+        "Màn hình",
+        "11.5 inches, 2800 x 1840 pixels"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "13 MP, f/1.8"
+      ],
+      [
+        "Camera trước",
+        "8 MP, f/2.0"
+      ],
+      [
+        "Pin",
+        "8800 mAh"
+      ],
+      [
+        "Kích thước",
+        "261 x 177.3 x 6.1 mm"
+      ]
+    ],
+    "box": "Máy tính bảng, Cáp USB Type-C, Củ sạc, Bàn phím, Hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "may-tinh-bang-samsung-galaxy-tab-s10-fe-wifi-12gb-256gb",
+    "name": "Samsung Galaxy Tab S10 FE Wifi 12GB 256GB",
+    "group": "Máy tính bảng",
+    "price": 13990000,
+    "originalPrice": 16690000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-bang-samsung-galaxy-tab-s10-fe.1_1_1.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "10.9 inches, 2304 x 1440 pixels · Exynos 1580 (4 nm)",
+    "description": "Hiệu năng mạnh mẽ với chip Exynos 1580 (4nm), RAM 12GB và bộ nhớ trong 256GB, hỗ trợ thẻ nhớ lên tới 2TB. · Màn hình LCD TFT 10.9 inch sắc nét, độ phân giải WUXGA+ (2304 x 1440), tần số quét 90Hz. · Pin 8,000mAh bền bỉ, hỗ trợ sạc siêu…",
+    "specs": [
+      [
+        "Màn hình",
+        "10.9 inches, 2304 x 1440 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Exynos 1580 (4 nm)"
+      ],
+      [
+        "Đồ họa",
+        "Xclipse 540"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "13.0 MP"
+      ],
+      [
+        "Camera trước",
+        "12.0 MP"
+      ]
+    ],
+    "box": "Cáp, que chọc sim, sách hướng dẫn, S Pen",
+    "rating": 5,
+    "reviewCount": 2
+  },
+  {
+    "id": "apple-ipad-air-m4-11-inch-128gb-wifi",
+    "name": "iPad Air 11 inch M4 Wifi 128GB 2026 | Chính hãng",
+    "group": "Máy tính bảng",
+    "price": 20490000,
+    "originalPrice": 20990000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/1/_/1_1__1_1.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11 inches, 2360 x 1640 pixel · Chip Apple M4",
+    "description": "Chip Apple M4 mạnh mẽ cho hiệu năng vượt trội, xử lý mượt mà từ học tập, làm việc đến sáng tạo nội dung. · Màn hình Liquid Retina 11 inch sắc nét, hỗ trợ True Tone và dải màu P3 cho trải nghiệm hiển thị sống động. · Camera 12MP tích hợp…",
+    "specs": [
+      [
+        "Màn hình",
+        "11 inches, 2360 x 1640 pixel"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple M4"
+      ],
+      [
+        "Đồ họa",
+        "GPU 9 lõi, Neural Engine 16 lõi, Công nghệ dò tia tốc độ cao bằng phần cứng"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "12MP, f/1.8, Độ thu phóng kỹ thuật số lên đến 5x, Chụp ảnh toàn cảnh Panorama (lên đến 63MP)"
+      ],
+      [
+        "Camera trước",
+        "12MP Center Stage, ƒ/2.0"
+      ]
+    ],
+    "box": "iPad Air, Cáp Sạc USB‑C (1 mét), Bộ Tiếp Hợp Nguồn USB-C 20W"
+  },
+  {
+    "id": "may-tinh-bang-oppo-pad-mini-wifi",
+    "name": "OPPO Pad Mini Wifi 8GB 256GB",
+    "group": "Máy tính bảng",
+    "price": 24990000,
+    "brand": "OPPO",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/o/p/oppo-pad-mini-wifi-02.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "8.8 inches · Qualcomm Snapdragon 8 Gen 5",
+    "description": "Màn hình AMOLED 8,8 inch sắc nét, hỗ trợ tần số quét thích ứng lên đến 144 Hz. · Vi xử lý Snapdragon 8 Gen 5 tám nhân kết hợp GPU Adreno 829 cho cấu hình mạnh mẽ. · Pin 8000 mAh kết hợp công nghệ sạc nhanh SUPERVOOC 67 W, hỗ trợ sử dụng…",
+    "specs": [
+      [
+        "Màn hình",
+        "8.8 inches"
+      ],
+      [
+        "Vi xử lý",
+        "Qualcomm Snapdragon 8 Gen 5"
+      ],
+      [
+        "Đồ họa",
+        "Adreno 829 @ 1225 MHz"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "13 MP, f/2.2"
+      ],
+      [
+        "Camera trước",
+        "8 MP, f/2.0"
+      ]
+    ],
+    "box": "Máy tính bảng, Bộ sạc, Sách hướng dẫn"
+  },
+  {
+    "id": "apple-ipad-air-m3",
+    "name": "iPad Air 11 inch M3 Wifi 128GB 2025 | Chính hãng Apple Việt Nam",
+    "group": "Máy tính bảng",
+    "price": 16990000,
+    "originalPrice": 21490000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/ipad-air-11-wifi-1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11 inches, 2360 x 1640 pixel · Chip Apple M3",
+    "description": "iPad Air sở hữu màn hình Liquid Retina 11 inch với dải màu rộng P3 và công nghệ True Tone, mang đến hình ảnh sắc nét và sống động. · Chip M3 mạnh mẽ cho phép bạn đa nhiệm mượt mà và chơi game đồ họa cao, cùng thời lượng pin kéo dài cả ngày…",
+    "specs": [
+      [
+        "Màn hình",
+        "11 inches, 2360 x 1640 pixel"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple M3"
+      ],
+      [
+        "Đồ họa",
+        "GPU 9 lõi , Neural Engine 16 lõi, Công nghệ dò tia tốc độ cao bằng phần cứng"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera góc rộng: 12MP, ƒ/1.8, Độ thu phóng kỹ thuật số lên đến 5x, Chụp ảnh toàn cảnh Panorama: 63MP"
+      ],
+      [
+        "Camera trước",
+        "Camera 12MP, ƒ/2.0"
+      ]
+    ],
+    "box": "iPad, Cáp Sạc USB-C (1 mét), Bộ Tiếp Hợp Nguồn USB-C 20W",
+    "rating": 5,
+    "reviewCount": 9
+  },
+  {
+    "id": "ipad-mini-7",
+    "name": "iPad mini 7 2024 Wifi 128GB | Chính hãng Apple Việt Nam",
+    "group": "Máy tính bảng",
+    "price": 15990000,
+    "originalPrice": 16490000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/t/e/text_ng_n_13_7.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "8.3 inches, 2266 x 1488 pixels · Chip A17 Pro",
+    "description": "iPad mini sở hữu màn hình Liquid Retina 8,3 inch với công nghệ tiên tiến như dải màu rộng P3, True Tone, mang đến hình ảnh sắc nét và sống động. · Với chip A17 Pro, iPad mini cung cấp hiệu suất mạnh mẽ và đồ họa mượt mà, cùng thời lượng…",
+    "specs": [
+      [
+        "Màn hình",
+        "8.3 inches, 2266 x 1488 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A17 Pro"
+      ],
+      [
+        "Đồ họa",
+        "GPU 5 lõi , Neural Engine 16 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera Wide 12MP, khẩu độ ƒ/1.8"
+      ],
+      [
+        "Camera trước",
+        "Camera trước Ultra Wide 12MP, Khẩu độ ƒ/2.4"
+      ]
+    ],
+    "box": "iPad mini, Cáp Sạc USB-C (1 mét), Bộ Tiếp Hợp Nguồn USB-C 20W",
+    "rating": 4.6,
+    "reviewCount": 8
+  },
+  {
+    "id": "may-tinh-bang-samsung-galaxy-tab-s11-wifi",
+    "name": "Samsung Galaxy Tab S11 Wifi 12GB 128GB",
+    "group": "Máy tính bảng",
+    "price": 20990000,
+    "originalPrice": 22490000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-bang-samsung-galaxy-tab-s11_7.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11 inches, 2560 x 1600 (WQXGA) · MediaTek Dimensity 9400",
+    "description": "Hiệu suất mạnh mẽ với chip MediaTek Dimensity 9400+ và RAM 12GB xử lý mượt mọi tác vụ học tập và văn phòng · Màn hình Dynamic AMOLED 2X 11 inch 120Hz hiển thị sắc nét sống động hỗ trợ Vision Booster chống chói hiệu quả · Pin dung lượng…",
+    "specs": [
+      [
+        "Màn hình",
+        "11 inches, 2560 x 1600 (WQXGA)"
+      ],
+      [
+        "Vi xử lý",
+        "MediaTek Dimensity 9400"
+      ],
+      [
+        "Đồ họa",
+        "ARM Immortalis-G925"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "13MP"
+      ],
+      [
+        "Camera trước",
+        "12 MP"
+      ]
+    ],
+    "box": "Máy tính bảng, Bút cảm ứng, Cáp Type C, Cây lấy thẻ nhớ, Sách hướng dẫn",
+    "rating": 5,
+    "reviewCount": 9
+  },
+  {
+    "id": "apple-ipad-air-m4-11-inch-256gb-wifi",
+    "name": "iPad Air 11 inch M4 Wifi 256GB 2026 | Chính hãng",
+    "group": "Máy tính bảng",
+    "price": 23290000,
+    "originalPrice": 23790000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/1/_/1_1__1_1_2.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11 inches, 2360 x 1640 pixel · Chip Apple M4",
+    "description": "Chip Apple M4 thế hệ mới mang lại hiệu suất vượt trội, xử lý đồ họa và đa nhiệm mượt mà trong mọi tình huống. · Bộ nhớ 256GB rộng rãi thoải mái lưu trữ tài liệu, video 4K và ứng dụng sáng tạo chuyên sâu. · Màn hình Liquid Retina 11 inch…",
+    "specs": [
+      [
+        "Màn hình",
+        "11 inches, 2360 x 1640 pixel"
+      ],
+      [
+        "Vi xử lý",
+        "Chip Apple M4"
+      ],
+      [
+        "Đồ họa",
+        "GPU 9 lõi, Neural Engine 16 lõi, Công nghệ dò tia tốc độ cao bằng phần cứng"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "12MP, f/1.8, Độ thu phóng kỹ thuật số lên đến 5x, Chụp ảnh toàn cảnh Panorama (lên đến 63MP)"
+      ],
+      [
+        "Camera trước",
+        "12MP Center Stage, ƒ/2.0"
+      ]
+    ],
+    "box": "iPad Air, Cáp Sạc USB‑C (1 mét), Bộ Tiếp Hợp Nguồn USB-C 20W"
+  },
+  {
+    "id": "ipad-a16-11-inch-256gb",
+    "name": "iPad A16 Wifi 256GB 2025 | Chính hãng Apple Việt Nam",
+    "group": "Máy tính bảng",
+    "price": 15090000,
+    "originalPrice": 15590000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/ipad-a16-11-inch_10__1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11 inches, 2360 x 1640 pixel · Chip A16",
+    "description": "Màn hình Liquid Retina mang đến trải nghiệm xem tuyệt vời, với công nghệ True Tone điều chỉnh ánh sáng cho sự thoải mái khi thưởng thức phim và sáng tạo. · Chip A16 siêu nhanh cung cấp hiệu suất mạnh mẽ, cho phép bạn chơi game và chỉnh sửa…",
+    "specs": [
+      [
+        "Màn hình",
+        "11 inches, 2360 x 1640 pixel"
+      ],
+      [
+        "Vi xử lý",
+        "Chip A16"
+      ],
+      [
+        "Đồ họa",
+        "GPU 4 lõi, Neural Engine 16 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera góc rộng: 12MP, ƒ/1.8, Độ thu phóng kỹ thuật số lên đến 5x, Chụp ảnh toàn cảnh Panorama: 63MP"
+      ],
+      [
+        "Camera trước",
+        "Camera 12MP, ƒ/2.4"
+      ]
+    ],
+    "box": "iPad, Cáp Sạc USB-C (1 mét), Bộ Tiếp Hợp Nguồn USB-C 20W",
+    "rating": 5,
+    "reviewCount": 4
+  },
+  {
+    "id": "may-tinh-bang-samsung-galaxy-tab-s10-fe-wifi",
+    "name": "Samsung Galaxy Tab S10 FE Wifi 8GB 128GB",
+    "group": "Máy tính bảng",
+    "price": 11290000,
+    "originalPrice": 13690000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-bang-samsung-galaxy-tab-s10-fe.1_1.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "10.9 inches, 2304 x 1440 pixels · Exynos 1580 (4 nm)",
+    "description": "Tối ưu hiệu năng với chip Exynos 1580, RAM 8GB và bộ nhớ trong 128GB, hỗ trợ thẻ nhớ tối đa 2TB. · Tab S10 FE Hỗ trợ kết nối WiFi 6 hiện đại, tốc độ nhanh và ổn định cho công việc và học tập. · Bút S Pen IP68 tích hợp nhiều tính năng thông…",
+    "specs": [
+      [
+        "Màn hình",
+        "10.9 inches, 2304 x 1440 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Exynos 1580 (4 nm)"
+      ],
+      [
+        "Đồ họa",
+        "Xclipse 540"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "13.0 MP"
+      ],
+      [
+        "Camera trước",
+        "12.0 MP"
+      ]
+    ],
+    "box": "Tab S10 FE, Cáp, que chọc sim, sách hướng dẫn, S Pen",
+    "rating": 5,
+    "reviewCount": 5
+  },
+  {
+    "id": "may-tinh-bang-lenovo-idea-tab-plus-wifi-8gb-128gb-zag70981vn-kem-but-ban-phim",
+    "name": "Lenovo Idea Tab Plus Matte Edition Wifi 8GB 128GB ZAG70981VN - Kèm bút, bàn phím",
+    "group": "Máy tính bảng",
+    "price": 10090000,
+    "originalPrice": 13690000,
+    "brand": "Lenovo",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/l/e/lenovo-idea-tab-plus-wifi_1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "12.1 inches, 2560 x 1600 pixels (2.5K) · MediaTek Dimensity 6400",
+    "description": "Chip MediaTek Dimensity 6400 cùng RAM 8GB mang lại hiệu năng ổn định, xử lý đa nhiệm mượt mà. · Màn hình 12.1 inch 2.5K, 90Hz, chống chói Paper-like cho trải nghiệm xem rõ nét, dễ chịu. · Pin 10200mAh kết hợp sạc nhanh 45W đáp ứng tốt nhu…",
+    "specs": [
+      [
+        "Màn hình",
+        "12.1 inches, 2560 x 1600 pixels (2.5K)"
+      ],
+      [
+        "Vi xử lý",
+        "MediaTek Dimensity 6400"
+      ],
+      [
+        "Đồ họa",
+        "Arm Mali-G57 MC2"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "13MP"
+      ],
+      [
+        "Camera trước",
+        "8MP"
+      ]
+    ],
+    "box": "Máy tính bảng, Cáp Type C, Bàn phím, Bút cảm ứng"
+  },
+  {
+    "id": "ipad-mini-8-wifi-128gb",
+    "name": "iPad mini (2026) Wifi 128GB",
+    "group": "Máy tính bảng",
+    "price": 19490000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/ipad-mini-wi-fi-midnight-02.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "8.5 inches · Apple A20 Pro",
+    "description": "Chip A20 Pro. Bước nhảy vọt về hiệu năng. Một cỗ máy AI siêu mạnh. · Apple Intelligence và Siri AI. Cá nhân hơn. Mạnh mẽ hơn. · Màn hình OLED 8,5 inch tuyệt đẹp mang đến độ sáng rực rỡ và màu đen sâu thẳm. · Thiết kế mỏng, nhẹ và siêu gọn…",
+    "specs": [
+      [
+        "Màn hình",
+        "8.5 inches"
+      ],
+      [
+        "Vi xử lý",
+        "Apple A20 Pro"
+      ],
+      [
+        "Đồ họa",
+        "7 lõi, Neural Engine 16 lõi"
+      ],
+      [
+        "Bộ nhớ",
+        "128 GB"
+      ],
+      [
+        "Camera sau",
+        "12 MP Wide, khẩu độ ƒ/1.8"
+      ],
+      [
+        "Camera trước",
+        "12 MP Center Stage, khẩu độ ƒ/2.0"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "may-tinh-bang-huawei-matepad-air",
+    "name": "HUAWEI MatePad Air 8GB 256GB",
+    "group": "Máy tính bảng",
+    "price": 21990000,
+    "originalPrice": 23990000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/h/u/huawei-matepad-air-2026.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "12 inches, 2800 x 1840 pixels · 256 GB",
+    "description": "Màn hình OLED PaperMatte 12 inch sắc nét, độ phân giải 2800 × 1840 pixels, 1200 nits, 1.07 tỷ màu và gam màu rộng P3. · Hiệu năng đa nhiệm với RAM 8GB, bộ nhớ 256GB, hỗ trợ HUAWEI M-Pencil Pro và bàn phím thông minh NearLink. · Camera sau…",
+    "specs": [
+      [
+        "Màn hình",
+        "12 inches, 2800 x 1840 pixels"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "50 MP (khẩu độ f/1.8, AF)"
+      ],
+      [
+        "Camera trước",
+        "Lên đến 1080P (1920 × 1080)"
+      ],
+      [
+        "Pin",
+        "10100 mAh"
+      ],
+      [
+        "Kích thước",
+        "182.9 × 271.6 × 5.3 mm"
+      ]
+    ],
+    "box": "Máy tính bảng, Bộ sạc, Cáp Type-C, Hướng dẫn sử dụng, Thẻ bảo hành"
+  },
+  {
+    "id": "ipad-pro-m5-11-inch-256gb",
+    "name": "iPad Pro chip M5 11 inch Wifi 256GB | Chính hãng Apple Việt Nam",
+    "group": "Máy tính bảng",
+    "price": 33890000,
+    "originalPrice": 35590000,
+    "brand": "Apple",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/p/ipad-pro-m5.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "11 inches, 2420x1668 pixel · Apple M5",
+    "description": "Chip M5 đem lại hiệu năng nhanh và ổn định, xử lý mượt mà các tác vụ hàng ngày và các ứng dụng AI mà không cần cấu hình dung lượng cao. · iPadOS 26 hỗ trợ hệ cửa sổ Liquid Glass mới, tăng sự linh hoạt khi thao tác và tối ưu việc chuyển đổi…",
+    "specs": [
+      [
+        "Màn hình",
+        "11 inches, 2420x1668 pixel"
+      ],
+      [
+        "Vi xử lý",
+        "Apple M5"
+      ],
+      [
+        "Đồ họa",
+        "Apple GPU 10 nhân"
+      ],
+      [
+        "Bộ nhớ",
+        "256 GB"
+      ],
+      [
+        "Camera sau",
+        "Camera 12MP Wide, Khẩu độ ƒ/1.8"
+      ],
+      [
+        "Camera trước",
+        "Camera 12MP Center Stage trên cạnh ngang, Khẩu độ ƒ/2.0"
+      ]
+    ],
+    "box": "iPad Pro, Cáp Sạc USB-C (1 mét), Bộ Tiếp Hợp Nguồn USB-C 20W, Khăn lau màn hình trong phiên bản mặt kính màn hình…",
+    "rating": 5,
+    "reviewCount": 5
+  },
+  {
+    "id": "may-tinh-bang-samsung-galaxy-tab-s10-lite-wifi",
+    "name": "Samsung Galaxy Tab S10 Lite Wifi 6GB 128GB",
+    "group": "Máy tính bảng",
+    "price": 8990000,
+    "originalPrice": 9990000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-bang-samsung-galaxy-tab-a11-plus-wifi_2.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "10.9 inches, 1320 x 2112 pixels · Exynos 1380",
+    "description": "Hiệu suất mạnh mẽ với chip Exynos 1380 và RAM 6GB, xử lý mượt các ứng dụng học tập và văn phòng. · Màn hình 10.9 inch TFT LCD độ phân giải WUXGA+, tần số quét 90Hz hiển thị hình ảnh sắc nét. · Pin 8000mAh sạc nhanh 25W, sử dụng lâu dài, hỗ…",
+    "specs": [
+      [
+        "Màn hình",
+        "10.9 inches, 1320 x 2112 pixels"
+      ],
+      [
+        "Vi xử lý",
+        "Exynos 1380"
+      ],
+      [
+        "Đồ họa",
+        "Mali-G68 MP5"
+      ],
+      [
+        "Bộ nhớ",
+        "128 MB"
+      ],
+      [
+        "Camera sau",
+        "8 MP"
+      ],
+      [
+        "Camera trước",
+        "5 MP"
+      ]
+    ],
+    "box": "Cáp, que chọc sim, sách hướng dẫn, S Pen",
+    "rating": 5,
+    "reviewCount": 18
+  },
+  {
+    "id": "pc-cps-creator-ai-a147",
+    "name": "PC CPS Creator AI A147 i7-14700KF / RTX 5070",
+    "group": "PC",
+    "price": 61090000,
+    "originalPrice": 88890000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-creator-ai-a147.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i7 · NVIDIA GeForce Series",
+    "description": "PC CPS Creator AI A147 được trang bị CPU Intel Core i7-14700KF, mang lại hiệu suất xử lý mạnh mẽ, lý tưởng cho các tác vụ nặng và sáng tạo nội dung. · Mainboard hỗ trợ WiFi, giúp kết nối ổn định và nhanh chóng, phù hợp cho các tác vụ yêu…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i7"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "32GB"
+      ],
+      [
+        "Bộ nhớ",
+        "1TB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-do-hoa-d1",
+    "name": "PC CPS Đồ Hoạ D01 i5 12400F / 8GB - 256GB / RX 6500",
+    "group": "PC",
+    "price": 14590000,
+    "originalPrice": 24290000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-d01-26101.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i5-12400F · NVIDIA GeForce Series",
+    "description": "PC CPS Đồ Hoạ D01 trang bị bộ vi xử lý Intel Core i5-12400F mạnh mẽ, phù hợp cho các tác vụ đồ họa và chơi game. · Với 8GB RAM, thiết bị cung cấp hiệu suất mượt mà trong đa nhiệm. · Lưu trữ SSD 256GB giúp khởi động nhanh và truy cập dữ…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i5-12400F"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ],
+      [
+        "Kích thước",
+        "360 x 200 x 450 mm"
+      ],
+      [
+        "Kết nối / HĐH",
+        "Không"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "pc-cps-gaming-g2",
+    "name": "PC CPS Gaming G02 i3 12100F / 8GB - 256GB / RTX 3050",
+    "group": "PC",
+    "price": 13890000,
+    "originalPrice": 23090000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-gaming-g2-1026.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i3-12100F · NVIDIA GeForce Series",
+    "description": "PC G02 được chế tác từ linh kiện chất lượng cao · Cấu hình đủ đáp ứng cho những tựa game mạnh · Hỗ trợ card màn hình RTX 305 0 cho việc đồ họa · Thiết kế case gọn nhẹ phù hợp đặt mọi không gian",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i3-12100F"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ],
+      [
+        "Kích thước",
+        "365 x 200 x 426 mm"
+      ],
+      [
+        "Kết nối / HĐH",
+        "Không"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "pc-cps-asus-rog-edition-20-full-set",
+    "name": "PC CPS X ASUS ROG Edition 20 Full Set",
+    "group": "PC",
+    "price": 509990000,
+    "originalPrice": 618190000,
+    "brand": "Gigabyte",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-asus-rog-edition-20-full-set-26103.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core U5 · NVIDIA GeForce Series",
+    "description": "PC CPS X ASUS ROG Edition 20 Full Set thuộc nhóm PC (Gigabyte), cấu hình vi xử lý Intel Core U5, đồ họa NVIDIA GeForce Series, ram 64GB.",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core U5"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "64GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "may-tinh-pc-cps-van-phong-intel-i5-gen-12",
+    "name": "PC CPS văn phòng Intel i5 Gen 12 - Kèm màn hình",
+    "group": "PC",
+    "price": 11890000,
+    "originalPrice": 17290000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-pc-cps-van-phong-intel-i5-gen-12-26104.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "24 inches, 1920 x 1080 pixels (FullHD) · Intel Core i5 12400 (6 lõi / 12…",
+    "description": "Trang bị mainboard H610 hỗ trợ kết nối SSD nhanh chóng và hiệu quả. · Bộ vi xử lý Intel Core i5 12400 mang lại sức mạnh xử lý tốt cho các ứng dụng văn phòng, giải trí và chơi game nhẹ. · RAM 8GB giúp máy hoạt động mượt mà trong các tác vụ…",
+    "specs": [
+      [
+        "Màn hình",
+        "24 inches, 1920 x 1080 pixels (FullHD)"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core i5 12400 (6 lõi / 12 luồng, 2.50 GHz tối đa 4.40 GHz, 65 - 117 W)"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "pc-cps-creator-ultra-ai-a149",
+    "name": "PC CPS Creator Ultra AI A149 i9-14900KF / RTX 5070 Ti",
+    "group": "PC",
+    "price": 96490000,
+    "originalPrice": 127690000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-creator-ultra-ai-a149.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i9 · NVIDIA GeForce Series",
+    "description": "Trang bị CPU Intel Core i9-14900K, mang lại hiệu suất hàng đầu cho các tác vụ nặng và sáng tạo nội dung chuyên sâu. · Mainboard Z790 hỗ trợ WiFi, đảm bảo kết nối ổn định và tốc độ cao. · VGA RTX 5070 Ti 16GB cung cấp khả năng xử lý đồ họa…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i9"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "64GB"
+      ],
+      [
+        "Bộ nhớ",
+        "1TB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "mini-pc-asus-rog-nuc-16-edition-20",
+    "name": "Mini PC Asus ROG NUC 16 Edition 20",
+    "group": "PC",
+    "price": 229000000,
+    "originalPrice": 299000000,
+    "brand": "ASUS",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/i/mini-pc-asus-rog-nuc-16-edition-20_1__1.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core Ultra 9 290HX Plus (lên tới 5.5 GHz / 36 MB / 24 nhân, 24…",
+    "description": "Hiệu năng vượt trội với Intel Core Ultra 9 290HX Plus, tối ưu tác vụ nặng. · Đồ họa đỉnh cao với NVIDIA GeForce RTX 5090 Laptop GPU 24GB GDDR7. · RAM DDR5-6400 64GB cùng SSD NVMe PCIe 5.0 dung lượng 2TB. · Kết nối toàn diện với Wi-Fi 7,…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core Ultra 9 290HX Plus (lên tới 5.5 GHz / 36 MB / 24 nhân, 24 luồng)"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "64GB"
+      ],
+      [
+        "Bộ nhớ",
+        "2TB"
+      ],
+      [
+        "Kích thước",
+        "282.4 x 189.5 x 56.5 mm"
+      ],
+      [
+        "Kết nối / HĐH",
+        "Windows 11 Home · 5.4"
+      ]
+    ],
+    "box": "Mini PC, Dây nguồn, Sách hướng dẫn sử dụng, Thẻ bảo hành"
+  },
+  {
+    "id": "may-tinh-pc-cps-van-phong-intel-i5-gen-14",
+    "name": "PC CPS văn phòng Intel i5 Gen 14 - Kèm màn hình",
+    "group": "PC",
+    "price": 11490000,
+    "originalPrice": 19090000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-pc-cps-van-phong-intel-i5-gen-14-26103.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "24 inches, 1920 x 1080 pixels (FullHD) · Intel Core i5 14400 (14 lõi / 20…",
+    "description": "Trang bị mainboard H610 hỗ trợ kết nối SSD nhanh chóng và hiệu quả. · Bộ vi xử lý Intel Core i5 14400 (Tray) mang lại sức mạnh xử lý tốt cho các ứng dụng văn phòng, giải trí và chơi game nhẹ. · RAM 8GB giúp máy hoạt động mượt mà trong các…",
+    "specs": [
+      [
+        "Màn hình",
+        "24 inches, 1920 x 1080 pixels (FullHD)"
+      ],
+      [
+        "Vi xử lý",
+        "Intel Core i5 14400 (14 lõi / 20 luồng, 2.5 - 4.7 GHz, L2: 9.5 MB / L3: 20 MB,…"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-van-phong-s1-amd",
+    "name": "PC CPS văn phòng S01 R3 3200G / 8GB - 256GB",
+    "group": "PC",
+    "price": 6590000,
+    "originalPrice": 10390000,
+    "brand": "AMD",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-van-phong-s1-amd_2.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "RYZEN 3 4300G · Card Onboard",
+    "description": "PC văn phòng mạnh mẽ với CPU AMD Ryzen 3 3200G tích hợp GPU, đáp ứng tốt nhu cầu công việc. · Hiệu suất mượt mà nhờ RAM 8GB và SSD 256GB, đảm bảo đa nhiệm và khởi động nhanh chóng. · Kết nối ổn định với Mainboard MSI A520M-A Pro D4 AM4,…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "RYZEN 3 4300G"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ],
+      [
+        "Kích thước",
+        "297 x 188 x 413 mm"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-core-work-x147f406t",
+    "name": "PC CPS Core Work X147F406T i7-14700F / RTX 5060 Ti / WIN11 PRO",
+    "group": "PC",
+    "price": 51580000,
+    "originalPrice": 72190000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-van-phong-s4-spa_1__1_9.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i7 · NVIDIA GeForce Series",
+    "description": "Trang bị CPU Intel Core i7-14700F, mang lại hiệu suất cao cho các tác vụ đa nhiệm và đồ họa phức tạp. · Mainboard ASUS TUF Gaming B760M-Plus WIFI D5 hỗ trợ kết nối không dây, cung cấp tính năng ổn định và bền bỉ cho hệ thống. · VGA MSI…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i7"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "500GB"
+      ],
+      [
+        "Kết nối / HĐH",
+        "Windows 11 Pro"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-gaming-g1",
+    "name": "PC CPS Gaming G01 i3 13100F / 8GB - 256GB / RX 6500 XT",
+    "group": "PC",
+    "price": 12690000,
+    "originalPrice": 21090000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-gaming-g1-1026.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i3-12100F · NVIDIA GeForce Series",
+    "description": "PC G01 được chế tác từ linh kiện chất lượng cao. · Cấu hình đủ đáp ứng cho những tựa game mạnh. · Hỗ trợ card màn hình RX 6500 XT cho việc chơi game. · Thiết kế case gọn nhẹ phù hợp đặt mọi không gian.",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i3-12100F"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ],
+      [
+        "Kích thước",
+        "365 x 200 x 426 mm"
+      ],
+      [
+        "Kết nối / HĐH",
+        "Không"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-msi-gaming-intel-i5-gen-12",
+    "name": "PC CPS X MSI Gaming Intel i5 Gen 12 Kèm màn hình",
+    "group": "PC",
+    "price": 28090000,
+    "originalPrice": 40390000,
+    "brand": "MSI",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-msi-gaming-intel-i5-gen-12-2601.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i5 · NVIDIA GeForce Series",
+    "description": "Trang bị bộ vi xử lý Intel Core i5-12400F và VGA RTX 3060, đảm bảo hiệu suất vượt trội cho gaming và đồ họa. · RAM 16GB DDR4 tốc độ 3200MHz cùng SSD 512GB mang lại khả năng xử lý nhanh và không gian lưu trữ lớn. · Case máy tính MSI MAG…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i5"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 4.5,
+    "reviewCount": 2
+  },
+  {
+    "id": "pc-cps-van-phong-amd-r3-3200g",
+    "name": "PC CPS Văn Phòng AMD R3 3200G Kèm Màn Hình",
+    "group": "PC",
+    "price": 7790000,
+    "originalPrice": 12190000,
+    "brand": "AMD",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-van-phong-amd-r5-5600gt-03_1.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "AMD Ryzen 3 · Card Onboard",
+    "description": "PC được trang bị CPU AMD Ryzen 3 3200G, tích hợp đồ họa Vega 8, đáp ứng tốt các nhu cầu làm việc và giải trí cơ bản. · Mainboard ASRock A520M/AC hỗ trợ kết nối WiFi tiện lợi, phù hợp cho môi trường làm việc hiện đại. · SSD VSP 860G SATA…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "AMD Ryzen 3"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ]
+    ],
+    "box": "PC + màn hình + hướng dẫn sử dụng"
+  },
+  {
+    "id": "mini-pc-msi-cubi-nuc-ai-1umg-069bvn",
+    "name": "Mini PC MSI Cubi Nuc AI 1UMG-069BVN",
+    "group": "PC",
+    "price": 14490000,
+    "originalPrice": 17990000,
+    "brand": "MSI",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/i/mini-pc-msi-cubi-nuc-ai-1umg-069bvn_1_.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core Ultra 5 125H (lên tới 4.5 GHz / 18 MB / 8 nhân, 8 luồng) · Card…",
+    "description": "Intel Core Ultra 5 125H 14 nhân, tăng tốc tối đa 4,5 GHz, xử lý đa nhiệm mạnh mẽ. · Intel AI Boost NPU hỗ trợ tăng tốc tác vụ AI với hiệu suất lên đến 11 TOPS. · RAM 16GB DDR5 SO-DIMM, hỗ trợ hai khe và nâng cấp tối đa 64GB. · SSD 512GB…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core Ultra 5 125H (lên tới 4.5 GHz / 18 MB / 8 nhân, 8 luồng)"
+      ],
+      [
+        "Đồ họa",
+        "Card Onboard"
+      ],
+      [
+        "Kích thước",
+        "119.6 x 115.2 x 37.5 mm"
+      ],
+      [
+        "Kết nối / HĐH",
+        "FreeOS · 5.3"
+      ]
+    ],
+    "box": "Bộ PC, Dây nguồn, Sách hướng dẫn"
+  },
+  {
+    "id": "pc-cps-quantum-blaze-5070",
+    "name": "PC CPS Quantum Blaze 5070",
+    "group": "PC",
+    "price": 62290000,
+    "originalPrice": 89490000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-quantum-blaze-5070.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i7 · NVIDIA GeForce Series",
+    "description": "Bộ máy tính hiệu năng cao với CPU Intel Core i7 14700KF và VGA RTX 5070 đáp ứng tốt nhu cầu gaming và đồ họa. · Mainboard Z790 và 32GB Ram cho nền tảng ổn định. · SSD lưu trữ lên đến 1TB, đảm bảo khởi động và load ứng dụng nhanh. · Tản…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i7"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "32GB"
+      ],
+      [
+        "Bộ nhớ",
+        "1TB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-creator-ai-h780",
+    "name": "PC CPS Creator AI H780 AMD Ryzen 7 7800X3D / RTX 5080",
+    "group": "PC",
+    "price": 86790000,
+    "originalPrice": 122790000,
+    "brand": "AMD",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-creator-ai-h780-26101.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "AMD Ryzen 7 · NVIDIA GeForce Series",
+    "description": "Trang bị CPU AMD Ryzen 7 7800X3D, mang lại hiệu suất xử lý vượt trội, lý tưởng cho các tác vụ nặng và game. · Mainboard X870 với hỗ trợ WiFi, đảm bảo kết nối ổn định và tốc độ cao. · Card đồ họa RTX 5080 cung cấp khả năng xử lý đồ họa xuất…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "AMD Ryzen 7"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "32GB"
+      ],
+      [
+        "Bộ nhớ",
+        "1TB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "may-tinh-pc-cps-do-hoa-d07",
+    "name": "PC CPS Đồ Hoạ D07 i5 14600K / 16GB - 512GB / RTX 5060",
+    "group": "PC",
+    "price": 32290000,
+    "originalPrice": 48790000,
+    "brand": "intel",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-tinh-pc-cps-do-hoa-d07-1126.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i5-14600KF · NVIDIA GeForce Series",
+    "description": "Card đồ họa rời RTX 5060 mang đến hiệu suất đồ họa ấn tượng, xử lý mượt mà các tác vụ thiết kế đồ họa 2D, 3D, render video và chiến game Esports. · Bộ vi xử lý Intel Core i5-14600K đảm bảo hiệu năng vượt trội cho mọi tác vụ, từ công việc…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i5-14600KF"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "512GB"
+      ],
+      [
+        "Kích thước",
+        "340 x 276 x 315 mm"
+      ],
+      [
+        "Kết nối / HĐH",
+        "Không"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-creator-pro-570",
+    "name": "PC CPS Creator Pro 570 AMD Ryzen 7 5700X / RX 7600",
+    "group": "PC",
+    "price": 22690000,
+    "originalPrice": 34390000,
+    "brand": "AMD",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-creator-pro-570-26101.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "AMD Ryzen 7 · NVIDIA GeForce Series",
+    "description": "PC CPS Creator Pro 570 được trang bị CPU AMD Ryzen 7 5700X, mang lại hiệu suất xử lý ấn tượng cho các tác vụ đa nhiệm và sáng tạo nội dung. · Mainboard với WiFi hỗ trợ kết nối ổn định, giúp tối ưu hóa băng thông cho công việc đòi hỏi tốc…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "AMD Ryzen 7"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "500GB"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "pc-cps-gaming-intel-i5-gen-12",
+    "name": "PC CPS Gaming Intel i5 Gen 12 kèm màn hình - Trắng Hồng",
+    "group": "PC",
+    "price": 19190000,
+    "originalPrice": 28290000,
+    "brand": "Hãng khác",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-gaming-intel-i5-gen-12-10261123.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i5 · NVIDIA GeForce Series",
+    "description": "Sử dụng bộ vi xử lý Intel Core i5-12400F, máy tính này mang đến hiệu suất mạnh mẽ cho các tác vụ đa nhiệm và chơi game mượt mà. · Mainboard MSI PRO B760M-E DDR4 hỗ trợ các tính năng tiên tiến, giúp tối ưu hóa hiệu suất và độ ổn định của hệ…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i5"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "8GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ]
+    ],
+    "box": "PC + Màn"
+  },
+  {
+    "id": "pc-cps-x-asus-gaming-intel-i5-gen-14",
+    "name": "PC CPS X ASUS Gaming Intel I5 Gen 14 kèm màn hình - Trắng",
+    "group": "PC",
+    "price": 31890000,
+    "originalPrice": 46990000,
+    "brand": "Hãng khác",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/p/c/pc-cps-x-asus-gaming-intel-i5-gen-14-1412.jpg",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Intel Core i5 · NVIDIA GeForce Series",
+    "description": "Trang bị CPU Intel Core i5-14400F mạnh mẽ, đáp ứng tốt các nhu cầu chơi game và làm việc chuyên sâu. · Hệ thống sử dụng mainboard B760M-A DDR4, kết hợp với VGA RTX 3060, mang lại hiệu năng đồ họa vượt trội và khả năng kết nối hiện đại. ·…",
+    "specs": [
+      [
+        "Vi xử lý",
+        "Intel Core i5"
+      ],
+      [
+        "Đồ họa",
+        "NVIDIA GeForce Series"
+      ],
+      [
+        "RAM",
+        "16GB"
+      ],
+      [
+        "Bộ nhớ",
+        "256GB"
+      ]
+    ],
+    "box": "PC + màn hình"
+  },
+  {
+    "id": "man-hinh-aoc-gaming-24g50z2-24-inch",
+    "name": "Màn hình Gaming AOC 24G50Z2 24 inch",
+    "group": "Màn hình",
+    "price": 2490000,
+    "originalPrice": 3490000,
+    "brand": "AOC",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_1091_2.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "AOC · Màn hình đồ họa · Màn hình gaming",
+    "description": "Màn hình Gaming AOC 24G50Z2 24 inch thuộc nhóm Màn hình (AOC), cấu hình thương hiệu AOC, phân loại Màn hình đồ họa · Màn hình gaming, mã sku MH.AOC.40.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "AOC"
+      ],
+      [
+        "Phân loại",
+        "Màn hình đồ họa · Màn hình gaming"
+      ],
+      [
+        "Mã SKU",
+        "MH.AOC.40"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-msi-g275-e14-27-inch",
+    "name": "Màn hình gaming MSI G275 E14 27 inch",
+    "group": "Màn hình",
+    "price": 2390000,
+    "originalPrice": 3040000,
+    "brand": "MSI",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_970_4.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "MSI · Màn hình gaming",
+    "description": "Màn hình gaming MSI G275 E14 27 inch thuộc nhóm Màn hình (MSI), cấu hình thương hiệu MSI, phân loại Màn hình gaming, mã sku MH.MSI.113.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "MSI"
+      ],
+      [
+        "Phân loại",
+        "Màn hình gaming"
+      ],
+      [
+        "Mã SKU",
+        "MH.MSI.113"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-samsung-g3-g31h-ls24hg310eexxv-24-inch",
+    "name": "Màn hình Samsung G3 G31H LS24HG310EEXXV 24 inch",
+    "group": "Màn hình",
+    "price": 2390000,
+    "originalPrice": 2990000,
+    "brand": "Samsung",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_970_14.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "Samsung · Màn hình gaming",
+    "description": "Màn hình Samsung G3 G31H LS24HG310EEXXV 24 inch thuộc nhóm Màn hình (Samsung), cấu hình thương hiệu Samsung, phân loại Màn hình gaming, mã sku MH.SS.133.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Samsung"
+      ],
+      [
+        "Phân loại",
+        "Màn hình gaming"
+      ],
+      [
+        "Mã SKU",
+        "MH.SS.133"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-asus-vy249hg3-gaming-24-inch",
+    "name": "Màn hình Gaming ASUS VY249HG3 24 inch",
+    "group": "Màn hình",
+    "price": 2390000,
+    "originalPrice": 2990000,
+    "brand": "ASUS",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_970_16.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "ASUS · Màn hình gaming",
+    "description": "Màn hình Gaming ASUS VY249HG3 24 inch thuộc nhóm Màn hình (ASUS), cấu hình thương hiệu ASUS, phân loại Màn hình gaming, mã sku MH.AS.139.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "ASUS"
+      ],
+      [
+        "Phân loại",
+        "Màn hình gaming"
+      ],
+      [
+        "Mã SKU",
+        "MH.AS.139"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-msi-pro-mp243l-e14-24-inch",
+    "name": "Màn hình MSI Pro MP243L E14 24 inch",
+    "group": "Màn hình",
+    "price": 2190000,
+    "originalPrice": 2690000,
+    "brand": "MSI",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_179_6_53.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "MSI · Màn hình văn phòng",
+    "description": "Màn hình MSI Pro MP243L E14 24 inch thuộc nhóm Màn hình (MSI), cấu hình thương hiệu MSI, phân loại Màn hình văn phòng, mã sku MH.MSI.93.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "MSI"
+      ],
+      [
+        "Phân loại",
+        "Màn hình văn phòng"
+      ],
+      [
+        "Mã SKU",
+        "MH.MSI.93"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-asus-proart-pa248qfv-24-inch",
+    "name": "Màn hình Asus ProArt PA248QFV 24 inch",
+    "group": "Màn hình",
+    "price": 4490000,
+    "originalPrice": 5490000,
+    "brand": "ASUS",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_816_3.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "ASUS · Màn hình đồ họa · Asus Proart",
+    "description": "Màn hình Asus ProArt PA248QFV 24 inch thuộc nhóm Màn hình (ASUS), cấu hình thương hiệu ASUS, phân loại Màn hình đồ họa · Asus Proart, mã sku MH.AS.101.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "ASUS"
+      ],
+      [
+        "Phân loại",
+        "Màn hình đồ họa · Asus Proart"
+      ],
+      [
+        "Mã SKU",
+        "MH.AS.101"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-gaming-lg-ultragear-25g523-b-25-inch",
+    "name": "Màn hình Gaming LG UltraGear 25G523-B 25 inch",
+    "group": "Màn hình",
+    "price": 2890000,
+    "originalPrice": 3490000,
+    "brand": "LG",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_185_1_4.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "LG · Màn hình gaming",
+    "description": "Màn hình Gaming LG UltraGear 25G523-B 25 inch thuộc nhóm Màn hình (LG), cấu hình thương hiệu LG, phân loại Màn hình gaming, mã sku MH.LG.119.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "LG"
+      ],
+      [
+        "Phân loại",
+        "Màn hình gaming"
+      ],
+      [
+        "Mã SKU",
+        "MH.LG.119"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-dell-p2725d-27-inch",
+    "name": "Màn hình Dell P2725D 27 inch",
+    "group": "Màn hình",
+    "price": 6390000,
+    "originalPrice": 7490000,
+    "brand": "ASUS",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_926_1_4.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "ASUS · Dell · Màn hình đồ họa",
+    "description": "Màn hình Dell P2725D 27 inch thuộc nhóm Màn hình (ASUS), cấu hình thương hiệu ASUS, phân loại Dell · Màn hình đồ họa, mã sku MH.AS.137.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "ASUS"
+      ],
+      [
+        "Phân loại",
+        "Dell · Màn hình đồ họa"
+      ],
+      [
+        "Mã SKU",
+        "MH.AS.137"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "man-hinh-asus-vy249hg2-24-inch",
+    "name": "Màn hình ASUS VY249HG2 24 inch",
+    "group": "Màn hình",
+    "price": 2190000,
+    "originalPrice": 2390000,
+    "brand": "ASUS",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/g/r/group_970_10.png",
+    "fallbackImage": "/store/laptop.jpg",
+    "summary": "ASUS · Màn hình gaming",
+    "description": "Màn hình ASUS VY249HG2 24 inch thuộc nhóm Màn hình (ASUS), cấu hình thương hiệu ASUS, phân loại Màn hình gaming, mã sku MH.AS.129.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "ASUS"
+      ],
+      [
+        "Phân loại",
+        "Màn hình gaming"
+      ],
+      [
+        "Mã SKU",
+        "MH.AS.129"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dong-ho-thong-minh-huawei-watch-gt-runner-2",
+    "name": "Đồng hồ thông minh Huawei Watch GT Runner 2",
+    "group": "Đồng hồ",
+    "price": 5630000,
+    "originalPrice": 8990000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple_lte_3_58.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Huawei · Đồng hồ thông minh · Đồng hồ thể thao",
+    "description": "Đồng hồ thông minh Huawei Watch GT Runner 2 thuộc nhóm Đồng hồ (Huawei), cấu hình thương hiệu Huawei, phân loại Đồng hồ thông minh · Đồng hồ thể thao, mã sku dong-ho-thong-minh-huawei-watch-gt-runner-2.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Huawei"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Đồng hồ thể thao"
+      ],
+      [
+        "Mã SKU",
+        "dong-ho-thong-minh-huawei-watch-gt-runner-2"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dong-ho-thong-minh-huawei-watch-gt7",
+    "name": "Đồng hồ thông minh Huawei Watch GT7 46mm",
+    "group": "Đồng hồ",
+    "price": 5090000,
+    "originalPrice": 6490000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple_lte_3_71.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Huawei · Đồng hồ thông minh · Đồng hồ thể thao",
+    "description": "Đồng hồ thông minh Huawei Watch GT7 46mm thuộc nhóm Đồng hồ (Huawei), cấu hình thương hiệu Huawei, phân loại Đồng hồ thông minh · Đồng hồ thể thao, mã sku dong-ho-thong-minh-huawei-watch-gt7.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Huawei"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Đồng hồ thể thao"
+      ],
+      [
+        "Mã SKU",
+        "dong-ho-thong-minh-huawei-watch-gt7"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dong-ho-thong-minh-huawei-watch-fit-5",
+    "name": "Đồng hồ thông minh Huawei Watch Fit 5 Dây Cao Su",
+    "group": "Đồng hồ",
+    "price": 2890000,
+    "originalPrice": 3690000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple_lte_3_65.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Huawei · Đồng hồ thông minh · Đồng hồ thể thao",
+    "description": "Đồng hồ thông minh Huawei Watch Fit 5 Dây Cao Su thuộc nhóm Đồng hồ (Huawei), cấu hình thương hiệu Huawei, phân loại Đồng hồ thông minh · Đồng hồ thể thao, mã sku dong-ho-thong-minh-huawei-watch-fit-5.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Huawei"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Đồng hồ thể thao"
+      ],
+      [
+        "Mã SKU",
+        "dong-ho-thong-minh-huawei-watch-fit-5"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "vong-deo-tay-thong-minh-huawei-band-11-pro",
+    "name": "Vòng đeo tay thông minh Huawei Band 11 Pro khung kim loại",
+    "group": "Đồng hồ",
+    "price": 1440000,
+    "originalPrice": 1790000,
+    "brand": "Vòng tay thông minh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/f/r/frame_391_1.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Vòng tay thông minh · Đồng hồ thông minh · Huawei",
+    "description": "Vòng đeo tay thông minh Huawei Band 11 Pro khung kim loại thuộc nhóm Đồng hồ (Vòng tay thông minh), cấu hình thương hiệu Vòng tay thông minh, phân loại Đồng hồ thông minh · Huawei, mã sku vong-deo-tay-thong-minh-huawei-band-11-pro.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Vòng tay thông minh"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Huawei"
+      ],
+      [
+        "Mã SKU",
+        "vong-deo-tay-thong-minh-huawei-band-11-pro"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dong-ho-thong-minh-huawei-watch-gt7-pro",
+    "name": "Đồng hồ thông minh Huawei Watch GT7 Pro 46mm",
+    "group": "Đồng hồ",
+    "price": 7990000,
+    "originalPrice": 9490000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple_lte_3_73.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Huawei · Đồng hồ thông minh · Đồng hồ thể thao",
+    "description": "Đồng hồ thông minh Huawei Watch GT7 Pro 46mm thuộc nhóm Đồng hồ (Huawei), cấu hình thương hiệu Huawei, phân loại Đồng hồ thông minh · Đồng hồ thể thao, mã sku dong-ho-thong-minh-huawei-watch-gt7-pro.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Huawei"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Đồng hồ thể thao"
+      ],
+      [
+        "Mã SKU",
+        "dong-ho-thong-minh-huawei-watch-gt7-pro"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dong-ho-thong-minh-huawei-watch-6",
+    "name": "Đồng hồ thông minh Huawei Watch 6 46MM dây cao su",
+    "group": "Đồng hồ",
+    "price": 9490000,
+    "originalPrice": 10990000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple_lte_3_77.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Huawei · Đồng hồ thông minh · Đồng hồ thể thao",
+    "description": "Đồng hồ thông minh Huawei Watch 6 46MM dây cao su thuộc nhóm Đồng hồ (Huawei), cấu hình thương hiệu Huawei, phân loại Đồng hồ thông minh · Đồng hồ thể thao, mã sku dong-ho-thong-minh-huawei-watch-6.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Huawei"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Đồng hồ thể thao"
+      ],
+      [
+        "Mã SKU",
+        "dong-ho-thong-minh-huawei-watch-6"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dong-ho-thong-minh-huawei-watch-d3",
+    "name": "Đồng hồ thông minh Huawei Watch D3",
+    "group": "Đồng hồ",
+    "price": 9990000,
+    "originalPrice": 10990000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple_lte_3_79_1_1.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Huawei · Đồng hồ thông minh · Đồng hồ thông minh nghe gọi",
+    "description": "Đồng hồ thông minh Huawei Watch D3 thuộc nhóm Đồng hồ (Huawei), cấu hình thương hiệu Huawei, phân loại Đồng hồ thông minh · Đồng hồ thông minh nghe gọi, mã sku dong-ho-thong-minh-huawei-watch-d3.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Huawei"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Đồng hồ thông minh nghe gọi"
+      ],
+      [
+        "Mã SKU",
+        "dong-ho-thong-minh-huawei-watch-d3"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dong-ho-thong-minh-huawei-watch-fit-5-pro",
+    "name": "Đồng hồ thông minh Huawei Watch Fit 5 Pro",
+    "group": "Đồng hồ",
+    "price": 4990000,
+    "originalPrice": 5490000,
+    "brand": "Huawei",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/a/p/apple_lte_3_68.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Huawei · Đồng hồ thông minh · Đồng hồ thể thao",
+    "description": "Đồng hồ thông minh Huawei Watch Fit 5 Pro thuộc nhóm Đồng hồ (Huawei), cấu hình thương hiệu Huawei, phân loại Đồng hồ thông minh · Đồng hồ thể thao, mã sku dong-ho-thong-minh-huawei-watch-fit-5-pro.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Huawei"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Đồng hồ thể thao"
+      ],
+      [
+        "Mã SKU",
+        "dong-ho-thong-minh-huawei-watch-fit-5-pro"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "vong-deo-tay-thong-minh-huawei-band-11",
+    "name": "Vòng đeo tay thông minh Huawei Band 11",
+    "group": "Đồng hồ",
+    "price": 1190000,
+    "originalPrice": 1290000,
+    "brand": "Vòng tay thông minh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/f/r/frame_389.png",
+    "fallbackImage": "/store/watch.jpg",
+    "summary": "Vòng tay thông minh · Đồng hồ thông minh · Huawei",
+    "description": "Vòng đeo tay thông minh Huawei Band 11 thuộc nhóm Đồng hồ (Vòng tay thông minh), cấu hình thương hiệu Vòng tay thông minh, phân loại Đồng hồ thông minh · Huawei, mã sku vong-deo-tay-thong-minh-huawei-band-11.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Vòng tay thông minh"
+      ],
+      [
+        "Phân loại",
+        "Đồng hồ thông minh · Huawei"
+      ],
+      [
+        "Mã SKU",
+        "vong-deo-tay-thong-minh-huawei-band-11"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor",
+    "name": "Camera IP ngoài trời 5MP IMOU IPC-F52FP Full Color",
+    "group": "Camera",
+    "price": 690000,
+    "originalPrice": 1390000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Phụ kiện · Imou",
+    "description": "Camera IP ngoài trời 5MP IMOU IPC-F52FP Full Color thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Phụ kiện · Imou, mã sku camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Imou"
+      ],
+      [
+        "Mã SKU",
+        "camera-ip-hong-ngoai-ngoai-troi-5mp-imou-ipc-f52fp-fullcolor"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 4.6,
+    "reviewCount": 5
+  },
+  {
+    "id": "camera-ip-hong-ngoai-khong-day-3mp-ezviz-h6c-pro",
+    "name": "Camera IP EZVIZ H6C Pro 2K 3MP 360 độ",
+    "group": "Camera",
+    "price": 399000,
+    "originalPrice": 780000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera_ip_ezviz_h6c_pro_2k_3mp_360_.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Phụ kiện · Ezviz",
+    "description": "Camera IP EZVIZ H6C Pro 2K 3MP 360 độ thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Phụ kiện · Ezviz, mã sku camera-ip-hong-ngoai-khong-day-3mp-ezviz-h6c-pro.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Ezviz"
+      ],
+      [
+        "Mã SKU",
+        "camera-ip-hong-ngoai-khong-day-3mp-ezviz-h6c-pro"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 4.9,
+    "reviewCount": 14
+  },
+  {
+    "id": "camera-imou-ipc-a32e-khong-day-3mp",
+    "name": "Camera IP 360 độ 3MP Imou IPC-A32EP",
+    "group": "Camera",
+    "price": 370000,
+    "originalPrice": 700000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera-imou-ipc-a32e-khong-day-3mp_2.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Root · Phụ kiện",
+    "description": "Camera IP 360 độ 3MP Imou IPC-A32EP thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Root · Phụ kiện, mã sku camera-imou-ipc-a32e-khong-day-3mp.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Root · Phụ kiện"
+      ],
+      [
+        "Mã SKU",
+        "camera-imou-ipc-a32e-khong-day-3mp"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 4.9,
+    "reviewCount": 12
+  },
+  {
+    "id": "camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p",
+    "name": "Camera IP 360 độ 5MP IMOU IPC-A52P",
+    "group": "Camera",
+    "price": 550000,
+    "originalPrice": 1020000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p_5_.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Phụ kiện · Imou",
+    "description": "Camera IP 360 độ 5MP IMOU IPC-A52P thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Phụ kiện · Imou, mã sku camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Imou"
+      ],
+      [
+        "Mã SKU",
+        "camera-ip-hong-ngoai-khong-day-5mp-imou-ipc-a52p"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 8
+  },
+  {
+    "id": "camera-ezviz-h9c-10mp-ip-wifi-2-ong-kinh-ngoai-troi",
+    "name": "Camera IP ngoài trời 360 độ 10MP Ezviz H9C",
+    "group": "Camera",
+    "price": 1450000,
+    "originalPrice": 2490000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera_ip_ngo_i_tr_i_360_10mp_ezviz_h9c.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Root · Phụ kiện",
+    "description": "Camera IP ngoài trời 360 độ 10MP Ezviz H9C thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Root · Phụ kiện, mã sku camera-ezviz-h9c-10mp-ip-wifi-2-ong-kinh-ngoai-troi.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Root · Phụ kiện"
+      ],
+      [
+        "Mã SKU",
+        "camera-ezviz-h9c-10mp-ip-wifi-2-ong-kinh-ngoai-troi"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 4.5,
+    "reviewCount": 2
+  },
+  {
+    "id": "combo-camera-hanh-dong-dji-action-4",
+    "name": "DJI Action 4 Combo",
+    "group": "Camera",
+    "price": 6899000,
+    "originalPrice": 11690000,
+    "brand": "Camera hành trình/hành động",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/o/combo-camera-hanh-dong-dji-action-4_7_.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera hành trình/hành động · Root · Phụ kiện",
+    "description": "DJI Action 4 Combo thuộc nhóm Camera (Camera hành trình/hành động), cấu hình thương hiệu Camera hành trình/hành động, phân loại Root · Phụ kiện, mã sku combo-camera-hanh-dong-dji-action-4.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera hành trình/hành động"
+      ],
+      [
+        "Phân loại",
+        "Root · Phụ kiện"
+      ],
+      [
+        "Mã SKU",
+        "combo-camera-hanh-dong-dji-action-4"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 6
+  },
+  {
+    "id": "camera-ezviz-wifi-trong-nha-h6c-g1-8mp",
+    "name": "Camera IP 360 độ 8MP EZVIZ H6C G1",
+    "group": "Camera",
+    "price": 690000,
+    "originalPrice": 1150000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera_ip_360_8mp_ezviz_h6c_g1.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Phụ kiện · Ezviz",
+    "description": "Camera IP 360 độ 8MP EZVIZ H6C G1 thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Phụ kiện · Ezviz, mã sku camera-ezviz-wifi-trong-nha-h6c-g1-8mp.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Ezviz"
+      ],
+      [
+        "Mã SKU",
+        "camera-ezviz-wifi-trong-nha-h6c-g1-8mp"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "camera-ip-wifi-ezviz-h8c-2k-full-color",
+    "name": "Camera IP ngoài trời 360 độ 3MP EZVIZ H8C Pro 2K",
+    "group": "Camera",
+    "price": 750000,
+    "originalPrice": 1200000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera_ip_ngo_i_tr_i_360_3mp_ezviz_h8c_pro_2k.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Root · Phụ kiện",
+    "description": "Camera IP ngoài trời 360 độ 3MP EZVIZ H8C Pro 2K thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Root · Phụ kiện, mã sku CGS.EV.12.W.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Root · Phụ kiện"
+      ],
+      [
+        "Mã SKU",
+        "CGS.EV.12.W"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "camera-hanh-dong-dji-action-4",
+    "name": "Camera DJI Osmo Action 4",
+    "group": "Camera",
+    "price": 5670000,
+    "originalPrice": 9190000,
+    "brand": "Action camera",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera-hanh-dong-dji-action-4_12_.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Action camera · Root · Phụ kiện",
+    "description": "Camera DJI Osmo Action 4 thuộc nhóm Camera (Action camera), cấu hình thương hiệu Action camera, phân loại Root · Phụ kiện, mã sku camera-hanh-dong-dji-action-4.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Action camera"
+      ],
+      [
+        "Phân loại",
+        "Root · Phụ kiện"
+      ],
+      [
+        "Mã SKU",
+        "camera-hanh-dong-dji-action-4"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 1
+  },
+  {
+    "id": "may-quay-chong-rung-dji-osmo-pocket-3-advanced-4k",
+    "name": "DJI Pocket 3 Creator Combo",
+    "group": "Camera",
+    "price": 11281000,
+    "originalPrice": 17995000,
+    "brand": "Camera hành trình/hành động",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/m/a/may-quay-chong-rung-dji-osmo-pocket-3-standard_1.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera hành trình/hành động · Phụ kiện · Action camera",
+    "description": "DJI Pocket 3 Creator Combo thuộc nhóm Camera (Camera hành trình/hành động), cấu hình thương hiệu Camera hành trình/hành động, phân loại Phụ kiện · Action camera, mã sku may-quay-chong-rung-dji-osmo-pocket-3-advanced-4k.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera hành trình/hành động"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Action camera"
+      ],
+      [
+        "Mã SKU",
+        "may-quay-chong-rung-dji-osmo-pocket-3-advanced-4k"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 4.9,
+    "reviewCount": 16
+  },
+  {
+    "id": "camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color",
+    "name": "Camera IP ngoài trời 360 độ 5MP Ezviz H8c Pro Full Color",
+    "group": "Camera",
+    "price": 890000,
+    "originalPrice": 1390000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Phụ kiện · Ezviz",
+    "description": "Camera IP ngoài trời 360 độ 5MP Ezviz H8c Pro Full Color thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Phụ kiện · Ezviz, mã sku camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Ezviz"
+      ],
+      [
+        "Mã SKU",
+        "camera-ip-wifi-ngoai-troi-ezviz-h8c-pro-5mp-full-color"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 5,
+    "reviewCount": 4
+  },
+  {
+    "id": "camera-ip-hong-ngoai-khong-day-ezviz-c6n-3mp",
+    "name": "Camera IP WiFi Ezviz C6N Pro 2K 3MP quay quét 360 độ",
+    "group": "Camera",
+    "price": 399000,
+    "originalPrice": 610000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera_ip_wifi_ezviz_c6n_pro_2k_3mp_quay_qu_t_360_.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Phụ kiện · Ezviz",
+    "description": "Camera IP WiFi Ezviz C6N Pro 2K 3MP quay quét 360 độ thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Phụ kiện · Ezviz, mã sku camera-ip-hong-ngoai-khong-day-ezviz-c6n-3mp.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Ezviz"
+      ],
+      [
+        "Mã SKU",
+        "camera-ip-hong-ngoai-khong-day-ezviz-c6n-3mp"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng",
+    "rating": 4.8,
+    "reviewCount": 13
+  },
+  {
+    "id": "camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor",
+    "name": "Camera IP ngoài trời 3MP IMOU IPC-F32FP Full Color",
+    "group": "Camera",
+    "price": 670000,
+    "originalPrice": 990000,
+    "brand": "Camera An ninh",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/c/a/camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera An ninh · Phụ kiện · Imou",
+    "description": "Camera IP ngoài trời 3MP IMOU IPC-F32FP Full Color thuộc nhóm Camera (Camera An ninh), cấu hình thương hiệu Camera An ninh, phân loại Phụ kiện · Imou, mã sku camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera An ninh"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Imou"
+      ],
+      [
+        "Mã SKU",
+        "camera-ip-hong-ngoai-ngoai-troi-3mp-imou-ipc-f32fp-fullcolor"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "insta360-go-ultra-hello-kitty-bundle",
+    "name": "Camera hành trình Insta360 Go Ultra Hello Kitty Bundle",
+    "group": "Camera",
+    "price": 13490000,
+    "originalPrice": 14990000,
+    "brand": "Camera hành trình/hành động",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/n/insta360-go-ultra-hello-kitty-bundle_20_.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera hành trình/hành động · Phụ kiện · Insta360",
+    "description": "Camera hành trình Insta360 Go Ultra Hello Kitty Bundle thuộc nhóm Camera (Camera hành trình/hành động), cấu hình thương hiệu Camera hành trình/hành động, phân loại Phụ kiện · Insta360, mã sku insta360-go-ultra-hello-kitty-bundle.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera hành trình/hành động"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Insta360"
+      ],
+      [
+        "Mã SKU",
+        "insta360-go-ultra-hello-kitty-bundle"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "insta360-luna-ultra-creator-combo",
+    "name": "Camera hành trình Insta360 Luna Ultra Creator Bundle",
+    "group": "Camera",
+    "price": 22490000,
+    "originalPrice": 24990000,
+    "brand": "Camera hành trình/hành động",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/n/insta360-luna-ultra-creator-combo_10_.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera hành trình/hành động · Phụ kiện · Insta360",
+    "description": "Camera hành trình Insta360 Luna Ultra Creator Bundle thuộc nhóm Camera (Camera hành trình/hành động), cấu hình thương hiệu Camera hành trình/hành động, phân loại Phụ kiện · Insta360, mã sku insta360-luna-ultra-creator-combo.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera hành trình/hành động"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Insta360"
+      ],
+      [
+        "Mã SKU",
+        "insta360-luna-ultra-creator-combo"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "insta-360-x6-essentials-bundle",
+    "name": "Camera hành trình Insta 360 X6 Essentials Bundle chính hãng",
+    "group": "Camera",
+    "price": 18999000,
+    "originalPrice": 20490000,
+    "brand": "Camera hành trình/hành động",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/i/n/insta-360-x6-essentials-bundle_3__1.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera hành trình/hành động · Phụ kiện · Insta360",
+    "description": "Camera hành trình Insta 360 X6 Essentials Bundle chính hãng thuộc nhóm Camera (Camera hành trình/hành động), cấu hình thương hiệu Camera hành trình/hành động, phân loại Phụ kiện · Insta360, mã sku insta-360-x6-essentials-bundle.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera hành trình/hành động"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · Insta360"
+      ],
+      [
+        "Mã SKU",
+        "insta-360-x6-essentials-bundle"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dji-osmo-pocket-4-pro-advanced-combo",
+    "name": "Máy quay 4K chống rung DJI Osmo Pocket 4P Vlog Combo",
+    "group": "Camera",
+    "price": 18290000,
+    "brand": "Camera hành trình/hành động",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/j/dji-osmo-pocket-4-pro-advanced-combo_2.png",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera hành trình/hành động · Phụ kiện · DJI",
+    "description": "Máy quay 4K chống rung DJI Osmo Pocket 4P Vlog Combo thuộc nhóm Camera (Camera hành trình/hành động), cấu hình thương hiệu Camera hành trình/hành động, phân loại Phụ kiện · DJI, mã sku dji-osmo-pocket-4-pro-advanced-combo.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera hành trình/hành động"
+      ],
+      [
+        "Phân loại",
+        "Phụ kiện · DJI"
+      ],
+      [
+        "Mã SKU",
+        "dji-osmo-pocket-4-pro-advanced-combo"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  },
+  {
+    "id": "dji-osmo-pocket-4-creator-combo",
+    "name": "DJI Pocket 4 Creator Combo",
+    "group": "Camera",
+    "price": 14740000,
+    "brand": "Camera hành trình/hành động",
+    "image": "https://cdn2.cellphones.com.vn/insecure/rs:fill:358:358/q:90/plain/https://cellphones.com.vn/media/catalog/product/d/j/dji-osmo-pocket-4-standard_1.jpg",
+    "fallbackImage": "/store/headphones.jpg",
+    "summary": "Camera hành trình/hành động · Root · Phụ kiện",
+    "description": "DJI Pocket 4 Creator Combo thuộc nhóm Camera (Camera hành trình/hành động), cấu hình thương hiệu Camera hành trình/hành động, phân loại Root · Phụ kiện, mã sku dji-osmo-pocket-4-creator-combo.",
+    "specs": [
+      [
+        "Thương hiệu",
+        "Camera hành trình/hành động"
+      ],
+      [
+        "Phân loại",
+        "Root · Phụ kiện"
+      ],
+      [
+        "Mã SKU",
+        "dji-osmo-pocket-4-creator-combo"
+      ],
+      [
+        "Giao hàng",
+        "2 Giờ"
+      ]
+    ],
+    "box": "Sản phẩm chính hãng, phụ kiện tiêu chuẩn và hướng dẫn sử dụng"
+  }
+]

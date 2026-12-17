@@ -3,6 +3,7 @@ package com.helpdesk.modules.ticket.service;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.SecurityUtils;
+import com.helpdesk.modules.ticket.entity.MessageSenderType;
 import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketMessage;
 import com.helpdesk.modules.ticket.repository.TicketMessageRepository;
@@ -41,6 +42,7 @@ public class TicketPublicContextPortImpl implements TicketPublicContextPort {
         // HARD INVARIANT: Lọc cứng visibility = 'PUBLIC' ngay ở câu JPQL Repository
         List<TicketMessage> messages = ticketMessageRepository.findPublicMessagesByTicketId(ticketId);
         return new TicketPublicContext(ticket.getId(), ticket.getSubject(), ticket.getStatus(), messages.stream().map(TicketMessage::getBody).toList(),
-                messages.stream().map(m -> new PublicMessage("message:" + m.getId(), m.getBody())).toList());
+                messages.stream().filter(m -> !m.isAutoAck() && m.getSenderType() != MessageSenderType.SYSTEM)
+                        .map(m -> new PublicMessage("message:" + m.getId(), m.getBody(), m.getSenderType() == MessageSenderType.CUSTOMER)).toList());
     }
 }

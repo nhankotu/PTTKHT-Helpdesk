@@ -1,0 +1,49 @@
+{
+  "stage": 1,
+  "stage2_executed": false,
+  "groq_calls": 0,
+  "automatic_score_note": "39/50 is the frozen automatic regression score, not complete prompt compliance or end-to-end answer accuracy.",
+  "manual_observations": [
+    {
+      "id": "CPS-QA-037",
+      "finding": "Query giữ “hai giờ” nhưng facts/factRefs rỗng. Guard hiện tại kiểm tra số bằng chữ số nên chưa bắt được dữ kiện thời lượng viết bằng chữ.",
+      "suggestion": "Tra “chính sách giao nhanh” nếu giữ danh mục field hiện tại; không gán hai giờ vào elapsedDays."
+    },
+    {
+      "id": "CPS-QA-045",
+      "finding": "Query giữ tình trạng “bị vào nước” nhưng chưa có fact returnReason tham chiếu. Các mẫu guard hiện tại chưa phủ tình trạng này.",
+      "suggestion": "Trích returnReason.value nguyên văn “bị vào nước” và gắn factRefs, hoặc chỉ tra chủ đề bảo hành."
+    },
+    {
+      "id": "CPS-QA-019",
+      "finding": "Query giữ địa bàn Đà Nẵng/Quảng Nam nhưng chưa có field địa bàn trong hợp đồng facts; không nên coi tự động qua guard là đã thỏa mọi quy tắc về dữ kiện nghiệp vụ.",
+      "suggestion": "Với hợp đồng hiện tại, query tra chính sách giá theo khu vực chung; nếu cần giữ địa bàn, phải thiết kế field tương ứng."
+    }
+  ],
+  "contract_points_to_clarify": [
+    {
+      "ids": [
+        "CPS-QA-036",
+        "CPS-QA-041",
+        "CPS-QA-042"
+      ],
+      "finding": "Query giữ phương thức thanh toán tiền mặt/ZaloPay. Cần chốt rõ đây là từ khóa chủ đề được phép hay dữ kiện phải có fact; danh mục field hiện chưa có paymentMethod. Quy tắc không thể dựa vào guard hiện tại để kết luận hoàn toàn đúng."
+    }
+  ],
+  "automatic_content_failures": {
+    "CPS-QA-020": "OUT_OF_SCOPE sai với hướng dẫn tra cứu đơn theo tài liệu.",
+    "CPS-QA-023": "RETURN_PACKAGING nhầm với xử lý kiện hàng móp/mất tem lúc nhận; câu chưa hỏi yêu cầu đóng gói khi đổi trả.",
+    "CPS-QA-030": "Fact returnReason.value “lỗi” xuất hiện hai lần trong source, resolver từ chối FACT_QUOTE_AMBIGUOUS đúng yêu cầu; không tự đoán offset."
+  },
+  "operational_error_ids": [
+    "CPS-QA-003",
+    "CPS-QA-011",
+    "CPS-QA-016",
+    "CPS-QA-017",
+    "CPS-QA-022",
+    "CPS-QA-025",
+    "CPS-QA-031",
+    "CPS-QA-032"
+  ],
+  "readiness_note": "Scope and exact-offset contract improvements are verified, but full semantic coverage still needs work. Original 50 cases were used during tuning: this is a regression run, not an unseen evaluation."
+}

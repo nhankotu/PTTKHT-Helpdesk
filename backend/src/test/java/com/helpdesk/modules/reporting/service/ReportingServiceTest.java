@@ -90,7 +90,7 @@ class ReportingServiceTest {
         when(reportingQueryRepository.countTicketsByCategory(any(), any(), isNull())).thenReturn(List.of());
         when(reportingQueryRepository.aggregateSlaMetrics(any(), any(), isNull()))
                 .thenReturn(new SlaAggregateRow(null, null, 0L, 0L, 0L));
-        when(reportingQueryRepository.findRecentSlaAlerts(any(), any(), isNull(), eq(10))).thenReturn(List.of());
+        when(reportingQueryRepository.findRecentSlaAlerts(any(), any(), isNull(), eq(30))).thenReturn(List.of());
         when(reportingQueryRepository.aggregateCsatMetrics(any(), any(), isNull()))
                 .thenReturn(new CsatAggregateRow(null, 0L));
         when(reportingQueryRepository.countCsatDistribution(any(), any(), isNull())).thenReturn(List.of());
@@ -131,7 +131,7 @@ class ReportingServiceTest {
         ));
         when(reportingQueryRepository.aggregateSlaMetrics(any(), any(), eq(teamScope)))
                 .thenReturn(new SlaAggregateRow(845.54, 12420.0, 40L, 37L, 1L));
-        when(reportingQueryRepository.findRecentSlaAlerts(any(), any(), eq(teamScope), eq(10))).thenReturn(List.of());
+        when(reportingQueryRepository.findRecentSlaAlerts(any(), any(), eq(teamScope), eq(30))).thenReturn(List.of());
         when(reportingQueryRepository.aggregateCsatMetrics(any(), any(), eq(teamScope)))
                 .thenReturn(new CsatAggregateRow(4.624, 16L));
         when(reportingQueryRepository.countCsatDistribution(any(), any(), eq(teamScope))).thenReturn(List.of(

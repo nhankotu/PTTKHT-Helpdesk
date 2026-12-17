@@ -6,7 +6,6 @@ import com.helpdesk.modules.identity.entity.ChannelCode;
 import com.helpdesk.modules.intake.dto.IntakeDtos.InboundEventSummaryDto;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebIntakeRequest;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebIntakeResponse;
-import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundRequest;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundResponse;
 import com.helpdesk.modules.intake.entity.InboundProcessStatus;
 import com.helpdesk.modules.intake.service.IntakeService;
@@ -55,7 +54,7 @@ public class IntakeController {
     @GetMapping("/intake/web-requests/{requestId}")
     @Operation(summary = "Tra cứu trạng thái yêu cầu tiếp nhận (inbound_event)")
     public ResponseEntity<WebIntakeResponse> getWebRequestStatus(@PathVariable Long requestId) {
-        return ResponseEntity.ok(intakeService.getWebRequestStatus(requestId));
+        return ResponseEntity.ok(intakeService.getWebRequestStatus(SecurityUtils.requireCurrentPrincipal(), requestId));
     }
 
     @PostMapping("/webhooks/{channelCode}")
@@ -63,9 +62,10 @@ public class IntakeController {
     public ResponseEntity<WebhookInboundResponse> receiveWebhook(
             @PathVariable ChannelCode channelCode,
             @RequestHeader(value = "X-Webhook-Signature", required = false) String signature,
-            @Valid @RequestBody WebhookInboundRequest request
+            @RequestHeader(value = "X-Webhook-Timestamp", required = false) String timestamp,
+            @RequestBody String rawBody
     ) {
-        WebhookInboundResponse response = intakeService.processWebhook(channelCode, signature, request);
+        WebhookInboundResponse response = intakeService.processWebhook(channelCode, signature, timestamp, rawBody);
         HttpStatus status = response.duplicate() ? HttpStatus.OK : HttpStatus.ACCEPTED;
         return ResponseEntity.status(status).body(response);
     }

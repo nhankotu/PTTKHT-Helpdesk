@@ -6,17 +6,23 @@ import com.helpdesk.common.exception.OptimisticLockConflictException;
 import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketEvent;
 import com.helpdesk.modules.ticket.entity.TicketEventAction;
+import com.helpdesk.modules.ticket.entity.TicketMessage;
 import com.helpdesk.modules.ticket.entity.TicketStatus;
 import com.helpdesk.modules.ticket.repository.TicketEventRepository;
+import com.helpdesk.modules.ticket.repository.TicketMessageRepository;
 import com.helpdesk.modules.ticket.repository.TicketRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -24,6 +30,7 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
 
     private final TicketRepository ticketRepository;
     private final TicketEventRepository ticketEventRepository;
+    private final TicketMessageRepository ticketMessageRepository;
     private final Clock clock;
 
     public TicketRoutingPortImpl(
@@ -31,8 +38,19 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
             TicketEventRepository ticketEventRepository,
             Clock clock
     ) {
+        this(ticketRepository, ticketEventRepository, null, clock);
+    }
+
+    @Autowired
+    public TicketRoutingPortImpl(
+            TicketRepository ticketRepository,
+            TicketEventRepository ticketEventRepository,
+            TicketMessageRepository ticketMessageRepository,
+            Clock clock
+    ) {
         this.ticketRepository = ticketRepository;
         this.ticketEventRepository = ticketEventRepository;
+        this.ticketMessageRepository = ticketMessageRepository;
         this.clock = clock;
     }
 
@@ -42,6 +60,54 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
         Ticket t = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> BusinessException.notFound("Ticket", ticketId));
         return toSnapshot(t);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, TicketSnapshot> findTicketSnapshotsByIds(Collection<Long> ticketIds) {
+        if (ticketIds == null || ticketIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, TicketSnapshot> result = new HashMap<>();
+        for (Ticket t : ticketRepository.findAllById(ticketIds)) {
+            result.put(t.getId(), toSnapshot(t));
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TicketSlaHistory findSlaReconciliationHistory(Long ticketId) {
+        if (ticketId == null) {
+            return TicketSlaHistory.empty();
+        }
+        Instant firstPublicReplySentAt = null;
+        if (ticketMessageRepository != null) {
+            List<TicketMessage> replies = ticketMessageRepository
+                    .findSentPublicOutboundReplies(ticketId, PageRequest.of(0, 1));
+            if (!replies.isEmpty()) {
+                firstPublicReplySentAt = replies.get(0).getOccurredAt();
+            }
+        }
+        List<StatusTransitionRecord> transitions = new ArrayList<>();
+        for (TicketEvent ev : ticketEventRepository.findByTicketIdOrderByCreatedAtAscIdAsc(ticketId)) {
+            if ("status".equals(ev.getFieldName()) && ev.getOldValue() != null && ev.getNewValue() != null) {
+                TicketStatus prev = parseTicketStatus(ev.getOldValue());
+                TicketStatus next = parseTicketStatus(ev.getNewValue());
+                if (prev != null && next != null) {
+                    transitions.add(new StatusTransitionRecord(prev, next, ev.getCreatedAt()));
+                }
+            }
+        }
+        return new TicketSlaHistory(firstPublicReplySentAt, transitions);
+    }
+
+    private TicketStatus parseTicketStatus(String raw) {
+        try {
+            return TicketStatus.valueOf(raw.trim());
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
 
     @Override
@@ -70,7 +136,7 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
     }
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = OptimisticLockConflictException.class)
     public TicketSnapshot applyAssignment(
             Long ticketId,
             int expectedVersion,

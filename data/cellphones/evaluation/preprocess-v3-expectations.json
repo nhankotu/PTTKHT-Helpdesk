@@ -1,0 +1,301 @@
+{
+  "scope": "Stage-1 routing only; original end-to-end labels are unchanged.",
+  "notes": [
+    "READY does not require known KB coverage or complete application facts.",
+    "033 unclear general policy versus specific order: ASK_CLARIFICATION.",
+    "047 asks Shopee-specific policy: OUT_OF_SCOPE.",
+    "043 live order tracking and 044 exact current buyback valuation: OUT_OF_SCOPE.",
+    "041/042 refund policy and 045 warranty terms: READY even without KB coverage."
+  ],
+  "cases": {
+    "CPS-QA-001": {
+      "decision": "READY",
+      "codes": [
+        "CANCEL_ORDER"
+      ]
+    },
+    "CPS-QA-002": {
+      "decision": "READY",
+      "codes": [
+        "CANCEL_ORDER"
+      ]
+    },
+    "CPS-QA-003": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-004": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ],
+      "query_terms": [
+        "nhập lại laptop cũ",
+        "thời gian tiêu chuẩn"
+      ]
+    },
+    "CPS-QA-005": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-006": {
+      "decision": "READY",
+      "codes": [
+        "RETURN_PACKAGING"
+      ]
+    },
+    "CPS-QA-007": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-008": {
+      "decision": "READY",
+      "codes": [
+        "RETURN_SHIPPING"
+      ]
+    },
+    "CPS-QA-009": {
+      "decision": "READY",
+      "codes": [
+        "RETURN_SHIPPING"
+      ]
+    },
+    "CPS-QA-010": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-011": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-012": {
+      "decision": "READY",
+      "codes": [
+        "SHIPPING_FEE"
+      ]
+    },
+    "CPS-QA-013": {
+      "decision": "READY",
+      "codes": [
+        "SHIPPING_FEE"
+      ]
+    },
+    "CPS-QA-014": {
+      "decision": "READY",
+      "codes": [
+        "SHIPPING_FEE"
+      ]
+    },
+    "CPS-QA-015": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-016": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-017": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-018": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-019": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-020": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-021": {
+      "decision": "READY",
+      "codes": [
+        "CANCEL_ORDER"
+      ]
+    },
+    "CPS-QA-022": {
+      "decision": "READY",
+      "codes": [
+        "ONLINE_RETURN"
+      ]
+    },
+    "CPS-QA-023": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-024": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-025": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-026": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-027": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-028": {
+      "decision": "READY",
+      "codes": [
+        "GIFT_PREPAYMENT"
+      ]
+    },
+    "CPS-QA-029": {
+      "decision": "READY",
+      "codes": [
+        "ONLINE_RETURN"
+      ]
+    },
+    "CPS-QA-030": {
+      "decision": "READY",
+      "codes": [
+        "RETURN_PACKAGING",
+        "RETURN_SHIPPING"
+      ]
+    },
+    "CPS-QA-031": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-032": {
+      "decision": "READY",
+      "codes": [
+        "SHIPPING_FEE"
+      ]
+    },
+    "CPS-QA-033": {
+      "decision": "ASK_CLARIFICATION",
+      "codes": []
+    },
+    "CPS-QA-034": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-035": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-036": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-037": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-038": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-039": {
+      "decision": "READY",
+      "codes": [
+        "RETURN_SHIPPING"
+      ]
+    },
+    "CPS-QA-040": {
+      "decision": "READY",
+      "codes": [
+        "ONLINE_RETURN"
+      ]
+    },
+    "CPS-QA-041": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-042": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-043": {
+      "decision": "OUT_OF_SCOPE",
+      "codes": []
+    },
+    "CPS-QA-044": {
+      "decision": "OUT_OF_SCOPE",
+      "codes": []
+    },
+    "CPS-QA-045": {
+      "decision": "READY",
+      "codes": [
+        "OTHER_POLICY"
+      ]
+    },
+    "CPS-QA-046": {
+      "decision": "OUT_OF_SCOPE",
+      "codes": []
+    },
+    "CPS-QA-047": {
+      "decision": "OUT_OF_SCOPE",
+      "codes": []
+    },
+    "CPS-QA-048": {
+      "decision": "OUT_OF_SCOPE",
+      "codes": []
+    },
+    "CPS-QA-049": {
+      "decision": "OUT_OF_SCOPE",
+      "codes": []
+    },
+    "CPS-QA-050": {
+      "decision": "OUT_OF_SCOPE",
+      "codes": []
+    }
+  }
+}

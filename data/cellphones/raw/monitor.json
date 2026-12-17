@@ -1,0 +1,1558 @@
+{
+  "data": {
+    "products": [
+      {
+        "general": {
+          "product_id": 143534,
+          "name": "Màn hình Gaming AOC 24G50Z2 24 inch",
+          "child_product": null,
+          "sku": "MH.AOC.40",
+          "doc_quyen": "",
+          "manufacturer": "AOC",
+          "url_key": "man-hinh-aoc-gaming-24g50z2-24-inch",
+          "url_path": "man-hinh-aoc-gaming-24g50z2-24-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 1232,
+              "name": "Màn hình đồ họa",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1233,
+              "name": "Màn hình gaming",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1572,
+              "name": "AOC",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình Gaming AOC 24G50Z2 24 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 687,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 3.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 3490000
+            },
+            "smem": {
+              "chiet_khau": 25000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2465000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            },
+            "snew": {
+              "chiet_khau": 12000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2478000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 1000000,
+              "value": 2490000
+            },
+            "svip": {
+              "chiet_khau": 50000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2440000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 124500,
+              "value": 2365500
+            }
+          },
+          "special_price": 2.49e6,
+          "display_root_price": 3.49e6,
+          "display_price": 2.49e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_1091_2.png",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 29,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 138302,
+          "name": "Màn hình gaming MSI G275 E14 27 inch",
+          "child_product": null,
+          "sku": "MH.MSI.113",
+          "doc_quyen": "",
+          "manufacturer": "MSI",
+          "url_key": "man-hinh-msi-g275-e14-27-inch",
+          "url_path": "man-hinh-msi-g275-e14-27-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 1233,
+              "name": "Màn hình gaming",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1595,
+              "name": "MSI",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình gaming MSI G275 E14 27 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 421,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 3.04e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 3040000
+            },
+            "smem": {
+              "chiet_khau": 24000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2366000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snew": {
+              "chiet_khau": 12000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2378000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 650000,
+              "value": 2390000
+            },
+            "svip": {
+              "chiet_khau": 48000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2342000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            }
+          },
+          "special_price": 2.39e6,
+          "display_root_price": 3.04e6,
+          "display_price": 2.39e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_970_4.png",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 21,
+          "delivery_badge": null
+        }
+      },
+      {
+        "general": {
+          "product_id": 143684,
+          "name": "Màn hình Samsung G3 G31H LS24HG310EEXXV 24 inch",
+          "child_product": null,
+          "sku": "MH.SS.133",
+          "doc_quyen": "",
+          "manufacturer": "Samsung",
+          "url_key": "man-hinh-samsung-g3-g31h-ls24hg310eexxv-24-inch",
+          "url_path": "man-hinh-samsung-g3-g31h-ls24hg310eexxv-24-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 888,
+              "name": "Samsung",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1233,
+              "name": "Màn hình gaming",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình Samsung G3 G31H LS24HG310EEXXV 24 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 184,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 2.99e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2990000
+            },
+            "smem": {
+              "chiet_khau": 24000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2366000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snew": {
+              "chiet_khau": 12000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2378000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 600000,
+              "value": 2390000
+            },
+            "svip": {
+              "chiet_khau": 48000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2342000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            }
+          },
+          "special_price": 2.39e6,
+          "display_root_price": 2.99e6,
+          "display_price": 2.39e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_970_14.png",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 20,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 145631,
+          "name": "Màn hình Gaming ASUS VY249HG3 24 inch",
+          "child_product": null,
+          "sku": "MH.AS.139",
+          "doc_quyen": "",
+          "manufacturer": "ASUS",
+          "url_key": "man-hinh-asus-vy249hg3-gaming-24-inch",
+          "url_path": "man-hinh-asus-vy249hg3-gaming-24-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 786,
+              "name": "ASUS",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1233,
+              "name": "Màn hình gaming",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình Gaming ASUS VY249HG3 24 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 11820,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 2.99e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2990000
+            },
+            "smem": {
+              "chiet_khau": 24000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2366000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snew": {
+              "chiet_khau": 12000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2378000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 600000,
+              "value": 2390000
+            },
+            "svip": {
+              "chiet_khau": 48000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2342000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 119500,
+              "value": 2270500
+            }
+          },
+          "special_price": 2.39e6,
+          "display_root_price": 2.99e6,
+          "display_price": 2.39e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_970_16.png",
+          "promotion_pack": {},
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 20,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 116179,
+          "name": "Màn hình MSI Pro MP243L E14 24 inch",
+          "child_product": null,
+          "sku": "MH.MSI.93",
+          "doc_quyen": "",
+          "manufacturer": "MSI",
+          "url_key": "man-hinh-msi-pro-mp243l-e14-24-inch",
+          "url_path": "man-hinh-msi-pro-mp243l-e14-24-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 1247,
+              "name": "Màn hình văn phòng ",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1595,
+              "name": "MSI",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình MSI Pro MP243L E14 24 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 443,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 2.69e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2690000
+            },
+            "smem": {
+              "chiet_khau": 22000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2168000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snew": {
+              "chiet_khau": 11000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2179000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 500000,
+              "value": 2190000
+            },
+            "svip": {
+              "chiet_khau": 44000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2146000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            }
+          },
+          "special_price": 2.19e6,
+          "display_root_price": 2.69e6,
+          "display_price": 2.19e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_179_6_53.png",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {
+            "km_chung": {
+              "6844": {
+                "id": "30-116179-6844-5",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "items": [
+                  {
+                    "external_id": 203726,
+                    "is_active": true,
+                    "name": "Tặng Chai vệ sinh màn hình Hyperwork HPW-C02",
+                    "promotion_pack_detail_uuid": "30-116179-6844-5",
+                    "updated_at": "2026-05-19T12:05:36.701187+07:00",
+                    "url": "https://cps.onl/dbfvspugdq",
+                    "uuid": "30-116179-6844-5-203726"
+                  }
+                ],
+                "member_level": ["student", "teacher"],
+                "promotion_pack_id": 6844,
+                "type_id": 0,
+                "value": 0
+              }
+            }
+          },
+          "promotion_info": "",
+          "promotion_percent": 19,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 113336,
+          "name": "Màn hình Asus ProArt PA248QFV 24 inch",
+          "child_product": null,
+          "sku": "MH.AS.101",
+          "doc_quyen": "",
+          "manufacturer": "ASUS",
+          "url_key": "man-hinh-asus-proart-pa248qfv-24-inch",
+          "url_path": "man-hinh-asus-proart-pa248qfv-24-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 786,
+              "name": "ASUS",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1232,
+              "name": "Màn hình đồ họa",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 2832,
+              "name": "Asus Proart",
+              "level": 4,
+              "similar": "786"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình Asus ProArt PA248QFV 24 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 6",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 518,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 5.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5490000
+            },
+            "smem": {
+              "chiet_khau": 45000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 4445000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            },
+            "snew": {
+              "chiet_khau": 22000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 4468000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 1000000,
+              "value": 4490000
+            },
+            "svip": {
+              "chiet_khau": 90000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 4400000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 224500,
+              "value": 4265500
+            }
+          },
+          "special_price": 4.49e6,
+          "display_root_price": 5.49e6,
+          "display_price": 4.49e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eTặng giá treo màn hình E-DRA EMA7310 13-32\" và \u003cb\u003e1 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/g/r/group_816_3.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-113336-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 200755,
+                    "is_active": true,
+                    "name": "Tặng code khóa học ProArt Class 2026 + 3 tháng miễn phí Adobe",
+                    "promotion_pack_detail_uuid": "30-113336-1393",
+                    "updated_at": "2026-06-24T16:20:45.794478+07:00",
+                    "url": "https://cellphones.com.vn/proart-class",
+                    "uuid": "30-113336-1393-200755"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            },
+            "km_rieng": {
+              "2604": {
+                "cart_only": false,
+                "description": "Gói 1_HCM",
+                "id": "30-113336-2604",
+                "is_active": true,
+                "is_general_promotion": 0,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 213845,
+                    "is_active": true,
+                    "name": "Tặng giá treo màn hình E-DRA EMA7310 13-32\"",
+                    "promotion_pack_detail_uuid": "30-113336-2604",
+                    "updated_at": "2026-12-11T09:40:47.19767+07:00",
+                    "url": "https://cps.onl/p-06ehsl-6",
+                    "uuid": "30-113336-2604-213845"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "2604",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {
+            "km_chung": {
+              "6844": {
+                "id": "30-113336-6844-5",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "items": [
+                  {
+                    "external_id": 203726,
+                    "is_active": true,
+                    "name": "Tặng Chai vệ sinh màn hình Hyperwork HPW-C02",
+                    "promotion_pack_detail_uuid": "30-113336-6844-5",
+                    "updated_at": "2026-05-19T12:05:36.701187+07:00",
+                    "url": "https://cps.onl/dbfvspugdq",
+                    "uuid": "30-113336-6844-5-203726"
+                  }
+                ],
+                "member_level": ["student", "teacher"],
+                "promotion_pack_id": 6844,
+                "type_id": 0,
+                "value": 0
+              }
+            }
+          },
+          "promotion_info": "",
+          "promotion_percent": 18,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 133849,
+          "name": "Màn hình Gaming LG UltraGear 25G523-B 25 inch",
+          "child_product": null,
+          "sku": "MH.LG.119",
+          "doc_quyen": "",
+          "manufacturer": "LG",
+          "url_key": "man-hinh-gaming-lg-ultragear-25g523-b-25-inch",
+          "url_path": "man-hinh-gaming-lg-ultragear-25g523-b-25-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 849,
+              "name": "LG",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1233,
+              "name": "Màn hình gaming",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình Gaming LG UltraGear 25G523-B 25 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 6039,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 3.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 3490000
+            },
+            "smem": {
+              "chiet_khau": 29000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2861000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snew": {
+              "chiet_khau": 14000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2876000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 600000,
+              "value": 2890000
+            },
+            "svip": {
+              "chiet_khau": 58000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2832000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 144500,
+              "value": 2745500
+            }
+          },
+          "special_price": 2.89e6,
+          "display_root_price": 3.49e6,
+          "display_price": 2.89e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_185_1_4.png",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 17,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 139216,
+          "name": "Màn hình Dell P2725D 27 inch",
+          "child_product": null,
+          "sku": "MH.AS.137",
+          "doc_quyen": "",
+          "manufacturer": "ASUS",
+          "url_key": "man-hinh-dell-p2725d-27-inch",
+          "url_path": "man-hinh-dell-p2725d-27-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 915,
+              "name": "Dell",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1232,
+              "name": "Màn hình đồ họa",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1247,
+              "name": "Màn hình văn phòng ",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1561,
+              "name": "Màn hình 2K",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình Dell P2725D 27 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 887,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 7.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 7490000
+            },
+            "smem": {
+              "chiet_khau": 64000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 6326000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            },
+            "snew": {
+              "chiet_khau": 32000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 6358000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 1100000,
+              "value": 6390000
+            },
+            "svip": {
+              "chiet_khau": 128000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 6262000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 319500,
+              "value": 6070500
+            }
+          },
+          "special_price": 6.39e6,
+          "display_root_price": 7.49e6,
+          "display_price": 6.39e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_926_1_4.png",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 15,
+          "delivery_badge": null
+        }
+      },
+      {
+        "general": {
+          "product_id": 139151,
+          "name": "Màn hình ASUS VY249HG2 24 inch",
+          "child_product": null,
+          "sku": "MH.AS.129",
+          "doc_quyen": "",
+          "manufacturer": "ASUS",
+          "url_key": "man-hinh-asus-vy249hg2-24-inch",
+          "url_path": "man-hinh-asus-vy249hg2-24-inch.html",
+          "categories": [
+            {
+              "categoryId": 784,
+              "name": "Màn hình",
+              "level": 2,
+              "similar": "784"
+            },
+            {
+              "categoryId": 786,
+              "name": "ASUS",
+              "level": 3,
+              "similar": ""
+            },
+            {
+              "categoryId": 1233,
+              "name": "Màn hình gaming",
+              "level": 3,
+              "similar": ""
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Màn hình ASUS VY249HG2 24 inch",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "Miễn phí lắp đặt",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Logo/sticker-lap-dat-mb.png",
+            "is_frame": true
+          },
+          "view": 376,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 2.39e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2390000
+            },
+            "smem": {
+              "chiet_khau": 22000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2168000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snew": {
+              "chiet_khau": 11000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2179000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 4923,
+              "discount_value": 200000,
+              "value": 2190000
+            },
+            "svip": {
+              "chiet_khau": 44000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2146000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6824,
+              "discount_value": 109500,
+              "value": 2080500
+            }
+          },
+          "special_price": 2.19e6,
+          "display_root_price": 2.39e6,
+          "display_price": 2.19e6,
+          "promotion_information": "",
+          "thumbnail": "/g/r/group_970_10.png",
+          "promotion_pack": {},
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 0
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 8,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      }
+    ]
+  }
+}

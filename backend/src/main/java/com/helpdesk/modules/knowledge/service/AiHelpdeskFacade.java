@@ -117,10 +117,13 @@ public class AiHelpdeskFacade {
     public AiRunDto generateRagSuggestion(Long ticketId, Long requestedBy, RagSuggestionRequest request, String requestKey) {
         TicketPublicContext context = ticketPublicContextPort.requirePublicContext(ticketId);
         if (context.status().isTerminal()) throw BusinessException.unprocessable(ErrorCode.INVALID_STATE_TRANSITION, "Không thể tạo gợi ý cho ticket đã đóng.");
-        String question = request != null && request.customQuery() != null && !request.customQuery().isBlank() ? request.customQuery().trim() : buildPublicQuery(context);
+        String question = request != null && request.customQuery() != null && !request.customQuery().isBlank()
+                ? request.customQuery().trim()
+                : context.publicMessages().stream().filter(m -> m.customer()).reduce((older, newer) -> newer)
+                        .map(m -> m.body()).orElse(context.subject());
         var sources = new java.util.ArrayList<Source>();
         sources.add(new Source("question", question)); sources.add(new Source("subject", context.subject()));
-        context.publicMessages().forEach(m -> sources.add(new Source(m.sourceId(), m.body())));
+        context.publicMessages().forEach(m -> sources.add(new Source(m.customer() ? m.sourceId() : "staff:" + m.sourceId(), m.body())));
         Execution execution = pipeline.execute(new Input(ticketId, requestedBy, question, List.copyOf(sources)),
                 request != null && request.topK() != null ? request.topK() : DEFAULT_TOP_K, requestKey);
         return transactions.execute(status -> {
@@ -144,7 +147,7 @@ public class AiHelpdeskFacade {
             AiFallbackReason reason = draft.reason() == null ? null : AiFallbackReason.valueOf(draft.reason());
             String storedQuery=question.length()>8000 ? "[INPUT_LIMIT_EXCEEDED sha256="+com.helpdesk.modules.knowledge.rag.pipeline.RagGuards.hash(question)+" chars="+question.length()+"]" : question;
             AiRun saved = aiRunRepository.save(new AiRun(ticketId, requestedBy, AiTaskType.RAG_SUGGESTION,
-                    execution.modelName(), "two-stage-v1", storedQuery, draft.text(), draft.confidence(), outcome, reason, execution.latencyMs(), Instant.now(clock)));
+                    execution.modelName(), com.helpdesk.modules.knowledge.rag.pipeline.RagModelAdapters.PROMPT_VERSION, storedQuery, draft.text(), draft.confidence(), outcome, reason, execution.latencyMs(), Instant.now(clock)));
             int order = 1;
             for (Evidence citation : draft.citations()) {
                 var parts=draft.parts().stream().filter(p -> p.supports().stream().anyMatch(s -> s.chunkId()==citation.chunkId())).toList();

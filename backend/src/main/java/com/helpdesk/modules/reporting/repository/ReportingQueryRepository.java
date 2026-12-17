@@ -75,18 +75,23 @@ public class ReportingQueryRepository {
     public SlaAggregateRow aggregateSlaMetrics(Instant from, Instant asOf, List<Long> teamIds) {
         String sql = """
                 SELECT
-                    AVG(CASE WHEN v.first_response_at IS NOT NULL
+                    AVG(CASE WHEN v.status <> 'CANCELLED' AND v.first_response_at IS NOT NULL
                              THEN GREATEST(0, TIMESTAMPDIFF(SECOND, v.created_at, v.first_response_at))
                              ELSE NULL END) AS avg_fr_sec,
-                    AVG(CASE WHEN v.resolved_at IS NOT NULL
+                    AVG(CASE WHEN v.status <> 'CANCELLED' AND v.resolved_at IS NOT NULL
                              THEN GREATEST(0, TIMESTAMPDIFF(SECOND, v.created_at, v.resolved_at) - v.resolution_paused_seconds)
                              ELSE NULL END) AS avg_res_sec,
-                    COALESCE(SUM(CASE WHEN v.first_response_status IN ('MET', 'BREACHED') THEN 1 ELSE 0 END), 0)
-                      + COALESCE(SUM(CASE WHEN v.resolution_status IN ('MET', 'BREACHED') THEN 1 ELSE 0 END), 0) AS eligible_cnt,
-                    COALESCE(SUM(CASE WHEN v.first_response_status = 'MET' THEN 1 ELSE 0 END), 0)
-                      + COALESCE(SUM(CASE WHEN v.resolution_status = 'MET' THEN 1 ELSE 0 END), 0) AS met_cnt,
+                    COALESCE(SUM(CASE WHEN v.status <> 'CANCELLED' AND v.first_response_status IN ('MET', 'BREACHED') THEN 1 ELSE 0 END), 0)
+                      + COALESCE(SUM(CASE WHEN v.status <> 'CANCELLED' AND v.resolution_status IN ('MET', 'BREACHED') THEN 1 ELSE 0 END), 0) AS eligible_cnt,
+                    COALESCE(SUM(CASE WHEN v.status <> 'CANCELLED' AND v.first_response_status = 'MET' THEN 1 ELSE 0 END), 0)
+                      + COALESCE(SUM(CASE WHEN v.status <> 'CANCELLED' AND v.resolution_status = 'MET' THEN 1 ELSE 0 END), 0) AS met_cnt,
                     COALESCE(SUM(CASE WHEN v.status NOT IN ('RESOLVED', 'CLOSED', 'CANCELLED')
-                                       AND (v.first_response_status = 'BREACHED' OR v.resolution_status = 'BREACHED')
+                                       AND (
+                                           v.first_response_status = 'BREACHED'
+                                           OR (v.first_response_status = 'ACTIVE' AND v.first_response_due_at < :asOfTs)
+                                           OR v.resolution_status = 'BREACHED'
+                                           OR (v.resolution_status = 'ACTIVE' AND v.resolution_due_at < :asOfTs)
+                                       )
                                       THEN 1 ELSE 0 END), 0) AS overdue_cnt
                 FROM v_ticket_sla_summary v
                 WHERE v.created_at >= :fromTs AND v.created_at <= :asOfTs
@@ -149,8 +154,10 @@ public class ReportingQueryRepository {
                     COUNT(sr.score) AS submitted_cnt
                 FROM satisfaction_rating sr
                 JOIN ticket t ON t.id = sr.ticket_id
-                WHERE sr.submitted_at IS NOT NULL
-                  AND sr.submitted_at >= :fromTs AND sr.submitted_at <= :asOfTs
+                WHERE sr.score IS NOT NULL
+                  AND sr.submitted_at IS NOT NULL
+                  AND sr.submitted_at <= :asOfTs
+                  AND t.created_at >= :fromTs AND t.created_at <= :asOfTs
                 """ + teamFilterClause("t", teamIds);
         return jdbc.queryForObject(sql, buildParams(from, asOf, teamIds), (rs, rowNum) -> {
             Object avgObj = rs.getObject("avg_score");
@@ -166,8 +173,10 @@ public class ReportingQueryRepository {
                 SELECT sr.score, COUNT(*) AS cnt
                 FROM satisfaction_rating sr
                 JOIN ticket t ON t.id = sr.ticket_id
-                WHERE sr.submitted_at IS NOT NULL
-                  AND sr.submitted_at >= :fromTs AND sr.submitted_at <= :asOfTs
+                WHERE sr.score IS NOT NULL
+                  AND sr.submitted_at IS NOT NULL
+                  AND sr.submitted_at <= :asOfTs
+                  AND t.created_at >= :fromTs AND t.created_at <= :asOfTs
                 """ + teamFilterClause("t", teamIds) + """
                 GROUP BY sr.score
                 """;

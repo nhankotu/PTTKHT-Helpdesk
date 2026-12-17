@@ -1,5 +1,6 @@
 package com.helpdesk.integration;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.helpdesk.modules.identity.dto.AuthResponse;
 import com.helpdesk.modules.identity.dto.LoginRequest;
 import com.helpdesk.modules.identity.dto.RegisterRequest;
@@ -10,6 +11,7 @@ import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundRequest;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundResponse;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookSender;
 import com.helpdesk.modules.intake.service.OutboxDispatcherWorker;
+import com.helpdesk.modules.intake.service.WebhookSignatureVerifier;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.AiRunDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleCreateRequest;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleDetailDto;
@@ -37,6 +39,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -71,6 +74,9 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
     @Autowired
     private SlaService slaService;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     @BeforeEach
     void configurePatchSupport() {
         restTemplate.getRestTemplate().setRequestFactory(new JdkClientHttpRequestFactory());
@@ -78,7 +84,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
 
     @Test
     @DisplayName("Ca #1 + Outbox SKIP LOCKED + Ca #8 (uq_sla_event_type): Chống trùng Webhook, dispatch Outbox và chống trùng cảnh báo SLA trên MySQL 8.0")
-    void webhookIdempotencyOutboxSkipLockedAndSlaDedup() {
+    void webhookIdempotencyOutboxSkipLockedAndSlaDedup() throws Exception {
         WebhookInboundRequest payload = new WebhookInboundRequest(
                 "SUPPORT_EMAIL_MAIN",
                 "evt-mysql-dedup-001",
@@ -90,15 +96,21 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
                 Instant.now()
         );
 
+        String rawBody = objectMapper.writeValueAsString(payload);
+        String timestamp = String.valueOf(Instant.now().getEpochSecond());
+        String signature = "sha256=" + WebhookSignatureVerifier.sign("dev-webhook-secret", timestamp, rawBody);
+
         HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("Idempotency-Key", "idem-webhook-mysql-001");
-        headers.set("X-Webhook-Signature", "dev-webhook-secret");
+        headers.set("X-Webhook-Timestamp", timestamp);
+        headers.set("X-Webhook-Signature", signature);
 
         ResponseEntity<WebhookInboundResponse> first = restTemplate.postForEntity(
-                "/api/v1/webhooks/EMAIL", new HttpEntity<>(payload, headers), WebhookInboundResponse.class
+                "/api/v1/webhooks/EMAIL", new HttpEntity<>(rawBody, headers), WebhookInboundResponse.class
         );
         ResponseEntity<WebhookInboundResponse> second = restTemplate.postForEntity(
-                "/api/v1/webhooks/EMAIL", new HttpEntity<>(payload, headers), WebhookInboundResponse.class
+                "/api/v1/webhooks/EMAIL", new HttpEntity<>(rawBody, headers), WebhookInboundResponse.class
         );
 
         assertThat(first.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);

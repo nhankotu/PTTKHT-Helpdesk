@@ -12,6 +12,15 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ModelAdapterTest {
+    @Test void deepSeekSecretIsNotImplicitlyRoutedToGenericCompatibleEndpoint() throws Exception {
+        var environment = new org.springframework.mock.env.MockEnvironment().withProperty("DEEPSEEK_API_KEY", "sentinel-deepseek-secret");
+        var sources = new org.springframework.boot.env.YamlPropertySourceLoader().load("application", new org.springframework.core.io.ClassPathResource("application.yml"));
+        sources.forEach(source -> environment.getPropertySources().addLast(source));
+        var configured = org.springframework.boot.context.properties.bind.Binder.get(environment)
+                .bind("app.ai.openai-compatible", OpenAiCompatibleProperties.class).get();
+        assertThat(configured.resolvedBaseUrl()).isEqualTo("https://api.openai.com/v1");
+        assertThat(configured.apiKey()).isEmpty();
+    }
     HttpServer server;
     ObjectMapper json = new ObjectMapper();
     AtomicInteger calls = new AtomicInteger();
@@ -27,6 +36,16 @@ class ModelAdapterTest {
         return new OpenAiCompatibleAdapter(new OpenAiCompatibleProperties("http://127.0.0.1:" + server.getAddress().getPort() + "/v1", "test-key", false, "max_completion_tokens"), new BoundedJsonHttpTransport(json));
     }
     StructuredModelAdapter.Request request() { return new StructuredModelAdapter.Request("test-model", "Return JSON only", "{\"question\":\"hello\"}", 1000, 200); }
+    @Test void deepSeekUsesJsonMaxTokensAndExplicitNonThinkingMode() throws Exception {
+        String outer = json.writeValueAsString(Map.of("choices", List.of(Map.of("finish_reason", "stop", "message", Map.of("content", "{\"decision\":\"ANSWER\"}")))));
+        adapter(200, outer); // Start the same loopback protocol fixture, never call DeepSeek here.
+        var deepSeek = new OpenAiCompatibleAdapter(new OpenAiCompatibleProperties("http://127.0.0.1:" + server.getAddress().getPort() + "/v1", "test-key", false, "max_tokens", "disabled"), new BoundedJsonHttpTransport(json));
+        deepSeek.generate(new StructuredModelAdapter.Request("deepseek-flash", "Return JSON only", "{}", 1000, 200));
+        assertThat(request.get().path("thinking").path("type").asText()).isEqualTo("disabled");
+        assertThat(request.get().path("max_tokens").asInt()).isEqualTo(200);
+        assertThat(request.get().path("response_format").path("type").asText()).isEqualTo("json_object");
+        assertThat(calls).hasValue(1);
+    }
     @Test void openAiProtocolKeepsSystemSeparateAndReportsUsage() throws Exception {
         String outer = json.writeValueAsString(Map.of("choices", List.of(Map.of("finish_reason", "stop", "message", Map.of("content", "{\"decision\":\"READY\"}"))), "usage", Map.of("prompt_tokens", 20, "completion_tokens", 5)));
         var result = adapter(200, outer).generate(request());
@@ -40,7 +59,8 @@ class ModelAdapterTest {
     }
     @Test void providerErrorIsNotRetriedOrRepaired() throws Exception {
         var adapter = adapter(429, "too many");
-        assertThatThrownBy(() -> adapter.generate(request())).isInstanceOf(RuntimeException.class);
+        assertThatThrownBy(() -> adapter.generate(request())).isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("HTTP_STATUS").hasMessageContaining("429").hasMessageNotContaining("too many");
         assertThat(calls).hasValue(1);
     }
     @Test void trailingJsonAndToolRequestsAreRejected() throws Exception {

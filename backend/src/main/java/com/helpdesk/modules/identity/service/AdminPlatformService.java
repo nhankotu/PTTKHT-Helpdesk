@@ -27,13 +27,20 @@ import com.helpdesk.modules.identity.repository.AppUserRepository;
 import com.helpdesk.modules.identity.repository.CategoryRepository;
 import com.helpdesk.modules.identity.repository.ChannelAccountRepository;
 import com.helpdesk.modules.identity.repository.ChannelRepository;
+import com.helpdesk.modules.identity.repository.RefreshTokenRepository;
 import com.helpdesk.modules.identity.repository.RoleRepository;
 import com.helpdesk.modules.identity.repository.SupportTeamRepository;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,6 +58,8 @@ public class AdminPlatformService {
     private final ChannelAccountRepository channelAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final ObjectProvider<CustomerAccountPort> customerAccountPortProvider;
+    private final ObjectProvider<RefreshTokenRepository> refreshTokenRepositoryProvider;
+    private final Clock clock;
 
     public AdminPlatformService(
             AppUserRepository appUserRepository,
@@ -62,6 +71,33 @@ public class AdminPlatformService {
             PasswordEncoder passwordEncoder,
             ObjectProvider<CustomerAccountPort> customerAccountPortProvider
     ) {
+        this(
+                appUserRepository,
+                roleRepository,
+                supportTeamRepository,
+                categoryRepository,
+                channelRepository,
+                channelAccountRepository,
+                passwordEncoder,
+                customerAccountPortProvider,
+                null,
+                Clock.systemUTC()
+        );
+    }
+
+    @Autowired
+    public AdminPlatformService(
+            AppUserRepository appUserRepository,
+            RoleRepository roleRepository,
+            SupportTeamRepository supportTeamRepository,
+            CategoryRepository categoryRepository,
+            ChannelRepository channelRepository,
+            ChannelAccountRepository channelAccountRepository,
+            PasswordEncoder passwordEncoder,
+            ObjectProvider<CustomerAccountPort> customerAccountPortProvider,
+            ObjectProvider<RefreshTokenRepository> refreshTokenRepositoryProvider,
+            Clock clock
+    ) {
         this.appUserRepository = appUserRepository;
         this.roleRepository = roleRepository;
         this.supportTeamRepository = supportTeamRepository;
@@ -70,6 +106,8 @@ public class AdminPlatformService {
         this.channelAccountRepository = channelAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.customerAccountPortProvider = customerAccountPortProvider;
+        this.refreshTokenRepositoryProvider = refreshTokenRepositoryProvider;
+        this.clock = clock;
     }
 
     // ==================== USERS ====================
@@ -91,11 +129,44 @@ public class AdminPlatformService {
         }
         final List<Long> scopeTeams = allowedTeamIds;
 
-        return appUserRepository.findAllByOrderByIdAsc().stream()
+        List<AppUser> filteredUsers = appUserRepository.findAllByOrderByIdAsc().stream()
                 .filter(u -> roleFilter == null || u.getRoles().stream().anyMatch(r -> r.getCode() == roleFilter))
                 .filter(u -> isActive == null || u.isActive() == isActive)
                 .filter(u -> isAvailable == null || u.isAvailable() == isAvailable)
-                .map(this::toUserProfileDto)
+                .toList();
+        if (filteredUsers.isEmpty()) {
+            return List.of();
+        }
+
+        // Batch-load active team memberships and customer mappings to avoid per-user N+1 queries
+        Map<Long, Set<Long>> teamIdsByUserId = new HashMap<>();
+        for (SupportTeam team : supportTeamRepository.findAllByOrderByNameAsc()) {
+            if (!team.isActive()) {
+                continue;
+            }
+            if (team.getSupervisor() != null) {
+                teamIdsByUserId.computeIfAbsent(team.getSupervisor().getId(), k -> new HashSet<>()).add(team.getId());
+            }
+            for (AppUser member : team.getMembers()) {
+                teamIdsByUserId.computeIfAbsent(member.getId(), k -> new HashSet<>()).add(team.getId());
+            }
+        }
+
+        CustomerAccountPort customerPort = customerAccountPortProvider.getIfAvailable();
+        Map<Long, Long> customerIdByUserId = (customerPort != null)
+                ? customerPort.findCustomerIdsByUserIds(filteredUsers.stream().map(AppUser::getId).toList())
+                : Collections.emptyMap();
+
+        return filteredUsers.stream()
+                .map(user -> {
+                    Set<String> roles = user.getRoles().stream().map(r -> r.getCode().name()).collect(Collectors.toSet());
+                    Set<Long> teamIds = Set.copyOf(teamIdsByUserId.getOrDefault(user.getId(), Collections.emptySet()));
+                    Long customerId = customerIdByUserId.get(user.getId());
+                    return new UserProfileDto(
+                            user.getId(), user.getFullName(), user.getEmail(), user.getPhone(),
+                            roles, teamIds, customerId, user.isActive(), user.isAvailable()
+                    );
+                })
                 .filter(dto -> {
                     if (teamIdFilter != null) {
                         return dto.teamIds().contains(teamIdFilter);
@@ -148,18 +219,37 @@ public class AdminPlatformService {
         if (request.phone() != null) {
             user.setPhone(request.phone().trim());
         }
+        boolean shouldRevokeTokens = false;
         if (request.active() != null) {
+            if (Boolean.FALSE.equals(request.active())) {
+                shouldRevokeTokens = true;
+            }
             user.setActive(request.active());
         }
         if (request.available() != null) {
             user.setAvailable(request.available());
         }
         if (request.roles() != null && !request.roles().isEmpty()) {
+            Set<RoleCode> currentRoles = user.getRoles().stream()
+                    .map(Role::getCode)
+                    .collect(Collectors.toSet());
+            if (!currentRoles.equals(Set.copyOf(request.roles()))) {
+                shouldRevokeTokens = true;
+            }
             user.getRoles().clear();
             for (RoleCode rc : request.roles()) {
                 Role role = roleRepository.findByCode(rc)
                         .orElseThrow(() -> BusinessException.notFound("Role", rc));
                 user.addRole(role);
+            }
+        }
+        if (shouldRevokeTokens) {
+            user.incrementTokenVersion();
+            RefreshTokenRepository refreshRepo = refreshTokenRepositoryProvider != null
+                    ? refreshTokenRepositoryProvider.getIfAvailable()
+                    : null;
+            if (refreshRepo != null) {
+                refreshRepo.revokeAllActiveByUserId(userId, Instant.now(clock));
             }
         }
         return toUserProfileDto(appUserRepository.save(user));

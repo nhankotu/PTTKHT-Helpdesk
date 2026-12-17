@@ -12,6 +12,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useAuthRequest } from "../hooks/useAuthRequest";
 import { AuthField } from "../components/AuthField";
 import { apiErrorMessage } from "../../../shared/api/client";
+import { roleHome } from "../../../shared/utils/navigation";
 
 export function LoginPage() {
   const { isStaff } = useOutletContext<{ isStaff: boolean }>();
@@ -29,7 +30,8 @@ export function LoginPage() {
   });
   const mutation = useMutation({
     mutationFn: authenticate,
-    onSuccess: () => navigate("/", { replace: true }),
+    onSuccess: (profile) =>
+      navigate(roleHome(profile?.roles), { replace: true }),
     onError: (error) => setSubmitError(apiErrorMessage(error)),
   });
   const busy = restoring || mutation.isPending;
@@ -37,10 +39,7 @@ export function LoginPage() {
     <div className="auth-form-container">
       <h1>{isStaff ? "Đăng nhập nội bộ" : "Đăng nhập thành viên"}</h1>
       {isStaff && (
-        <p className="auth-description">
-          Dành cho nhân viên và quản trị viên. Sử dụng email và mật khẩu được
-          cấp.
-        </p>
+        <p className="auth-description">Đăng nhập bằng tài khoản được cấp</p>
       )}
       <form
         noValidate

@@ -15,18 +15,29 @@ import java.util.concurrent.atomic.*;
 /** Bounded full-body read, including servers that send headers then stall; never follows redirects. */
 @Component
 public class BoundedJsonHttpTransport {
+    public enum FailureCode { HTTP_STATUS, TIMEOUT, TRANSPORT_FAILURE, CIRCUIT_OPEN, INVALID_JSON, INCOMPLETE_OUTPUT, UNSUPPORTED_RESPONSE }
+    /** Only allowlisted metadata, never provider response bodies or credentials. */
+    public static class ModelFailure extends IllegalStateException {
+        private final FailureCode code;
+        private final Integer httpStatus;
+        public ModelFailure(FailureCode code, Integer httpStatus) {
+            super(code.name() + (httpStatus == null ? "" : " " + httpStatus)); this.code = code; this.httpStatus = httpStatus;
+        }
+        public FailureCode code() { return code; }
+        public Integer httpStatus() { return httpStatus; }
+    }
     private final ObjectMapper mapper;
     private final ConcurrentHashMap<String, Circuit> circuits = new ConcurrentHashMap<>();
     private static class Circuit { final AtomicInteger failures = new AtomicInteger(); final AtomicLong openUntil = new AtomicLong(); }
     public BoundedJsonHttpTransport(ObjectMapper mapper) { this.mapper = mapper; }
     public JsonNode parse(String raw) {
-        if (raw == null || raw.length() > 32000) throw new IllegalStateException("Invalid model JSON size");
+        if (raw == null || raw.length() > 32000) throw new ModelFailure(FailureCode.INVALID_JSON, null);
         try {
             JsonNode result = mapper.reader().with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(raw);
             if (result == null || !result.isObject()) throw new IllegalStateException("Invalid model JSON");
             return result;
-        } catch (Exception ex) { throw new IllegalStateException("Invalid model JSON"); }
+        } catch (Exception ex) { throw new ModelFailure(FailureCode.INVALID_JSON, null); }
     }
     public JsonNode post(String endpoint, String header, String credential, Object payload, int timeoutMs) {
         URI uri = URI.create(endpoint);
@@ -34,7 +45,7 @@ public class BoundedJsonHttpTransport {
         if (!("https".equals(uri.getScheme()) || ("http".equals(uri.getScheme()) && local)) || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null)
             throw new IllegalArgumentException("Model endpoint requires HTTPS or loopback HTTP, without URL credentials");
         Circuit circuit = circuits.computeIfAbsent(endpoint, key -> new Circuit());
-        if (System.nanoTime() < circuit.openUntil.get()) throw new IllegalStateException("Model circuit open");
+        if (System.nanoTime() < circuit.openUntil.get()) throw new ModelFailure(FailureCode.CIRCUIT_OPEN, null);
         CompletableFuture<HttpResponse<byte[]>> pending = null;
         try {
             byte[] bytes = mapper.writeValueAsBytes(payload);
@@ -46,7 +57,7 @@ public class BoundedJsonHttpTransport {
             if (credential != null && !credential.isBlank()) builder.header(header, credential);
             pending = client.sendAsync(builder.build(), info -> new LimitedBody());
             var response = pending.get(timeoutMs, TimeUnit.MILLISECONDS);
-            if (response.statusCode() < 200 || response.statusCode() >= 300) throw new IllegalStateException("Model HTTP failure");
+            if (response.statusCode() < 200 || response.statusCode() >= 300) throw new ModelFailure(FailureCode.HTTP_STATUS, response.statusCode());
             JsonNode result = mapper.reader().with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(response.body());
             if (result == null || !result.isObject()) throw new IllegalStateException("Model envelope invalid");
@@ -55,7 +66,8 @@ public class BoundedJsonHttpTransport {
             if (pending != null) pending.cancel(true);
             if (ex instanceof InterruptedException) Thread.currentThread().interrupt();
             if (circuit.failures.incrementAndGet() >= 3) circuit.openUntil.set(System.nanoTime() + 30_000_000_000L);
-            throw new IllegalStateException("Bounded model HTTP request failed");
+            if (ex instanceof ModelFailure failure) throw failure;
+            throw new ModelFailure(ex instanceof TimeoutException ? FailureCode.TIMEOUT : FailureCode.TRANSPORT_FAILURE, null);
         }
     }
     private static class LimitedBody implements HttpResponse.BodySubscriber<byte[]> {

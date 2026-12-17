@@ -57,7 +57,7 @@ public class SlaController {
     @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
     @Operation(summary = "Xem chi tiết 2 mốc SLA, lịch sử pause, cảnh báo và chuyển cấp của ticket")
     public ResponseEntity<List<TicketSlaDetailDto>> getTicketSla(@PathVariable Long ticketId) {
-        return ResponseEntity.ok(slaService.getTicketSlaDetails(ticketId));
+        return ResponseEntity.ok(slaService.getTicketSlaDetails(SecurityUtils.requireCurrentPrincipal(), ticketId));
     }
 
     @GetMapping("/sla/escalations")
@@ -67,7 +67,7 @@ public class SlaController {
             @RequestParam(required = false) SlaEventType eventType,
             @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(slaService.listEscalationEvents(eventType, pageable));
+        return ResponseEntity.ok(slaService.listEscalationEvents(SecurityUtils.requireCurrentPrincipal(), eventType, pageable));
     }
 
     @PostMapping("/sla/events/{slaEventId}/escalations")
@@ -77,8 +77,7 @@ public class SlaController {
             @PathVariable Long slaEventId,
             @Valid @RequestBody EscalationActionCreateRequest request
     ) {
-        Long userId = SecurityUtils.requireCurrentPrincipal().userId();
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(slaService.recordEscalationAction(slaEventId, userId, request));
+                .body(slaService.recordEscalationAction(SecurityUtils.requireCurrentPrincipal(), slaEventId, request));
     }
 }

@@ -1,0 +1,1938 @@
+{
+  "data": {
+    "products": [
+      {
+        "general": {
+          "product_id": 127483,
+          "name": "Đồng hồ thông minh Huawei Watch GT Runner 2",
+          "child_product": [127484, 127485, 127486],
+          "sku": "dong-ho-thong-minh-huawei-watch-gt-runner-2",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dong-ho-thong-minh-huawei-watch-gt-runner-2",
+          "url_path": "dong-ho-thong-minh-huawei-watch-gt-runner-2.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            },
+            {
+              "categoryId": 1591,
+              "name": "Đồng hồ thể thao",
+              "level": 3,
+              "similar": "1591"
+            },
+            {
+              "categoryId": 1592,
+              "name": "Đồng hồ thông minh chống nước",
+              "level": 3,
+              "similar": "1592"
+            },
+            {
+              "categoryId": 1593,
+              "name": "Đồng hồ thông minh nghe gọi",
+              "level": 3,
+              "similar": "1593"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Đồng hồ thông minh Huawei Watch GT Runner 2",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": true,
+            "uu_dai_tet": true
+          },
+          "sticker_config": {
+            "name": "Deal Normal Sale Xả Kho 3",
+            "desktop_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "mobile_image_url": "https://cdn2.cellphones.com.vn/x/media/wysiwyg/Web/campaign/frame-xakho.png",
+            "is_frame": true
+          },
+          "view": 880,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 8.99e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 8990000
+            },
+            "smem": {
+              "chiet_khau": 56000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5574000
+            },
+            "snew": {
+              "chiet_khau": 28000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5602000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 3360000,
+              "value": 5630000
+            },
+            "svip": {
+              "chiet_khau": 113000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5517000
+            }
+          },
+          "special_price": 5.63e6,
+          "display_root_price": 8.99e6,
+          "display_price": 5.63e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eChi thêm 350K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS và \u003cb\u003e3 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/a/p/apple_lte_3_58.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-127486-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 202374,
+                    "is_active": true,
+                    "name": "Tặng gói trải nghiệm 3 tháng Huawei Health",
+                    "promotion_pack_detail_uuid": "30-127486-1393",
+                    "updated_at": "2026-08-21T09:21:41.471312+07:00",
+                    "url": "#goitrainghiem",
+                    "uuid": "30-127486-1393-202374"
+                  },
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-127486-1393",
+                    "updated_at": "2026-08-21T09:21:41.471312+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-127486-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6596": {
+                "cart_only": false,
+                "description": "CTKM_WEB_IT- (DP)",
+                "id": "30-127486-6596",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 222960,
+                    "is_active": true,
+                    "name": "Tặng gói HUAWEI Care+ (2 năm)\n",
+                    "promotion_pack_detail_uuid": "30-127486-6596",
+                    "updated_at": "2026-09-21T16:25:48.726424+07:00",
+                    "url": "https://consumer.huawei.com/vn/support/benefit-claim/",
+                    "uuid": "30-127486-6596-222960"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6596",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-127486-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 213178,
+                    "is_active": true,
+                    "name": "Chi thêm 350K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-127486-6597",
+                    "updated_at": "2026-11-05T17:15:46.931274+07:00",
+                    "url": "",
+                    "uuid": "30-127486-6597-213178"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 127486
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 37,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 141523,
+          "name": "Đồng hồ thông minh Huawei Watch GT7 46mm",
+          "child_product": [143444, 143445, 143446],
+          "sku": "dong-ho-thong-minh-huawei-watch-gt7",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dong-ho-thong-minh-huawei-watch-gt7",
+          "url_path": "dong-ho-thong-minh-huawei-watch-gt7.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            },
+            {
+              "categoryId": 1591,
+              "name": "Đồng hồ thể thao",
+              "level": 3,
+              "similar": "1591"
+            },
+            {
+              "categoryId": 1592,
+              "name": "Đồng hồ thông minh chống nước",
+              "level": 3,
+              "similar": "1592"
+            },
+            {
+              "categoryId": 1593,
+              "name": "Đồng hồ thông minh nghe gọi",
+              "level": 3,
+              "similar": "1593"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Đồng hồ thông minh Huawei Watch GT7 46mm",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 15839,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 6.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 6490000
+            },
+            "smem": {
+              "chiet_khau": 51000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5039000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            },
+            "snew": {
+              "chiet_khau": 25000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5065000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 1400000,
+              "value": 5090000
+            },
+            "svip": {
+              "chiet_khau": 102000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 4988000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 200000,
+              "value": 4890000
+            }
+          },
+          "special_price": 5.09e6,
+          "display_root_price": 6.49e6,
+          "display_price": 5.09e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eTặng gói trải nghiệm 3 tháng Huawei Health và \u003cb\u003e3 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/a/p/apple_lte_3_71.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-143444-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 202374,
+                    "is_active": true,
+                    "name": "Tặng gói trải nghiệm 3 tháng Huawei Health",
+                    "promotion_pack_detail_uuid": "30-143444-1393",
+                    "updated_at": "2026-09-24T17:10:45.080038+07:00",
+                    "url": "#goitrainghiem",
+                    "uuid": "30-143444-1393-202374"
+                  },
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-143444-1393",
+                    "updated_at": "2026-09-24T17:10:45.080038+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-143444-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6596": {
+                "cart_only": false,
+                "description": "CTKM_WEB_IT- (DP)",
+                "id": "30-143444-6596",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 255740,
+                    "is_active": true,
+                    "name": "Tặng gói Huawei Watch face (1 tháng) và Gói bảo hành 1 năm Huawei Care Worry-free",
+                    "promotion_pack_detail_uuid": "30-143444-6596",
+                    "updated_at": "2026-10-21T14:50:45.603657+07:00",
+                    "url": "https://cellphones.com.vn/goi-bao-hanh-huawei-care-worry-free",
+                    "uuid": "30-143444-6596-255740"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6596",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-143444-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 213177,
+                    "is_active": true,
+                    "name": "Chi thêm 250K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-143444-6597",
+                    "updated_at": "2026-11-05T17:15:46.931274+07:00",
+                    "url": "",
+                    "uuid": "30-143444-6597-213177"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 143444
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 22,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 131428,
+          "name": "Đồng hồ thông minh Huawei Watch Fit 5 Dây Cao Su",
+          "child_product": [131788, 131789, 131790, 131791],
+          "sku": "dong-ho-thong-minh-huawei-watch-fit-5",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dong-ho-thong-minh-huawei-watch-fit-5",
+          "url_path": "dong-ho-thong-minh-huawei-watch-fit-5.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            },
+            {
+              "categoryId": 1591,
+              "name": "Đồng hồ thể thao",
+              "level": 3,
+              "similar": "1591"
+            },
+            {
+              "categoryId": 1592,
+              "name": "Đồng hồ thông minh chống nước",
+              "level": 3,
+              "similar": "1592"
+            },
+            {
+              "categoryId": 1593,
+              "name": "Đồng hồ thông minh nghe gọi",
+              "level": 3,
+              "similar": "1593"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Đồng hồ thông minh Huawei Watch Fit 5 Dây Cao Su",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 13181,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 3.69e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 3690000
+            },
+            "smem": {
+              "chiet_khau": 29000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2861000
+            },
+            "smem_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "smem_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snew": {
+              "chiet_khau": 14000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2876000
+            },
+            "snew_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snew_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snull_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "snull_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 800000,
+              "value": 2890000
+            },
+            "svip": {
+              "chiet_khau": 58000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 2832000
+            },
+            "svip_student": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            },
+            "svip_teacher": {
+              "chiet_khau": 0,
+              "discount_id": 6832,
+              "discount_value": 144500,
+              "value": 2745500
+            }
+          },
+          "special_price": 2.89e6,
+          "display_root_price": 3.69e6,
+          "display_price": 2.89e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eMở rộng phạm vi bảo hành áp dụng tại các nước khu vực APAC và \u003cb\u003e3 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/a/p/apple_lte_3_65.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-131791-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 222856,
+                    "is_active": true,
+                    "name": "Mở rộng phạm vi bảo hành áp dụng tại các nước khu vực APAC",
+                    "promotion_pack_detail_uuid": "30-131791-1393",
+                    "updated_at": "2026-08-21T09:21:41.471312+07:00",
+                    "url": "#phamvibaohanh",
+                    "uuid": "30-131791-1393-222856"
+                  },
+                  {
+                    "external_id": 202374,
+                    "is_active": true,
+                    "name": "Tặng gói trải nghiệm 3 tháng Huawei Health",
+                    "promotion_pack_detail_uuid": "30-131791-1393",
+                    "updated_at": "2026-08-21T09:21:41.471312+07:00",
+                    "url": "#goitrainghiem",
+                    "uuid": "30-131791-1393-202374"
+                  },
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-131791-1393",
+                    "updated_at": "2026-08-21T09:21:41.471312+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-131791-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-131791-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 213177,
+                    "is_active": true,
+                    "name": "Chi thêm 250K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-131791-6597",
+                    "updated_at": "2026-11-05T17:15:46.931274+07:00",
+                    "url": "",
+                    "uuid": "30-131791-6597-213177"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 131791
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 22,
+          "delivery_badge": null
+        }
+      },
+      {
+        "general": {
+          "product_id": 124968,
+          "name": "Vòng đeo tay thông minh Huawei Band 11 Pro khung kim loại",
+          "child_product": [124974, 124975, 124977],
+          "sku": "vong-deo-tay-thong-minh-huawei-band-11-pro",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "vong-deo-tay-thong-minh-huawei-band-11-pro",
+          "url_path": "vong-deo-tay-thong-minh-huawei-band-11-pro.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 58,
+              "name": "Vòng tay thông minh",
+              "level": 3,
+              "similar": "58"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Vòng đeo tay thông minh Huawei Band 11 Pro khung kim loại",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 2083,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.79e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1790000
+            },
+            "smem": {
+              "chiet_khau": 14000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1426000
+            },
+            "snew": {
+              "chiet_khau": 7000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1433000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 350000,
+              "value": 1440000
+            },
+            "svip": {
+              "chiet_khau": 29000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1411000
+            }
+          },
+          "special_price": 1.44e6,
+          "display_root_price": 1.79e6,
+          "display_price": 1.44e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eChi thêm 100K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS và \u003cb\u003e2 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/f/r/frame_391_1.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-124977-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-124977-1393",
+                    "updated_at": "2026-08-21T09:21:41.471312+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-124977-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6596": {
+                "cart_only": false,
+                "description": "CTKM_WEB_IT- (DP)",
+                "id": "30-124977-6596",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 223081,
+                    "is_active": true,
+                    "name": "TẶNG GÓI THÀNH VIÊN HUAWEI HEALTH MỘT THÁNG CHỈ VỚI 6K",
+                    "promotion_pack_detail_uuid": "30-124977-6596",
+                    "updated_at": "2026-04-05T09:45:41.443718+07:00",
+                    "url": "https://consumer.huawei.com/vn/mobileservices/health/",
+                    "uuid": "30-124977-6596-223081"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6596",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-124977-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 213095,
+                    "is_active": true,
+                    "name": "Chi thêm 100K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-124977-6597",
+                    "updated_at": "2026-11-05T17:15:46.931274+07:00",
+                    "url": "",
+                    "uuid": "30-124977-6597-213095"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 124977
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 20,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 141522,
+          "name": "Đồng hồ thông minh Huawei Watch GT7 Pro 46mm",
+          "child_product": [143451, 143452, 143453],
+          "sku": "dong-ho-thong-minh-huawei-watch-gt7-pro",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dong-ho-thong-minh-huawei-watch-gt7-pro",
+          "url_path": "dong-ho-thong-minh-huawei-watch-gt7-pro.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            },
+            {
+              "categoryId": 1591,
+              "name": "Đồng hồ thể thao",
+              "level": 3,
+              "similar": "1591"
+            },
+            {
+              "categoryId": 1592,
+              "name": "Đồng hồ thông minh chống nước",
+              "level": 3,
+              "similar": "1592"
+            },
+            {
+              "categoryId": 1593,
+              "name": "Đồng hồ thông minh nghe gọi",
+              "level": 3,
+              "similar": "1593"
+            },
+            {
+              "categoryId": 1594,
+              "name": "Đồng hồ đo huyết áp",
+              "level": 3,
+              "similar": "1594"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Đồng hồ thông minh Huawei Watch GT7 Pro 46mm",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 6959,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 9.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9490000
+            },
+            "smem": {
+              "chiet_khau": 80000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 7910000
+            },
+            "snew": {
+              "chiet_khau": 40000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 7950000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 1500000,
+              "value": 7990000
+            },
+            "svip": {
+              "chiet_khau": 160000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 7830000
+            }
+          },
+          "special_price": 7.99e6,
+          "display_root_price": 9.49e6,
+          "display_price": 7.99e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eTặng gói Huawei Watch face (1 tháng) và Gói bảo hành 1 năm Huawei Care Worry-free và \u003cb\u003e3 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/a/p/apple_lte_3_73.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-143451-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 202374,
+                    "is_active": true,
+                    "name": "Tặng gói trải nghiệm 3 tháng Huawei Health",
+                    "promotion_pack_detail_uuid": "30-143451-1393",
+                    "updated_at": "2026-09-24T17:10:45.080038+07:00",
+                    "url": "#goitrainghiem",
+                    "uuid": "30-143451-1393-202374"
+                  },
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-143451-1393",
+                    "updated_at": "2026-09-24T17:10:45.080038+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-143451-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6596": {
+                "cart_only": false,
+                "description": "CTKM_WEB_IT- (DP)",
+                "id": "30-143451-6596",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 255740,
+                    "is_active": true,
+                    "name": "Tặng gói Huawei Watch face (1 tháng) và Gói bảo hành 1 năm Huawei Care Worry-free",
+                    "promotion_pack_detail_uuid": "30-143451-6596",
+                    "updated_at": "2026-10-21T14:50:45.603657+07:00",
+                    "url": "https://cellphones.com.vn/goi-bao-hanh-huawei-care-worry-free",
+                    "uuid": "30-143451-6596-255740"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6596",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-143451-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 213104,
+                    "is_active": true,
+                    "name": "Chi thêm 300K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-143451-6597",
+                    "updated_at": "2026-11-05T17:15:46.931274+07:00",
+                    "url": "",
+                    "uuid": "30-143451-6597-213104"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 143451
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 16,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 145642,
+          "name": "Đồng hồ thông minh Huawei Watch 6 46MM dây cao su",
+          "child_product": [146981, 146982],
+          "sku": "dong-ho-thong-minh-huawei-watch-6",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dong-ho-thong-minh-huawei-watch-6",
+          "url_path": "dong-ho-thong-minh-huawei-watch-6.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            },
+            {
+              "categoryId": 1591,
+              "name": "Đồng hồ thể thao",
+              "level": 3,
+              "similar": "1591"
+            },
+            {
+              "categoryId": 1592,
+              "name": "Đồng hồ thông minh chống nước",
+              "level": 3,
+              "similar": "1592"
+            },
+            {
+              "categoryId": 1593,
+              "name": "Đồng hồ thông minh nghe gọi",
+              "level": 3,
+              "similar": "1593"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Đồng hồ thông minh Huawei Watch 6 46MM dây cao su",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 4334,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.099e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 10990000
+            },
+            "smem": {
+              "chiet_khau": 95000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9395000
+            },
+            "snew": {
+              "chiet_khau": 47000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9443000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 1500000,
+              "value": 9490000
+            },
+            "svip": {
+              "chiet_khau": 190000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9300000
+            }
+          },
+          "special_price": 9.49e6,
+          "display_root_price": 1.099e7,
+          "display_price": 9.49e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eTặng Tai nghe không dây Huawei Freebuds 6i trị giá 1.990.000đ (hết quà hoàn tiền 500.000) và \u003cb\u003e3 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/a/p/apple_lte_3_77.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-146981-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 202374,
+                    "is_active": true,
+                    "name": "Tặng gói trải nghiệm 3 tháng Huawei Health",
+                    "promotion_pack_detail_uuid": "30-146981-1393",
+                    "updated_at": "2026-11-19T10:40:44.315942+07:00",
+                    "url": "#goitrainghiem",
+                    "uuid": "30-146981-1393-202374"
+                  },
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-146981-1393",
+                    "updated_at": "2026-11-19T10:40:44.315942+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-146981-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6596": {
+                "cart_only": false,
+                "description": "CTKM_WEB_IT- (DP)",
+                "id": "30-146981-6596",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 259229,
+                    "is_active": true,
+                    "name": "Tặng Tai nghe không dây Huawei Freebuds 6i trị giá 1.990.000đ (hết quà hoàn tiền 500.000)\n",
+                    "promotion_pack_detail_uuid": "30-146981-6596",
+                    "updated_at": "2026-11-19T10:50:48.014793+07:00",
+                    "url": "",
+                    "uuid": "30-146981-6596-259229"
+                  },
+                  {
+                    "external_id": 255740,
+                    "is_active": true,
+                    "name": "Tặng gói Huawei Watch face (1 tháng) và Gói bảo hành 1 năm Huawei Care Worry-free",
+                    "promotion_pack_detail_uuid": "30-146981-6596",
+                    "updated_at": "2026-11-19T10:50:48.014793+07:00",
+                    "url": "https://cellphones.com.vn/goi-bao-hanh-huawei-care-worry-free",
+                    "uuid": "30-146981-6596-255740"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6596",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-146981-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 213098,
+                    "is_active": true,
+                    "name": "Chi thêm 500K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-146981-6597",
+                    "updated_at": "2026-11-19T10:40:44.315942+07:00",
+                    "url": "",
+                    "uuid": "30-146981-6597-213098"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 146981
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 14,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 147493,
+          "name": "Đồng hồ thông minh Huawei Watch D3",
+          "child_product": [148350],
+          "sku": "dong-ho-thong-minh-huawei-watch-d3",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dong-ho-thong-minh-huawei-watch-d3",
+          "url_path": "dong-ho-thong-minh-huawei-watch-d3.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            },
+            {
+              "categoryId": 1593,
+              "name": "Đồng hồ thông minh nghe gọi",
+              "level": 3,
+              "similar": "1593"
+            },
+            {
+              "categoryId": 1594,
+              "name": "Đồng hồ đo huyết áp",
+              "level": 3,
+              "similar": "1594"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Đồng hồ thông minh Huawei Watch D3",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 2951,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.099e7,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 10990000
+            },
+            "smem": {
+              "chiet_khau": 100000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9890000
+            },
+            "snew": {
+              "chiet_khau": 50000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9940000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 1000000,
+              "value": 9990000
+            },
+            "svip": {
+              "chiet_khau": 200000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 9790000
+            }
+          },
+          "special_price": 9.99e6,
+          "display_root_price": 1.099e7,
+          "display_price": 9.99e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eTặng gói trải nghiệm 3 tháng Huawei Health và \u003cb\u003e3 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/a/p/apple_lte_3_79_1_1.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-148350-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 202374,
+                    "is_active": true,
+                    "name": "Tặng gói trải nghiệm 3 tháng Huawei Health",
+                    "promotion_pack_detail_uuid": "30-148350-1393",
+                    "updated_at": "2026-12-07T13:50:43.990622+07:00",
+                    "url": "#goitrainghiem",
+                    "uuid": "30-148350-1393-202374"
+                  },
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-148350-1393",
+                    "updated_at": "2026-12-07T13:50:43.990622+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-148350-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6596": {
+                "cart_only": false,
+                "description": "CTKM_WEB_IT- (DP)",
+                "id": "30-148350-6596",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 255740,
+                    "is_active": true,
+                    "name": "Tặng gói Huawei Watch face (1 tháng) và Gói bảo hành 1 năm Huawei Care Worry-free",
+                    "promotion_pack_detail_uuid": "30-148350-6596",
+                    "updated_at": "2026-12-07T14:00:47.012034+07:00",
+                    "url": "https://cellphones.com.vn/goi-bao-hanh-huawei-care-worry-free",
+                    "uuid": "30-148350-6596-255740"
+                  },
+                  {
+                    "external_id": 200722,
+                    "is_active": true,
+                    "name": "Tặng Cân Huawei Scale 3 trắng trị giá 690.000đ",
+                    "promotion_pack_detail_uuid": "30-148350-6596",
+                    "updated_at": "2026-12-07T14:00:47.012034+07:00",
+                    "url": "",
+                    "uuid": "30-148350-6596-200722"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6596",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-148350-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 0,
+                "items": [
+                  {
+                    "external_id": 235119,
+                    "is_active": true,
+                    "name": "Chi thêm 500K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-148350-6597",
+                    "updated_at": "2026-12-09T11:47:56.430863+07:00",
+                    "url": "",
+                    "uuid": "30-148350-6597-235119"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 1,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": true,
+          "default": {
+            "product_id": 148350
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 9,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      },
+      {
+        "general": {
+          "product_id": 131429,
+          "name": "Đồng hồ thông minh Huawei Watch Fit 5 Pro",
+          "child_product": [131793, 131794, 131795],
+          "sku": "dong-ho-thong-minh-huawei-watch-fit-5-pro",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "dong-ho-thong-minh-huawei-watch-fit-5-pro",
+          "url_path": "dong-ho-thong-minh-huawei-watch-fit-5-pro.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            },
+            {
+              "categoryId": 1591,
+              "name": "Đồng hồ thể thao",
+              "level": 3,
+              "similar": "1591"
+            },
+            {
+              "categoryId": 1592,
+              "name": "Đồng hồ thông minh chống nước",
+              "level": 3,
+              "similar": "1592"
+            },
+            {
+              "categoryId": 1593,
+              "name": "Đồng hồ thông minh nghe gọi",
+              "level": 3,
+              "similar": "1593"
+            }
+          ],
+          "review": {
+            "total_count": 0,
+            "average_rating": 0
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Đồng hồ thông minh Huawei Watch Fit 5 Pro",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 3814,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 5.49e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 5490000
+            },
+            "smem": {
+              "chiet_khau": 50000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 4940000
+            },
+            "snew": {
+              "chiet_khau": 25000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 4965000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 500000,
+              "value": 4990000
+            },
+            "svip": {
+              "chiet_khau": 100000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 4890000
+            }
+          },
+          "special_price": 4.99e6,
+          "display_root_price": 5.49e6,
+          "display_price": 4.99e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eGiảm 1 triệu khi mua cùng điện thoại, tablet, laptop bất kỳ (chỉ áp dụng trên cùng 1 hóa đơn mua hàng, giảm trên giá niêm yết từ 01/11 - 30/11/2026) và \u003cb\u003e3 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/a/p/apple_lte_3_68.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-131793-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 222990,
+                    "is_active": true,
+                    "name": "Giảm 1 triệu khi mua cùng điện thoại, tablet, laptop bất kỳ (chỉ áp dụng trên cùng 1 hóa đơn mua hàng, giảm trên giá niêm yết từ 01/11 - 30/11/2026)",
+                    "promotion_pack_detail_uuid": "30-131793-1393",
+                    "updated_at": "2026-11-19T15:30:54.783414+07:00",
+                    "url": "#giam1trieukhimuacung",
+                    "uuid": "30-131793-1393-222990"
+                  },
+                  {
+                    "external_id": 222856,
+                    "is_active": true,
+                    "name": "Mở rộng phạm vi bảo hành áp dụng tại các nước khu vực APAC",
+                    "promotion_pack_detail_uuid": "30-131793-1393",
+                    "updated_at": "2026-11-19T15:30:54.783414+07:00",
+                    "url": "#phamvibaohanh",
+                    "uuid": "30-131793-1393-222856"
+                  },
+                  {
+                    "external_id": 202374,
+                    "is_active": true,
+                    "name": "Tặng gói trải nghiệm 3 tháng Huawei Health",
+                    "promotion_pack_detail_uuid": "30-131793-1393",
+                    "updated_at": "2026-11-19T15:30:54.783414+07:00",
+                    "url": "#goitrainghiem",
+                    "uuid": "30-131793-1393-202374"
+                  },
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-131793-1393",
+                    "updated_at": "2026-11-19T15:30:54.783414+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-131793-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": null,
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 131793
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 9,
+          "delivery_badge": null
+        }
+      },
+      {
+        "general": {
+          "product_id": 124676,
+          "name": "Vòng đeo tay thông minh Huawei Band 11",
+          "child_product": [124922, 124923, 124924, 124925, 124926],
+          "sku": "vong-deo-tay-thong-minh-huawei-band-11",
+          "doc_quyen": "",
+          "manufacturer": "",
+          "url_key": "vong-deo-tay-thong-minh-huawei-band-11",
+          "url_path": "vong-deo-tay-thong-minh-huawei-band-11.html",
+          "categories": [
+            {
+              "categoryId": 610,
+              "name": "Đồng hồ thông minh",
+              "level": 2,
+              "similar": "610"
+            },
+            {
+              "categoryId": 58,
+              "name": "Vòng tay thông minh",
+              "level": 3,
+              "similar": "58"
+            },
+            {
+              "categoryId": 648,
+              "name": "Huawei",
+              "level": 3,
+              "similar": "610"
+            }
+          ],
+          "review": {
+            "total_count": 1,
+            "average_rating": 5
+          }
+        },
+        "filterable": {
+          "is_recommendation": false,
+          "source": null,
+          "allow_cart_types": [],
+          "name": "Vòng đeo tay thông minh Huawei Band 11",
+          "sticker": {
+            "black_friday": false,
+            "show_flashsale": false,
+            "show_uu_dai_tet": false,
+            "uu_dai_tet": false
+          },
+          "sticker_config": {
+            "name": "",
+            "desktop_image_url": "",
+            "mobile_image_url": "",
+            "is_frame": false
+          },
+          "view": 5960,
+          "is_installment": 0,
+          "stock_available_id": 46,
+          "company_stock_id": 46,
+          "is_parent": true,
+          "price": 1.29e6,
+          "prices": {
+            "root": {
+              "chiet_khau": 0,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1290000
+            },
+            "smem": {
+              "chiet_khau": 12000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1178000
+            },
+            "snew": {
+              "chiet_khau": 6000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1184000
+            },
+            "special": {
+              "chiet_khau": 0,
+              "discount_id": 5333,
+              "discount_value": 100000,
+              "value": 1190000
+            },
+            "svip": {
+              "chiet_khau": 24000,
+              "discount_id": 0,
+              "discount_value": 0,
+              "value": 1166000
+            }
+          },
+          "special_price": 1.19e6,
+          "display_root_price": 1.29e6,
+          "display_price": 1.19e6,
+          "promotion_information": "\u003cdiv class=\"promotion\"\u003e\u003cp class=\"coupon-price\"\u003eChi thêm 100K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS và \u003cb\u003e2 km\u003c/b\u003e khác\u003c/p\u003e\u003c/div\u003e",
+          "thumbnail": "/f/r/frame_389.png",
+          "promotion_pack": {
+            "km_chung": {
+              "1393": {
+                "cart_only": false,
+                "description": "CTKM_Web",
+                "id": "30-124926-1393",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 187878,
+                    "is_active": true,
+                    "name": "Danh sách cửa hàng trải nghiệm sản phẩm Huawei",
+                    "promotion_pack_detail_uuid": "30-124926-1393",
+                    "updated_at": "2026-12-01T00:47:14.154894+07:00",
+                    "url": "https://docs.google.com/spreadsheets/d/1TVKZJtyRaiK2m6AOCSAKn-x4yfNf7kh9iOJsVrjcqD4/edit?gid=1838497892#gid=1838497892",
+                    "uuid": "30-124926-1393-187878"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "1393",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6596": {
+                "cart_only": false,
+                "description": "CTKM_WEB_IT- (DP)",
+                "id": "30-124926-6596",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 223081,
+                    "is_active": true,
+                    "name": "TẶNG GÓI THÀNH VIÊN HUAWEI HEALTH MỘT THÁNG CHỈ VỚI 6K",
+                    "promotion_pack_detail_uuid": "30-124926-6596",
+                    "updated_at": "2026-12-01T00:47:14.154894+07:00",
+                    "url": "https://consumer.huawei.com/vn/mobileservices/health/",
+                    "uuid": "30-124926-6596-223081"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6596",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              },
+              "6597": {
+                "cart_only": false,
+                "description": "CTKM_WEB_C_BRAND_ TẶNG BHMR",
+                "id": "30-124926-6597",
+                "is_active": true,
+                "is_general_promotion": 1,
+                "is_payment_promotion": 0,
+                "is_payment_promotion_gift": 1,
+                "items": [
+                  {
+                    "external_id": 213095,
+                    "is_active": true,
+                    "name": "Chi thêm 100K - Nhận ngay dịch vụ Bảo hành Vip 12 tháng 1 đổi 1 tại CellphoneS",
+                    "promotion_pack_detail_uuid": "30-124926-6597",
+                    "updated_at": "2026-12-05T23:00:42.384225+07:00",
+                    "url": "",
+                    "uuid": "30-124926-6597-213095"
+                  }
+                ],
+                "notes": "",
+                "promotionpack_id": "6597",
+                "smember": 0,
+                "type_id": 0,
+                "use_max_time_pan_card": null,
+                "value": 0
+              }
+            }
+          },
+          "flash_sale_types": {},
+          "is_new_arrival": false,
+          "default": {
+            "product_id": 124926
+          },
+          "default_bundle_discount": null,
+          "member_promotion": {},
+          "promotion_info": "",
+          "promotion_percent": 8,
+          "delivery_badge": {
+            "label": "2 Giờ",
+            "type": "express"
+          }
+        }
+      }
+    ]
+  }
+}

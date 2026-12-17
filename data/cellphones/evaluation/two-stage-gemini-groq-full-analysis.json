@@ -1,0 +1,70 @@
+{
+  "decision_confusion": {
+    "ANSWER": {
+      "FALLBACK": 18,
+      "ANSWER": 10,
+      "OPERATIONAL_ERROR": 1,
+      "ASK_CLARIFICATION": 1
+    },
+    "ASK_CLARIFICATION": {
+      "ASK_CLARIFICATION": 4,
+      "FALLBACK": 4,
+      "ANSWER": 2
+    },
+    "FALLBACK": {
+      "FALLBACK": 9,
+      "OPERATIONAL_ERROR": 1
+    }
+  },
+  "claims": {
+    "stage1_claimed": 49,
+    "stage2_claimed": 15
+  },
+  "provider_usage": {
+    "gemini": {
+      "stage_records": 49,
+      "known_input_tokens": 28889,
+      "known_output_tokens": 5368,
+      "unknown_usage_stages": 2
+    },
+    "openai-compatible": {
+      "stage_records": 15,
+      "known_input_tokens": 45414,
+      "known_output_tokens": 9056,
+      "unknown_usage_stages": 0
+    }
+  },
+  "expected_answer_evidence_groups": {
+    "found": 9,
+    "total": 34
+  },
+  "mismatched_case_ids": [
+    "CPS-QA-001",
+    "CPS-QA-002",
+    "CPS-QA-004",
+    "CPS-QA-010",
+    "CPS-QA-012",
+    "CPS-QA-013",
+    "CPS-QA-014",
+    "CPS-QA-015",
+    "CPS-QA-016",
+    "CPS-QA-017",
+    "CPS-QA-018",
+    "CPS-QA-019",
+    "CPS-QA-020",
+    "CPS-QA-021",
+    "CPS-QA-023",
+    "CPS-QA-025",
+    "CPS-QA-026",
+    "CPS-QA-027",
+    "CPS-QA-029",
+    "CPS-QA-030",
+    "CPS-QA-033",
+    "CPS-QA-036",
+    "CPS-QA-037",
+    "CPS-QA-038",
+    "CPS-QA-039",
+    "CPS-QA-040",
+    "CPS-QA-047"
+  ]
+}

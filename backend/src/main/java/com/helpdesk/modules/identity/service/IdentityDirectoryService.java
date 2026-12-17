@@ -39,6 +39,14 @@ public class IdentityDirectoryService {
         this.appUserRepository = appUserRepository;
     }
 
+    public Optional<ChannelAccount> findActiveChannelAccount(String accountCode) {
+        if (accountCode == null || accountCode.isBlank()) {
+            return Optional.empty();
+        }
+        return channelAccountRepository.findByAccountCode(accountCode.trim())
+                .filter(a -> a.isActive() && a.getChannel().isActive());
+    }
+
     public ChannelAccount requireActiveChannelAccount(String accountCode) {
         ChannelAccount account = channelAccountRepository.findByAccountCode(accountCode)
                 .orElseThrow(() -> BusinessException.notFound("ChannelAccount", accountCode));
@@ -68,6 +76,17 @@ public class IdentityDirectoryService {
             return Optional.empty();
         }
         return appUserRepository.findById(userId);
+    }
+
+    public java.util.Map<Long, AppUser> findUsersByIds(java.util.Collection<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return java.util.Map.of();
+        }
+        java.util.Map<Long, AppUser> map = new java.util.HashMap<>();
+        for (AppUser user : appUserRepository.findAllById(userIds)) {
+            map.put(user.getId(), user);
+        }
+        return map;
     }
 
     public Optional<SupportTeam> findTeamById(Long teamId) {

@@ -12,8 +12,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Date;
-import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
@@ -24,6 +24,7 @@ public class JwtTokenProvider {
     public static final String CLAIM_TEAM_IDS = "teamIds";
     public static final String CLAIM_CUSTOMER_ID = "customerId";
     public static final String CLAIM_TOKEN_TYPE = "tokenType";
+    public static final String CLAIM_TOKEN_VERSION = "tv";
 
     public static final String TYPE_ACCESS = "ACCESS";
     public static final String TYPE_REFRESH = "REFRESH";
@@ -35,6 +36,10 @@ public class JwtTokenProvider {
     public JwtTokenProvider(JwtProperties properties, Clock clock) {
         this.properties = properties;
         this.clock = clock;
+        if (properties.secret() == null || properties.secret().isBlank()
+                || properties.secret().getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET must be configured with at least 32 bytes");
+        }
         this.signingKey = Keys.hmacShaKeyFor(properties.secret().getBytes(StandardCharsets.UTF_8));
     }
 
@@ -48,6 +53,7 @@ public class JwtTokenProvider {
                 .claim(CLAIM_ROLES, principal.roles())
                 .claim(CLAIM_TEAM_IDS, principal.teamIds())
                 .claim(CLAIM_TOKEN_TYPE, TYPE_ACCESS)
+                .claim(CLAIM_TOKEN_VERSION, principal.tokenVersion())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .signWith(signingKey);
@@ -63,6 +69,7 @@ public class JwtTokenProvider {
         Instant expiresAt = now.plusSeconds(properties.refreshTokenExpirationSeconds());
 
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(String.valueOf(userId))
                 .claim(CLAIM_EMAIL, email)
                 .claim(CLAIM_TOKEN_TYPE, TYPE_REFRESH)
@@ -82,7 +89,13 @@ public class JwtTokenProvider {
         Set<String> roles = extractStringSet(claims.get(CLAIM_ROLES));
         Set<Long> teamIds = extractLongSet(claims.get(CLAIM_TEAM_IDS));
         Long customerId = extractLong(claims.get(CLAIM_CUSTOMER_ID));
-        return new HelpdeskUserPrincipal(userId, email, roles, teamIds, customerId);
+        Long rawVersion = extractLong(claims.get(CLAIM_TOKEN_VERSION));
+        int tokenVersion = rawVersion != null ? rawVersion.intValue() : 0;
+        return new HelpdeskUserPrincipal(userId, email, roles, teamIds, customerId, tokenVersion);
+    }
+
+    public long getRefreshTokenExpirationSeconds() {
+        return properties.refreshTokenExpirationSeconds();
     }
 
     public Long parseRefreshTokenUserId(String token) {
