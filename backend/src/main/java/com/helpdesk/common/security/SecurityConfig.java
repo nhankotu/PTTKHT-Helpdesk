@@ -83,7 +83,9 @@ public class SecurityConfig {
                     // Public Auth endpoints
                     auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh").permitAll()
                             // Public Reference Data & Public KB & Web Intake / External Webhooks
-                            .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/customer/kb/articles/**").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/categories", "/api/v1/customer/kb/articles/**").permitAll()
+                            .requestMatchers("/api/v1/guest/cart", "/api/v1/products/*/comments").permitAll()
+                            .requestMatchers("/api/v1/customer/cart", "/api/v1/customer/cart/merge").hasRole("CUSTOMER")
                             .requestMatchers(HttpMethod.POST, "/api/v1/intake/web-requests", "/api/v1/webhooks/**").permitAll()
                             // Customer Portal (strictly CUSTOMER)
                             .requestMatchers("/api/v1/customer/tickets/**").hasRole("CUSTOMER")

@@ -283,11 +283,7 @@ export function SiteHeader() {
             to="/"
             end
             className={({ isActive }) =>
-              isActive ||
-              pathname.startsWith("/cua-hang") ||
-              pathname.startsWith("/store")
-                ? "active"
-                : ""
+              isActive || pathname.startsWith("/store") ? "active" : ""
             }
             onClick={() => setOpen(false)}
           >

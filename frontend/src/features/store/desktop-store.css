@@ -1,0 +1,438 @@
+.ts-guide,
+.ts-category-trigger,
+.ts-cart-label,
+.ts-deal-pages {
+  display: none;
+}
+
+@media (min-width: 1181px) {
+  .ts-home {
+    --retail-shadow: 0 2px 9px rgb(24 32 48 / 9%);
+    background: #fafafa;
+  }
+  .ts-home :is(.ts-header, .ts-utility-inner, .ts-main) {
+    width: min(1320px, calc(100% - 48px));
+  }
+  .ts-home .ts-utility-bar {
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+  }
+  .ts-home .ts-utility-inner {
+    min-height: 32px;
+  }
+  .ts-home .ts-utility-links a:first-of-type {
+    display: none;
+  }
+  .ts-guide {
+    display: inline-flex;
+    background: transparent;
+    border: 0;
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .ts-guide:hover {
+    text-decoration: underline;
+  }
+  .ts-deals-band :focus-visible {
+    outline: 3px solid white;
+    outline-offset: 2px;
+  }
+  .ts-home .ts-utility-trust {
+    gap: 32px;
+    font-weight: 500;
+  }
+  .ts-home .ts-utility-trust .anticon,
+  .ts-home .ts-utility-links a {
+    color: var(--brand);
+  }
+  .ts-home .ts-header-bar {
+    background: var(--brand);
+    box-shadow: none;
+  }
+  .ts-home .ts-header {
+    position: relative;
+    min-height: 72px;
+    gap: 14px;
+  }
+  /* Ant Design measures the popup offscreen before positioning it. */
+  .ts-home .ts-header .ant-dropdown {
+    transition: none !important;
+  }
+  .ts-home .ts-brand {
+    letter-spacing: -0.055em;
+    font-size: 23px;
+  }
+  .ts-home .ts-brand-badge {
+    background: white;
+    color: var(--brand);
+    font-size: 22px;
+    transform: rotate(-8deg);
+  }
+  .ts-home .ts-search {
+    flex: 1;
+    max-width: none;
+    border-radius: 24px;
+    padding-inline: 18px;
+  }
+  .ts-home .ts-header nav a:first-child {
+    display: none;
+  }
+  .ts-home .ts-header nav button {
+    display: none;
+  }
+  .ts-home .ts-header nav .anticon {
+    font-size: 21px;
+  }
+  .ts-category-trigger,
+  .ts-home .ts-login-btn,
+  .ts-home .ts-account-btn,
+  .ts-home .ts-cart-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgb(255 255 255 / 14%);
+    color: white;
+    border: 0;
+    border-radius: 12px;
+    min-height: 44px;
+    font-weight: 600;
+    font-size: 14px;
+    padding-inline: 13px;
+  }
+  .ts-home .ts-header button:hover,
+  .ts-home .ts-login-btn:hover {
+    background-color: rgb(255 255 255 / 24%);
+  }
+  .ts-category-trigger .anticon:first-child,
+  .ts-home .ts-tools .anticon:first-child {
+    font-size: 19px;
+  }
+  .ts-cart-label {
+    display: inline;
+  }
+  .ts-home .ts-main {
+    padding-top: 16px;
+  }
+  .ts-home #san-pham {
+    scroll-margin-top: 88px;
+  }
+  .ts-home .ts-filtering {
+    display: none;
+  }
+  .ts-bento-hero {
+    grid-template-columns: 210px minmax(0, 1fr) 278px;
+    gap: 12px;
+  }
+  .ts-hero-sidebar,
+  .ts-hero-stage,
+  .ts-promo-card {
+    border-radius: 13px;
+    box-shadow: var(--retail-shadow);
+    border: 1px solid #e8e8ec;
+  }
+  .ts-hero-sidebar {
+    padding: 9px;
+  }
+  .ts-sidebar-head {
+    display: none;
+  }
+  .ts-sidebar-list {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+  .ts-sidebar-list button {
+    height: 100%;
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  .ts-sidebar-icon {
+    background: none;
+    color: var(--ink);
+    font-size: 19px;
+  }
+  .ts-sidebar-count {
+    font-size: 0;
+  }
+  .ts-sidebar-count .anticon {
+    font-size: 12px;
+    color: #556070;
+  }
+  .ts-hero-stage {
+    --tint: #f2c5c4;
+    --paper: #fff6ee;
+    --title: #511f2c;
+    background: white;
+    min-width: 0;
+  }
+  .ts-hero-stage[data-slide="1"] {
+    --tint: #c1cff6;
+    --paper: #eff7ff;
+    --title: #172952;
+  }
+  .ts-hero-stage[data-slide="2"] {
+    --tint: #c3dcf1;
+    --paper: #edfffe;
+    --title: #193750;
+  }
+  .ts-hero-stage[data-slide="3"] {
+    --tint: #d4c4fe;
+    --paper: #fff4fa;
+    --title: #382058;
+  }
+  .ts-hero-stage-body {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 76% 45%, white 0%, transparent 39%),
+      linear-gradient(115deg, var(--paper) 23%, var(--tint));
+    padding: 18px 22px 18px clamp(24px, 2.6vw, 38px);
+    gap: 8px;
+    grid-template-columns: 55% minmax(0, 1fr);
+    min-height: 348px;
+  }
+  .ts-hero-stage-body::before,
+  .ts-hero-stage-body::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 95%;
+    height: 112%;
+    border-radius: 50%;
+    transform: rotate(-32deg);
+    border: 1px solid #fffc;
+    box-shadow:
+      0 -12px 36px #ffffff85,
+      inset 0 16px 48px var(--tint);
+    left: 27%;
+    top: 34%;
+  }
+  .ts-hero-stage-body::after {
+    left: 44%;
+    top: -65%;
+    transform: rotate(-45deg);
+  }
+  .ts-hero-copy {
+    gap: 10px;
+  }
+  .ts-hero-pill {
+    color: var(--title);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+  .ts-hero-discount {
+    display: none;
+  }
+  .ts-hero-stage h1 {
+    font-size: clamp(29px, 2.55vw, 37px);
+    line-height: 1.25;
+    color: var(--title);
+    letter-spacing: -0.05em;
+    font-weight: 800;
+  }
+  .ts-hero-stage:not([data-slide="0"]) h1 {
+    font-size: 24px;
+    text-wrap: pretty;
+  }
+  .ts-hero-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ts-hero-desc,
+  .ts-hero-pricing del {
+    color: #514752;
+  }
+  .ts-hero-pricing {
+    gap: 2px 12px;
+  }
+  .ts-hero-pricing strong {
+    color: var(--brand);
+    font-size: 27px;
+  }
+  .ts-hero-saving {
+    color: var(--title);
+    background: none;
+    border: none;
+    padding: 0;
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+  .ts-hero-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .ts-hero-cta,
+  .ts-hero-add {
+    border-radius: 24px;
+    box-shadow: none;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+  .ts-hero-add {
+    border: 1px solid var(--brand);
+    color: var(--brand);
+    background: #ffffff80;
+  }
+  .ts-hero-add:hover {
+    background: white;
+  }
+  .ts-hero-pedestal {
+    height: 100%;
+    min-height: 0;
+    position: relative;
+    aspect-ratio: auto;
+    max-height: 284px;
+    background: none;
+    mix-blend-mode: multiply;
+    box-shadow: none;
+    padding: 0;
+  }
+  .ts-hero-pedestal img {
+    position: absolute;
+    inset: 0;
+  }
+  .ts-hero-tabs {
+    background: white;
+    border: 0;
+  }
+  .ts-hero-tab {
+    color: var(--ink);
+    text-align: center;
+    border-right: 1px solid #eee;
+    padding: 11px 5px;
+  }
+  .ts-hero-tab strong {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ts-hero-tab small,
+  .ts-hero-tab.is-active small {
+    color: #505765;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .ts-hero-tab.is-active,
+  .ts-hero-tab:hover {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+  .ts-hero-tab.is-active::before {
+    background: var(--brand);
+    top: auto;
+    bottom: 0;
+  }
+  .ts-hero-stage :focus-visible {
+    outline: 3px solid var(--brand-deep);
+    outline-offset: -3px;
+  }
+  .ts-hero-promos {
+    gap: 12px;
+  }
+  .ts-promo-card {
+    grid-template-columns: 1fr 116px;
+    gap: 4px;
+    background: linear-gradient(115deg, #dbf6ed, #f3fcfa);
+    isolation: isolate;
+  }
+  .ts-promo-card:last-child {
+    background: linear-gradient(115deg, #dfebff, #f3f2ff);
+  }
+  .ts-promo-thumb {
+    order: 1;
+    width: 116px;
+    height: 116px;
+    padding: 0;
+    mix-blend-mode: multiply;
+    background: none;
+  }
+  .ts-promo-info {
+    gap: 7px;
+  }
+  .ts-promo-info strong {
+    font-size: 14px;
+    -webkit-line-clamp: 4;
+  }
+  .ts-promo-top,
+  .ts-promo-prices del {
+    color: #455365;
+  }
+  .ts-promo-prices {
+    gap: 0;
+  }
+  .ts-promo-prices span {
+    font-size: 16px;
+  }
+  .ts-deals-band {
+    margin-top: 18px;
+    padding: 12px 14px 14px;
+    border-radius: 15px;
+    background: linear-gradient(105deg, #ac092d, var(--brand) 40%, #ec2947);
+    box-shadow: none;
+  }
+  .ts-deals-head {
+    margin-bottom: 12px;
+  }
+  .ts-deals-title {
+    gap: 6px;
+    margin-right: auto;
+  }
+  .ts-deals-title h2 {
+    text-transform: uppercase;
+    font-style: italic;
+    font-size: 25px;
+  }
+  .ts-deals-icon {
+    font-size: 30px;
+    background: none;
+  }
+  .ts-deal-pages {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .ts-deal-pages button {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: white;
+    color: var(--brand);
+    border: 0;
+  }
+  .ts-deal-pages button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .ts-deal-pages button:enabled:hover {
+    background: var(--brand-soft);
+  }
+  .ts-deals-action {
+    border-radius: 22px;
+  }
+  .ts-deal-media {
+    display: block;
+    aspect-ratio: auto;
+    height: 158px;
+    padding: 12px 0 0;
+    margin-bottom: 6px;
+  }
+  .ts-deal-badge {
+    top: -12px;
+    left: -12px;
+    border-radius: 10px 0 10px 0;
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+  .ts-deal-card h3 {
+    font-size: 14px;
+  }
+  .ts-deal-pricing strong {
+    font-size: 18px;
+  }
+}
