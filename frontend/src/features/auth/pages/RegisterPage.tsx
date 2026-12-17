@@ -1,5 +1,6 @@
-﻿import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+﻿import { cartReturnPath } from "../../../shared/utils/navigation";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Input } from "antd";
 import {
   ArrowRightOutlined,
@@ -24,6 +25,7 @@ export function RegisterPage() {
   const { restoring } = useAuth();
   const authenticate = useAuthRequest(authApi.register);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const {
     control,
@@ -41,7 +43,7 @@ export function RegisterPage() {
   });
   const mutation = useMutation({
     mutationFn: authenticate,
-    onSuccess: () => navigate("/", { replace: true }),
+    onSuccess: () => navigate(cartReturnPath(params) ?? "/", { replace: true }),
     onError: (error) => setSubmitError(apiErrorMessage(error)),
   });
   const busy = restoring || mutation.isPending;

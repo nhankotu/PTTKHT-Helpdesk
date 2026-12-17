@@ -1,4 +1,13 @@
+import { mockGuestCart } from "./storeMocks";
 import { test, expect } from "@playwright/test";
+import { products } from "../src/features/store/catalog.fixture";
+
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title.startsWith("real registration")) return;
+  await mockGuestCart(page);
+  await page.route("**/api/v1/products", route => route.fulfill({ json: products }));
+  await page.route("**/api/v1/customer/cart", route => route.fulfill({ json: {version: 0, items: {}} }));
+});
 
 test("an old login response cannot replace a newer registration session after navigation", async ({
   page,
@@ -54,7 +63,7 @@ test("an old login response cannot replace a newer registration session after na
     .getByRole("button", { name: "Tạo tài khoản", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Second" }),
+    page.getByRole("button", { name: "Tài khoản Second" }),
   ).toBeVisible();
   releaseFirst();
   await expect.poll(() => loginCompleted).toBe(true);
@@ -67,7 +76,7 @@ test("an old login response cannot replace a newer registration session after na
     )
     .toBe("mock-Second");
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Second" }),
+    page.getByRole("button", { name: "Tài khoản Second" }),
   ).toBeVisible();
 });
 
@@ -91,22 +100,84 @@ test("browser offline fails promptly instead of queuing authentication indefinit
   }
 });
 
-test("home navigation, preview channels, and responsive entry pages", async ({
+test("storefront opens an empty cart and limits the preview to nine products", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const cart = page.getByRole("button", { name: /^Giỏ hàng, / });
+  const preview = page.getByRole("region", { name: "Xem nhanh giỏ hàng" });
+  await cart.hover();
+  await expect(preview).toContainText("0 sản phẩm");
+  await cart.click();
+  await expect(page).toHaveURL(/\/gio-hang$/);
+  await expect(page.getByRole("dialog")).toContainText("Đăng nhập để tiếp tục");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByText("0 sản phẩm", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Tiếp tục mua sắm" }).click();
+
+  const add = page.locator(".ts-card-add");
+  for (let i = 0; i < 9; i++) await add.nth(i).click();
+  await add.first().click();
+  await cart.hover();
+  await expect(preview).toContainText("10 sản phẩm");
+  await expect(preview.getByRole("listitem")).toHaveCount(9);
+  await expect(preview).not.toContainText("++");
+  await add.nth(9).click();
+  await cart.hover();
+  await expect(preview).toContainText("11 sản phẩm");
+  await expect(preview.getByRole("listitem")).toHaveCount(9);
+  await expect(preview.getByText("++")).toBeVisible();
+  await preview.getByRole("link").click();
+  await expect(page).toHaveURL(/\/gio-hang$/);
+  await expect(page.getByText("11 sản phẩm", { exact: true })).toBeVisible();
+});
+
+test("desktop storefront deals, category menu and search results", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const banner = page.getByRole("region", { name: "Sản phẩm nổi bật" });
+  const firstDeal = page.locator(".ts-deal-card h3").first();
+  await expect(firstDeal).toBeVisible();
+  const initialName = await firstDeal.innerText();
+  await page.getByRole("button", { name: "Ưu đãi tiếp theo" }).click();
+  await expect(firstDeal).not.toHaveText(initialName);
+  await page.getByRole("button", { name: "Ưu đãi trước" }).click();
+  await expect(firstDeal).toHaveText(initialName);
+
+  await page.getByRole("button", { name: "Danh mục", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Laptop" }).click();
+  await expect(banner).toBeHidden();
+  await expect(page.locator(".ts-card").first()).toContainText(/laptop/i);
+  await page.getByRole("link", { name: "CellphoneHUST", exact: true }).click();
+  await expect(banner).toBeVisible();
+
+  await page.getByRole("searchbox", { name: "Tìm sản phẩm" }).fill("iphone");
+  await expect(banner).toBeHidden();
+  await expect(page.locator(".ts-card").first()).toContainText(/iphone/i);
+  await page.getByRole("button", { name: "Xóa từ khóa tìm kiếm" }).click();
+  await expect(banner).toBeVisible();
+});
+
+test("storefront root, quick-add cart, and responsive dual entry pages", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Mọi yêu cầu. Một nơi kết nối." }),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Email", exact: true }).click();
+    page.locator(".ts-hero-stage h1"),
+  ).toHaveText("iPhone 18 Pro 256GB");
+  await page.locator(".ts-hero-tab").nth(1).click();
   await expect(
-    page.getByRole("heading", { name: "Cần hỗ trợ cập nhật hóa đơn" }),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Live chat", exact: true }).click();
+    page.locator(".ts-hero-stage h1"),
+  ).toHaveText(/Samsung Galaxy S26 Ultra/);
+  await expect(page.locator(".ts-card")).toHaveCount(16);
+
+  await page.locator(".ts-card-add").first().click();
   await expect(
-    page.getByRole("heading", { name: "Mình cần đổi địa chỉ giao hàng" }),
+    page.getByRole("button", { name: "Giỏ hàng, 1 sản phẩm" }),
   ).toBeVisible();
-  for (const path of ["/", "/login", "/register"]) {
+
+  for (const path of ["/", "/login", "/register", "/staff/login"]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
@@ -169,13 +240,16 @@ test("real registration, restored session, logout, duplicate registration and lo
     .getByRole("button", { name: "Tạo tài khoản", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Kiểm thử giao diện" }),
+    page.getByRole("button", { name: "Tài khoản Kiểm thử giao diện" }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Kiểm thử giao diện" }),
+    page.getByRole("button", { name: "Tài khoản Kiểm thử giao diện" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Tài khoản Kiểm thử giao diện" })
+    .click();
+  await page.getByRole("menuitem", { name: /Đăng xuất/ }).click();
   await expect(
     page.getByRole("link", { name: "Đăng nhập", exact: true }),
   ).toBeVisible();
@@ -204,6 +278,6 @@ test("real registration, restored session, logout, duplicate registration and lo
   await page.getByLabel("Mật khẩu", { exact: true }).fill("Password123!");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Xin chào, Kiểm thử giao diện" }),
+    page.getByRole("button", { name: "Tài khoản Kiểm thử giao diện" }),
   ).toBeVisible();
 });

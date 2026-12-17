@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { products } from "./catalog";
+import { products } from "./catalog.fixture";
 import {
   buildPrunedLlmPayload,
   resolveContextualQuestion,

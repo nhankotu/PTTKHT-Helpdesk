@@ -1,6 +1,13 @@
+import { mockGuestCart } from "./storeMocks";
 import { expect, test, type Page } from "@playwright/test";
+import { products as storeProducts } from "../src/features/store/catalog.fixture";
 
 type Role = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
+
+test.beforeEach(async ({ page }) => {
+  await mockGuestCart(page);
+  await page.route("**/api/v1/products", route => route.fulfill({ json: storeProducts }));
+});
 
 function makeProfile(role: Role) {
   return {
@@ -56,6 +63,13 @@ async function installApiMocks(page: Page, role: Role) {
     const path = url.pathname;
     const method = req.method();
 
+    if (path === "/api/v1/guest/cart" || path.endsWith("/comments")) return route.fallback();
+    if (path === "/api/v1/products" && method === "GET") {
+      return route.fulfill({ json: storeProducts });
+    }
+    if (path === "/api/v1/customer/cart" && method === "GET") {
+      return route.fulfill({ json: { version: 0, items: {} } });
+    }
     if (path === "/api/v1/auth/me" && method === "GET") {
       return route.fulfill({ json: user });
     }
@@ -844,6 +858,40 @@ for (const role of ["AGENT", "CUSTOMER"] as const) {
   });
 }
 
+test("Storefront keeps guest items on conflict and merges only after confirmation", async ({ page }) => {
+  await seedSession(page, "CUSTOMER");
+  await installApiMocks(page, "CUSTOMER");
+  let version = 1;
+  let writes = 0;
+  await page.route("**/api/v1/guest/cart", route => route.fulfill({json: writes < 2 ? {version:1,items:{phone:2}} : {version:2,items:{}}}));
+  await page.route("**/api/v1/customer/cart**", route => {
+    const request = route.request();
+    if (request.method() === "GET") {
+      return route.fulfill({ json: {version, items: {phone: version}} });
+    }
+    writes++;
+    expect(request.method()).toBe("POST");
+    expect(request.postDataJSON()).toEqual({version, guestVersion:1});
+    if (writes === 1) {
+      version++;
+      return route.fulfill({status:409, json:{detail:"Giỏ hàng đã thay đổi"}});
+    }
+    return route.fulfill({json:{version:3,items:{phone:4}}});
+  });
+  await page.goto("/gio-hang");
+  const merge = page.getByRole("button", {name:"Gộp vào giỏ của tôi"});
+  await expect(merge).toBeVisible();
+  expect(writes).toBe(0);
+  await merge.click();
+  await expect(page.getByText("2 sản phẩm", {exact:true})).toBeVisible();
+  await expect(merge).toBeVisible();
+  expect(writes).toBe(1);
+  await merge.click();
+  await expect(page.getByText("4 sản phẩm", {exact:true})).toBeVisible();
+  await expect(merge).toBeHidden();
+  expect(writes).toBe(2);
+});
+
 test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang KB QA, /gio-hang", async ({
   page,
 }) => {
@@ -1136,6 +1184,7 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(
     page.getByRole("heading", { name: "Đăng nhập thành viên" }),
   ).toBeVisible();
+  await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect(page.getByLabel("Mật khẩu")).toBeVisible();
   await page.getByRole("button", { name: "Đăng nhập" }).click();
@@ -1151,6 +1200,7 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(
     page.getByRole("heading", { name: "Tạo tài khoản" }),
   ).toBeVisible();
+  await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Tạo tài khoản" }).click();
   await expect(page.getByRole("alert").first()).toBeVisible();
   expect(
@@ -1166,21 +1216,19 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(
     page.getByRole("link", { name: "Đăng ký", exact: true }),
   ).toHaveCount(0);
+  await expect(page.locator('a[href="/login"], a[href="/register"]')).toHaveCount(0);
 
   await page.goto("/gio-hang");
+  await page.getByText("Tiếp tục xem giỏ hàng").click();
   await expect(page.getByText("Giỏ hàng của bạn đang trống")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Tiếp tục mua sắm" }),
   ).toBeVisible();
 
-  await page.evaluate(() => {
-    localStorage.setItem(
-      "tanso.store.cart",
-      JSON.stringify({ headphones: 2, "phone-pro": 1 }),
-    );
-  });
+  await mockGuestCart(page, { headphones: 2 });
   await page.reload();
-  await expect(page.getByText("Thành tiền").first()).toBeVisible();
+  await page.getByText("Tiếp tục xem giỏ hàng").click();
+  await expect(page.getByText("Thành tiền", {exact:true}).filter({visible:true}).first()).toBeVisible();
   await expect(page.getByTestId("cart-total-price")).toBeVisible();
   expect(
     await page.evaluate(
@@ -1194,6 +1242,12 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(checkoutBtn).toBeVisible();
   const box = await checkoutBtn.boundingBox();
   expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
+  await checkoutBtn.click();
+  await expect(page.getByRole("dialog")).toContainText("Đăng nhập để tiếp tục");
+  await seedSession(page, "CUSTOMER");
+  await installApiMocks(page, "CUSTOMER");
+  await page.route("**/api/v1/customer/cart", route=>route.fulfill({json:{version:1,items:{headphones:2}}}));
+  await page.reload();
   await checkoutBtn.click();
   await expect(
     page.getByText("Xác nhận tóm tắt đơn hàng (Demo)"),
@@ -1303,10 +1357,9 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   expect(overlapsAdd).toBe(false);
 
   // Seed cart & verify checkout button non-overlap on /gio-hang
-  await page.evaluate(() => {
-    localStorage.setItem("tanso.store.cart", JSON.stringify({ headphones: 2 }));
-  });
+  await mockGuestCart(page, { headphones: 2 });
   await page.goto("/gio-hang");
+  await page.getByText("Tiếp tục xem giỏ hàng").click();
   const checkoutBtn = page.getByRole("button", { name: "Tiến hành thanh toán" });
   await checkoutBtn.scrollIntoViewIfNeeded();
   const cartFabBox = await fab.boundingBox();
@@ -1391,3 +1444,168 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await page.goto("/agent/tickets");
   await expect(page.getByTestId("floating-chat-toggle")).toHaveCount(0);
 });
+
+test("Strict 2-way portal isolation, token revocation, /admin/login redirect, and staff logout", async ({
+  page,
+}) => {
+  let logoutRevokeCount = 0;
+  await page.route("**/api/v1/auth/logout", (route) => {
+    logoutRevokeCount += 1;
+    return route.fulfill({ status: 204, body: "" });
+  });
+
+  // 1. /admin/login redirects cleanly to /staff/login
+  await page.goto("/admin/login");
+  await expect(page).toHaveURL("/staff/login");
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập nội bộ" }),
+  ).toBeVisible();
+  await expect(page.locator('a[href="/register"], a[href="/login"]')).toHaveCount(
+    0,
+  );
+
+  // 2. CUSTOMER attempting /staff/login is rejected + token revoked
+  await page.route("**/api/v1/auth/login", (route) =>
+    route.fulfill({
+      json: {
+        accessToken: "cust-token-blocked",
+        refreshToken: "cust-refresh-blocked",
+        user: makeProfile("CUSTOMER"),
+      },
+    }),
+  );
+  await page.getByLabel("Email", { exact: true }).fill("customer@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("Password123!");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Tài khoản khách hàng không có quyền đăng nhập tại cổng nội bộ.",
+  );
+  await expect(page).toHaveURL("/staff/login");
+  await expect.poll(() => logoutRevokeCount).toBe(1);
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("helpdesk.session")),
+  ).toBeNull();
+
+  // 3. AGENT attempting /login (customer portal) is rejected + token revoked
+  await page.goto("/login");
+  await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
+  await page.route("**/api/v1/auth/login", (route) =>
+    route.fulfill({
+      json: {
+        accessToken: "agent-token-blocked",
+        refreshToken: "agent-refresh-blocked",
+        user: makeProfile("AGENT"),
+      },
+    }),
+  );
+  await page.getByLabel("Email", { exact: true }).fill("agent@example.com");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("Password123!");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Tài khoản nội bộ không đăng nhập tại cổng khách hàng.",
+  );
+  await expect(page).toHaveURL("/login");
+  await expect.poll(() => logoutRevokeCount).toBe(2);
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("helpdesk.session")),
+  ).toBeNull();
+
+  // 4. Staff logout from workspace routes back to /staff/login
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.goto("/agent/tickets");
+  await page.getByRole("button", { name: "Đăng xuất", exact: true }).click();
+  await expect(page).toHaveURL("/staff/login");
+});
+
+test("Storefront / backTarget keeps product flow working cleanly", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".ts-card").first().click();
+  await expect(page).toHaveURL(/\/cua-hang\/.+/);
+  await page.getByRole("link", { name: "Quay lại", exact: true }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Customer routes and see zero retail links", async ({
+  page,
+}) => {
+  // 1. ADMIN session stays strictly in Admin layer
+  await seedSession(page, "ADMIN");
+  await installApiMocks(page, "ADMIN");
+
+  for (const blockedRetailPath of ["/", "/cua-hang", "/gio-hang", "/ho-tro"]) {
+    await page.goto(blockedRetailPath);
+    await expect(page).toHaveURL("/admin/tickets");
+  }
+  await expect(
+    page.locator(
+      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+    ),
+  ).toHaveCount(0);
+  await expect(page.locator("header.site-header--ops")).toBeVisible();
+
+  await page.goto("/yeu-cau-cua-toi");
+  await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Về khu vực của tôi/ }),
+  ).toHaveAttribute("href", "/admin/tickets");
+
+  // 2. AGENT session stays strictly in Agent layer (blocked from Storefront & Admin consoles)
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+
+  for (const blockedRetailPath of ["/", "/ho-tro"]) {
+    await page.goto(blockedRetailPath);
+    await expect(page).toHaveURL("/agent/tickets");
+  }
+  await expect(
+    page.locator(
+      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+    ),
+  ).toHaveCount(0);
+
+  await page.goto("/admin/reports");
+  await expect(page.getByText(/403 — Không có quyền truy cập/)).toBeVisible();
+  await page.goto("/admin/users-teams");
+  await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
+
+  // 3. CUSTOMER session stays in Customer/Storefront layer (blocked from Staff/Admin & /staff/login)
+  await seedSession(page, "CUSTOMER");
+  await installApiMocks(page, "CUSTOMER");
+
+  await page.goto("/staff/login");
+  await expect(page).toHaveURL("/");
+  for (const blockedStaffPath of ["/agent/tickets", "/admin/reports"]) {
+    await page.goto(blockedStaffPath);
+    await expect(page.getByText(/Không có quyền truy cập/)).toBeVisible();
+  }
+});
+
+for (const register of [false, true]) {
+  test("Storefront returns to the cart after " + (register ? "registration" : "login"), async ({page}) => {
+    await installApiMocks(page,"CUSTOMER");
+    const action=register?"register":"login";
+    await page.route("**/api/v1/auth/"+action,route=>route.fulfill({json:{
+      user:makeProfile("CUSTOMER"),accessToken:"mock-customer",refreshToken:"mock-refresh",tokenType:"Bearer",expiresInSeconds:3600
+    }}));
+    const path=register?"/cart":"/gio-hang";
+    await page.goto(path);
+    const modal=page.getByRole("dialog");
+    await expect(modal.getByRole("link",{name:"Đăng ký"})).toHaveAttribute("href","/register?returnTo="+path);
+    await modal.getByRole("link",{name:"Đăng nhập"}).click();
+    if(register) {
+      await page.getByRole("link",{name:"Đăng ký",exact:true}).click();
+      await page.getByLabel("Họ và tên",{exact:true}).fill("Nguyễn Minh An");
+      await page.getByLabel("Nhập lại mật khẩu",{exact:true}).fill("Password123!");
+    }
+    await page.getByLabel("Email",{exact:true}).fill("cart@example.com");
+    await page.getByLabel("Mật khẩu",{exact:true}).fill("Password123!");
+    await page.getByRole("button",{name:register?"Tạo tài khoản":"Đăng nhập",exact:true}).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole("heading",{name:"Giỏ hàng của tôi"})).toBeVisible();
+    await expect(modal).toBeHidden();
+    await expect(page.locator(".ts-brand")).toHaveText("CellphoneHUST");
+  });
+}
