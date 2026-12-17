@@ -12,12 +12,11 @@ import {
 import { api } from "../../shared/api/client";
 import { customerApi } from "../customer/api/customer.api";
 import {
-  findProductById,
   price,
-  products,
   type Product,
 } from "./catalog";
-import { loadCart, subscribeCart, summarizeCart, type Cart } from "./cartStorage";
+import {summarizeCart} from "./cartStorage";
+import {useStore} from "./useStore";
 import {
   DEFAULT_MAX_INPUT_TOKENS,
   resolveContextualQuestion,
@@ -42,7 +41,6 @@ interface UiChatMessage extends ChatTurn {
 }
 
 function resolvePageKind(pathname: string): ChatPageKind {
-  if (pathname === "/") return "home";
   if (pathname.startsWith("/gio-hang") || pathname.startsWith("/cart")) {
     return "cart";
   }
@@ -89,7 +87,7 @@ export function FloatingContextualChat() {
     route: string;
     question: string;
   } | null>(null);
-  const [cart, setCart] = useState<Cart>(() => loadCart());
+
 
   const [messages, setMessages] = useState<UiChatMessage[]>([
     {
@@ -113,10 +111,11 @@ export function FloatingContextualChat() {
     lastPayload: null,
   });
 
+  const {cart,products,findProductById,status}=useStore();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => subscribeCart(() => setCart(loadCart())), []);
+
 
   const routeProductId = extractRouteProductId(pathname);
   const manualProductId =
@@ -153,7 +152,7 @@ export function FloatingContextualChat() {
   const activeProduct =
     routeProduct ?? (manualProductId ? findProductById(manualProductId) ?? null : null);
 
-  const cartSummary = useMemo(() => summarizeCart(cart), [cart]);
+  const cartSummary = useMemo(() => summarizeCart(cart,products), [cart,products]);
   const pageKind = resolvePageKind(pathname);
 
   const pageContext: ChatPageContext = useMemo(
@@ -274,6 +273,7 @@ export function FloatingContextualChat() {
         "So sánh màn hình Laptop Air 13 và Điện thoại Pocket S",
       ];
 
+  if(status) return null;
   return (
     <div className="ch-chat-root">
       {open && (

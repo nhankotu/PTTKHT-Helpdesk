@@ -1,11 +1,23 @@
 import { Link } from "react-router-dom";
 
-export function Brand({ light = false }: { light?: boolean }) {
+interface BrandProps {
+  light?: boolean;
+  to?: string;
+  label?: string;
+  roleTag?: string;
+}
+
+export function Brand({
+  light = false,
+  to = "/",
+  label = "CellphoneHUST — Trang chủ",
+  roleTag,
+}: BrandProps) {
   return (
     <Link
-      to="/"
+      to={to}
       className={`brand ${light ? "brand-light" : ""}`}
-      aria-label="CellphoneHUST — Trang chủ"
+      aria-label={label}
     >
       <span className="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none">
@@ -27,6 +39,7 @@ export function Brand({ light = false }: { light?: boolean }) {
       <span>
         Cellphone<span className="brand-dot">HUST</span>
       </span>
+      {roleTag && <span className="brand-role-tag">{roleTag}</span>}
     </Link>
   );
 }

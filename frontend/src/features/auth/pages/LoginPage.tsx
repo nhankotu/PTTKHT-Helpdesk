@@ -1,5 +1,6 @@
+import { cartReturnPath } from "../../../shared/utils/navigation";
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Alert, Button, Input } from "antd";
 import {
   ArrowRightOutlined,
@@ -13,17 +14,20 @@ import { loginSchema } from "../types/auth.schemas";
 import type { LoginValues } from "../types/auth.schemas";
 import { authApi } from "../api/auth.api";
 import { useAuth } from "../hooks/useAuth";
-import { useAuthRequest } from "../hooks/useAuthRequest";
+import { PortalAccessError, useAuthRequest } from "../hooks/useAuthRequest";
 import { AuthField } from "../components/AuthField";
 import { apiErrorMessage } from "../../../shared/api/client";
-
-import { roleHome } from "../../../shared/utils/navigation";
+import { isStaffRole } from "../../../shared/utils/navigation";
 
 export function LoginPage() {
-  const internal = useLocation().pathname === "/staff/login";
   const { restoring } = useAuth();
-  const authenticate = useAuthRequest(authApi.login);
+  const authenticate = useAuthRequest(authApi.login, (profile) =>
+    isStaffRole(profile.roles)
+      ? "Tài khoản nội bộ không đăng nhập tại cổng khách hàng. Vui lòng sử dụng cổng nội bộ."
+      : null,
+  );
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const {
     control,
@@ -35,18 +39,21 @@ export function LoginPage() {
   });
   const mutation = useMutation({
     mutationFn: authenticate,
-    onSuccess: (profile) =>
-      navigate(roleHome(profile?.roles), { replace: true }),
-    onError: (error) => setSubmitError(apiErrorMessage(error)),
+    onSuccess: () => navigate(cartReturnPath(params) ?? "/", { replace: true }),
+    onError: (error) =>
+      setSubmitError(
+        error instanceof PortalAccessError
+          ? error.message
+          : apiErrorMessage(error),
+      ),
   });
   const busy = restoring || mutation.isPending;
+
   return (
     <div className="auth-form-container">
-      <h1>{internal ? "Đăng nhập nội bộ" : "Đăng nhập thành viên"}</h1>
+      <h1>Đăng nhập thành viên</h1>
       <p className="auth-description">
-        {internal
-          ? "Đăng nhập bằng tài khoản được cấp"
-          : "Sử dụng email đã đăng ký với CellphoneHUST."}
+        Sử dụng email khách hàng đã đăng ký với CellphoneHUST.
       </p>
       <form
         noValidate

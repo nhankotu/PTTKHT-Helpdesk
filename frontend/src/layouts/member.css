@@ -1,15 +1,15 @@
 .member-shell {
   display: grid;
-  grid-template-columns: minmax(340px, 48%) minmax(0, 1fr);
+  grid-template-columns: minmax(340px, 46%) minmax(0, 1fr);
   min-height: 100svh;
   color: var(--ink);
   background: var(--surface-card);
 }
 
 .member-story {
-  background: linear-gradient(180deg, #fff6f7 0%, #fdf1f3 100%);
+  background: linear-gradient(165deg, #fff6f7 0%, #fdf0f3 60%, #fbe7ec 100%);
   border-right: 1px solid var(--brand-border);
-  padding: clamp(28px, 4.5vw, 72px);
+  padding: clamp(28px, 4.5vw, 68px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -21,6 +21,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   font-weight: 800;
   font-size: 22px;
   color: var(--brand);
@@ -33,8 +34,8 @@
 }
 
 .member-story h2 {
-  font-size: clamp(30px, 3.6vw, 52px);
-  line-height: 1.18;
+  font-size: clamp(28px, 3.3vw, 44px);
+  line-height: 1.2;
   letter-spacing: -0.03em;
   color: var(--ink);
   text-wrap: balance;
@@ -45,35 +46,57 @@
   position: relative;
   overflow: hidden;
   display: grid;
+  gap: 18px;
   align-content: space-between;
-  width: min(350px, 92%);
-  aspect-ratio: 2 / 1.05;
-  padding: 22px 26px;
+  width: min(372px, 100%);
+  padding: 22px 24px;
   border-radius: 16px;
-  background: linear-gradient(125deg, var(--brand-deep), var(--brand) 58%, #e11d48);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(132deg, var(--brand-deep) 0%, var(--brand) 62%, #d91b44 100%);
   color: #fff;
-  box-shadow: 0 14px 28px -12px rgba(127, 12, 36, 0.36);
-  transform: rotate(-2deg);
+  box-shadow: 0 18px 34px -16px rgba(127, 12, 36, 0.45);
+}
+
+.member-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .member-card strong {
-  font-size: 21px;
+  font-size: 20px;
   letter-spacing: -0.03em;
 }
 
-.member-card span {
+.member-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.member-card-note {
+  margin: 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 28ch;
 }
 
 .member-card i {
   position: absolute;
-  right: -12px;
-  bottom: -38px;
+  right: -10px;
+  bottom: -34px;
   z-index: -1;
-  color: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.12);
   font-style: normal;
-  font-size: 112px;
+  font-size: 108px;
   font-weight: 800;
   letter-spacing: -10px;
 }
@@ -102,15 +125,15 @@
 .member-story li strong {
   display: block;
   font-size: 15px;
-  line-height: 1.35;
+  line-height: 1.4;
   color: var(--ink);
 }
 
 .member-story li p {
   margin-top: 4px;
-  color: #5b6d72;
+  color: #475569;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .member-main {
@@ -132,10 +155,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 6px 10px;
-  margin-left: -10px;
-  border-radius: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-left: -12px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   color: var(--brand);
@@ -175,7 +198,7 @@
 
 .member-form .auth-description {
   margin-top: 8px;
-  color: #5b6d72;
+  color: #475569;
   font-size: 15px;
   line-height: 1.55;
 }
@@ -189,7 +212,7 @@
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .member-form .auth-field input.ant-input {
@@ -204,12 +227,13 @@
 
 .member-form .session-note,
 .member-form .register-note {
-  color: #5b6d72;
-  font-size: 12px;
+  color: #475569;
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .member-form .auth-submit {
+  min-height: 44px;
   font-size: 15px;
   font-weight: 600;
 }
@@ -218,15 +242,14 @@
   margin-top: 22px;
   text-align: center;
   font-size: 14px;
-  color: #5b6d72;
-}
-
-.member-switch-secondary {
-  margin-top: 10px;
-  font-size: 13px;
+  color: #475569;
 }
 
 .member-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
   color: var(--brand);
   font-weight: 600;
   transition: color var(--dur-ui) var(--ease-standard);
@@ -247,7 +270,7 @@
   .member-story {
     border-right: 0;
     border-bottom: 1px solid var(--brand-border);
-    padding: 16px 20px;
+    padding: 12px 20px;
     gap: 0;
   }
 
@@ -259,15 +282,15 @@
 
   .member-main {
     flex: 1;
-    padding: 16px 20px 32px;
+    padding: 12px 20px 32px;
   }
 
   .member-topbar {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
 
   .member-form {
-    margin-top: 8px;
+    margin-top: 4px;
     padding-block: 0 12px;
   }
 }

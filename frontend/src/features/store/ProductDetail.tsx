@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Image, Tag } from "antd";
 import {
   ArrowLeftOutlined, ArrowRightOutlined, CheckCircleOutlined,
@@ -10,34 +10,32 @@ import {
 } from "@ant-design/icons";
 import { ContextLink } from "../../shared/components/ContextLink";
 import "./product-detail.css";
+import { api,apiErrorMessage } from "../../shared/api/client";
 import { customerApi } from "../customer/api/customer.api";
 import type { KbArticleDetailDto } from "../../shared/api/types";
-import { discountPercent, getRelatedProducts, normalize, price, type Product } from "./catalog";
+import { discountPercent, normalize, price, type Product } from "./catalog";
 
-type Comment = { id: string; text: string; time: string };
-function readComments(key: string): Comment[] {
-  const values: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-  if (!Array.isArray(values)) return [];
-  return values.filter(
-    (item) =>
-      item &&
-      typeof item.id === "string" &&
-      typeof item.text === "string" &&
-      typeof item.time === "string",
-  );
-}
+type Comment = { id:number; text:string; time:string; author:string };
 
 function Comments({ product }: { product: Product }) {
-  const key = "cellphonehust.comments." + product.id;
-  const [items, setItems] = useState<Comment[]>(() => {
-    try {
-      return readComments(key);
-    } catch {
-      return [];
-    }
+  const [draft,setDraft] = useState("");
+  const cache = useQueryClient();
+  const key = ["store","comments",product.id];
+  const url = "/products/"+encodeURIComponent(product.id)+"/comments";
+  const comments = useQuery({
+    queryKey:key,
+    queryFn: async ({signal}) => (await api.get<Comment[]>(url,{signal})).data,
+    refetchOnWindowFocus:true,
+    refetchInterval:30000,
   });
-  const [draft, setDraft] = useState("");
-  const [error, setError] = useState("");
+  const items = comments.data ?? [];
+  const send = useMutation({
+    mutationFn: async (text:string) => (await api.post<Comment>(url,{text},{withCredentials:true})).data,
+    onSuccess: async () => {
+      setDraft("");
+      await cache.invalidateQueries({queryKey:key});
+    },
+  });
   return (
     <section className="pd-panel" id="binh-luan">
       <div className="pd-section-heading">
@@ -45,35 +43,15 @@ function Comments({ product }: { product: Product }) {
         <div><h2>Bình luận ({items.length})</h2>
           <p>Chia sẻ trải nghiệm hoặc nhận xét về sản phẩm.</p></div>
       </div>
-      <p className="pd-demo-note">Bình luận thử nghiệm được lưu trên trình duyệt này.</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!draft.trim()) return;
-          try {
-            const next = [
-              {
-                id: crypto.randomUUID(),
-                text: draft.trim(),
-                time: new Date().toISOString(),
-              },
-              ...readComments(key),
-            ];
-            localStorage.setItem(key, JSON.stringify(next));
-            setItems(next);
-            setDraft("");
-            setError("");
-          } catch {
-            setError(
-              "Chưa lưu được bình luận. Hãy kiểm tra bộ nhớ trình duyệt rồi thử lại.",
-            );
-          }
-        }}
-      >
+      <p className="pd-demo-note">Mọi người đều có thể đọc bình luận. Vui lòng không đăng thông tin cá nhân.</p>
+      <form onSubmit={event=>{
+        event.preventDefault();
+        if (draft.trim() && !send.isPending) send.mutate(draft.trim());
+      }}>
         <label htmlFor="comment-text">Nhận xét về {product.name}</label>
         <textarea
           placeholder="Bạn nghĩ gì về sản phẩm này?"
-          id="comment-text"
+          id="comment-text" disabled={send.isPending}
           rows={3}
           maxLength={1000}
           value={draft}
@@ -81,17 +59,19 @@ function Comments({ product }: { product: Product }) {
         />
         <div className="pd-form-actions">
           <small>{draft.length}/1000 ký tự</small>
-          <button className="ts-action" disabled={!draft.trim()}>
+          <button className="ts-action" disabled={!draft.trim() || send.isPending}>
             Gửi bình luận
           </button>
         </div>
       </form>
-      {error && <p role="alert">{error}</p>}
+      {send.error && <p role="alert">{apiErrorMessage(send.error)}</p>}
+      {comments.isPending && <p role="status">Đang tải bình luận…</p>}
+      {comments.isError && <p role="alert">Không tải được bình luận. <button onClick={()=>void comments.refetch()}>Thử lại</button></p>}
       <div aria-live="polite">
-        {items.length === 0 && <div className="pd-empty-comment"><MessageOutlined /><strong>Chưa có bình luận</strong><span>Hãy là người đầu tiên chia sẻ nhận xét.</span></div>}
+        {comments.isSuccess && items.length === 0 && <div className="pd-empty-comment"><MessageOutlined /><strong>Chưa có bình luận</strong><span>Hãy là người đầu tiên chia sẻ nhận xét.</span></div>}
         {items.map((item) => (
           <article className="pd-comment" key={item.id}>
-            <strong><UserOutlined /> Bạn</strong>{" "}
+            <strong><UserOutlined /> {item.author}</strong>{" "}
             <time dateTime={item.time}>
               {new Date(item.time).toLocaleString("vi-VN")}
             </time>
@@ -295,6 +275,7 @@ function Questions({
 }
 
 export function ProductDetail({
+  related,
   product,
   atLimit,
   onAdd,
@@ -303,6 +284,7 @@ export function ProductDetail({
   supportPath = "/ho-tro",
   backTarget = "/cua-hang",
 }: {
+  related: Product[];
   product: Product;
   atLimit: boolean;
   onAdd: () => void;
@@ -311,7 +293,8 @@ export function ProductDetail({
   supportPath?: string;
   backTarget?: string;
 }) {
-  const related = getRelatedProducts(product, 4);
+  const productBase = storeRoot === "/" ? "/cua-hang" : storeRoot;
+
   const pct = discountPercent(product.price, product.originalPrice);
   const fallbackImg = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
@@ -343,12 +326,13 @@ export function ProductDetail({
               alt={product.name}
               src={product.image}
               fallback={product.fallbackImage}
-              preview={{ mask: <><ExpandOutlined /> Phóng to ảnh</> }}
+              referrerPolicy="no-referrer"
+              preview={{ cover: <><ExpandOutlined /> Phóng to ảnh</> }}
             />
           </div>
           <div className="pd-gallery-footer">
             <div className="pd-thumb">
-              <img src={product.image} alt="Ảnh sản phẩm" onError={fallbackImg} />
+              <img src={product.image} alt="Ảnh sản phẩm" referrerPolicy="no-referrer" onError={fallbackImg} />
             </div>
             <div><strong>Hình ảnh sản phẩm</strong><p>Nhấn vào ảnh lớn để xem chi tiết</p></div>
             <span className="pd-image-count">1 ảnh</span>
@@ -407,7 +391,7 @@ export function ProductDetail({
       </div>
       <section className="pd-related pd-panel" aria-labelledby="pd-related-title">
         <div className="pd-section-heading"><div><h2 id="pd-related-title">Khám phá thêm sản phẩm</h2><p>Các sản phẩm khác tại CellphoneHUST</p></div><Link to={storeRoot} className="pd-all-products">Xem tất cả <ArrowRightOutlined /></Link></div>
-        <div className="pd-related-grid">{related.map((item) => <ContextLink key={item.id} to={`${storeRoot}/${item.id}`} className="pd-related-card"><img src={item.image} alt={item.name} loading="lazy" onError={(e) => { const img = e.currentTarget; if (img.dataset.fallbackApplied) return; img.dataset.fallbackApplied = "1"; img.src = item.fallbackImage; }} /><div><small>{item.group}</small><h3>{item.name}</h3><p>{item.summary}</p><strong className="tabular-nums-ui">{price(item.price)}</strong></div></ContextLink>)}</div>
+        <div className="pd-related-grid">{related.map((item) => <ContextLink key={item.id} to={`${productBase}/${item.id}`} className="pd-related-card"><img src={item.image} alt={item.name} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { const img = e.currentTarget; if (img.dataset.fallbackApplied) return; img.dataset.fallbackApplied = "1"; img.src = item.fallbackImage; }} /><div><small>{item.group}</small><h3>{item.name}</h3><p>{item.summary}</p><strong className="tabular-nums-ui">{price(item.price)}</strong></div></ContextLink>)}</div>
       </section>
     </div>
   );

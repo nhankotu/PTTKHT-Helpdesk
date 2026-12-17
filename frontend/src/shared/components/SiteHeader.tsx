@@ -1,38 +1,58 @@
 import { useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Badge, Button, Drawer, Dropdown } from "antd";
+import { Button, Drawer, Dropdown } from "antd";
 import type { MenuProps } from "antd";
 import {
   ArrowRightOutlined,
+  BarChartOutlined,
   BellOutlined,
+  BookOutlined,
   DownOutlined,
+  InboxOutlined,
   LogoutOutlined,
   MenuOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { Brand } from "./Brand";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { api } from "../api/client";
 import type { NotificationDto, PageResponse } from "../api/types";
+import {
+  isStaffPath,
+  isStaffRole,
+  roleHome,
+  staffQueue,
+} from "../utils/navigation";
 
-import { staffQueue } from "../utils/navigation";
+function getInitials(name?: string | null): string {
+  if (!name?.trim()) return "NV";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user, restoring, logout } = useAuth();
   const roles = user?.roles ?? [];
-  const isCustomer = roles.includes("CUSTOMER");
-  const isStaff =
-    roles.includes("AGENT") ||
-    roles.includes("SUPERVISOR") ||
-    roles.includes("ADMIN");
+  const isStaff = isStaffRole(roles);
+  const isCustomer = !isStaff && roles.includes("CUSTOMER");
   const isAdmin = roles.includes("ADMIN");
   const isManager = roles.includes("SUPERVISOR") || isAdmin;
-  const isAdminRoute =
-    (pathname.startsWith("/admin/") &&
-      !pathname.startsWith("/admin/tickets")) ||
-    pathname.startsWith("/reports");
+
+  const isQueueRoute = /^\/(agent|admin|supervisor)\/tickets(?:\/|$)/.test(
+    pathname,
+  );
+  const isKbRoute = pathname === "/kb" || pathname.startsWith("/kb/");
+  const isNotifRoute = pathname.startsWith("/notifications");
+  const isReportsRoute =
+    pathname.startsWith("/admin/reports") || pathname.startsWith("/reports");
+  const isAdminConsoleRoute = /^\/admin\/(routing|sla|kb|users-teams|settings)(?:\/|$)/.test(
+    pathname,
+  );
 
   const unreadQuery = useQuery({
     queryKey: ["notifications", "unread-count", user?.id],
@@ -51,20 +71,14 @@ export function SiteHeader() {
     retry: false,
   });
 
+  const unreadCount = unreadQuery.data ?? 0;
+
   const adminMenuItems: MenuProps["items"] = [
-    {
-      key: "reports",
-      label: (
-        <Link to="/admin/reports" onClick={() => setOpen(false)}>
-          Báo cáo quản trị
-        </Link>
-      ),
-    },
     {
       key: "routing",
       label: (
         <Link to="/admin/routing" onClick={() => setOpen(false)}>
-          Phân công & Luật định tuyến
+          Phân công &amp; Luật định tuyến
         </Link>
       ),
     },
@@ -72,7 +86,7 @@ export function SiteHeader() {
       key: "sla",
       label: (
         <Link to="/admin/sla" onClick={() => setOpen(false)}>
-          Chính sách & Cảnh báo SLA
+          Chính sách &amp; Cảnh báo SLA
         </Link>
       ),
     },
@@ -88,7 +102,7 @@ export function SiteHeader() {
       key: "users",
       label: (
         <Link to="/admin/users-teams" onClick={() => setOpen(false)}>
-          Tài khoản & Nhóm hỗ trợ
+          Tài khoản &amp; Nhóm hỗ trợ
         </Link>
       ),
     },
@@ -96,140 +110,209 @@ export function SiteHeader() {
       key: "settings",
       label: (
         <Link to="/admin/settings" onClick={() => setOpen(false)}>
-          Cấu hình danh mục & Kênh{!isAdmin ? " (chỉ xem)" : ""}
+          Cấu hình danh mục &amp; Kênh{!isAdmin ? " (chỉ xem)" : ""}
         </Link>
       ),
     },
   ];
 
-  const nav = (
-    <>
-      <NavLink
-        to="/cua-hang"
-        className={({ isActive }) =>
-          isActive || pathname.startsWith("/store") ? "active" : ""
-        }
-        onClick={() => setOpen(false)}
-      >
-        Cửa hàng
-      </NavLink>
-      <NavLink
-        to="/ho-tro"
-        className={({ isActive }) =>
-          isActive || pathname.startsWith("/support") ? "active" : ""
-        }
-        onClick={() => setOpen(false)}
-      >
-        Hỗ trợ
-      </NavLink>
-      {isCustomer && (
-        <NavLink
-          to="/yeu-cau-cua-toi"
-          className={({ isActive }) =>
-            isActive || pathname.startsWith("/my-tickets") ? "active" : ""
-          }
-          onClick={() => setOpen(false)}
-        >
-          Yêu cầu của tôi
-        </NavLink>
-      )}
-      {isStaff && (
-        <>
-          <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
-            Xử lý ticket
-          </NavLink>
-          <NavLink to="/kb" onClick={() => setOpen(false)}>
-            Kho tri thức
-          </NavLink>
-        </>
-      )}
-      {isManager && (
-        <Dropdown menu={{ items: adminMenuItems }} trigger={["click"]}>
-          <button
-            type="button"
-            className={`inline-flex items-center gap-1 border-0 bg-transparent font-medium text-inherit ${isAdminRoute ? "active" : ""}`}
-          >
-            {isAdmin ? "Quản trị" : "Giám sát nhóm"}{" "}
-            <DownOutlined style={{ fontSize: 11 }} aria-hidden />
-          </button>
-        </Dropdown>
-      )}
-      {!user && (
-        <>
-          <a href="/#platform" onClick={() => setOpen(false)}>
-            Nền tảng
-          </a>
-          <a href="/#how-it-works" onClick={() => setOpen(false)}>
-            Cách hoạt động
-          </a>
-        </>
-      )}
-    </>
-  );
+  async function handleLogout() {
+    const staffExit = isStaff || isStaffPath(pathname);
+    try {
+      await logout();
+    } finally {
+      navigate(staffExit ? "/staff/login" : "/", { replace: true });
+    }
+  }
 
-  const mobileNav = (
-    <>
-      <NavLink to="/cua-hang" onClick={() => setOpen(false)}>
-        Cửa hàng
-      </NavLink>
-      <NavLink to="/ho-tro" onClick={() => setOpen(false)}>
-        Hỗ trợ
-      </NavLink>
-      {isCustomer && (
-        <NavLink to="/yeu-cau-cua-toi" onClick={() => setOpen(false)}>
-          Yêu cầu của tôi
-        </NavLink>
-      )}
-      {isStaff && (
-        <>
-          <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
-            Xử lý ticket
-          </NavLink>
-          <NavLink to="/notifications" onClick={() => setOpen(false)}>
-            Thông báo SLA ({unreadQuery.data ?? 0})
-          </NavLink>
-          <NavLink to="/kb" onClick={() => setOpen(false)}>
-            Kho tri thức
-          </NavLink>
-        </>
-      )}
-      {isManager && (
-        <>
-          <NavLink to="/admin/reports" onClick={() => setOpen(false)}>
-            Báo cáo quản trị
-          </NavLink>
-          <NavLink to="/admin/routing" onClick={() => setOpen(false)}>
-            Phân công & Luật định tuyến
-          </NavLink>
-          <NavLink to="/admin/sla" onClick={() => setOpen(false)}>
-            Chính sách & Cảnh báo SLA
-          </NavLink>
-          <NavLink to="/admin/kb" onClick={() => setOpen(false)}>
-            Duyệt kho tri thức
-          </NavLink>
-          <NavLink to="/admin/users-teams" onClick={() => setOpen(false)}>
-            Tài khoản & Nhóm hỗ trợ
-          </NavLink>
-          <NavLink to="/admin/settings" onClick={() => setOpen(false)}>
-            Cấu hình danh mục & Kênh
-          </NavLink>
-        </>
-      )}
-      <a href="/#platform" onClick={() => setOpen(false)}>
-        Nền tảng
-      </a>
-      <a href="/#how-it-works" onClick={() => setOpen(false)}>
-        Cách hoạt động
-      </a>
-    </>
-  );
+  const brandRoleTag = isAdmin
+    ? "ADMIN"
+    : roles.includes("SUPERVISOR")
+      ? "SUPERVISOR"
+      : isStaff
+        ? "AGENT"
+        : undefined;
+
+  if (isStaff) {
+    return (
+      <header className="site-header site-header--ops">
+        <div className="ops-header-inner">
+          <div className="ops-header-left">
+            <Brand
+              light
+              to={roleHome(roles)}
+              label="CellphoneHUST — Không gian vận hành nội bộ"
+              roleTag={brandRoleTag}
+            />
+            <nav aria-label="Điều hướng nội bộ" className="ops-nav">
+              <NavLink
+                to={staffQueue(roles)}
+                aria-current={isQueueRoute ? "page" : undefined}
+                className={isQueueRoute ? "active" : ""}
+                onClick={() => setOpen(false)}
+              >
+                <InboxOutlined aria-hidden="true" />
+                <span>Hàng đợi Ticket</span>
+              </NavLink>
+              <NavLink
+                to="/kb"
+                aria-current={isKbRoute ? "page" : undefined}
+                className={isKbRoute ? "active" : ""}
+                onClick={() => setOpen(false)}
+              >
+                <BookOutlined aria-hidden="true" />
+                <span>Kho tri thức</span>
+              </NavLink>
+              <Link
+                to="/notifications"
+                aria-current={isNotifRoute ? "page" : undefined}
+                aria-label={`Thông báo SLA (${unreadCount} chưa đọc)`}
+                className={isNotifRoute ? "active" : ""}
+                onClick={() => setOpen(false)}
+              >
+                <BellOutlined aria-hidden="true" />
+                <span>Thông báo SLA</span>
+                {unreadCount > 0 && (
+                  <span className="ops-unread-pill tabular-nums-ui">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </Link>
+              {isManager && (
+                <>
+                  <NavLink
+                    to="/admin/reports"
+                    aria-current={isReportsRoute ? "page" : undefined}
+                    className={isReportsRoute ? "active" : ""}
+                    onClick={() => setOpen(false)}
+                  >
+                    <BarChartOutlined aria-hidden="true" />
+                    <span>Báo cáo</span>
+                  </NavLink>
+                  <Dropdown menu={{ items: adminMenuItems }} trigger={["click"]}>
+                    <button
+                      type="button"
+                      className={isAdminConsoleRoute ? "active" : ""}
+                    >
+                      <SettingOutlined aria-hidden="true" />
+                      <span>{isAdmin ? "Quản trị" : "Giám sát nhóm"}</span>
+                      <DownOutlined style={{ fontSize: 10 }} aria-hidden="true" />
+                    </button>
+                  </Dropdown>
+                </>
+              )}
+            </nav>
+          </div>
+
+          <div className="ops-header-right">
+            {user?.fullName && (
+              <span className="ops-user-chip" title={user.email}>
+                <span className="ops-user-avatar" aria-hidden="true">
+                  {getInitials(user.fullName)}
+                </span>
+                <span className="ops-user-name">{user.fullName}</span>
+              </span>
+            )}
+            <Button
+              className="header-logout-btn"
+              icon={<LogoutOutlined aria-hidden="true" />}
+              onClick={() => void handleLogout()}
+            >
+              Đăng xuất
+            </Button>
+            <Button
+              className="mobile-menu-button"
+              type="text"
+              aria-label="Mở menu"
+              icon={<MenuOutlined aria-hidden="true" />}
+              onClick={() => setOpen(true)}
+            />
+          </div>
+        </div>
+
+        <Drawer
+          title="Điều hướng nội bộ"
+          open={open}
+          onClose={() => setOpen(false)}
+          size="min(300px, 88vw)"
+        >
+          <nav className="mobile-nav" aria-label="Điều hướng nội bộ trên di động">
+            <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
+              Hàng đợi Ticket
+            </NavLink>
+            <NavLink to="/notifications" onClick={() => setOpen(false)}>
+              Thông báo SLA ({unreadCount})
+            </NavLink>
+            <NavLink to="/kb" onClick={() => setOpen(false)}>
+              Kho tri thức
+            </NavLink>
+            {isManager && (
+              <>
+                <NavLink to="/admin/reports" onClick={() => setOpen(false)}>
+                  Báo cáo quản trị
+                </NavLink>
+                <NavLink to="/admin/routing" onClick={() => setOpen(false)}>
+                  Phân công &amp; Luật định tuyến
+                </NavLink>
+                <NavLink to="/admin/sla" onClick={() => setOpen(false)}>
+                  Chính sách &amp; Cảnh báo SLA
+                </NavLink>
+                <NavLink to="/admin/kb" onClick={() => setOpen(false)}>
+                  Duyệt kho tri thức
+                </NavLink>
+                <NavLink to="/admin/users-teams" onClick={() => setOpen(false)}>
+                  Tài khoản &amp; Nhóm hỗ trợ
+                </NavLink>
+                <NavLink to="/admin/settings" onClick={() => setOpen(false)}>
+                  Cấu hình danh mục &amp; Kênh
+                </NavLink>
+              </>
+            )}
+          </nav>
+        </Drawer>
+      </header>
+    );
+  }
 
   return (
     <header className="site-header">
       <div className="page-container header-inner">
-        <Brand light />
+        <Brand light to="/" label="CellphoneHUST — Trang chủ" />
         <nav aria-label="Điều hướng chính" className="desktop-nav">
-          {nav}
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              isActive ||
+              pathname.startsWith("/cua-hang") ||
+              pathname.startsWith("/store")
+                ? "active"
+                : ""
+            }
+            onClick={() => setOpen(false)}
+          >
+            Cửa hàng
+          </NavLink>
+          <NavLink
+            to="/ho-tro"
+            className={({ isActive }) =>
+              isActive || pathname.startsWith("/support") ? "active" : ""
+            }
+            onClick={() => setOpen(false)}
+          >
+            Hỗ trợ
+          </NavLink>
+          {isCustomer && (
+            <NavLink
+              to="/yeu-cau-cua-toi"
+              className={({ isActive }) =>
+                isActive || pathname.startsWith("/my-tickets") ? "active" : ""
+              }
+              onClick={() => setOpen(false)}
+            >
+              Yêu cầu của tôi
+            </NavLink>
+          )}
         </nav>
         <div className="header-actions">
           {restoring ? (
@@ -237,30 +320,13 @@ export function SiteHeader() {
               Đang tải...
             </span>
           ) : user ? (
-            <>
-              {isStaff && (
-                <Link
-                  to="/notifications"
-                  aria-label={`Thông báo (${unreadQuery.data ?? 0} chưa đọc)`}
-                  className="inline-flex items-center px-1"
-                >
-                  <Badge
-                    count={unreadQuery.data ?? 0}
-                    size="small"
-                    overflowCount={99}
-                  >
-                    <BellOutlined style={{ fontSize: 18, color: "#fff" }} />
-                  </Badge>
-                </Link>
-              )}
-              <Button
-                className="header-logout-btn"
-                icon={<LogoutOutlined aria-hidden="true" />}
-                onClick={() => void logout()}
-              >
-                Đăng xuất
-              </Button>
-            </>
+            <Button
+              className="header-logout-btn"
+              icon={<LogoutOutlined aria-hidden="true" />}
+              onClick={() => void handleLogout()}
+            >
+              Đăng xuất
+            </Button>
           ) : (
             <>
               <Link to="/login" className="login-link">
@@ -287,7 +353,17 @@ export function SiteHeader() {
         size="min(300px, 88vw)"
       >
         <nav className="mobile-nav" aria-label="Điều hướng trên di động">
-          {mobileNav}
+          <NavLink to="/" end onClick={() => setOpen(false)}>
+            Cửa hàng
+          </NavLink>
+          <NavLink to="/ho-tro" onClick={() => setOpen(false)}>
+            Hỗ trợ
+          </NavLink>
+          {isCustomer && (
+            <NavLink to="/yeu-cau-cua-toi" onClick={() => setOpen(false)}>
+              Yêu cầu của tôi
+            </NavLink>
+          )}
         </nav>
       </Drawer>
     </header>

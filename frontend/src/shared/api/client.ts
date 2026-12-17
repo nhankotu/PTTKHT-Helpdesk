@@ -4,7 +4,7 @@ import { tokenStore, tokensSchema } from "./session";
 import type { TokenStore } from "./session";
 
 export const sessionExpiredEvent = "helpdesk:session-expired";
-const publicEndpoints = ["/auth/login", "/auth/register", "/auth/refresh"];
+const publicEndpoints = ["/auth/login", "/auth/register", "/auth/refresh", "/products"];
 const noRefreshEndpoints = [...publicEndpoints, "/auth/logout"];
 type RetryConfig = InternalAxiosRequestConfig & { sessionRetried?: boolean };
 
