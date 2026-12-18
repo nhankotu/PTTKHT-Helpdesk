@@ -1180,8 +1180,17 @@ test("Member forms keep home and staff links hidden and the retired store route 
     await expect(page.locator("#email")).toBeVisible();
     await expect(page.locator('a[href="/"], a[href="/staff/login"]')).toHaveCount(0);
   }
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/cua-hang");
   await expect(page.getByText("404", { exact: true })).toBeVisible();
+  await expect(page.locator('img[src="/member.svg"]')).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.getByRole("link", { name: "Về trang chủ" }).click();
+  await expect(page).toHaveURL("/");
 });
 
 test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, and spinner safety", async ({
