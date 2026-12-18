@@ -14,13 +14,16 @@ public class EvidenceAssembler {
     private final RagGuards guards;
     public EvidenceAssembler(JdbcTemplate jdbc, PolicyRegistry registry, RagGuards guards) { this.jdbc = jdbc; this.registry = registry; this.guards = guards; }
     private List<Evidence> load(Collection<Long> ids, boolean lock) {
+        return load(ids, lock, false);
+    }
+    private List<Evidence> load(Collection<Long> ids, boolean lock, boolean autoReply) {
         if (ids != null && ids.isEmpty()) return List.of();
         String sql="""
           SELECT c.id,c.version_id,a.article_code,v.content,c.chunk_index,c.heading,c.content
           FROM kb_chunk c JOIN kb_version v ON v.id=c.version_id JOIN kb_article a ON a.id=v.article_id
           WHERE c.is_active=TRUE AND v.status='PUBLISHED' AND a.access_scope='PUBLIC'
             AND a.current_published_version_id=v.id
-          """ + (ids == null ? "" : " AND c.id IN ("+String.join(",", Collections.nCopies(ids.size(),"?"))+")") + " ORDER BY c.id" + (lock ? " FOR SHARE" : "");
+          """ + (autoReply ? " AND a.allow_auto_reply=TRUE AND v.revoked_by IS NULL" : "") + (ids == null ? "" : " AND c.id IN ("+String.join(",", Collections.nCopies(ids.size(),"?"))+")") + " ORDER BY c.id" + (lock ? " FOR SHARE" : "");
         return jdbc.query(connection -> {
             var statement=connection.prepareStatement(sql); statement.setQueryTimeout(3);
             if(ids!=null) { int index=1; for(Long id:ids) statement.setLong(index++,id); }
@@ -29,7 +32,10 @@ public class EvidenceAssembler {
                 rs.getInt(5), rs.getString(6), rs.getString(7), BigDecimal.ZERO));
     }
     public List<Evidence> assemble(Input input, Plan plan, int topK) {
-        List<Evidence> pool = load(null,false).stream().filter(this::safe).toList();
+        return assemble(input, plan, topK, false);
+    }
+    List<Evidence> assemble(Input input, Plan plan, int topK, boolean autoReply) {
+        List<Evidence> pool = load(null,false,autoReply).stream().filter(this::safe).toList();
         List<Evidence> required = registry.required(plan, pool);
         Map<Long, Double> fusion = new HashMap<>();
         Map<Long, Evidence> candidates = new HashMap<>();
@@ -51,6 +57,9 @@ public class EvidenceAssembler {
         return List.copyOf(result.values());
     }
     public List<String> missing(Input input, Plan plan) { return registry.missing(input, plan); }
+    public boolean autoReplyCurrent(List<Evidence> expected) {
+        return !expected.isEmpty() && matches(expected, load(expected.stream().map(Evidence::chunkId).toList(), false, true));
+    }
     public boolean current(List<Evidence> expected) { return matches(expected, load(expected.stream().map(Evidence::chunkId).toList(),false)); }
     /** Caller holds a transaction; shared source locks close the revoke-before-save race. */
     public boolean lockCurrent(List<Evidence> expected) { return matches(expected, load(expected.stream().map(Evidence::chunkId).toList(),true)); }
