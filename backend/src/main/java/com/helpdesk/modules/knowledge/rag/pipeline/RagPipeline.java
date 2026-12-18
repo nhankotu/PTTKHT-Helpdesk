@@ -29,12 +29,22 @@ public class RagPipeline {
             if (state.runId() != null) return new Execution(key, null, state.runId(), "cached", 0);
             throw BusinessException.conflict(ErrorCode.ACTIVE_RULE_CONFLICT, "Lượt AI đang chạy hoặc đã gián đoạn. Key này không được gọi lại model; hãy chuyển nhân viên xử lý.");
         }
+        return run(input, topK, key, start, false);
+    }
+
+    /** Store chat uses the persisted turn as its request identity, before any ticket exists. */
+    public Execution customerAnswer(String question, List<Source> sources) {
+        Input input = new Input(null, null, question, List.copyOf(sources));
+        return run(input, 10, UUID.randomUUID().toString(), System.nanoTime(), true);
+    }
+
+    private Execution run(Input input, int topK, String key, long start, boolean customer) {
         Draft result;
         String modelLabel = "guard";
         List<Evidence> context=List.of();
         try {
             guards.input(input);
-            if (!requests.claim(input.actorId(), key, 1)) throw new GateFailure("AI_SERVICE_ERROR");
+            if (!customer && !requests.claim(input.actorId(), key, 1)) throw new GateFailure("AI_SERVICE_ERROR");
             modelLabel = first.modelName();
             var rawPlan = first.prepare(input);
             deadline(start);
@@ -46,18 +56,18 @@ public class RagPipeline {
                 List<String> missing = evidence.missing(input, plan);
                 if (missing != null && !missing.isEmpty()) result = guards.clarification(missing);
                 else {
-                    List<Evidence> found = evidence.assemble(input, plan, topK);
+                    List<Evidence> found = customer ? evidence.assemble(input, plan, topK, true) : evidence.assemble(input, plan, topK);
                     if (found.isEmpty()) result = Draft.stop(Decision.FALLBACK, "NO_RELEVANT_KB");
                     else {
                         deadline(start);
-                        if (!evidence.current(found)) throw new GateFailure("OUTDATED_OR_REVOKED_KB");
-                        if (!requests.claim(input.actorId(), key, 2)) throw new GateFailure("AI_SERVICE_ERROR");
+                        if (!(customer ? evidence.autoReplyCurrent(found) : evidence.current(found))) throw new GateFailure("OUTDATED_OR_REVOKED_KB");
+                        if (!customer && !requests.claim(input.actorId(), key, 2)) throw new GateFailure("AI_SERVICE_ERROR");
                         context=found; input.trace().context(found);
                         modelLabel = modelLabel + "/" + second.modelName();
                         result = guards.draft(input, plan, found, second.answer(input, plan, found));
                         if (result.decision() == Decision.ANSWER && !evidence.covers(plan, result)) throw new GateFailure("CITATION_INVALID");
                         deadline(start);
-                        if (!evidence.current(found)) throw new GateFailure("OUTDATED_OR_REVOKED_KB");
+                        if (!(customer ? evidence.autoReplyCurrent(found) : evidence.current(found))) throw new GateFailure("OUTDATED_OR_REVOKED_KB");
                     }
                 }
             }

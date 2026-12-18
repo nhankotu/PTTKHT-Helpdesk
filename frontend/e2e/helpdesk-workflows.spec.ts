@@ -1180,8 +1180,17 @@ test("Member forms keep home and staff links hidden and the retired store route 
     await expect(page.locator("#email")).toBeVisible();
     await expect(page.locator('a[href="/"], a[href="/staff/login"]')).toHaveCount(0);
   }
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/cua-hang");
   await expect(page.getByText("404", { exact: true })).toBeVisible();
+  await expect(page.locator('img[src="/member.svg"]')).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.getByRole("link", { name: "Về trang chủ" }).click();
+  await expect(page).toHaveURL("/");
 });
 
 test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, and spinner safety", async ({
@@ -1342,13 +1351,10 @@ test("Backlog P1: Agent 390px view opens quick-rail Drawer without losing draft"
   ).toBe(true);
 });
 
-test("Issue #11: floating contextual chat tracks A->B route context, answers price/cart with 0 LLM, and guards mobile CTAs", async ({
+test("Issue #11: floating contextual chat tracks A->B route context and guards mobile CTAs", async ({
   page,
 }) => {
-  await page.route("**/api/v1/customer/kb/articles*", (route) =>
-    route.fulfill({ json: { items: [], page: 0, size: 50, totalElements: 0 } }),
-  );
-
+  await mockChat(page);
   // 1. Mobile 390x844: floating button visible & must not overlap add-to-cart or checkout CTAs
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/store/headphones");
@@ -1405,7 +1411,7 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await expect(
     chatDialog.getByText(/Bạn đang hỏi về sản phẩm nào/i),
   ).toBeVisible();
-  await expect(chatDialog.getByTestId("chat-metrics")).toContainText("LLM: 0 lần");
+
 
   // 3. Navigate Product A -> ask price (0 LLM) -> switch to Product B while chat stays OPEN -> ask price (0 LLM)
   await page.locator(".ts-card").filter({ hasText: "Tai nghe Studio One" }).click();
@@ -1438,16 +1444,13 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await expect(
     chatDialog.getByText(/Tổng tiền tạm tính: 2\.980\.000/),
   ).toBeVisible();
-  await expect(chatDialog.getByTestId("chat-metrics")).toContainText("LLM: 0 lần");
+
 
   // 5. Screen comparison -> inspect pruned payload containing only Màn hình
   await chatInput.fill("So sánh màn hình Laptop Air 13 và Điện thoại Pocket S");
   await sendChatBtn.click();
-  await chatDialog.getByRole("button", { name: /Cấu hình & Payload/i }).click();
-  const payloadPre = chatDialog.getByTestId("chat-prepared-payload");
-  await expect(payloadPre).toContainText("Màn hình");
-  await expect(payloadPre).not.toContainText("Tai nghe Studio One");
-
+  await expect(chatDialog.getByText("Kết quả so sánh")).toBeVisible();
+  await expect(chatDialog.getByTestId("chat-metrics")).toHaveCount(0);
   // 6. Staff workspace must NOT render customer floating store chat
   await seedSession(page, "AGENT");
   await installApiMocks(page, "AGENT");
@@ -1619,3 +1622,71 @@ for (const register of [false, true]) {
     await expect(page.locator(".ts-brand")).toHaveText("CellphoneHUST");
   });
 }
+
+
+async function mockChat(page: Page, expired = false) {
+  const now = Date.now();
+  const turns = expired ? [{
+    id:1, conversationId:"12345678-1234-4000-8000-000000000000",question:"Laptop Air 13 giá bao nhiêu?",
+    answer:"Giá hôm trước",sentMs:now-1800000,productId:"laptop",outcome:"ANSWER",citations:"",
+  }] : [];
+  await page.route("**/api/v1/guest/chat",route=>{
+    if(route.request().method()==="POST"){
+      const {question,viewingId,resume,lastId}=route.request().postDataJSON();
+      expect(lastId).toBe(turns.length);
+      const product=storeProducts.find(p=>p.id===viewingId);
+      const answer=expired ? resume?"Đã tiếp tục tư vấn":"Bạn đang hỏi về Laptop Air 13 phải không?"
+        :question.includes("giỏ hàng")?"Tổng tiền tạm tính: 2.980.000"
+        :question.includes("So sánh")?"Kết quả so sánh"
+        :product?product.name+" hiện có giá "+product.price.toLocaleString("vi-VN"):"Bạn đang hỏi về sản phẩm nào?";
+      turns.push({id:turns.length+1,conversationId:"12345678-1234-4000-8000-000000000000",
+        question,answer,sentMs:now,productId:viewingId??"laptop",outcome:expired&&!resume?"CONFIRM":"ANSWER",citations:""});
+    }
+    return route.fulfill({json:{turns,nowMs:now,more:false}});
+  });
+}
+
+test("Chat giữ lịch sử sau 30 phút và chỉ hỏi lại khi cần",async({page})=>{
+  await mockChat(page,true);
+  await page.goto("/store");
+  const open=page.getByTestId("floating-chat-toggle");
+  await open.click();
+  const chat=page.getByRole("dialog",{name:/Trợ lý mua sắm/});
+  await expect(chat).toContainText("Giá hôm trước");
+  await expect(chat.getByRole("button",{name:/Đúng,/})).toHaveCount(0);
+  await chat.getByRole("textbox").fill("Giá bao nhiêu?");
+  await chat.getByRole("textbox").press("Enter");
+  await expect(chat).toContainText("Tiếp tục sau khi tạm nghỉ");
+  await page.reload();
+  await open.click();
+  await chat.getByRole("button",{name:/Đúng, Laptop Air 13/}).click();
+  await expect(chat).toContainText("Đã tiếp tục tư vấn");
+  await expect(chat.getByRole("button",{name:/Đúng,/})).toHaveCount(0);
+  await expect(chat.getByText("Gặp nhân viên")).toHaveCount(0);
+});
+
+test("Chat sau 24 giờ mở phiên mới và có thể chọn lại sản phẩm cũ", async ({page})=>{
+  const now=Date.now();
+  const past={id:1,conversationId:"12345678-1234-4000-8000-000000000000",question:"Máy này giá bao nhiêu?",
+    answer:"Giá cũ",sentMs:now-86400000,productId:"laptop",outcome:"ANSWER",citations:""};
+  const turns=[past];
+  await page.route("**/api/v1/guest/chat",route=>{
+    if(route.request().method()==="POST"){
+      const {question,resume}=route.request().postDataJSON();
+      expect(resume).toBe(false);
+      turns.push({...past,id:turns.length+1,conversationId:"12345678-1234-4000-8000-000000000001",
+        question,answer:"Chào bạn!",sentMs:now,productId:""});
+    }
+    return route.fulfill({json:{turns,nowMs:now,more:false}});
+  });
+  await page.goto("/store");
+  await page.getByTestId("floating-chat-toggle").click();
+  const chat=page.getByRole("dialog",{name:/Trợ lý mua sắm/});
+  await expect(chat.getByRole("button",{name:/Tiếp tục tư vấn Laptop/})).toBeVisible();
+  await chat.getByRole("textbox").fill("Xin chào");
+  await chat.getByRole("textbox").press("Enter");
+  await expect(chat).toContainText("Cuộc trò chuyện mới");
+  await expect(chat).toContainText("Giá cũ");
+  await chat.getByRole("button",{name:/Tiếp tục tư vấn Laptop/}).click();
+  await expect(chat.getByText("Chào bạn!",{exact:true})).toHaveCount(2);
+});
