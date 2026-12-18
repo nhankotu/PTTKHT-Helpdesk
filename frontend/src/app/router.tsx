@@ -23,13 +23,6 @@ export const router = createBrowserRouter([
             }),
           },
           {
-            path: "/cua-hang/:productId?",
-            lazy: async () => ({
-              Component: (await import("../features/store/StorePage"))
-                .StorePage,
-            }),
-          },
-          {
             path: "/store/:productId?",
             lazy: async () => ({
               Component: (await import("../features/store/StorePage"))

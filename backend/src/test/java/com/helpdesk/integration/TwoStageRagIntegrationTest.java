@@ -90,6 +90,30 @@ class TwoStageRagIntegrationTest extends AbstractMySqlIntegrationTest {
         var history = http.exchange("/api/v1/tickets/" + ticket + "/ai/suggestions", HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class);
         assertThat(history.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
+    @Test void customerChatUsesOnlyCurrentlyAutoApprovedEvidence() {
+        var supervisor = login("supervisor@helpdesk.local");
+        String code = "KB-CHAT-" + UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
+        var article = http.postForEntity("/api/v1/kb/articles", new HttpEntity<>(new KbArticleCreateRequest(
+                code, null, KbAccessScope.PUBLIC, true,
+                "Chatregression đóng gói", "Quy tắc hộp", "Chatregression: luôn giữ hộp khi gửi lại sản phẩm."), supervisor), KbArticleDetailDto.class);
+        long version = article.getBody().versions().get(0).id();
+        http.postForEntity("/api/v1/kb/versions/"+version+"/submit",new HttpEntity<>(supervisor),KbVersionDto.class);
+        http.postForEntity("/api/v1/kb/versions/"+version+"/publish",new HttpEntity<>(supervisor),KbVersionDto.class);
+        String url = "/api/v1/guest/chat";
+        var headers = new HttpHeaders();
+        headers.add(HttpHeaders.COOKIE,http.getForEntity(url,String.class).getHeaders().getFirst(HttpHeaders.SET_COOKIE).split(";")[0]);
+        var body = new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),"question","Chatregression đóng gói giữ hộp"),headers);
+        var turn = http.postForObject(url,body,JsonNode.class).path("turns").path(0);
+        assertThat(turn.path("citations").asText()).contains(code);
+        assertThat(turn.path("answer").asText()).contains("giữ hộp");
+        jdbc.update("UPDATE kb_article SET allow_auto_reply=false WHERE article_code=?",code);
+        var next = new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),"question","Chatregression đóng gói giữ hộp",
+                "lastId",turn.path("id").asLong()),headers);
+        var denied = http.postForObject(url,next,JsonNode.class).path("turns").path(1);
+        assertThat(denied.path("outcome").asText()).isEqualTo("HANDOFF");
+        assertThat(denied.path("answer").asText()).doesNotContain("giữ hộp");
+    }
+
     @Test void cachedDraftCannotSurviveChangedChunkContent() {
         long ticket = ticket(); HttpHeaders supervisor = login("supervisor@helpdesk.local");
         var created = http.postForEntity("/api/v1/kb/articles", new HttpEntity<>(new KbArticleCreateRequest(

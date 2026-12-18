@@ -6,8 +6,8 @@
     "version" : "1.0.0"
   },
   "servers" : [ {
-    "description" : "Local development",
-    "url" : "http://localhost:8080"
+    "url" : "http://localhost:8080",
+    "description" : "Local development"
   } ],
   "security" : [ {
     "bearerAuth" : [ ]
@@ -53,226 +53,6 @@
     "description" : "Thông báo phân công và cảnh báo/vi phạm SLA cho nhân viên"
   } ],
   "paths" : {
-    "/api/v1/guest/cart" : {
-      "get" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "guestCart",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Cart"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "replaceGuest",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/Cart"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Cart"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/customer/cart/merge" : {
-      "post" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "merge",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/Merge"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Cart"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/products/{id}/comments" : {
-      "get" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "comments",
-        "parameters" : [
-          {
-            "name" : "id",
-            "in" : "path",
-            "required" : true,
-            "schema" : {
-              "type" : "string"
-            }
-          }
-        ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/Comment"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "comment",
-        "parameters" : [
-          {
-            "name" : "id",
-            "in" : "path",
-            "required" : true,
-            "schema" : {
-              "type" : "string"
-            }
-          }
-        ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/NewComment"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Comment"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/products" : {
-      "get" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "products",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/Product"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/customer/cart" : {
-      "get" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "cart",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Cart"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put" : {
-        "tags" : [
-          "store-controller"
-        ],
-        "operationId" : "replace",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/Cart"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Cart"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/kb/versions/{versionId}" : {
       "put" : {
         "tags" : [ "6A. Knowledge Base (UC06)" ],
@@ -304,6 +84,94 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/KbVersionDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guest/cart" : {
+      "get" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "guestCart",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cart"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "replaceGuest",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Cart"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cart"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/cart" : {
+      "get" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "cart",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cart"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "replace",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Cart"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cart"
                 }
               }
             }
@@ -401,12 +269,19 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "name" : "X-Webhook-Timestamp",
+          "in" : "header",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/WebhookInboundRequest"
+                "type" : "string"
               }
             }
           },
@@ -752,6 +627,69 @@
         }
       }
     },
+    "/api/v1/products/{id}/comments" : {
+      "get" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "comments",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Comment"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "comment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewComment"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Comment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notifications/read-all" : {
       "post" : {
         "tags" : [ "5. Notifications (UC04-UC05)" ],
@@ -1035,6 +973,59 @@
         }
       }
     },
+    "/api/v1/guest/chat" : {
+      "get" : {
+        "tags" : [ "store-chat-controller" ],
+        "operationId" : "guestHistory",
+        "parameters" : [ {
+          "name" : "before",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "store-chat-controller" ],
+        "operationId" : "guestSend",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatQuestion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/customer/tickets/{ticketId}/reopen" : {
       "post" : {
         "tags" : [ "3A. Customer Ticket Portal (UC03)" ],
@@ -1216,6 +1207,115 @@
         }
       }
     },
+    "/api/v1/customer/chat" : {
+      "get" : {
+        "tags" : [ "store-chat-controller" ],
+        "operationId" : "history",
+        "parameters" : [ {
+          "name" : "before",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "store-chat-controller" ],
+        "operationId" : "send",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatQuestion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/chat/claim" : {
+      "post" : {
+        "tags" : [ "store-chat-controller" ],
+        "operationId" : "claim",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChatClaim"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/cart/merge" : {
+      "post" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "merge",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Merge"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cart"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/register" : {
       "post" : {
         "tags" : [ "1. Identity & Auth (UC00)" ],
@@ -1277,8 +1377,17 @@
     "/api/v1/auth/logout" : {
       "post" : {
         "tags" : [ "1. Identity & Auth (UC00)" ],
-        "summary" : "Đăng xuất phiên hiện tại",
+        "summary" : "Đăng xuất phiên hiện tại và thu hồi token",
         "operationId" : "logout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "description" : "OK"
@@ -2360,6 +2469,27 @@
         }
       }
     },
+    "/api/v1/products" : {
+      "get" : {
+        "tags" : [ "store-controller" ],
+        "operationId" : "products",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Product"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/notifications" : {
       "get" : {
         "tags" : [ "5. Notifications (UC04-UC05)" ],
@@ -2730,132 +2860,6 @@
   },
   "components" : {
     "schemas" : {
-      "NewComment" : {
-        "type" : "object",
-        "properties" : {
-          "text" : {
-            "type" : "string",
-            "maxLength" : 1000,
-            "minLength" : 0
-          }
-        },
-        "required" : [
-          "text"
-        ]
-      },
-      "Comment" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "text" : {
-            "type" : "string"
-          },
-          "time" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "author" : {
-            "type" : "string"
-          }
-        }
-      },
-      "Merge" : {
-        "type" : "object",
-        "properties" : {
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "guestVersion" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        },
-        "required" : [
-          "guestVersion",
-          "version"
-        ]
-      },
-      "Cart" : {
-        "type" : "object",
-        "properties" : {
-          "version" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "items" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "integer",
-              "format" : "int32"
-            }
-          }
-        },
-        "required" : [
-          "items",
-          "version"
-        ]
-      },
-      "Product" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "group" : {
-            "type" : "string"
-          },
-          "price" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "originalPrice" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "brand" : {
-            "type" : "string"
-          },
-          "image" : {
-            "type" : "string"
-          },
-          "fallbackImage" : {
-            "type" : "string"
-          },
-          "summary" : {
-            "type" : "string"
-          },
-          "description" : {
-            "type" : "string"
-          },
-          "specs" : {
-            "type" : "array",
-            "items" : {
-              "type" : "array",
-              "items" : {
-                "type" : "string"
-              }
-            }
-          },
-          "box" : {
-            "type" : "string"
-          },
-          "rating" : {
-            "type" : "number",
-            "format" : "double"
-          },
-          "reviewCount" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }
-      },
       "KbVersionCreateOrUpdateRequest" : {
         "type" : "object",
         "properties" : {
@@ -2907,13 +2911,6 @@
             "type" : "integer",
             "format" : "int64"
           },
-          "revokedBy" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "revokeReason" : {
-            "type" : "string"
-          },
           "reviewedBy" : {
             "type" : "integer",
             "format" : "int64"
@@ -2932,8 +2929,32 @@
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "revokedBy" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "revokeReason" : {
+            "type" : "string"
           }
         }
+      },
+      "Cart" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "items" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "items", "version" ]
       },
       "TeamDto" : {
         "type" : "object",
@@ -2963,73 +2984,6 @@
             "type" : "boolean"
           }
         }
-      },
-      "WebhookInboundRequest" : {
-        "type" : "object",
-        "properties" : {
-          "channelAccountCode" : {
-            "type" : "string"
-          },
-          "externalEventId" : {
-            "type" : "string",
-            "maxLength" : 255,
-            "minLength" : 0
-          },
-          "externalThreadId" : {
-            "type" : "string",
-            "maxLength" : 255,
-            "minLength" : 0
-          },
-          "externalMessageId" : {
-            "type" : "string",
-            "maxLength" : 255,
-            "minLength" : 0
-          },
-          "sender" : {
-            "$ref" : "#/components/schemas/WebhookSender"
-          },
-          "subject" : {
-            "type" : "string",
-            "maxLength" : 300,
-            "minLength" : 0
-          },
-          "body" : {
-            "type" : "string",
-            "maxLength" : 10000,
-            "minLength" : 0
-          },
-          "occurredAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          }
-        },
-        "required" : [ "body", "channelAccountCode", "externalEventId", "externalThreadId", "sender" ]
-      },
-      "WebhookSender" : {
-        "type" : "object",
-        "properties" : {
-          "externalUserId" : {
-            "type" : "string",
-            "maxLength" : 255,
-            "minLength" : 0
-          },
-          "displayName" : {
-            "type" : "string",
-            "maxLength" : 150,
-            "minLength" : 0
-          },
-          "email" : {
-            "type" : "string",
-            "maxLength" : 255,
-            "minLength" : 0
-          },
-          "phone" : {
-            "type" : "string",
-            "maxLength" : 30,
-            "minLength" : 0
-          }
-        },
-        "required" : [ "externalUserId" ]
       },
       "WebhookInboundResponse" : {
         "type" : "object",
@@ -3199,6 +3153,25 @@
         },
         "required" : [ "body", "visibility" ]
       },
+      "AttachmentSummaryDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "mimeType" : {
+            "type" : "string"
+          },
+          "sizeBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "StaffMessageCreateResponse" : {
         "type" : "object",
         "properties" : {
@@ -3258,6 +3231,12 @@
           "occurredAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "attachments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttachmentSummaryDto"
+            }
           }
         }
       },
@@ -3549,6 +3528,36 @@
           }
         }
       },
+      "NewComment" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "Comment" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "time" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "author" : {
+            "type" : "string"
+          }
+        }
+      },
       "KbRevokeRequest" : {
         "type" : "object",
         "properties" : {
@@ -3747,6 +3756,89 @@
           }
         }
       },
+      "ChatQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "question" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          },
+          "viewingId" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "resume" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "question", "requestId" ]
+      },
+      "ChatHistory" : {
+        "type" : "object",
+        "properties" : {
+          "turns" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChatTurn"
+            }
+          },
+          "nowMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "more" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ChatTurn" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "conversationId" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "answer" : {
+            "type" : "string"
+          },
+          "productId" : {
+            "type" : "string"
+          },
+          "outcome" : {
+            "type" : "string"
+          },
+          "citations" : {
+            "type" : "string"
+          },
+          "ticketId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ticketStatus" : {
+            "type" : "string"
+          },
+          "sentMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
       "CustomerReopenRequest" : {
         "type" : "object",
         "properties" : {
@@ -3887,6 +3979,12 @@
             "items" : {
               "type" : "object"
             }
+          },
+          "attachments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttachmentSummaryDto"
+            }
           }
         }
       },
@@ -3936,6 +4034,30 @@
           }
         },
         "required" : [ "version" ]
+      },
+      "ChatClaim" : {
+        "type" : "object",
+        "properties" : {
+          "conversationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "conversationId" ]
+      },
+      "Merge" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "guestVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "guestVersion", "version" ]
       },
       "RegisterRequest" : {
         "type" : "object",
@@ -5171,6 +5293,63 @@
             "items" : {
               "$ref" : "#/components/schemas/CategoryCountDto"
             }
+          }
+        }
+      },
+      "Product" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "price" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originalPrice" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "brand" : {
+            "type" : "string"
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "fallbackImage" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "specs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "box" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "reviewCount" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

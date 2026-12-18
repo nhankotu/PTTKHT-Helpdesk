@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+  "/api/v1/kb/versions/{versionId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Cập nhật nội dung phiên bản KB khi đang ở trạng thái DRAFT hoặc REJECTED */
+    put: operations["updateDraftVersion"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/guest/cart": {
     parameters: {
       query?: never;
@@ -20,54 +37,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/customer/cart/merge": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["merge"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/products/{id}/comments": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["comments"];
-    put?: never;
-    post: operations["comment"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/products": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["products"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/v1/customer/cart": {
     parameters: {
       query?: never;
@@ -77,23 +46,6 @@ export interface paths {
     };
     get: operations["cart"];
     put: operations["replace"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/kb/versions/{versionId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Cập nhật nội dung phiên bản KB khi đang ở trạng thái DRAFT hoặc REJECTED */
-    put: operations["updateDraftVersion"];
     post?: never;
     delete?: never;
     options?: never;
@@ -257,6 +209,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/products/{id}/comments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["comments"];
+    put?: never;
+    post: operations["comment"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/notifications/read-all": {
     parameters: {
       query?: never;
@@ -394,6 +362,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/guest/chat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["guestHistory"];
+    put?: never;
+    post: operations["guestSend"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/customer/tickets/{ticketId}/reopen": {
     parameters: {
       query?: never;
@@ -463,6 +447,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/customer/chat": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["history"];
+    put?: never;
+    post: operations["send"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/customer/chat/claim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["claim"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/customer/cart/merge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["merge"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/register": {
     parameters: {
       query?: never;
@@ -506,7 +538,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Đăng xuất phiên hiện tại */
+    /** Đăng xuất phiên hiện tại và thu hồi token */
     post: operations["logout"];
     delete?: never;
     options?: never;
@@ -1040,6 +1072,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["products"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/notifications": {
     parameters: {
       query?: never;
@@ -1265,50 +1313,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
-    NewComment: {
-      text: string;
-    };
-    Comment: {
-      /** Format: int64 */
-      id?: number;
-      text?: string;
-      /** Format: date-time */
-      time?: string;
-      author?: string;
-    };
-    Merge: {
-      /** Format: int64 */
-      version: number;
-      /** Format: int64 */
-      guestVersion: number;
-    };
-    Cart: {
-      /** Format: int64 */
-      version: number;
-      items: {
-        [key: string]: number;
-      };
-    };
-    Product: {
-      id?: string;
-      name?: string;
-      group?: string;
-      /** Format: int64 */
-      price?: number;
-      /** Format: int64 */
-      originalPrice?: number;
-      brand?: string;
-      image?: string;
-      fallbackImage?: string;
-      summary?: string;
-      description?: string;
-      specs?: string[][];
-      box?: string;
-      /** Format: double */
-      rating?: number;
-      /** Format: int32 */
-      reviewCount?: number;
-    };
     KbVersionCreateOrUpdateRequest: {
       title: string;
       summary?: string;
@@ -1329,9 +1333,6 @@ export interface components {
       /** Format: int64 */
       createdBy?: number;
       /** Format: int64 */
-      revokedBy?: number;
-      revokeReason?: string;
-      /** Format: int64 */
       reviewedBy?: number;
       reviewNote?: string;
       /** Format: date-time */
@@ -1340,6 +1341,16 @@ export interface components {
       archivedAt?: string;
       /** Format: date-time */
       createdAt?: string;
+      /** Format: int64 */
+      revokedBy?: number;
+      revokeReason?: string;
+    };
+    Cart: {
+      /** Format: int64 */
+      version: number;
+      items: {
+        [key: string]: number;
+      };
     };
     TeamDto: {
       /** Format: int64 */
@@ -1352,23 +1363,6 @@ export interface components {
       /** Format: int32 */
       memberCount?: number;
       isActive?: boolean;
-    };
-    WebhookInboundRequest: {
-      channelAccountCode: string;
-      externalEventId: string;
-      externalThreadId: string;
-      externalMessageId?: string;
-      sender: components["schemas"]["WebhookSender"];
-      subject?: string;
-      body: string;
-      /** Format: date-time */
-      occurredAt?: string;
-    };
-    WebhookSender: {
-      externalUserId: string;
-      displayName?: string;
-      email?: string;
-      phone?: string;
     };
     WebhookInboundResponse: {
       /** Format: int64 */
@@ -1455,6 +1449,14 @@ export interface components {
       /** Format: int32 */
       version?: number;
     };
+    AttachmentSummaryDto: {
+      /** Format: int64 */
+      id?: number;
+      fileName?: string;
+      mimeType?: string;
+      /** Format: int64 */
+      sizeBytes?: number;
+    };
     StaffMessageCreateResponse: {
       message?: components["schemas"]["StaffMessageDto"];
       /** @enum {string} */
@@ -1489,6 +1491,7 @@ export interface components {
       deliveryStatus?: "PENDING" | "SENT" | "DELIVERED" | "FAILED";
       /** Format: date-time */
       occurredAt?: string;
+      attachments?: components["schemas"]["AttachmentSummaryDto"][];
     };
     RagSuggestionRequest: {
       customQuery?: string;
@@ -1637,6 +1640,17 @@ export interface components {
       /** Format: date-time */
       assignedAt?: string;
     };
+    NewComment: {
+      text: string;
+    };
+    Comment: {
+      /** Format: int64 */
+      id?: number;
+      text?: string;
+      /** Format: date-time */
+      time?: string;
+      author?: string;
+    };
     KbRevokeRequest: {
       reason?: string;
     };
@@ -1707,6 +1721,36 @@ export interface components {
       /** Format: date-time */
       receivedAt?: string;
     };
+    ChatQuestion: {
+      /** Format: uuid */
+      requestId: string;
+      /** Format: int64 */
+      lastId?: number;
+      question: string;
+      viewingId?: string;
+      resume?: boolean;
+    };
+    ChatHistory: {
+      turns?: components["schemas"]["ChatTurn"][];
+      /** Format: int64 */
+      nowMs?: number;
+      more?: boolean;
+    };
+    ChatTurn: {
+      /** Format: int64 */
+      id?: number;
+      conversationId?: string;
+      question?: string;
+      answer?: string;
+      productId?: string;
+      outcome?: string;
+      citations?: string;
+      /** Format: int64 */
+      ticketId?: number;
+      ticketStatus?: string;
+      /** Format: int64 */
+      sentMs?: number;
+    };
     CustomerReopenRequest: {
       /** Format: int32 */
       version: number;
@@ -1770,6 +1814,7 @@ export interface components {
       /** Format: date-time */
       occurredAt?: string;
       citations?: Record<string, never>[];
+      attachments?: components["schemas"]["AttachmentSummaryDto"][];
     };
     CsatSubmitRequest: {
       /** Format: int32 */
@@ -1788,6 +1833,16 @@ export interface components {
     CustomerCloseRequest: {
       /** Format: int32 */
       version: number;
+    };
+    ChatClaim: {
+      /** Format: uuid */
+      conversationId: string;
+    };
+    Merge: {
+      /** Format: int64 */
+      version: number;
+      /** Format: int64 */
+      guestVersion: number;
     };
     RegisterRequest: {
       fullName: string;
@@ -2273,6 +2328,26 @@ export interface components {
       byStatus?: components["schemas"]["StatusCountDto"][];
       byCategory?: components["schemas"]["CategoryCountDto"][];
     };
+    Product: {
+      id?: string;
+      name?: string;
+      group?: string;
+      /** Format: int64 */
+      price?: number;
+      /** Format: int64 */
+      originalPrice?: number;
+      brand?: string;
+      image?: string;
+      fallbackImage?: string;
+      summary?: string;
+      description?: string;
+      specs?: string[][];
+      box?: string;
+      /** Format: double */
+      rating?: number;
+      /** Format: int32 */
+      reviewCount?: number;
+    };
     PageResponseNotificationDto: {
       items?: components["schemas"]["NotificationDto"][];
       /** Format: int32 */
@@ -2375,6 +2450,32 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  updateDraftVersion: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        versionId: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["KbVersionCreateOrUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["KbVersionDto"];
+        };
+      };
+    };
+  };
   guestCart: {
     parameters: {
       query?: never;
@@ -2419,98 +2520,6 @@ export interface operations {
       };
     };
   };
-  merge: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["Merge"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "*/*": components["schemas"]["Cart"];
-        };
-      };
-    };
-  };
-  comments: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "*/*": components["schemas"]["Comment"][];
-        };
-      };
-    };
-  };
-  comment: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["NewComment"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "*/*": components["schemas"]["Comment"];
-        };
-      };
-    };
-  };
-  products: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "*/*": components["schemas"]["Product"][];
-        };
-      };
-    };
-  };
   cart: {
     parameters: {
       query?: never;
@@ -2551,32 +2560,6 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["Cart"];
-        };
-      };
-    };
-  };
-  updateDraftVersion: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        versionId: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["KbVersionCreateOrUpdateRequest"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "*/*": components["schemas"]["KbVersionDto"];
         };
       };
     };
@@ -2632,6 +2615,7 @@ export interface operations {
       query?: never;
       header?: {
         "X-Webhook-Signature"?: string;
+        "X-Webhook-Timestamp"?: string;
       };
       path: {
         channelCode: "WEB_FORM" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO";
@@ -2640,7 +2624,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["WebhookInboundRequest"];
+        "application/json": string;
       };
     };
     responses: {
@@ -2878,6 +2862,54 @@ export interface operations {
       };
     };
   };
+  comments: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Comment"][];
+        };
+      };
+    };
+  };
+  comment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NewComment"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Comment"];
+        };
+      };
+    };
+  };
   markAllRead: {
     parameters: {
       query?: never;
@@ -3094,6 +3126,52 @@ export interface operations {
       };
     };
   };
+  guestHistory: {
+    parameters: {
+      query?: {
+        before?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ChatHistory"];
+        };
+      };
+    };
+  };
+  guestSend: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChatQuestion"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ChatHistory"];
+        };
+      };
+    };
+  };
   reopen: {
     parameters: {
       query?: never;
@@ -3220,6 +3298,100 @@ export interface operations {
       };
     };
   };
+  history: {
+    parameters: {
+      query?: {
+        before?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ChatHistory"];
+        };
+      };
+    };
+  };
+  send: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChatQuestion"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ChatHistory"];
+        };
+      };
+    };
+  };
+  claim: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChatClaim"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ChatHistory"];
+        };
+      };
+    };
+  };
+  merge: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Merge"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Cart"];
+        };
+      };
+    };
+  };
   register: {
     parameters: {
       query?: never;
@@ -3275,7 +3447,11 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["RefreshTokenRequest"];
+      };
+    };
     responses: {
       /** @description OK */
       200: {
@@ -4054,6 +4230,26 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ReportOverviewDto"];
+        };
+      };
+    };
+  };
+  products: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Product"][];
         };
       };
     };

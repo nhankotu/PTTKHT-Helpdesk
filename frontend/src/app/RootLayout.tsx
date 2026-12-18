@@ -1,7 +1,13 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  ArrowLeftOutlined,
+  DisconnectOutlined,
+  HomeOutlined,
+} from "@ant-design/icons";
 import { useAuth } from "../features/auth/hooks/useAuth";
 import { isStaffRole, roleHome } from "../shared/utils/navigation";
+import "./not-found.css";
 
 const FloatingContextualChat = lazy(() =>
   import("../features/store/FloatingContextualChat").then((mod) => ({
@@ -12,7 +18,6 @@ const FloatingContextualChat = lazy(() =>
 function isCustomerStoreRoute(pathname: string): boolean {
   return (
     pathname === "/" ||
-    pathname.startsWith("/cua-hang") ||
     pathname.startsWith("/store") ||
     pathname.startsWith("/gio-hang") ||
     pathname.startsWith("/cart")
@@ -102,20 +107,56 @@ export function RouterHydrateFallback() {
 
 export function NotFoundPage() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const isStaff = Boolean(user && isStaffRole(user.roles));
   const target = isStaff ? roleHome(user?.roles) : "/";
+
+  useEffect(() => {
+    document.title = "Không tìm thấy trang (404) | CellphoneHUST";
+  }, []);
+
   return (
-    <main id="main-content" className="not-found">
-      <span>404</span>
-      <h1>Trang này chưa có trên CellphoneHUST.</h1>
-      <p>
-        {isStaff
-          ? "Quay về không gian làm việc nội bộ của bạn."
-          : "Quay về trang chủ để tiếp tục khám phá."}
-      </p>
-      <Link to={target} className="button-link">
-        {isStaff ? "Về khu vực của tôi" : "Về trang chủ"}
-      </Link>
+    <main id="main-content" className="not-found-page">
+      <section className="nf-card" aria-labelledby="nf-heading">
+        <div className="nf-scene" aria-hidden="true">
+          <span className="nf-ring" />
+          <span className="nf-ring nf-ring--outer" />
+          <span className="nf-shadow" />
+          <img
+            src="/member.svg"
+            alt=""
+            width="200"
+            height="160"
+            className="nf-mascot"
+          />
+          <span className="nf-signal-badge">
+            <DisconnectOutlined /> Mất tín hiệu
+          </span>
+        </div>
+        <span className="nf-code tabular-nums-ui">404</span>
+        <h1 id="nf-heading">Trang này chưa có trên CellphoneHUST.</h1>
+        <p className="nf-desc">
+          {isStaff
+            ? "Đường dẫn bạn vừa mở không tồn tại hoặc đã được thay đổi. Quay về không gian làm việc nội bộ của bạn."
+            : "Đường dẫn bạn vừa mở không tồn tại hoặc đã được chuyển đi. Quay về trang chủ để tiếp tục khám phá CellphoneHUST."}
+        </p>
+        <code className="nf-path">{pathname}</code>
+        <div className="nf-actions">
+          <Link to={target} className="nf-btn nf-btn-primary">
+            <HomeOutlined aria-hidden="true" />
+            {isStaff ? "Về khu vực của tôi" : "Về trang chủ"}
+          </Link>
+          <button
+            type="button"
+            className="nf-btn nf-btn-secondary"
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeftOutlined aria-hidden="true" />
+            Quay lại trang trước
+          </button>
+        </div>
+      </section>
     </main>
   );
 }

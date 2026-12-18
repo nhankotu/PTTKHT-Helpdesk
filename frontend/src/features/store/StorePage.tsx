@@ -79,13 +79,8 @@ export function StorePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const isEnglishRoute = location.pathname.startsWith("/store");
-  const isLegacyCuaHang = location.pathname.startsWith("/cua-hang");
-  const storeRoot = isEnglishRoute
-    ? "/store"
-    : isLegacyCuaHang
-      ? "/cua-hang"
-      : "/";
-  const productBase = isEnglishRoute ? "/store" : "/cua-hang";
+  const storeRoot = isEnglishRoute ? "/store" : "/";
+  const productBase = "/store";
   const cartPath = isEnglishRoute ? "/cart" : "/gio-hang";
   const supportPath = isEnglishRoute ? "/support" : "/ho-tro";
   const myTicketsPath = isEnglishRoute ? "/my-tickets" : "/yeu-cau-cua-toi";

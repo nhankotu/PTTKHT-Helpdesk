@@ -63,7 +63,6 @@ export function safeReturnTo(
 
   const allowedPublic = [
     "/",
-    "/cua-hang",
     "/store",
     "/gio-hang",
     "/cart",
@@ -100,5 +99,5 @@ export function staffLinks(roles: readonly string[]) {
 
 export function cartReturnPath(params: URLSearchParams) {
   const target = params.get("returnTo");
-  return target === "/gio-hang" || target === "/cart" ? target : null;
+  return target === "/?chat=continue" || target === "/gio-hang" || target === "/cart" ? target : null;
 }
