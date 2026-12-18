@@ -3,6 +3,7 @@ package com.helpdesk.modules.identity.controller;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.common.security.SecurityUtils;
 import com.helpdesk.modules.identity.dto.AuthResponse;
+import com.helpdesk.modules.identity.dto.ChangePasswordRequest;
 import com.helpdesk.modules.identity.dto.AvailabilityRequest;
 import com.helpdesk.modules.identity.dto.AvailabilityResponse;
 import com.helpdesk.modules.identity.dto.LoginRequest;
@@ -57,6 +58,13 @@ public class AuthController {
     public ResponseEntity<Void> logout(@RequestBody(required = false) RefreshTokenRequest request) {
         HelpdeskUserPrincipal principal = SecurityUtils.requireCurrentPrincipal();
         authService.logout(principal.userId(), request != null ? request.refreshToken() : null);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/me/password")
+    @Operation(summary = "Đổi mật khẩu và thu hồi tất cả phiên đăng nhập")
+    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        authService.changePassword(SecurityUtils.requireCurrentPrincipal().userId(), request);
         return ResponseEntity.noContent().build();
     }
 

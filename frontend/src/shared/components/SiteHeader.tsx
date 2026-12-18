@@ -14,6 +14,8 @@ import {
   MenuOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
+import { AccountDropdown } from "../../features/account/AccountDropdown";
+import { accountLinks } from "./accountLinks";
 import { Brand } from "./Brand";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 import { api } from "../api/client";
@@ -125,6 +127,24 @@ export function SiteHeader() {
     }
   }
 
+  const accountMenu = user && (
+    <AccountDropdown items={[
+        ...accountLinks(isStaff),
+        { type: "divider" },
+        { key: "logout", icon: <LogoutOutlined />, danger: true,
+          label: "Đăng xuất", onClick: () => void handleLogout() },
+      ]}>
+      <button type="button" className="ops-user-chip" aria-haspopup="menu"
+        aria-label={`Tài khoản ${user.fullName || user.email}`}>
+        <span className="ops-user-avatar" aria-hidden="true">
+          {getInitials(user.fullName)}
+        </span>
+        <span className="ops-user-name">{user.fullName || user.email}</span>
+        <DownOutlined aria-hidden="true" />
+      </button>
+    </AccountDropdown>
+  );
+
   const brandRoleTag = isAdmin
     ? "ADMIN"
     : roles.includes("SUPERVISOR")
@@ -205,21 +225,7 @@ export function SiteHeader() {
           </div>
 
           <div className="ops-header-right">
-            {user?.fullName && (
-              <span className="ops-user-chip" title={user.email}>
-                <span className="ops-user-avatar" aria-hidden="true">
-                  {getInitials(user.fullName)}
-                </span>
-                <span className="ops-user-name">{user.fullName}</span>
-              </span>
-            )}
-            <Button
-              className="header-logout-btn"
-              icon={<LogoutOutlined aria-hidden="true" />}
-              onClick={() => void handleLogout()}
-            >
-              Đăng xuất
-            </Button>
+            {accountMenu}
             <Button
               className="mobile-menu-button"
               type="text"
@@ -316,13 +322,7 @@ export function SiteHeader() {
               Đang tải...
             </span>
           ) : user ? (
-            <Button
-              className="header-logout-btn"
-              icon={<LogoutOutlined aria-hidden="true" />}
-              onClick={() => void handleLogout()}
-            >
-              Đăng xuất
-            </Button>
+            accountMenu
           ) : (
             <>
               <Link to="/login" className="login-link">

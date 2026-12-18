@@ -5,6 +5,7 @@ import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.common.security.JwtTokenProvider;
 import com.helpdesk.modules.identity.dto.AuthResponse;
+import com.helpdesk.modules.identity.dto.ChangePasswordRequest;
 import com.helpdesk.modules.identity.dto.AvailabilityResponse;
 import com.helpdesk.modules.identity.dto.LoginRequest;
 import com.helpdesk.modules.identity.dto.RefreshTokenRequest;
@@ -199,6 +200,23 @@ public class AuthService {
         }
 
         return issueTokens(user);
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest request) {
+        AppUser user = appUserRepository.findForUpdateById(userId)
+                .orElseThrow(() -> BusinessException.notFound("User", userId));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw BusinessException.unprocessable(ErrorCode.INVALID_CREDENTIALS, "Mật khẩu hiện tại không đúng.");
+        }
+        if (request.newPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw BusinessException.unprocessable(ErrorCode.VALIDATION_ERROR, "Mật khẩu mới vượt quá 72 byte.");
+        }
+        if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw BusinessException.unprocessable(ErrorCode.VALIDATION_ERROR, "Hãy chọn mật khẩu khác mật khẩu hiện tại.");
+        }
+        user.changePasswordHash(passwordEncoder.encode(request.newPassword()));
+        logout(userId, null);
     }
 
     @Transactional

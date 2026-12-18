@@ -1835,6 +1835,91 @@
         }
       }
     },
+    "/api/v1/auth/me/password" : {
+      "patch" : {
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "required" : true,
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/customer/shipping-address" : {
+      "get" : {
+        "operationId" : "getShippingAddress",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingAddress"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "No saved address"
+          }
+        }
+      },
+      "put" : {
+        "operationId" : "saveShippingAddress",
+        "requestBody" : {
+          "required" : true,
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShippingAddress"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Saved"
+          }
+        }
+      }
+    },
+    "/api/v1/customer/purchases" : {
+      "get" : {
+        "operationId" : "purchases",
+        "parameters" : [
+          {
+            "name" : "page",
+            "in" : "query",
+            "schema" : {
+              "type" : "integer",
+              "default" : 0
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePurchaseDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me/availability" : {
       "patch" : {
         "tags" : [ "1. Identity & Auth (UC00)" ],
@@ -4533,6 +4618,115 @@
           "readAt" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "ShippingAddress" : {
+        "type" : "object",
+        "required" : [
+          "recipient",
+          "phone",
+          "province",
+          "ward",
+          "street"
+        ],
+        "properties" : {
+          "recipient" : {
+            "type" : "string",
+            "maxLength" : 150
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "pattern" : "[+]?[0-9](?:[ .()-]*[0-9]){8,14}"
+          },
+          "province" : {
+            "type" : "string",
+            "maxLength" : 100
+          },
+          "ward" : {
+            "type" : "string",
+            "maxLength" : 100
+          },
+          "street" : {
+            "type" : "string",
+            "maxLength" : 255
+          }
+        }
+      },
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "required" : [
+          "currentPassword",
+          "newPassword"
+        ],
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "maxLength" : 100
+          },
+          "newPassword" : {
+            "type" : "string",
+            "minLength" : 8,
+            "maxLength" : 100
+          }
+        }
+      },
+      "PurchaseDto" : {
+        "type" : "object",
+        "required" : [
+          "orderCode",
+          "purchasedAt",
+          "productSummary",
+          "totalVnd"
+        ],
+        "properties" : {
+          "orderCode" : {
+            "type" : "string"
+          },
+          "purchasedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "productSummary" : {
+            "type" : "string"
+          },
+          "totalVnd" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PageResponsePurchaseDto" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PurchaseDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
           }
         }
       },

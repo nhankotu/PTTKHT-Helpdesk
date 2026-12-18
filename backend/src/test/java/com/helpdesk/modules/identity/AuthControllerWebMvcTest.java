@@ -8,6 +8,10 @@ import com.helpdesk.common.security.JwtProperties;
 import com.helpdesk.common.security.JwtTokenProvider;
 import com.helpdesk.common.security.SecurityConfig;
 import com.helpdesk.modules.identity.controller.AuthController;
+import com.helpdesk.modules.identity.controller.PurchaseHistoryController;
+import com.helpdesk.modules.identity.dto.ChangePasswordRequest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import static org.mockito.Mockito.verify;
 import com.helpdesk.modules.identity.dto.AvailabilityResponse;
 import com.helpdesk.modules.identity.service.AuthService;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = AuthController.class)
+@WebMvcTest(controllers = {AuthController.class, PurchaseHistoryController.class})
 @Import({
         ClockConfig.class,
         GlobalExceptionHandler.class,
@@ -61,6 +65,44 @@ class AuthControllerWebMvcTest {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private JdbcTemplate jdbc;
+
+    @Test
+    void changeOwnPassword() throws Exception {
+        String token = jwtTokenProvider.generateAccessToken(
+                new HelpdeskUserPrincipal(99L, "cus@test.local", Set.of("CUSTOMER"), Set.of(), 50L));
+        mockMvc.perform(patch("/api/v1/auth/me/password")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"currentPassword":"previous","newPassword":"replacement"}
+                                """))
+                .andExpect(status().isNoContent());
+        verify(authService).changePassword(99L, new ChangePasswordRequest("previous", "replacement"));
+    }
+
+    @Test
+    void staffCannotReadPurchases() throws Exception {
+        String token = jwtTokenProvider.generateAccessToken(
+                new HelpdeskUserPrincipal(12L, "agent@test.local", Set.of("AGENT"), Set.of(2L), null));
+        mockMvc.perform(get("/api/v1/customer/purchases").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void purchasesAlwaysUseAuthenticatedUser() throws Exception {
+        String token = jwtTokenProvider.generateAccessToken(
+                new HelpdeskUserPrincipal(99L, "cus@test.local", Set.of("CUSTOMER"), Set.of(), 50L));
+        when(jdbc.queryForObject(org.mockito.ArgumentMatchers.contains("c.user_id = ?"),
+                org.mockito.ArgumentMatchers.eq(Long.class), org.mockito.ArgumentMatchers.eq(99L))).thenReturn(0L);
+        mockMvc.perform(get("/api/v1/customer/purchases?userId=1").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+        verify(jdbc).queryForObject(org.mockito.ArgumentMatchers.contains("c.user_id = ?"),
+                org.mockito.ArgumentMatchers.eq(Long.class), org.mockito.ArgumentMatchers.eq(99L));
+    }
 
     @Test
     @DisplayName("POST /api/v1/auth/login sai định dạng email trả 400 RFC 7807 ProblemDetail")

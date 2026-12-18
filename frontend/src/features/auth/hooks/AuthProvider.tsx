@@ -23,7 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const expired = () => {
       setHasSession(false);
-      queryClient.removeQueries({ queryKey: profileKey });
+      queryClient.clear();
     };
     window.addEventListener(sessionExpiredEvent, expired);
     return () => window.removeEventListener(sessionExpiredEvent, expired);
@@ -46,6 +46,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.setQueryData<UserProfile | undefined>(profileKey, (prev) =>
       prev ? { ...prev, isAvailable: res.isAvailable } : prev,
     );
+  }
+
+  async function changePassword(currentPassword: string, newPassword: string) {
+    const userId = profile.data?.id;
+    await authApi.changePassword({ currentPassword, newPassword });
+    if (!userId || queryClient.getQueryData<UserProfile>(profileKey)?.id !== userId)
+      return false;
+    tokenStore.clear();
+    setHasSession(false);
+    queryClient.clear();
+    return true;
   }
 
   async function logout() {
@@ -72,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
         acceptSession,
         setUserAvailability,
+        changePassword,
         logout,
       }}
     >

@@ -252,6 +252,18 @@ html {
   gap: 10px;
   flex-shrink: 0;
 }
+.site-header button.ops-user-chip {
+  display: inline-flex;
+  font-family: inherit;
+  color: white;
+  min-height: 40px;
+}
+.site-header button.ops-user-chip:hover { background: rgba(255,255,255,.18); }
+.site-header button.ops-user-chip:focus-visible { outline-color: white; }
+@media (max-width: 520px) {
+  .ops-user-chip .anticon { display: none; }
+  .header-inner:has(.ops-user-chip) .brand { font-size: 18px; }
+}
 .ops-user-chip {
   display: inline-flex;
   align-items: center;
