@@ -18,7 +18,11 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     Optional<Ticket> findFirstByConversationIdOrderByCreatedAtDesc(Long conversationId);
 
-    Page<Ticket> findByStatusAndAssignedAgentIdIsNullOrderByCreatedAtAsc(TicketStatus status, Pageable pageable);
+    @Query("""
+            SELECT t FROM Ticket t WHERE t.status = :status AND t.assignedAgentId IS NULL
+              AND (t.teamId IS NULL OR t.teamId IN :teams) ORDER BY t.createdAt ASC
+            """)
+    Page<Ticket> reviewQueue(@Param("status") TicketStatus status, @Param("teams") Collection<Long> teams, Pageable pageable);
 
     @Query("""
             SELECT t.assignedAgentId, COUNT(t.id)
@@ -43,9 +47,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
               AND (:unassignedOnly = false OR t.assignedAgentId IS NULL)
               AND (:keyword IS NULL OR LOWER(t.subject) LIKE LOWER(CONCAT('%', :keyword, '%'))
                    OR LOWER(t.ticketCode) LIKE LOWER(CONCAT('%', :keyword, '%')))
-              AND (:restrictScope = false OR t.assignedAgentId = :currentUserId
-                   OR t.teamId IN :allowedTeamIds
-                   OR (t.teamId IS NULL AND t.assignedAgentId IS NULL))
+              AND ((:supervisor = true AND (t.teamId IN :allowedTeamIds
+                        OR (t.teamId IS NULL AND t.assignedAgentId IS NULL)))
+                   OR (:supervisor = false AND t.assignedAgentId = :currentUserId AND t.teamId IN :allowedTeamIds))
             """)
     Page<Ticket> searchStaffTickets(
             @Param("status") TicketStatus status,
@@ -55,7 +59,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("assignedAgentId") Long assignedAgentId,
             @Param("unassignedOnly") boolean unassignedOnly,
             @Param("keyword") String keyword,
-            @Param("restrictScope") boolean restrictScope,
+            @Param("supervisor") boolean supervisor,
             @Param("currentUserId") Long currentUserId,
             @Param("allowedTeamIds") Collection<Long> allowedTeamIds,
             Pageable pageable

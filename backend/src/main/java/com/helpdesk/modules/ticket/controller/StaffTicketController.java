@@ -36,7 +36,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
-@PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+@PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
 @Tag(name = "3B. Staff Ticket Workspace (UC03)", description = "Không gian xử lý ticket cho Agent/Supervisor/Admin — Optimistic Locking & State Machine Guard")
 public class StaffTicketController {
 
@@ -79,6 +79,7 @@ public class StaffTicketController {
         return ResponseEntity.ok(ticketService.listStaffMessages(SecurityUtils.requireCurrentPrincipal(), ticketId, visibility));
     }
 
+    @PreAuthorize("hasRole('AGENT')")
     @PostMapping("/{ticketId}/messages")
     @Operation(summary = "Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL (hỗ trợ đổi trạng thái nguyên tử)")
     public ResponseEntity<StaffMessageCreateResponse> postMessage(
@@ -89,6 +90,7 @@ public class StaffTicketController {
                 .body(ticketService.postStaffMessage(SecurityUtils.requireCurrentPrincipal(), ticketId, request));
     }
 
+    @PreAuthorize("hasRole('AGENT')")
     @PostMapping("/{ticketId}/messages/{messageId}/retry")
     @Operation(summary = "Thử gửi lại tin nhắn PUBLIC có trạng thái FAILED (UC03-E1)")
     public ResponseEntity<StaffMessageDto> retryFailedMessage(
@@ -98,6 +100,7 @@ public class StaffTicketController {
         return ResponseEntity.ok(ticketService.retryFailedMessage(SecurityUtils.requireCurrentPrincipal(), ticketId, messageId));
     }
 
+    @PreAuthorize("hasRole('AGENT')")
     @PatchMapping("/{ticketId}/status")
     @Operation(summary = "Cập nhật trạng thái ticket qua State Machine Guard (bắt buộc version)")
     public ResponseEntity<StaffTicketDetailDto> updateStatus(
@@ -107,6 +110,7 @@ public class StaffTicketController {
         return ResponseEntity.ok(ticketService.updateStatus(SecurityUtils.requireCurrentPrincipal(), ticketId, request));
     }
 
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @PatchMapping("/{ticketId}/metadata")
     @Operation(summary = "Cập nhật priority / categoryId (bắt buộc version)")
     public ResponseEntity<StaffTicketDetailDto> updateMetadata(
@@ -116,6 +120,7 @@ public class StaffTicketController {
         return ResponseEntity.ok(ticketService.updateMetadata(SecurityUtils.requireCurrentPrincipal(), ticketId, request));
     }
 
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @PostMapping("/{ticketId}/transfer")
     @Operation(summary = "Chuyển giao ticket sang nhóm/Agent khác (bắt buộc version & thuộc team_member)")
     public ResponseEntity<StaffTicketDetailDto> transfer(

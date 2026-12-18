@@ -25,7 +25,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const canGenerate =
-    user?.roles?.includes("AGENT") || user?.roles?.includes("SUPERVISOR");
+    user?.roles?.includes("AGENT");
 
   const [customQuery, setCustomQuery] = useState("");
   const [feedbackNote, setFeedbackNote] = useState<Record<number, string>>({});
@@ -141,7 +141,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
         </Space.Compact>
         {!canGenerate && (
           <div className="mt-2 text-xs text-slate-500">
-            Chỉ vai trò AGENT hoặc SUPERVISOR mới được kích hoạt sinh gợi ý mới.
+            Chỉ vai trò AGENT mới được kích hoạt sinh gợi ý mới.
           </div>
         )}
       </Card>

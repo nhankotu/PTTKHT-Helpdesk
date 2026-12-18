@@ -8,5 +8,5 @@ import java.util.Set;
  */
 public interface PrincipalScopeRefresher {
 
-    Set<Long> findActiveTeamIds(Long userId);
+    Set<Long> findActiveTeamIds(Long userId, boolean supervisor);
 }

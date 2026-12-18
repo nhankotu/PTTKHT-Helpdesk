@@ -135,7 +135,7 @@ class SecurityAndTokenRevocationWebMvcTest {
     @DisplayName("ISS-12: PropertyReferenceException trả 400 VALIDATION_ERROR RFC 7807 thay vì 500")
     void invalidSortFieldThrowsPropertyReferenceReturns400() throws Exception {
         when(tokenRevocationChecker.isAccessTokenActive(1L, 0)).thenReturn(true);
-        when(routingService.listReviewQueue(any()))
+        when(routingService.listReviewQueue(any(), any()))
                 .thenThrow(new PropertyReferenceException("invalidField", TypeInformation.of(Object.class), List.of()));
 
         String supToken = jwtTokenProvider.generateAccessToken(

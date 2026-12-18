@@ -74,8 +74,8 @@ class KnowledgeBaseOwnershipTest {
     }
 
     @Test
-    @DisplayName("ISS-05: Chính chủ Agent A và Supervisor đều có quyền chỉnh sửa & gửi duyệt DRAFT")
-    void ownerAgentAndSupervisorCanEditAndSubmitDraft() {
+    @DisplayName("ISS-05: Chính chủ Agent A và Admin đều có quyền chỉnh sửa & gửi duyệt DRAFT")
+    void ownerAgentAndAdminCanEditAndSubmitDraft() {
         KbVersion draftByAgentA = new KbVersion(30L, 1, "Bản nháp", "Tóm tắt", "Nội dung", 10L, fixedNow);
         ReflectionTestUtils.setField(draftByAgentA, "id", 72L);
         when(kbVersionRepository.findById(72L)).thenReturn(Optional.of(draftByAgentA));
@@ -87,8 +87,8 @@ class KnowledgeBaseOwnershipTest {
         );
         assertThat(edited.title()).isEqualTo("Tiêu đề mới");
 
-        HelpdeskUserPrincipal supervisor = new HelpdeskUserPrincipal(9L, "sup@ex.com", Set.of("SUPERVISOR"), Set.of(1L), null);
-        KbVersionDto submitted = knowledgeBaseService.submitForReview(supervisor, 72L);
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(9L, "sup@ex.com", Set.of("ADMIN"), Set.of(1L), null);
+        KbVersionDto submitted = knowledgeBaseService.submitForReview(admin, 72L);
         assertThat(submitted.status()).isEqualTo(KbVersionStatus.IN_REVIEW);
     }
 }

@@ -18,6 +18,52 @@ class StoreIntegrationTest extends AbstractMySqlIntegrationTest {
     @Autowired TestRestTemplate http;
     @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
+    @Test void guestRatingRequiresOwnCookieAndValidStars() {
+        String url = "/api/v1/guest/chat";
+        var guest = new HttpHeaders();
+        guest.add(HttpHeaders.COOKIE, http.getForEntity(url, String.class).getHeaders()
+                .getFirst(HttpHeaders.SET_COOKIE).split(";")[0]);
+        var turn = http.postForObject(url,new HttpEntity<>(Map.of("question","Xin chào",
+                "requestId",UUID.randomUUID(),"lastId",0),guest),com.fasterxml.jackson.databind.JsonNode.class)
+                .path("turns").path(0);
+        var payload = new java.util.HashMap<String,Object>();
+        payload.put("conversationId",turn.path("conversationId").asText());
+        payload.put("lastId",turn.path("id").asLong());
+        payload.put("rating",6);
+        assertThat(http.postForEntity(url+"/finish",new HttpEntity<>(payload,guest),String.class)
+                .getStatusCode().is4xxClientError()).isTrue();
+        payload.put("rating",2);
+        assertThat(http.postForEntity(url+"/finish",new HttpEntity<>(payload,guest),String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+        payload.put("rating",4);
+        assertThat(http.postForEntity(url+"/finish",new HttpEntity<>(payload,guest),String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test void onlyOwnerCanFinishRateOnceAndStartFresh() {
+        String url = "/api/v1/customer/chat";
+        var owner = customer();
+        var first = http.postForObject(url, new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),
+                "question","Xin chào","lastId",0),owner),com.fasterxml.jackson.databind.JsonNode.class).path("turns").path(0);
+        long id = first.path("id").asLong();
+        String conversation = first.path("conversationId").asText();
+        var rating = Map.of("conversationId",conversation,"lastId",id,"rating",5);
+        assertThat(http.postForEntity(url+"/finish",new HttpEntity<>(rating,customer()),String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        var finish = Map.of("conversationId",conversation,"lastId",id);
+        assertThat(http.postForEntity(url+"/finish",new HttpEntity<>(finish,owner),String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.OK);
+        for(int i=0;i<2;i++) {
+            var result = http.postForObject(url+"/finish",new HttpEntity<>(rating,owner),com.fasterxml.jackson.databind.JsonNode.class);
+            assertThat(result.path("turns").path(0).path("aiRating").asInt()).isEqualTo(5);
+        }
+        var next = http.postForObject(url,new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),
+                "question","Xin chào","lastId",id),owner),com.fasterxml.jackson.databind.JsonNode.class);
+        assertThat(next.path("turns").path(1).path("conversationId").asText()).isNotEqualTo(conversation);
+        assertThat(http.postForEntity(url+"/finish",new HttpEntity<>(rating,owner),String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+    }
+
     @Test void chatSurvivesReloadAndExpiresWithoutRevivingTickets() {
         String url = "/api/v1/guest/chat";
         var guest = new HttpHeaders();
@@ -58,6 +104,10 @@ class StoreIntegrationTest extends AbstractMySqlIntegrationTest {
         assertThat(linked.path("turns").size()).isEqualTo(2);
         var ticket = linked.path("turns").path(1);
         assertThat(ticket.path("ticketId").asLong()).isPositive();
+        var premature = Map.of("conversationId",ticket.path("conversationId").asText(),
+                "lastId",ticket.path("id").asLong(),"rating",4);
+        assertThat(http.postForEntity(account+"/finish",new HttpEntity<>(premature,member),String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         jdbc.update("UPDATE store_chat_turn SET sent_ms=sent_ms-86400000 WHERE id=?",ticket.path("id").asLong());
         var blocked = new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),"question","Xin chào",
                 "lastId",ticket.path("id").asLong()),member);

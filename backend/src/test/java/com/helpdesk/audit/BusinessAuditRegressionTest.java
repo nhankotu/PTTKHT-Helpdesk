@@ -243,10 +243,12 @@ class BusinessAuditRegressionTest {
                 mock(SatisfactionRatingRepository.class), new TicketStateMachineGuard(),
                 outbound, identity, events, clock);
 
-        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@test.local", Set.of("ADMIN"), Set.of(), null);
+        HelpdeskUserPrincipal agent = new HelpdeskUserPrincipal(1L, "agent@test.local", Set.of("AGENT"), Set.of(1L), null);
 
         Ticket openTicket = new Ticket("HD-1", 1L, 100L, null, 1L, null, "Sub", "Body", NOW);
         ReflectionTestUtils.setField(openTicket, "id", 10L);
+        openTicket.setAssignedAgentId(1L);
+        openTicket.setTeamId(1L);
         openTicket.setStatus(TicketStatus.IN_PROGRESS);
         when(tickets.findById(10L)).thenReturn(Optional.of(openTicket));
         when(tickets.saveAndFlush(any(Ticket.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -260,7 +262,7 @@ class BusinessAuditRegressionTest {
             return MessageDeliveryStatus.SENT;
         });
 
-        StaffMessageCreateResponse res = service.postStaffMessage(admin, 10L,
+        StaffMessageCreateResponse res = service.postStaffMessage(agent, 10L,
                 new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Done", TicketStatus.WAITING_CUSTOMER, null, 0));
         assertThat(res.message().occurredAt()).isEqualTo(NOW.plusSeconds(45));
         assertThat(res.ticketStatus()).isEqualTo(TicketStatus.WAITING_CUSTOMER);
@@ -276,10 +278,12 @@ class BusinessAuditRegressionTest {
         // AUD-06: Retry blocked on both CLOSED and CANCELLED tickets without calling outbound adapter
         Ticket cancelledTicket = new Ticket("HD-2", 1L, 100L, null, 1L, null, "Sub", "Body", NOW);
         ReflectionTestUtils.setField(cancelledTicket, "id", 11L);
+        cancelledTicket.setAssignedAgentId(1L);
+        cancelledTicket.setTeamId(1L);
         cancelledTicket.setStatus(TicketStatus.CANCELLED);
         when(tickets.findById(11L)).thenReturn(Optional.of(cancelledTicket));
 
-        assertThatThrownBy(() -> service.retryFailedMessage(admin, 11L, 20L))
+        assertThatThrownBy(() -> service.retryFailedMessage(agent, 11L, 20L))
                 .isInstanceOf(BusinessException.class)
                 .extracting(e -> ((BusinessException) e).getErrorCode())
                 .isEqualTo(ErrorCode.INVALID_STATE_TRANSITION);

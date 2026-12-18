@@ -1,8 +1,9 @@
+import { managementLinks } from "../utils/navigation";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 const MANAGER_CONSOLE_RE =
-  /^\/(admin\/(reports|routing|sla|kb|users-teams|settings)|reports)(?:\/|$)/;
+  /^\/(admin\/(ai|reports|routing|sla|kb|users-teams|settings)|reports)(?:\/|$)/;
 
 export function StaffNavigation() {
   const { user } = useAuth();
@@ -15,17 +16,7 @@ export function StaffNavigation() {
     return null;
   }
 
-  const tabs = [
-    { to: "/admin/reports", label: "Báo cáo" },
-    { to: "/admin/routing", label: "Phân công & Định tuyến" },
-    { to: "/admin/sla", label: "Chính sách & SLA" },
-    { to: "/admin/kb", label: "Duyệt tri thức" },
-    { to: "/admin/users-teams", label: "Tài khoản & Nhóm" },
-    {
-      to: "/admin/settings",
-      label: isAdmin ? "Danh mục & Kênh" : "Danh mục & Kênh (chỉ xem)",
-    },
-  ];
+  const tabs = managementLinks(roles);
 
   return (
     <section

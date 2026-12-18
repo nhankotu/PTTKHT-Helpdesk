@@ -47,7 +47,7 @@ class AttachmentAndAdminIntegrationTest extends AbstractMySqlIntegrationTest {
         HttpHeaders adminHeaders = bearer(adminToken);
         ResponseEntity<CategoryDto> createdCat = restTemplate.postForEntity(
                 "/api/v1/admin/categories",
-                new HttpEntity<>(new AdminCategoryCreateRequest("BILLING_VIP", "Thanh toán VIP"), adminHeaders),
+                new HttpEntity<>(new AdminCategoryCreateRequest("BILLING_VIP", "Thanh toán VIP"), bearer(login("supervisor@helpdesk.local", "Password123!"))),
                 CategoryDto.class
         );
         assertThat(createdCat.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -75,6 +75,7 @@ class AttachmentAndAdminIntegrationTest extends AbstractMySqlIntegrationTest {
         );
         assertThat(intakeRes.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         Long ticketId = intakeRes.getBody().ticketId();
+        assignToAn(ticketId);
 
         ResponseEntity<StaffMessageCreateResponse> internalMsgRes = restTemplate.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",

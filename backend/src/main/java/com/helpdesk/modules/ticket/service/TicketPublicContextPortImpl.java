@@ -33,11 +33,7 @@ public class TicketPublicContextPortImpl implements TicketPublicContextPort {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> BusinessException.notFound("Ticket", ticketId));
         var principal = SecurityUtils.requireCurrentPrincipal();
-        boolean staff = principal.hasRole("AGENT") || principal.hasRole("SUPERVISOR") || principal.hasRole("ADMIN");
-        boolean assigned = principal.userId().equals(ticket.getAssignedAgentId());
-        boolean team = ticket.getTeamId() != null && principal.isInTeam(ticket.getTeamId());
-        boolean unassigned = ticket.getTeamId() == null && ticket.getAssignedAgentId() == null;
-        if (!staff || (!principal.hasRole("ADMIN") && !assigned && !team && !unassigned))
+        if (!principal.canReadTicket(ticket.getTeamId(), ticket.getAssignedAgentId()))
             throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Bạn không có quyền truy cập ticket này.");
         // HARD INVARIANT: Lọc cứng visibility = 'PUBLIC' ngay ở câu JPQL Repository
         List<TicketMessage> messages = ticketMessageRepository.findPublicMessagesByTicketId(ticketId);

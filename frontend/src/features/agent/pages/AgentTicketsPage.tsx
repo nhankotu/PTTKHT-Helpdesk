@@ -408,7 +408,7 @@ function AgentTicketsContent() {
 
 export function AgentTicketsPage() {
   return (
-    <RequireRole allowedRoles={["AGENT", "SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["AGENT", "SUPERVISOR"]}>
       <AgentTicketsContent />
     </RequireRole>
   );

@@ -157,23 +157,17 @@ class TicketServiceInvariantsTest {
     }
 
     @Test
-    @DisplayName("ISS-21: ADMIN gửi tin nhắn được map senderType sang SUPERVISOR khớp ràng buộc DB")
-    void adminPostingMessageMapsSenderTypeToSupervisor() {
+    @DisplayName("Admin không được gửi tin nhắn thay Agent")
+    void adminCannotPostMessage() {
         Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
         when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
-        when(ticketMessageRepository.save(any(TicketMessage.class))).thenAnswer(inv -> {
-            TicketMessage msg = inv.getArgument(0);
-            ReflectionTestUtils.setField(msg, "id", 66L);
-            return msg;
-        });
-
         HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@ex.com", Set.of("ADMIN"), Set.of(), null);
         StaffMessageCreateRequest req = new StaffMessageCreateRequest(
                 MessageVisibility.INTERNAL, "Admin kiểm tra xử lý", null, null, 1
         );
 
-        StaffMessageCreateResponse res = ticketService.postStaffMessage(admin, 10L, req);
-        assertThat(res.message().senderType()).isEqualTo(MessageSenderType.SUPERVISOR);
+        assertThatThrownBy(() -> ticketService.postStaffMessage(admin, 10L, req))
+                .isInstanceOf(BusinessException.class);
     }
 
     @Test

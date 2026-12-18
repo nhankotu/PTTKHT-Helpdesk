@@ -45,7 +45,7 @@ function AdminSlaContent() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const isAdmin = user?.roles?.includes("ADMIN");
+  const isSupervisor = user?.roles?.includes("SUPERVISOR");
 
   const search = useListSearch();
   const eventFilter = search.choice(
@@ -278,7 +278,7 @@ function AdminSlaContent() {
           >
             Làm mới
           </Button>
-          {isAdmin && (
+          {isSupervisor && (
             <Button
               type="primary"
               icon={<PlusOutlined />}
@@ -492,7 +492,7 @@ function AdminSlaContent() {
 
 export function AdminSlaPage() {
   return (
-    <RequireRole allowedRoles={["SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["SUPERVISOR"]}>
       <AdminSlaContent />
     </RequireRole>
   );

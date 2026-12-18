@@ -44,7 +44,7 @@ function AdminRoutingContent() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const isAdmin = user?.roles?.includes("ADMIN");
+  const isSupervisor = user?.roles?.includes("SUPERVISOR");
 
   const search = useListSearch();
   const queuePage = search.page();
@@ -171,8 +171,7 @@ function AdminRoutingContent() {
     (u) =>
       u.isActive &&
       (!assignTeamId || (u.teamIds ?? []).includes(assignTeamId)) &&
-      ((u.roles ?? []).includes("AGENT") ||
-        (u.roles ?? []).includes("SUPERVISOR")),
+      (u.roles ?? []).includes("AGENT") && u.isAvailable,
   );
 
   const queueColumns: ColumnsType<ReviewQueueItemDto> = [
@@ -306,7 +305,7 @@ function AdminRoutingContent() {
           <Tag color="red">Khóa</Tag>
         ),
     },
-    ...(isAdmin
+    ...(isSupervisor
       ? [
           {
             title: "Thao tác",
@@ -345,7 +344,7 @@ function AdminRoutingContent() {
           >
             Làm mới
           </Button>
-          {isAdmin && (
+          {isSupervisor && (
             <Button
               type="primary"
               icon={<PlusOutlined />}
@@ -473,7 +472,7 @@ function AdminRoutingContent() {
                 setAssignTeamId(val);
                 setAssignAgentId(undefined);
               }}
-              options={(teamsQuery.data ?? []).map((t) => ({
+              options={(teamsQuery.data ?? []).filter((t) => t.isActive && t.supervisorId === user?.id).map((t) => ({
                 value: t.id,
                 label: t.name,
               }))}
@@ -546,7 +545,7 @@ function AdminRoutingContent() {
               className="w-full"
               value={ruleTeamId}
               onChange={setRuleTeamId}
-              options={(teamsQuery.data ?? []).map((t) => ({
+              options={(teamsQuery.data ?? []).filter((t) => t.isActive && t.supervisorId === user?.id).map((t) => ({
                 value: t.id,
                 label: t.name,
               }))}
@@ -581,7 +580,7 @@ function AdminRoutingContent() {
 
 export function AdminRoutingPage() {
   return (
-    <RequireRole allowedRoles={["SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["SUPERVISOR"]}>
       <AdminRoutingContent />
     </RequireRole>
   );

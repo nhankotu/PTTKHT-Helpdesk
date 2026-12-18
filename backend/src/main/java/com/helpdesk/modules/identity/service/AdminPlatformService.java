@@ -172,11 +172,20 @@ public class AdminPlatformService {
                         return dto.teamIds().contains(teamIdFilter);
                     }
                     if (scopeTeams != null) {
-                        return dto.teamIds().stream().anyMatch(scopeTeams::contains);
+                        return dto.id().equals(principal.userId()) || (dto.roles().equals(Set.of("AGENT"))
+                                && (dto.teamIds().isEmpty() || dto.teamIds().stream().anyMatch(scopeTeams::contains)));
                     }
                     return true;
                 })
                 .toList();
+    }
+
+    @Transactional
+    public UserProfileDto createAgent(AdminUserCreateRequest request) {
+        if (!Set.of(RoleCode.AGENT).equals(request.roles())) {
+            throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ được tạo tài khoản AGENT.");
+        }
+        return createUser(request);
     }
 
     @Transactional
@@ -258,7 +267,8 @@ public class AdminPlatformService {
     // ==================== TEAMS & MEMBERS ====================
 
     @Transactional
-    public TeamDto createTeam(AdminTeamCreateRequest request) {
+    public TeamDto createTeam(HelpdeskUserPrincipal principal, AdminTeamCreateRequest request) {
+        requireOwnSupervisor(principal, request.supervisorId());
         String code = request.code().trim().toUpperCase(Locale.ROOT);
         if (supportTeamRepository.findByCode(code).isPresent()) {
             throw BusinessException.conflict(ErrorCode.DUPLICATE_RESOURCE, "Mã nhóm hỗ trợ đã tồn tại: " + code);
@@ -272,16 +282,13 @@ public class AdminPlatformService {
     }
 
     @Transactional
-    public TeamDto updateTeam(Long teamId, AdminTeamUpdateRequest request) {
-        SupportTeam team = supportTeamRepository.findById(teamId)
-                .orElseThrow(() -> BusinessException.notFound("SupportTeam", teamId));
+    public TeamDto updateTeam(HelpdeskUserPrincipal principal, Long teamId, AdminTeamUpdateRequest request) {
+        SupportTeam team = requireManageableTeam(principal, teamId);
+        if (request.supervisorId() != null) {
+            requireOwnSupervisor(principal, request.supervisorId());
+        }
         if (request.name() != null && !request.name().isBlank()) {
             team.setName(request.name().trim());
-        }
-        if (request.supervisorId() != null) {
-            AppUser sup = appUserRepository.findWithRolesById(request.supervisorId())
-                    .orElseThrow(() -> BusinessException.notFound("Supervisor", request.supervisorId()));
-            team.setSupervisor(sup);
         }
         if (request.active() != null) {
             team.setActive(request.active());
@@ -294,6 +301,10 @@ public class AdminPlatformService {
         SupportTeam team = requireManageableTeam(principal, teamId);
         AppUser member = appUserRepository.findWithRolesById(userId)
                 .orElseThrow(() -> BusinessException.notFound("AppUser", userId));
+        if (!member.isActive() || member.getRoles().size() != 1 ||
+                member.getRoles().stream().noneMatch(role -> role.getCode() == RoleCode.AGENT)) {
+            throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ có thể thêm nhân viên AGENT đang hoạt động.");
+        }
         team.addMember(member);
         return toTeamDto(supportTeamRepository.save(team));
     }
@@ -303,8 +314,16 @@ public class AdminPlatformService {
         SupportTeam team = requireManageableTeam(principal, teamId);
         AppUser member = appUserRepository.findWithRolesById(userId)
                 .orElseThrow(() -> BusinessException.notFound("AppUser", userId));
+        if (team.getSupervisor().getId().equals(userId)) {
+            throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Không thể xóa trưởng nhóm.");
+        }
         team.removeMember(member);
-        return toTeamDto(supportTeamRepository.save(team));
+        try {
+            return toTeamDto(supportTeamRepository.saveAndFlush(team));
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw BusinessException.conflict(ErrorCode.ACTIVE_RULE_CONFLICT,
+                    "Nhân viên còn ticket trong nhóm. Hãy chuyển giao trước khi xóa.");
+        }
     }
 
     // ==================== CATEGORIES ====================
@@ -387,12 +406,16 @@ public class AdminPlatformService {
 
     // ==================== HELPERS ====================
 
+    private void requireOwnSupervisor(HelpdeskUserPrincipal principal, Long supervisorId) {
+        if (!principal.hasRole("SUPERVISOR") || !principal.userId().equals(supervisorId)) {
+            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Chỉ được quản lý nhóm của mình.");
+        }
+    }
+
     private SupportTeam requireManageableTeam(HelpdeskUserPrincipal principal, Long teamId) {
         SupportTeam team = supportTeamRepository.findById(teamId)
                 .orElseThrow(() -> BusinessException.notFound("SupportTeam", teamId));
-        if (!principal.hasRole("ADMIN") && !team.getSupervisor().getId().equals(principal.userId())) {
-            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Chỉ Admin hoặc Supervisor phụ trách nhóm mới được quản lý thành viên.");
-        }
+        requireOwnSupervisor(principal, team.getSupervisor().getId());
         return team;
     }
 

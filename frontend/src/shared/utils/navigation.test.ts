@@ -27,7 +27,7 @@ describe("navigation destinations", () => {
     expect(roleHome(["CUSTOMER"])).toBe("/");
     expect(roleHome(["AGENT"])).toBe("/agent/tickets");
     expect(roleHome(["SUPERVISOR", "AGENT"])).toBe("/supervisor/tickets");
-    expect(roleHome(["ADMIN", "SUPERVISOR"])).toBe("/admin/tickets");
+    expect(roleHome(["ADMIN", "SUPERVISOR"])).toBe("/admin/ai");
   });
 
   it("retains list filters but rejects external, malformed and unauthorized targets", () => {

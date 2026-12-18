@@ -25,7 +25,7 @@ public class ReportingController {
     }
 
     @GetMapping("/overview")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Báo cáo tổng quan hợp nhất 3 khối KPI (Ticket, SLA, CSAT) trên cùng mốc asOf")
     public ResponseEntity<ReportOverviewDto> getOverview(
             @RequestParam(required = false, defaultValue = "30") Integer days,

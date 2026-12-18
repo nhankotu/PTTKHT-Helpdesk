@@ -39,11 +39,88 @@ class TwoStageRagIntegrationTest extends AbstractMySqlIntegrationTest {
         assertThat(auth.getStatusCode()).isEqualTo(HttpStatus.OK);
         HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(auth.getBody().accessToken()); return headers;
     }
+    @Test void adminControlsGuardrailsAndSeesOnlyAggregates() {
+        var admin = login("admin@helpdesk.local");
+        var supervisor = login("supervisor@helpdesk.local");
+        String base = "/api/v1/admin/ai/";
+        assertThat(http.exchange(base+"quality", HttpMethod.GET, new HttpEntity<>(supervisor), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(http.exchange(base+"guardrail", HttpMethod.PUT,
+                new HttpEntity<>(Map.of("minConfidence",0.7),admin), String.class).getStatusCode().is4xxClientError()).isTrue();
+        try {
+            var guard = http.exchange(base+"guardrail", HttpMethod.PUT,
+                    new HttpEntity<>(Map.of("minConfidence",0.95),admin), JsonNode.class);
+            assertThat(guard.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(guard.getBody().path("minConfidence").asDouble()).isEqualTo(0.95);
+            jdbc.update("""
+                INSERT INTO rag_metric(audience,decision,latency_ms,citations,stages)
+                VALUES ('CUSTOMER','ANSWER',123,1,'{"model1":{"provider":"test","model":"quality-test","inputTokens":42,"outputTokens":7,"latencyMs":123}}')
+                """);
+            var report = http.exchange(base+"quality", HttpMethod.GET, new HttpEntity<>(admin), JsonNode.class);
+            assertThat(report.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(report.getBody().path("modelUsage").toString()).contains("quality-test", "\"inputTokens\":42");
+            assertThat(report.getBody().has("chat")).isTrue();
+        } finally {
+            jdbc.update("UPDATE ai_guardrail SET min_confidence=0.80 WHERE id=1");
+        }
+    }
+
+    @Autowired com.helpdesk.modules.routing.service.RoutingService routing;
+
+    @Test void routingUsesOnlyAvailableAgentsInSpecialty() {
+        var supervisor = login("supervisor@helpdesk.local");
+        long supervisorId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='supervisor@helpdesk.local'", Long.class);
+        String base = "/api/v1/admin/";
+        String code = "TEST_" + UUID.randomUUID().toString().substring(0,8);
+        long team = http.postForObject(base+"teams", new HttpEntity<>(Map.of("name","Warranty",
+                "code",code,"supervisorId",supervisorId),supervisor),JsonNode.class).path("id").asLong();
+        long category = http.postForObject(base+"categories", new HttpEntity<>(Map.of("name","Warranty",
+                "code",code),supervisor),JsonNode.class).path("id").asLong();
+        var rule = Map.of("teamId",team,"categoryId",category,"confidenceThreshold",0.8,
+                "autoAssignEnabled",true,"isActive",true);
+        assertThat(http.postForEntity(base+"routing/rules",new HttpEntity<>(rule,supervisor),String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        long ticket = ticket();
+        jdbc.update("UPDATE ticket SET team_id=NULL, assigned_agent_id=NULL, category_id=? WHERE id=?",category,ticket);
+        routing.classifyAndAutoRoute(ticket);
+        assertThat(jdbc.queryForObject("SELECT assigned_agent_id FROM ticket WHERE id=?",Long.class,ticket)).isNull();
+        long agentId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='agent.an@helpdesk.local'", Long.class);
+        assertThat(http.exchange(base+"teams/"+team+"/members/"+agentId,HttpMethod.PUT,new HttpEntity<>(supervisor),
+                String.class).getStatusCode()).isEqualTo(HttpStatus.OK);
+        routing.classifyAndAutoRoute(ticket);
+        assertThat(jdbc.queryForObject("SELECT assigned_agent_id FROM ticket WHERE id=?",Long.class,ticket)).isEqualTo(agentId);
+    }
+
+    @Test void supervisorCreatesOnlyAgentsAndCanReadButNotReply() {
+        var supervisor = login("supervisor@helpdesk.local");
+        var admin = login("admin@helpdesk.local");
+        String users = "/api/v1/admin/users";
+        var body = new java.util.HashMap<String,Object>();
+        body.put("email", UUID.randomUUID()+"@example.com");
+        body.put("fullName","Test Agent");
+        body.put("password","Password123!");
+        body.put("roles",List.of("AGENT","ADMIN"));
+        assertThat(http.postForEntity(users,new HttpEntity<>(body,supervisor),String.class).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        body.put("roles",List.of("AGENT"));
+        assertThat(http.postForEntity(users,new HttpEntity<>(body,supervisor),String.class).getStatusCode())
+                .isEqualTo(HttpStatus.CREATED);
+        String uri="/api/v1/tickets/"+ticket()+"/messages";
+        assertThat(http.exchange(uri,HttpMethod.GET,new HttpEntity<>(supervisor),String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(http.exchange(uri,HttpMethod.GET,new HttpEntity<>(admin),String.class).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(http.postForEntity(uri,new HttpEntity<>(Map.of("visibility","PUBLIC","body","Test"),supervisor),
+                String.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+    }
+
     private long ticket() {
         HttpHeaders headers = new HttpHeaders(); headers.set("Idempotency-Key", UUID.randomUUID().toString());
         var response = http.postForEntity("/api/v1/intake/web-requests", new HttpEntity<>(new WebIntakeRequest("Hỗ trợ giao hàng", "Tôi cần hỏi chính sách", null,
                 new ContactInfo("Khách test", UUID.randomUUID()+"@example.com", "0912345678"), List.of()), headers), WebIntakeResponse.class);
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED); return response.getBody().ticketId();
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assignToAn(response.getBody().ticketId());
+        return response.getBody().ticketId();
     }
     @Test void clarificationIsPersistedWithoutCitationAndReplayDoesNotCallAgain() {
         long ticket = ticket(); HttpHeaders headers = agent(); String key = UUID.randomUUID().toString(); headers.set("Idempotency-Key", key);
@@ -91,14 +168,14 @@ class TwoStageRagIntegrationTest extends AbstractMySqlIntegrationTest {
         assertThat(history.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
     @Test void customerChatUsesOnlyCurrentlyAutoApprovedEvidence() {
-        var supervisor = login("supervisor@helpdesk.local");
+        var admin = login("admin@helpdesk.local");
         String code = "KB-CHAT-" + UUID.randomUUID().toString().substring(0,8).toUpperCase(Locale.ROOT);
         var article = http.postForEntity("/api/v1/kb/articles", new HttpEntity<>(new KbArticleCreateRequest(
                 code, null, KbAccessScope.PUBLIC, true,
-                "Chatregression đóng gói", "Quy tắc hộp", "Chatregression: luôn giữ hộp khi gửi lại sản phẩm."), supervisor), KbArticleDetailDto.class);
+                "Chatregression đóng gói", "Quy tắc hộp", "Chatregression: luôn giữ hộp khi gửi lại sản phẩm."), admin), KbArticleDetailDto.class);
         long version = article.getBody().versions().get(0).id();
-        http.postForEntity("/api/v1/kb/versions/"+version+"/submit",new HttpEntity<>(supervisor),KbVersionDto.class);
-        http.postForEntity("/api/v1/kb/versions/"+version+"/publish",new HttpEntity<>(supervisor),KbVersionDto.class);
+        http.postForEntity("/api/v1/kb/versions/"+version+"/submit",new HttpEntity<>(admin),KbVersionDto.class);
+        http.postForEntity("/api/v1/kb/versions/"+version+"/publish",new HttpEntity<>(admin),KbVersionDto.class);
         String url = "/api/v1/guest/chat";
         var headers = new HttpHeaders();
         headers.add(HttpHeaders.COOKIE,http.getForEntity(url,String.class).getHeaders().getFirst(HttpHeaders.SET_COOKIE).split(";")[0]);
@@ -115,14 +192,14 @@ class TwoStageRagIntegrationTest extends AbstractMySqlIntegrationTest {
     }
 
     @Test void cachedDraftCannotSurviveChangedChunkContent() {
-        long ticket = ticket(); HttpHeaders supervisor = login("supervisor@helpdesk.local");
+        long ticket = ticket(); HttpHeaders admin = login("admin@helpdesk.local");
         var created = http.postForEntity("/api/v1/kb/articles", new HttpEntity<>(new KbArticleCreateRequest(
                 "KB-AD-" + UUID.randomUUID().toString().substring(0,8), null, KbAccessScope.PUBLIC, false,
-                "Adapterregression đóng gói", "Quy tắc hộp", "Adapterregression: luôn giữ hộp khi gửi lại sản phẩm."), supervisor), KbArticleDetailDto.class);
+                "Adapterregression đóng gói", "Quy tắc hộp", "Adapterregression: luôn giữ hộp khi gửi lại sản phẩm."), admin), KbArticleDetailDto.class);
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         long version = created.getBody().versions().get(0).id();
-        http.postForEntity("/api/v1/kb/versions/"+version+"/submit", new HttpEntity<>(supervisor), KbVersionDto.class);
-        http.postForEntity("/api/v1/kb/versions/"+version+"/publish", new HttpEntity<>(supervisor), KbVersionDto.class);
+        http.postForEntity("/api/v1/kb/versions/"+version+"/submit", new HttpEntity<>(admin), KbVersionDto.class);
+        http.postForEntity("/api/v1/kb/versions/"+version+"/publish", new HttpEntity<>(admin), KbVersionDto.class);
         HttpHeaders headers = agent(); headers.set("Idempotency-Key", UUID.randomUUID().toString());
         String uri = "/api/v1/tickets/"+ticket+"/ai/suggestions";
         var body = new HttpEntity<>(Map.of("customQuery", "Adapterregression đóng gói giữ hộp", "topK", 5), headers);

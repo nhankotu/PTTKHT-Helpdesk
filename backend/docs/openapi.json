@@ -6,8 +6,8 @@
     "version" : "1.0.0"
   },
   "servers" : [ {
-    "url" : "http://localhost:8080",
-    "description" : "Local development"
+    "description" : "Local development",
+    "url" : "http://localhost:8080"
   } ],
   "security" : [ {
     "bearerAuth" : [ ]
@@ -242,6 +242,50 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/TeamDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/ai/guardrail" : {
+      "get" : {
+        "tags" : [ "ai-quality-controller" ],
+        "operationId" : "guardrail",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Guardrail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "ai-quality-controller" ],
+        "operationId" : "update",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Guardrail"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Guardrail"
                 }
               }
             }
@@ -1026,6 +1070,34 @@
         }
       }
     },
+    "/api/v1/guest/chat/finish" : {
+      "post" : {
+        "tags" : [ "store-chat-controller" ],
+        "operationId" : "finishGuest",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinishChat"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/customer/tickets/{ticketId}/reopen" : {
       "post" : {
         "tags" : [ "3A. Customer Ticket Portal (UC03)" ],
@@ -1241,6 +1313,34 @@
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/ChatQuestion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatHistory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/customer/chat/finish" : {
+      "post" : {
+        "tags" : [ "store-chat-controller" ],
+        "operationId" : "finish",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinishChat"
               }
             }
           },
@@ -1560,7 +1660,7 @@
       },
       "post" : {
         "tags" : [ "1B. Platform Admin CRUD (UC00 / FR01)" ],
-        "summary" : "Tạo tài khoản nhân viên hoặc người dùng mới",
+        "summary" : "Tạo tài khoản nhân viên AGENT",
         "operationId" : "createUser",
         "requestBody" : {
           "content" : {
@@ -2809,6 +2909,39 @@
           }
         }
       }
+    },
+    "/api/v1/admin/ai/quality" : {
+      "get" : {
+        "tags" : [ "ai-quality-controller" ],
+        "operationId" : "report",
+        "parameters" : [ {
+          "name" : "days",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 7,
+            "maximum" : 90,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -2937,6 +3070,17 @@
             "type" : "boolean"
           }
         }
+      },
+      "Guardrail" : {
+        "type" : "object",
+        "properties" : {
+          "minConfidence" : {
+            "type" : "number",
+            "maximum" : 1.0,
+            "minimum" : 0.8
+          }
+        },
+        "required" : [ "minConfidence" ]
       },
       "WebhookInboundResponse" : {
         "type" : "object",
@@ -3789,8 +3933,36 @@
           "sentMs" : {
             "type" : "integer",
             "format" : "int64"
+          },
+          "endedMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "aiRating" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
+      },
+      "FinishChat" : {
+        "type" : "object",
+        "properties" : {
+          "conversationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rating" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "conversationId" ]
       },
       "CustomerReopenRequest" : {
         "type" : "object",
