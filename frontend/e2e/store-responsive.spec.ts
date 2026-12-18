@@ -255,7 +255,7 @@ test.describe("Storefront responsive layout", () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/cua-hang/iphone-16-pro-max");
+    await page.goto("/store/iphone-16-pro-max");
 
     const pdNav = page.locator(".pd-nav");
     await expect(pdNav).toBeVisible();

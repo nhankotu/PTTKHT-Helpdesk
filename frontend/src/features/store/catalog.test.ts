@@ -1,16 +1,15 @@
 import { describe, expect, it } from "vitest";
-import {
-  discountPercent,
-  extractSpecChips,
-  findProductById,
-  getDefaultStoreProducts,
-  getHeroPromos,
-  getHeroSlides,
-  getHotDeals,
-  getRelatedProducts,
+import { createCatalog, discountPercent, extractSpecChips } from "./catalog";
+import { products } from "./catalog.fixture";
+const {
   productCategories,
-  products,
-} from "./catalog";
+  findProductById,
+  getHeroSlides,
+  getHeroPromos,
+  getHotDeals,
+  getDefaultStoreProducts,
+  getRelatedProducts,
+} = createCatalog(products);
 
 describe("store catalog integrity", () => {
   it("loads all 120 products with unique IDs and preserved featured slugs", () => {
@@ -78,9 +77,7 @@ describe("store catalog integrity", () => {
     const deals = getHotDeals(5);
     expect(deals.length).toBe(5);
     expect(
-      deals.every(
-        (d) => (discountPercent(d.price, d.originalPrice) ?? 0) >= 5,
-      ),
+      deals.every((d) => (discountPercent(d.price, d.originalPrice) ?? 0) >= 5),
     ).toBe(true);
     expect(new Set(deals.map((d) => d.group)).size).toBeGreaterThanOrEqual(4);
     expect(extractSpecChips(curated[0]!).length).toBeGreaterThanOrEqual(1);

@@ -1,6 +1,13 @@
+import { mockGuestCart } from "./storeMocks";
 import { expect, test, type Page } from "@playwright/test";
+import { products as storeProducts } from "../src/features/store/catalog.fixture";
 
 type Role = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
+
+test.beforeEach(async ({ page }) => {
+  await mockGuestCart(page);
+  await page.route("**/api/v1/products", route => route.fulfill({ json: storeProducts }));
+});
 
 function makeProfile(role: Role) {
   return {
@@ -56,6 +63,13 @@ async function installApiMocks(page: Page, role: Role) {
     const path = url.pathname;
     const method = req.method();
 
+    if (path === "/api/v1/guest/cart" || path.endsWith("/comments")) return route.fallback();
+    if (path === "/api/v1/products" && method === "GET") {
+      return route.fulfill({ json: storeProducts });
+    }
+    if (path === "/api/v1/customer/cart" && method === "GET") {
+      return route.fulfill({ json: { version: 0, items: {} } });
+    }
     if (path === "/api/v1/auth/me" && method === "GET") {
       return route.fulfill({ json: user });
     }
@@ -844,7 +858,41 @@ for (const role of ["AGENT", "CUSTOMER"] as const) {
   });
 }
 
-test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang KB QA, /gio-hang", async ({
+test("Storefront keeps guest items on conflict and merges only after confirmation", async ({ page }) => {
+  await seedSession(page, "CUSTOMER");
+  await installApiMocks(page, "CUSTOMER");
+  let version = 1;
+  let writes = 0;
+  await page.route("**/api/v1/guest/cart", route => route.fulfill({json: writes < 2 ? {version:1,items:{phone:2}} : {version:2,items:{}}}));
+  await page.route("**/api/v1/customer/cart**", route => {
+    const request = route.request();
+    if (request.method() === "GET") {
+      return route.fulfill({ json: {version, items: {phone: version}} });
+    }
+    writes++;
+    expect(request.method()).toBe("POST");
+    expect(request.postDataJSON()).toEqual({version, guestVersion:1});
+    if (writes === 1) {
+      version++;
+      return route.fulfill({status:409, json:{detail:"Giỏ hàng đã thay đổi"}});
+    }
+    return route.fulfill({json:{version:3,items:{phone:4}}});
+  });
+  await page.goto("/gio-hang");
+  const merge = page.getByRole("button", {name:"Gộp vào giỏ của tôi"});
+  await expect(merge).toBeVisible();
+  expect(writes).toBe(0);
+  await merge.click();
+  await expect(page.getByText("2 sản phẩm", {exact:true})).toBeVisible();
+  await expect(merge).toBeVisible();
+  expect(writes).toBe(1);
+  await merge.click();
+  await expect(page.getByText("4 sản phẩm", {exact:true})).toBeVisible();
+  await expect(merge).toBeHidden();
+  expect(writes).toBe(2);
+});
+
+test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /store KB QA, /gio-hang", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -868,7 +916,7 @@ test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /cua-hang K
   await page.getByRole("button", { name: "Gửi đánh giá CSAT" }).click();
   await expect.poll(() => captured.submittedCsatScore).toBe(5);
 
-  await page.goto("/cua-hang/headphones");
+  await page.goto("/store/headphones");
   await page
     .getByPlaceholder("Hỏi về cấu hình, bảo hành hoặc phụ kiện…")
     .fill("Chính sách bảo hành");
@@ -1064,14 +1112,14 @@ for (const [role, base] of [
 test("product back retains source search while named store links have a fixed destination", async ({
   page,
 }) => {
-  await page.goto("/cua-hang?q=Studio");
+  await page.goto("/store?q=Studio");
   await page.locator(".ts-card").first().click();
   await page.reload();
   await page.getByRole("link", { name: "Quay lại", exact: true }).click();
-  await expect(page).toHaveURL("/cua-hang?q=Studio");
-  await page.goto("/cua-hang/headphones");
+  await expect(page).toHaveURL("/store?q=Studio");
+  await page.goto("/store/headphones");
   await page.getByRole("link", { name: "Quay lại", exact: true }).click();
-  await expect(page).toHaveURL("/cua-hang");
+  await expect(page).toHaveURL("/store");
 });
 
 test("customer and agent cannot enter manager ticket routes", async ({
@@ -1126,6 +1174,25 @@ test("admin returns from a ticket to the original routing page and pagination", 
   await expect(page.locator(".ant-pagination-item-active")).toHaveText("2");
 });
 
+test("Member forms keep home and staff links hidden and the retired store route shows 404", async ({ page }) => {
+  for (const path of ["/login", "/register"]) {
+    await page.goto(path);
+    await expect(page.locator("#email")).toBeVisible();
+    await expect(page.locator('a[href="/"], a[href="/staff/login"]')).toHaveCount(0);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cua-hang");
+  await expect(page.getByText("404", { exact: true })).toBeVisible();
+  await expect(page.locator('img[src="/member.svg"]')).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.getByRole("link", { name: "Về trang chủ" }).click();
+  await expect(page).toHaveURL("/");
+});
+
 test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, and spinner safety", async ({
   page,
 }) => {
@@ -1150,7 +1217,7 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await page.getByRole("link", { name: "Đăng ký", exact: true }).click();
   await expect(page).toHaveURL("/register");
   await expect(
-    page.getByRole("heading", { name: "Tạo tài khoản" }),
+    page.getByRole("heading", { name: "Đăng ký thành viên CellphoneHUST" }),
   ).toBeVisible();
   await expect(page.locator('a[href="/staff/login"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Tạo tài khoản" }).click();
@@ -1171,19 +1238,16 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(page.locator('a[href="/login"], a[href="/register"]')).toHaveCount(0);
 
   await page.goto("/gio-hang");
+  await page.getByText("Tiếp tục xem giỏ hàng").click();
   await expect(page.getByText("Giỏ hàng của bạn đang trống")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Tiếp tục mua sắm" }),
   ).toBeVisible();
 
-  await page.evaluate(() => {
-    localStorage.setItem(
-      "tanso.store.cart",
-      JSON.stringify({ headphones: 2, "phone-pro": 1 }),
-    );
-  });
+  await mockGuestCart(page, { headphones: 2 });
   await page.reload();
-  await expect(page.getByText("Thành tiền").first()).toBeVisible();
+  await page.getByText("Tiếp tục xem giỏ hàng").click();
+  await expect(page.getByText("Thành tiền", {exact:true}).filter({visible:true}).first()).toBeVisible();
   await expect(page.getByTestId("cart-total-price")).toBeVisible();
   expect(
     await page.evaluate(
@@ -1197,6 +1261,12 @@ test("Issue #10 & reduced-motion: auth pages, cart checkout flow, 390px layout, 
   await expect(checkoutBtn).toBeVisible();
   const box = await checkoutBtn.boundingBox();
   expect(box && box.x >= 0 && box.x + box.width <= 390).toBe(true);
+  await checkoutBtn.click();
+  await expect(page.getByRole("dialog")).toContainText("Đăng nhập để tiếp tục");
+  await seedSession(page, "CUSTOMER");
+  await installApiMocks(page, "CUSTOMER");
+  await page.route("**/api/v1/customer/cart", route=>route.fulfill({json:{version:1,items:{headphones:2}}}));
+  await page.reload();
   await checkoutBtn.click();
   await expect(
     page.getByText("Xác nhận tóm tắt đơn hàng (Demo)"),
@@ -1281,16 +1351,13 @@ test("Backlog P1: Agent 390px view opens quick-rail Drawer without losing draft"
   ).toBe(true);
 });
 
-test("Issue #11: floating contextual chat tracks A->B route context, answers price/cart with 0 LLM, and guards mobile CTAs", async ({
+test("Issue #11: floating contextual chat tracks A->B route context and guards mobile CTAs", async ({
   page,
 }) => {
-  await page.route("**/api/v1/customer/kb/articles*", (route) =>
-    route.fulfill({ json: { items: [], page: 0, size: 50, totalElements: 0 } }),
-  );
-
+  await mockChat(page);
   // 1. Mobile 390x844: floating button visible & must not overlap add-to-cart or checkout CTAs
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/cua-hang/headphones");
+  await page.goto("/store/headphones");
   const fab = page.getByTestId("floating-chat-toggle");
   await expect(fab).toBeVisible();
   const addBtn = page.getByRole("button", { name: "Thêm vào giỏ hàng" });
@@ -1306,10 +1373,9 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   expect(overlapsAdd).toBe(false);
 
   // Seed cart & verify checkout button non-overlap on /gio-hang
-  await page.evaluate(() => {
-    localStorage.setItem("tanso.store.cart", JSON.stringify({ headphones: 2 }));
-  });
+  await mockGuestCart(page, { headphones: 2 });
   await page.goto("/gio-hang");
+  await page.getByText("Tiếp tục xem giỏ hàng").click();
   const checkoutBtn = page.getByRole("button", { name: "Tiến hành thanh toán" });
   await checkoutBtn.scrollIntoViewIfNeeded();
   const cartFabBox = await fab.boundingBox();
@@ -1327,7 +1393,7 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await page.goto("/");
   await expect(fab).toBeVisible();
 
-  await page.goto("/cua-hang");
+  await page.goto("/store");
   await fab.click();
   const chatDialog = page.getByRole("dialog", {
     name: "Trợ lý mua sắm theo ngữ cảnh",
@@ -1345,7 +1411,7 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await expect(
     chatDialog.getByText(/Bạn đang hỏi về sản phẩm nào/i),
   ).toBeVisible();
-  await expect(chatDialog.getByTestId("chat-metrics")).toContainText("LLM: 0 lần");
+
 
   // 3. Navigate Product A -> ask price (0 LLM) -> switch to Product B while chat stays OPEN -> ask price (0 LLM)
   await page.locator(".ts-card").filter({ hasText: "Tai nghe Studio One" }).click();
@@ -1378,16 +1444,13 @@ test("Issue #11: floating contextual chat tracks A->B route context, answers pri
   await expect(
     chatDialog.getByText(/Tổng tiền tạm tính: 2\.980\.000/),
   ).toBeVisible();
-  await expect(chatDialog.getByTestId("chat-metrics")).toContainText("LLM: 0 lần");
+
 
   // 5. Screen comparison -> inspect pruned payload containing only Màn hình
   await chatInput.fill("So sánh màn hình Laptop Air 13 và Điện thoại Pocket S");
   await sendChatBtn.click();
-  await chatDialog.getByRole("button", { name: /Cấu hình & Payload/i }).click();
-  const payloadPre = chatDialog.getByTestId("chat-prepared-payload");
-  await expect(payloadPre).toContainText("Màn hình");
-  await expect(payloadPre).not.toContainText("Tai nghe Studio One");
-
+  await expect(chatDialog.getByText("Kết quả so sánh")).toBeVisible();
+  await expect(chatDialog.getByTestId("chat-metrics")).toHaveCount(0);
   // 6. Staff workspace must NOT render customer floating store chat
   await seedSession(page, "AGENT");
   await installApiMocks(page, "AGENT");
@@ -1473,7 +1536,7 @@ test("Storefront / backTarget keeps product flow working cleanly", async ({
 }) => {
   await page.goto("/");
   await page.locator(".ts-card").first().click();
-  await expect(page).toHaveURL(/\/cua-hang\/.+/);
+  await expect(page).toHaveURL(/\/store\/.+/);
   await page.getByRole("link", { name: "Quay lại", exact: true }).click();
   await expect(page).toHaveURL("/");
 });
@@ -1485,13 +1548,13 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
   await seedSession(page, "ADMIN");
   await installApiMocks(page, "ADMIN");
 
-  for (const blockedRetailPath of ["/", "/cua-hang", "/gio-hang", "/ho-tro"]) {
+  for (const blockedRetailPath of ["/", "/store", "/gio-hang", "/ho-tro"]) {
     await page.goto(blockedRetailPath);
     await expect(page).toHaveURL("/admin/tickets");
   }
   await expect(
     page.locator(
-      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+      'header a[href="/"], header a[href="/store"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
     ),
   ).toHaveCount(0);
   await expect(page.locator("header.site-header--ops")).toBeVisible();
@@ -1512,7 +1575,7 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
   }
   await expect(
     page.locator(
-      'header a[href="/"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
+      'header a[href="/"], header a[href="/store"], header a[href="/cua-hang"], header a[href="/ho-tro"]',
     ),
   ).toHaveCount(0);
 
@@ -1531,4 +1594,99 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
     await page.goto(blockedStaffPath);
     await expect(page.getByText(/Không có quyền truy cập/)).toBeVisible();
   }
+});
+
+for (const register of [false, true]) {
+  test("Storefront returns to the cart after " + (register ? "registration" : "login"), async ({page}) => {
+    await installApiMocks(page,"CUSTOMER");
+    const action=register?"register":"login";
+    await page.route("**/api/v1/auth/"+action,route=>route.fulfill({json:{
+      user:makeProfile("CUSTOMER"),accessToken:"mock-customer",refreshToken:"mock-refresh",tokenType:"Bearer",expiresInSeconds:3600
+    }}));
+    const path=register?"/cart":"/gio-hang";
+    await page.goto(path);
+    const modal=page.getByRole("dialog");
+    await expect(modal.getByRole("link",{name:"Đăng ký"})).toHaveAttribute("href","/register?returnTo="+path);
+    await modal.getByRole("link",{name:"Đăng nhập"}).click();
+    if(register) {
+      await page.getByRole("link",{name:"Đăng ký",exact:true}).click();
+      await page.getByLabel("Họ và tên",{exact:true}).fill("Nguyễn Minh An");
+      await page.getByLabel("Nhập lại mật khẩu",{exact:true}).fill("Password123!");
+    }
+    await page.getByLabel("Email",{exact:true}).fill("cart@example.com");
+    await page.getByLabel("Mật khẩu",{exact:true}).fill("Password123!");
+    await page.getByRole("button",{name:register?"Tạo tài khoản":"Đăng nhập",exact:true}).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole("heading",{name:"Giỏ hàng của tôi"})).toBeVisible();
+    await expect(modal).toBeHidden();
+    await expect(page.locator(".ts-brand")).toHaveText("CellphoneHUST");
+  });
+}
+
+
+async function mockChat(page: Page, expired = false) {
+  const now = Date.now();
+  const turns = expired ? [{
+    id:1, conversationId:"12345678-1234-4000-8000-000000000000",question:"Laptop Air 13 giá bao nhiêu?",
+    answer:"Giá hôm trước",sentMs:now-1800000,productId:"laptop",outcome:"ANSWER",citations:"",
+  }] : [];
+  await page.route("**/api/v1/guest/chat",route=>{
+    if(route.request().method()==="POST"){
+      const {question,viewingId,resume,lastId}=route.request().postDataJSON();
+      expect(lastId).toBe(turns.length);
+      const product=storeProducts.find(p=>p.id===viewingId);
+      const answer=expired ? resume?"Đã tiếp tục tư vấn":"Bạn đang hỏi về Laptop Air 13 phải không?"
+        :question.includes("giỏ hàng")?"Tổng tiền tạm tính: 2.980.000"
+        :question.includes("So sánh")?"Kết quả so sánh"
+        :product?product.name+" hiện có giá "+product.price.toLocaleString("vi-VN"):"Bạn đang hỏi về sản phẩm nào?";
+      turns.push({id:turns.length+1,conversationId:"12345678-1234-4000-8000-000000000000",
+        question,answer,sentMs:now,productId:viewingId??"laptop",outcome:expired&&!resume?"CONFIRM":"ANSWER",citations:""});
+    }
+    return route.fulfill({json:{turns,nowMs:now,more:false}});
+  });
+}
+
+test("Chat giữ lịch sử sau 30 phút và chỉ hỏi lại khi cần",async({page})=>{
+  await mockChat(page,true);
+  await page.goto("/store");
+  const open=page.getByTestId("floating-chat-toggle");
+  await open.click();
+  const chat=page.getByRole("dialog",{name:/Trợ lý mua sắm/});
+  await expect(chat).toContainText("Giá hôm trước");
+  await expect(chat.getByRole("button",{name:/Đúng,/})).toHaveCount(0);
+  await chat.getByRole("textbox").fill("Giá bao nhiêu?");
+  await chat.getByRole("textbox").press("Enter");
+  await expect(chat).toContainText("Tiếp tục sau khi tạm nghỉ");
+  await page.reload();
+  await open.click();
+  await chat.getByRole("button",{name:/Đúng, Laptop Air 13/}).click();
+  await expect(chat).toContainText("Đã tiếp tục tư vấn");
+  await expect(chat.getByRole("button",{name:/Đúng,/})).toHaveCount(0);
+  await expect(chat.getByText("Gặp nhân viên")).toHaveCount(0);
+});
+
+test("Chat sau 24 giờ mở phiên mới và có thể chọn lại sản phẩm cũ", async ({page})=>{
+  const now=Date.now();
+  const past={id:1,conversationId:"12345678-1234-4000-8000-000000000000",question:"Máy này giá bao nhiêu?",
+    answer:"Giá cũ",sentMs:now-86400000,productId:"laptop",outcome:"ANSWER",citations:""};
+  const turns=[past];
+  await page.route("**/api/v1/guest/chat",route=>{
+    if(route.request().method()==="POST"){
+      const {question,resume}=route.request().postDataJSON();
+      expect(resume).toBe(false);
+      turns.push({...past,id:turns.length+1,conversationId:"12345678-1234-4000-8000-000000000001",
+        question,answer:"Chào bạn!",sentMs:now,productId:""});
+    }
+    return route.fulfill({json:{turns,nowMs:now,more:false}});
+  });
+  await page.goto("/store");
+  await page.getByTestId("floating-chat-toggle").click();
+  const chat=page.getByRole("dialog",{name:/Trợ lý mua sắm/});
+  await expect(chat.getByRole("button",{name:/Tiếp tục tư vấn Laptop/})).toBeVisible();
+  await chat.getByRole("textbox").fill("Xin chào");
+  await chat.getByRole("textbox").press("Enter");
+  await expect(chat).toContainText("Cuộc trò chuyện mới");
+  await expect(chat).toContainText("Giá cũ");
+  await chat.getByRole("button",{name:/Tiếp tục tư vấn Laptop/}).click();
+  await expect(chat.getByText("Chào bạn!",{exact:true})).toHaveCount(2);
 });

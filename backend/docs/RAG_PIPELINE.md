@@ -86,7 +86,7 @@ Integration test dùng MySQL Testcontainers riêng. Các test HTTP adapter chỉ
 
 ## Chạy provider thật và đánh giá toàn luồng
 
-**Lựa chọn hiện tại:** Gemini bước 1 → GPT-OSS 120B chạy trên Groq bước 2. Hai model khác họ; không có model tự chấm để quyết định vượt gate. Groq là nhà cung cấp inference, model ID là `openai/gpt-oss-120b`. Preset DeepSeek bên dưới được giữ để tái tạo lịch sử.
+**Lựa chọn hiện tại:** Gemini bước 1 → GPT-OSS 120B chạy trên Groq bước 2. Hai model khác họ; không có model tự chấm để quyết định vượt gate. Groq là nhà cung cấp inference, model ID là `openai/gpt-oss-120b`.
 
 Thêm `GROQ_API_KEY=<key>` cùng `GEMINI_API_KEY` vào `.env`, rồi dùng:
 
@@ -109,28 +109,6 @@ Preset Groq gắn đúng key với `https://api.groq.com/openai/v1`, dùng JSON 
 `--answer-cooldown-seconds` giãn lượt sau khi bước trả lời đã chạy (hoặc HTTP lỗi không rõ trạng thái); câu bị chặn ở G0/G1 không tự bắt đầu lại đồng hồ chờ Groq. Mặc định cả hai khoảng chờ là 0, cần truyền khi chạy free tier. Mặc định dừng sau 3 lỗi vận hành liên tiếp (`--max-consecutive-errors`), lưu checkpoint sau mỗi câu gồm `completed`, các ID đã chạy/còn lại và lý do dừng. Lượt chưa hoàn tất thoát mã 2; Ctrl+C giữ checkpoint và thoát 130. Không tự thử lại các câu đã lỗi.
 
 Prompt `two-stage-v1.1` sửa ví dụ text/quote ở bước 2 để trùng nguyên văn và yêu cầu mỗi phần chọn một support. Guard cũ vẫn từ chối diễn giải cá nhân. Mẫu 5 câu Gemini → Groq đã hoàn tất với 1 SUGGESTED, 1 CLARIFICATION_REQUIRED, 3 FALLBACK; hai fallback do QUERY_PLAN_INVALID, một do input gate. Không có lỗi vận hành hoặc citation không hợp lệ trong mẫu; chưa phải điểm chất lượng nội dung. Xem [báo cáo mẫu](../../data/cellphones/evaluation/two-stage-gemini-groq-sample.md).
-
-### Preset DeepSeek được giữ để tái tạo lịch sử
-
-Tạo `.env` ở repo root, file đã được Git ignore:
-
-```dotenv
-GEMINI_API_KEY=<key-Gemini>
-DEEPSEEK_API_KEY=<key-DeepSeek>
-```
-
-Khởi động MySQL, chạy backend trong terminal thứ nhất (dừng backend cũ trước để tránh trùng cổng):
-
-```powershell
-docker compose up -d mysql
-.\scripts\start-rag-backend.ps1 -Mode gemini-deepseek
-# Offline: .\scripts\start-rag-backend.ps1 -Mode mock
-# Đổi model: thêm -GeminiModel <model-id> -DeepSeekModel <model-id>
-```
-
-Launcher chỉ đọc assignment `.env` như dữ liệu, không thực thi nội dung. Preset giữ các tính năng AI khác ở mock; stage 1 là Gemini, stage 2 là OpenAI-compatible trỏ đúng `https://api.deepseek.com`, dùng `max_tokens`, JSON object và `thinking.type=disabled`. DeepSeek key chỉ được gắn với endpoint trong preset, không tự fallback vào endpoint OpenAI mặc định.
-
-Preset mới dùng `gemini-3.5-flash-lite` và `deepseek-flash`. ID/config được đối chiếu ngày 26/11/2026 với [Google deprecations](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models), [DeepSeek API](https://api-docs.deepseek.com/) và [JSON output](https://api-docs.deepseek.com/guides/json_mode/). Đây là cấu hình khởi đầu, cần đo chất lượng/độ trễ bằng tài khoản thực tế; không tự đổi model khi lỗi.
 
 Terminal thứ hai, từ repo root:
 

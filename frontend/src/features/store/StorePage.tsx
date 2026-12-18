@@ -1,49 +1,23 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import {
-  Alert,
-  App as AntApp,
-  Button,
-  Drawer,
-  Dropdown,
-  Pagination,
-  Select,
-  Space,
-} from "antd";
-import type { MenuProps } from "antd";
+import { useMemo, useState } from "react";
+import { App as AntApp, Drawer, Pagination, Select } from "antd";
 import {
   AppstoreOutlined,
   ArrowRightOutlined,
-  AudioOutlined,
-  CameraOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  CloseCircleFilled,
   CloseOutlined,
-  CustomerServiceOutlined,
-  DesktopOutlined,
-  DownOutlined,
-  LaptopOutlined,
-  LogoutOutlined,
+  LeftOutlined,
   MobileOutlined,
   RightOutlined,
-  SafetyCertificateOutlined,
-  SearchOutlined,
   ShoppingCartOutlined,
-  ShoppingOutlined,
   StarFilled,
-  TabletOutlined,
   ThunderboltFilled,
-  UserOutlined,
 } from "@ant-design/icons";
 import {
   Link,
-  NavLink,
   useLocation,
   useNavigate,
   useParams,
   useSearchParams,
 } from "react-router-dom";
-import { apiErrorMessage } from "../../shared/api/client";
 import { ContextLink } from "../../shared/components/ContextLink";
 import { useBackTarget } from "../../shared/utils/useBackTarget";
 import { useAuth } from "../auth/hooks/useAuth";
@@ -51,42 +25,27 @@ import {
   SEED_PHOTO_IDS,
   discountPercent,
   extractSpecChips,
-  findProductById,
-  getDefaultStoreProducts,
-  getHeroPromos,
-  getHeroSlides,
-  getHotDeals,
   normalize,
   price,
-  productCategories,
-  products,
   type Product,
 } from "./catalog";
 import { ProductDetail } from "./ProductDetail";
-import {
-  loadCart,
-  saveCart,
-  subscribeCart,
-  type Cart,
-} from "./cartStorage";
-import "./store.css";
+import { summarizeCart } from "./cartStorage";
+import { useStore } from "./useStore";
+import { StoreHeader, ShoppingGuide } from "./StoreHeader";
+import { CATEGORY_ICONS, handleImgError } from "./storePresentation";
+
+const slideTitles: Record<string, string> = {
+  "iphone-18-pro": "iPhone 18 Pro",
+  "dien-thoai-samsung-galaxy-s26-ultra": "Galaxy S26 Ultra",
+  "laptop-lenovo-loq-15irh11e-83y9003vvn": "Lenovo LOQ 15",
+  "ipad-a16-11-inch": "iPad A16",
+};
 
 type SortOrder = "default" | "price-asc" | "price-desc";
 type PriceBand = "all" | "under-5" | "5-15" | "15-30" | "over-30";
 
 const PAGE_SIZE = 16;
-
-const CATEGORY_ICONS: Record<string, ReactNode> = {
-  "Điện thoại": <MobileOutlined aria-hidden="true" />,
-  Laptop: <LaptopOutlined aria-hidden="true" />,
-  "Máy tính bảng": <TabletOutlined aria-hidden="true" />,
-  PC: <DesktopOutlined aria-hidden="true" />,
-  "Màn hình": <DesktopOutlined aria-hidden="true" />,
-  "Đồng hồ": <ClockCircleOutlined aria-hidden="true" />,
-  Camera: <CameraOutlined aria-hidden="true" />,
-  "Âm thanh": <AudioOutlined aria-hidden="true" />,
-};
-
 const SORT_LABELS: Record<Exclude<SortOrder, "default">, string> = {
   "price-asc": "Giá thấp đến cao",
   "price-desc": "Giá cao đến thấp",
@@ -114,29 +73,14 @@ function matchesPriceBand(value: number, band: PriceBand): boolean {
   }
 }
 
-function handleImgError(
-  event: React.SyntheticEvent<HTMLImageElement>,
-  fallback: string,
-) {
-  const img = event.currentTarget;
-  if (img.dataset.fallbackApplied) return;
-  img.dataset.fallbackApplied = "1";
-  img.src = fallback;
-}
-
 export function StorePage() {
   const { message } = AntApp.useApp();
-  const { user, restoring, restoreError, retryRestore, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const isEnglishRoute = location.pathname.startsWith("/store");
-  const isLegacyCuaHang = location.pathname.startsWith("/cua-hang");
-  const storeRoot = isEnglishRoute
-    ? "/store"
-    : isLegacyCuaHang
-      ? "/cua-hang"
-      : "/";
-  const productBase = isEnglishRoute ? "/store" : "/cua-hang";
+  const storeRoot = isEnglishRoute ? "/store" : "/";
+  const productBase = "/store";
   const cartPath = isEnglishRoute ? "/cart" : "/gio-hang";
   const supportPath = isEnglishRoute ? "/support" : "/ho-tro";
   const myTicketsPath = isEnglishRoute ? "/my-tickets" : "/yeu-cau-cua-toi";
@@ -212,21 +156,48 @@ export function StorePage() {
       return;
     }
     setQuery(value);
+    if (
+      window.matchMedia("(min-width: 1181px)").matches &&
+      window.scrollY > 100
+    ) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
 
+  const {
+    findProductById,
+    getDefaultStoreProducts,
+    getHeroPromos,
+    getHeroSlides,
+    getHotDeals,
+    productCategories,
+    products,
+    getRelatedProducts,
+    cart,
+    save,
+    status,
+  } = useStore();
   const selected = findProductById(productId);
   const [panel, setPanel] = useState<"cart" | "support" | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
-  const [cart, setCart] = useState<Cart>(() => loadCart());
-  useEffect(() => subscribeCart(() => setCart(loadCart())), []);
 
-  const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
+  const summary = useMemo(
+    () => summarizeCart(cart, products),
+    [cart, products],
+  );
 
-  const defaultProducts = useMemo(() => getDefaultStoreProducts(), []);
-  const heroSlides = useMemo(() => getHeroSlides(), []);
-  const heroPromos = useMemo(() => getHeroPromos(), []);
-  const hotDeals = useMemo(() => getHotDeals(5), []);
-  const activeHero = heroSlides[activeSlide % heroSlides.length] ?? heroSlides[0];
+  const count = summary.totalCount;
+  const defaultProducts = useMemo(
+    () => getDefaultStoreProducts(),
+    [getDefaultStoreProducts],
+  );
+  const heroSlides = useMemo(() => getHeroSlides(), [getHeroSlides]);
+  const heroPromos = useMemo(() => getHeroPromos(), [getHeroPromos]);
+  const deals = useMemo(() => getHotDeals(10), [getHotDeals]);
+  const [dealPage, setDealPage] = useState(0);
+  const hotDeals = deals.slice(dealPage * 5, dealPage * 5 + 5);
+  const activeHero =
+    heroSlides[activeSlide % heroSlides.length] ?? heroSlides[0];
 
   const groupCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -235,11 +206,11 @@ export function StorePage() {
       counts.set(item.group, (counts.get(item.group) ?? 0) + 1);
     }
     return counts;
-  }, []);
+  }, [products]);
 
   const sidebarCategories = useMemo(
     () => productCategories.filter((cat) => cat !== "Tất cả"),
-    [],
+    [productCategories],
   );
 
   const availableBrands = useMemo(() => {
@@ -254,7 +225,7 @@ export function StorePage() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8)
       .map(([name]) => name);
-  }, [group]);
+  }, [group, products]);
 
   const filtered = useMemo(() => {
     const qNorm = normalize(query.trim());
@@ -296,16 +267,15 @@ export function StorePage() {
     } else {
       copy[id] = nextQty;
     }
-    setCart(copy);
-    saveCart(copy);
+    return save(copy);
   }
 
-  function quickAddToCart(product: Product) {
+  async function quickAddToCart(product: Product) {
     if ((cart[product.id] ?? 0) >= 99) {
       message.warning(`Đã đạt tối đa 99 sản phẩm cho “${product.name}”.`);
       return;
     }
-    changeQuantity(product.id, 1);
+    if (!(await changeQuantity(product.id, 1))) return;
     message.success(`Đã thêm “${product.name}” vào giỏ hàng.`);
   }
 
@@ -318,52 +288,12 @@ export function StorePage() {
     });
   }
 
-  const accountMenuItems: MenuProps["items"] = user
-    ? [
-        {
-          key: "identity",
-          disabled: true,
-          label: (
-            <div className="py-0.5">
-              <div className="font-semibold text-slate-900">
-                {user.fullName}
-              </div>
-              <div className="text-xs text-slate-500">{user.email}</div>
-            </div>
-          ),
-        },
-        { type: "divider" },
-        ...(user.roles?.includes("CUSTOMER")
-          ? [
-              {
-                key: "my-tickets",
-                label: (
-                  <Link to={myTicketsPath}>Yêu cầu hỗ trợ của tôi</Link>
-                ),
-              },
-            ]
-          : []),
-        {
-          key: "support",
-          label: <Link to={supportPath}>Trung tâm hỗ trợ</Link>,
-        },
-        {
-          key: "cart",
-          label: <Link to={cartPath}>Giỏ hàng của tôi ({count})</Link>,
-        },
-        { type: "divider" },
-        {
-          key: "logout",
-          danger: true,
-          icon: <LogoutOutlined aria-hidden="true" />,
-          label: "Đăng xuất",
-          onClick: () => {
-            void logout().then(() => navigate("/", { replace: true }));
-          },
-        },
-      ]
-    : [];
-
+  if (status || !activeHero)
+    return (
+      <main id="main-content" className="ts-main">
+        {status}
+      </main>
+    );
   const heroPct = discountPercent(activeHero.price, activeHero.originalPrice);
   const heroSavings =
     activeHero.originalPrice && activeHero.originalPrice > activeHero.price
@@ -371,150 +301,30 @@ export function StorePage() {
       : 0;
 
   return (
-    <div className="ts-store">
-      <div className="ts-utility-bar">
-        <div className="ts-utility-inner">
-          <div className="ts-utility-trust">
-            <span>
-              <CheckCircleOutlined aria-hidden="true" /> Sản phẩm chính hãng
-            </span>
-            <span>
-              <SafetyCertificateOutlined aria-hidden="true" /> Bảo hành minh bạch
-            </span>
-            <span>
-              <CustomerServiceOutlined aria-hidden="true" /> Hỗ trợ kỹ thuật 1-1
-            </span>
-          </div>
-          <div className="ts-utility-links">
-            <Link to={supportPath}>Trung tâm hỗ trợ</Link>
-            {user?.roles?.includes("CUSTOMER") && (
-              <Link to={myTicketsPath}>Yêu cầu của tôi</Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="ts-header-bar">
-        <header className="ts-header">
-          <Link className="ts-brand" to={storeRoot}>
-            <span className="ts-brand-badge" aria-hidden="true">
-              <MobileOutlined />
-            </span>
-            <span>CellphoneHUST</span>
-          </Link>
-          <div className="ts-search">
-            <SearchOutlined aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Tìm sản phẩm"
-              placeholder="Bạn cần tìm điện thoại, laptop, phụ kiện gì?"
-              value={query}
-              onChange={(e) => handleHeaderSearch(e.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="ts-search-clear"
-                aria-label="Xóa từ khóa tìm kiếm"
-                onClick={() => handleHeaderSearch("")}
-              >
-                <CloseCircleFilled aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <nav aria-label="Điều hướng cửa hàng">
-            <NavLink
-              to={storeRoot}
-              end
-              className={({ isActive }) => (isActive ? "active" : "")}
-            >
-              Sản phẩm
-            </NavLink>
-            <NavLink
-              to={supportPath}
-              className={({ isActive }) => (isActive ? "active" : "")}
-            >
-              <CustomerServiceOutlined aria-hidden="true" /> Trung tâm hỗ trợ
-            </NavLink>
-            <button type="button" onClick={() => setPanel("support")}>
-              Hướng dẫn nhanh
-            </button>
-          </nav>
-          <div className="ts-tools">
-            {restoring ? (
-              <span className="ts-auth-status" role="status">
-                Đang tải...
-              </span>
-            ) : user ? (
-              <Dropdown
-                menu={{ items: accountMenuItems }}
-                trigger={["click"]}
-                placement="bottomRight"
-              >
-                <button
-                  type="button"
-                  className="ts-account-btn"
-                  aria-label={`Tài khoản ${user.fullName}`}
-                >
-                  <UserOutlined aria-hidden="true" />
-                  <span className="ts-account-name">{user.fullName}</span>
-                  <DownOutlined
-                    className="ts-account-chevron"
-                    aria-hidden="true"
-                  />
-                </button>
-              </Dropdown>
-            ) : (
-              <Link to="/login" className="ts-login-btn" aria-label="Đăng nhập">
-                <UserOutlined aria-hidden="true" />
-                <span>Đăng nhập</span>
-              </Link>
-            )}
-            <button
-              type="button"
-              className="ts-cart-btn"
-              onClick={() => setPanel("cart")}
-              aria-label={`Giỏ hàng, ${count} sản phẩm`}
-            >
-              <ShoppingOutlined aria-hidden="true" />
-              <b className="tabular-nums-ui">{count}</b>
-            </button>
-          </div>
-        </header>
-      </div>
-
+    <div className={productId ? "ts-store" : "ts-store ts-home"}>
+      <StoreHeader
+        storeRoot={storeRoot}
+        summary={summary}
+        sidebarCategories={sidebarCategories}
+        query={query}
+        handleHeaderSearch={handleHeaderSearch}
+        jumpToCategory={jumpToCategory}
+        onGuide={() => setPanel("support")}
+      />
       <main id="main-content" className="ts-main">
-        {restoreError ? (
-          <Alert
-            className="mb-4"
-            type="warning"
-            showIcon
-            title="Chưa thể khôi phục phiên đăng nhập"
-            description={apiErrorMessage(restoreError)}
-            action={
-              <Space>
-                <Button size="small" onClick={retryRestore}>
-                  Thử lại
-                </Button>
-                <Button size="small" onClick={() => void logout()}>
-                  Xóa phiên
-                </Button>
-              </Space>
-            }
-          />
-        ) : null}
         {productId ? (
           selected ? (
             <ProductDetail
               key={selected.id}
+              related={getRelatedProducts(selected)}
               product={selected}
               storeRoot={storeRoot}
               cartPath={cartPath}
               supportPath={supportPath}
               backTarget={backTarget}
               atLimit={cart[selected.id] === 99}
-              onAdd={() => {
-                changeQuantity(selected.id, 1);
+              onAdd={async () => {
+                if (!(await changeQuantity(selected.id, 1))) return;
                 setPanel("cart");
               }}
             />
@@ -528,7 +338,14 @@ export function StorePage() {
           )
         ) : (
           <>
-            <section className="ts-bento-hero" aria-label="Sản phẩm nổi bật">
+            <section
+              className={
+                hasActiveFilters || currentPage > 1
+                  ? "ts-bento-hero ts-filtering"
+                  : "ts-bento-hero"
+              }
+              aria-label="Sản phẩm nổi bật"
+            >
               <aside
                 className="ts-hero-sidebar"
                 aria-label="Danh mục thiết bị nhanh"
@@ -563,7 +380,7 @@ export function StorePage() {
                 </ul>
               </aside>
 
-              <div className="ts-hero-stage">
+              <div className="ts-hero-stage" data-slide={activeSlide}>
                 <div className="ts-hero-stage-body">
                   <div className="ts-hero-copy">
                     <div className="ts-hero-badges">
@@ -578,7 +395,7 @@ export function StorePage() {
                         </span>
                       )}
                     </div>
-                    <h1>{activeHero.name}</h1>
+                    <h1 aria-live="polite">{activeHero.name}</h1>
                     <p className="ts-hero-desc">{activeHero.summary}</p>
                     <div className="ts-hero-pricing">
                       <strong className="tabular-nums-ui">
@@ -619,6 +436,7 @@ export function StorePage() {
                     aria-label={`Khám phá ${activeHero.name}`}
                   >
                     <img
+                      key={activeHero.id}
                       src={activeHero.image}
                       alt={activeHero.name}
                       referrerPolicy="no-referrer"
@@ -632,29 +450,26 @@ export function StorePage() {
 
                 <div
                   className="ts-hero-tabs"
-                  role="tablist"
+                  role="group"
                   aria-label="Chọn sản phẩm tiêu biểu"
                 >
                   {heroSlides.map((slide, idx) => (
                     <button
                       type="button"
-                      role="tab"
+                      aria-label={slide.name}
                       key={slide.id}
-                      aria-selected={idx === activeSlide}
+                      aria-pressed={idx === activeSlide}
                       className={`ts-hero-tab${idx === activeSlide ? " is-active" : ""}`}
                       onClick={() => setActiveSlide(idx)}
                     >
-                      <small>{slide.brand ?? slide.group}</small>
-                      <strong>{slide.name}</strong>
+                      <strong>{slideTitles[slide.id] ?? slide.name}</strong>
+                      <small>{price(slide.price)}</small>
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div
-                className="ts-hero-promos"
-                aria-label="Gợi ý giá tốt"
-              >
+              <div className="ts-hero-promos" aria-label="Gợi ý giá tốt">
                 {heroPromos.map((promo) => {
                   const pct = discountPercent(promo.price, promo.originalPrice);
                   return (
@@ -676,11 +491,14 @@ export function StorePage() {
                       <div className="ts-promo-info">
                         <div className="ts-promo-top">
                           <span>{promo.group}</span>
-                          {pct && (
-                            <b className="tabular-nums-ui">-{pct}%</b>
-                          )}
+                          {pct && <b className="tabular-nums-ui">-{pct}%</b>}
                         </div>
-                        <strong>{promo.name}</strong>
+                        <strong>
+                          {promo.name.replace(
+                            /^(Đồng hồ thông minh|Màn hình Gaming) /,
+                            "",
+                          )}
+                        </strong>
                         <div className="ts-promo-prices">
                           <span className="tabular-nums-ui">
                             {price(promo.price)}
@@ -710,12 +528,30 @@ export function StorePage() {
                       <ThunderboltFilled />
                     </span>
                     <div>
-                      <h2 id="ts-deals-heading">Ưu đãi nổi bật hôm nay</h2>
-                      <p>
-                        Chọn lọc sản phẩm giảm giá sâu nhất từ mọi danh mục
-                      </p>
+                      <h2 id="ts-deals-heading">Ưu đãi nổi bật</h2>
                     </div>
                   </div>
+                  {deals.length > 5 && (
+                    <div className="ts-deal-pages">
+                      <button
+                        type="button"
+                        aria-label="Ưu đãi trước"
+                        disabled={dealPage === 0}
+                        onClick={() => setDealPage(0)}
+                      >
+                        <LeftOutlined />
+                      </button>
+                      <span aria-live="polite">{dealPage + 1} / 2</span>
+                      <button
+                        type="button"
+                        aria-label="Ưu đãi tiếp theo"
+                        disabled={dealPage === 1}
+                        onClick={() => setDealPage(1)}
+                      >
+                        <RightOutlined />
+                      </button>
+                    </div>
+                  )}
                   <button
                     type="button"
                     className="ts-deals-action"
@@ -1030,7 +866,9 @@ export function StorePage() {
                         >
                           <ShoppingCartOutlined aria-hidden="true" />
                           <span>
-                            {qtyInCart > 0 ? `Trong giỏ (${qtyInCart})` : "Thêm"}
+                            {qtyInCart > 0
+                              ? `Trong giỏ (${qtyInCart})`
+                              : "Thêm"}
                           </span>
                         </button>
                       </div>
@@ -1139,32 +977,10 @@ export function StorePage() {
         size="min(420px, 100vw)"
       >
         {panel === "support" ? (
-          <div className="ts-detail">
-            <details open>
-              <summary>Cách chọn sản phẩm</summary>
-              <p>
-                Chọn danh mục hoặc nhập tên sản phẩm vào ô tìm kiếm. Mở sản phẩm
-                để xem cấu hình chi tiết, giá và phụ kiện đi kèm.
-              </p>
-            </details>
-            <details>
-              <summary>Giỏ hàng của tôi được lưu ở đâu?</summary>
-              <p>
-                Giỏ hàng được lưu trên trình duyệt này. Bạn có thể tăng, giảm số
-                lượng hoặc bỏ sản phẩm bằng cách giảm về 0.
-              </p>
-            </details>
-            <Link to={supportPath}>
-              Gửi yêu cầu &amp; Tra cứu hướng dẫn{" "}
-              <ArrowRightOutlined aria-hidden="true" />
-            </Link>
-            {user?.roles?.includes("CUSTOMER") && (
-              <Link to={myTicketsPath}>
-                Theo dõi yêu cầu của tôi{" "}
-                <ArrowRightOutlined aria-hidden="true" />
-              </Link>
-            )}
-          </div>
+          <ShoppingGuide
+            supportPath={supportPath}
+            myTicketsPath={myTicketsPath}
+          />
         ) : count ? (
           <div className="ts-detail">
             {products

@@ -7,9 +7,9 @@ import unittest
 
 @unittest.skipUnless(shutil.which('powershell'), 'PowerShell launcher is Windows-specific')
 class RagLauncherTest(unittest.TestCase):
-    def test_gemini_groq_pairs_credentials_with_endpoint_and_clears_deepseek_options(self):
+    def test_gemini_groq_pairs_credentials_with_endpoint_and_clears_thinking_mode(self):
         env = dict(os.environ, GEMINI_API_KEY='sentinel-google', GROQ_API_KEY='sentinel-groq',
-                   DEEPSEEK_API_KEY='sentinel-deepseek', AI_OPENAI_API_KEY='sentinel-old', AI_OPENAI_THINKING_MODE='disabled')
+                   AI_OPENAI_API_KEY='sentinel-old', AI_OPENAI_THINKING_MODE='disabled')
         script = Path(__file__).resolve().parent / 'start-rag-backend.ps1'
         result = subprocess.run(['powershell', '-NoProfile', '-File', str(script), '-Mode', 'gemini-groq', '-CheckOnly'],
                                 env=env, text=True, capture_output=True, timeout=20)

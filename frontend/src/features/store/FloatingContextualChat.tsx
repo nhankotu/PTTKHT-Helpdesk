@@ -1,278 +1,205 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { Button, InputNumber, Tag } from "antd";
+import { useState, useEffect, useRef, Fragment } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button } from "antd";
 import {
   CloseOutlined,
   CustomerServiceOutlined,
-  InfoCircleOutlined,
   SendOutlined,
-  ShoppingCartOutlined,
 } from "@ant-design/icons";
-import { api } from "../../shared/api/client";
+import { useAuth } from "../auth/hooks/useAuth";
+import { apiErrorMessage } from "../../shared/api/client";
 import { customerApi } from "../customer/api/customer.api";
+import { useStore } from "./useStore";
 import {
-  findProductById,
-  price,
-  products,
-  type Product,
-} from "./catalog";
-import { loadCart, subscribeCart, summarizeCart, type Cart } from "./cartStorage";
-import {
-  DEFAULT_MAX_INPUT_TOKENS,
-  resolveContextualQuestion,
-  type ChatCitation,
-  type ChatPageContext,
-  type ChatPageKind,
-  type ChatTurn,
-  type LlmTransport,
-  type PrunedLlmPayload,
-  type ResolutionSource,
-} from "./contextualChatEngine";
+  claimChat,
+  divider,
+  endMs,
+  idleMs,
+  isStaff,
+  loadHistory,
+  postChat,
+  type Turn,
+  type History,
+} from "./storeChat";
 import "./floating-chat.css";
 
-interface UiChatMessage extends ChatTurn {
-  source?: ResolutionSource;
-  llmCalls?: number;
-  inputTokens?: number;
-  truncated?: boolean;
-  needsProductPick?: boolean;
-  suggestedProducts?: Product[];
-  citations?: ChatCitation[];
-}
-
-function resolvePageKind(pathname: string): ChatPageKind {
-  if (pathname.startsWith("/gio-hang") || pathname.startsWith("/cart")) {
-    return "cart";
-  }
-  if (/^\/(?:cua-hang|store)\/[^/]+/.test(pathname)) return "product";
-  return "store";
-}
-
-function extractRouteProductId(pathname: string): string | undefined {
-  const match = pathname.match(/^\/(?:cua-hang|store)\/([^/?#]+)/);
-  return match?.[1] ? decodeURIComponent(match[1]) : undefined;
-}
-
-const SOURCE_BADGE: Record<
-  ResolutionSource,
-  { label: string; color: string }
-> = {
-  LOCAL_PRICE: { label: "Giá cục bộ · 0 LLM", color: "green" },
-  LOCAL_CART: { label: "Giỏ hàng · 0 LLM", color: "green" },
-  LOCAL_SPEC: { label: "Thông số · 0 LLM", color: "cyan" },
-  PUBLIC_KB: { label: "KB công khai · 0 LLM", color: "blue" },
-  CLARIFICATION_NEEDED: { label: "Cần chọn máy · 0 LLM", color: "gold" },
-  LLM_REMOTE: { label: "LLM tối ưu", color: "purple" },
-  LLM_FALLBACK_LOCAL: { label: "Đối chiếu rút gọn · 0 LLM", color: "geekblue" },
-};
-
-const STORE_LLM_ENDPOINT = (
-  import.meta.env.VITE_STORE_CHAT_LLM_ENDPOINT as string | undefined
-)?.trim();
+const dateFormat = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
 
 export function FloatingContextualChat() {
-  const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const { user, restoring, restoreError } = useAuth();
+  if (restoring || restoreError || (user && !user.roles?.includes("CUSTOMER")))
+    return null;
+  return <ChatSession key={user?.id ?? "guest"} userId={user?.id} />;
+}
+
+function ChatSession({ userId }: { userId?: number }) {
+  const guest = !userId;
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const linking =
+    !guest && new URLSearchParams(search).get("chat") === "continue";
+  const [open, setOpen] = useState(linking);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const [maxInputTokens, setMaxInputTokens] = useState<number>(
-    DEFAULT_MAX_INPUT_TOKENS,
+  const [error, setError] = useState("");
+  const [older, setOlder] = useState<History>();
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const retry = useRef<{ key: string; id: string } | null>(null);
+  const client = useQueryClient();
+  const { findProductById, status } = useStore();
+  const viewing = findProductById(
+    pathname.match(/^\/store\/([^/]+)/)?.[1],
   );
-  const [showMetricsDetail, setShowMetricsDetail] = useState(false);
-  const [manualSelection, setManualSelection] = useState<{
-    route: string;
-    productId: string;
-  } | null>(null);
-  const [pendingState, setPendingState] = useState<{
-    route: string;
-    question: string;
-  } | null>(null);
-  const [cart, setCart] = useState<Cart>(() => loadCart());
-
-  const [messages, setMessages] = useState<UiChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      text: "Xin chào! Mình đọc trực tiếp ngữ cảnh trang bạn đang xem để báo giá, xem tổng giỏ hàng (0 lần gọi LLM) hoặc so sánh thông số rút gọn.",
-      topicProductIds: [],
-      timestamp: 0,
-    },
-  ]);
-
-  const [metrics, setMetrics] = useState<{
-    totalLlmCalls: number;
-    lastInputTokens: number;
-    lastTruncated: boolean;
-    lastPayload: PrunedLlmPayload | null;
-  }>({
-    totalLlmCalls: 0,
-    lastInputTokens: 0,
-    lastTruncated: false,
-    lastPayload: null,
+  const key = ["store", "chat", userId ?? "guest"] as const;
+  const query = useQuery({
+    queryKey: key,
+    enabled: open && !status,
+    gcTime: 0,
+    retry: false,
+    queryFn: ({ signal }) => loadHistory(guest, signal),
+    refetchInterval: (q) =>
+      isStaff(q.state.data?.turns.at(-1)) ? 10000 : false,
   });
-
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => subscribeCart(() => setCart(loadCart())), []);
-
-  const routeProductId = extractRouteProductId(pathname);
-  const manualProductId =
-    manualSelection?.route === pathname ? manualSelection.productId : null;
-  const lastPendingQuestion =
-    pendingState?.route === pathname ? pendingState.question : null;
+  const anonymous = useQuery({
+    queryKey: ["store", "chat", "claim", userId],
+    enabled: open && linking,
+    gcTime: 0,
+    retry: false,
+    queryFn: ({ signal }) => loadHistory(true, signal),
+  });
+  const claim = linking ? anonymous.data?.turns.at(-1) : undefined;
+  const data = query.data;
+  const last = data?.turns.at(-1);
+  const staff = isStaff(last);
+  const ticketId = staff ? last?.ticketId : null;
+  const replies = useQuery({
+    queryKey: ["customer", "ticket", ticketId, "messages", userId],
+    queryFn: ({ signal }) => customerApi.listMyMessages(ticketId!, signal),
+    enabled: open && !!ticketId,
+    refetchInterval: 6000,
+    gcTime: 0,
+  });
+  const turns = [
+    ...(older?.turns ?? []).filter((t) => t.id < (data?.turns[0]?.id ?? 0)),
+    ...(data?.turns ?? []),
+  ];
+  const age = last && data ? data.nowMs - last.sentMs + elapsed : 0;
+  const expired = age >= idleMs;
+  const ended = age >= endMs;
+  const pending = last?.outcome === "CONFIRM" && !ended;
+  const product = findProductById(last?.productId ?? undefined);
+  const active = !expired && !pending && !last?.ticketId ? product : null;
+  const busy = sending || !data || !!query.error;
+  const guestHandoff = guest && last?.outcome === "HANDOFF" && !ended;
 
   useEffect(() => {
     if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
   }, [open]);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages, open]);
+    if (!open || !data) return;
+    const update = () =>
+      setElapsed(Math.max(0, Date.now() - query.dataUpdatedAt));
+    update();
+    const timer = window.setInterval(update, 10000);
+    return () => window.clearInterval(timer);
+  }, [open, data, query.dataUpdatedAt]);
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [open, last?.id, replies.data?.length, sending]);
 
-  const kbQuery = useQuery({
-    queryKey: ["customer", "kb", "public", "floating-chat"],
-    queryFn: ({ signal }) => customerApi.listPublicKb(0, 30, signal),
-    enabled: open,
-    staleTime: 5 * 60 * 1000,
-    retry: false,
-  });
-
-  const routeProduct = findProductById(routeProductId) ?? null;
-  const activeProduct =
-    routeProduct ?? (manualProductId ? findProductById(manualProductId) ?? null : null);
-
-  const cartSummary = useMemo(() => summarizeCart(cart), [cart]);
-  const pageKind = resolvePageKind(pathname);
-
-  const pageContext: ChatPageContext = useMemo(
-    () => ({
-      pageKind,
-      route: pathname,
-      activeProduct,
-      cartItems: cartSummary.items,
-      cartTotalCount: cartSummary.totalCount,
-      cartTotalPrice: cartSummary.totalPrice,
-    }),
-    [pageKind, pathname, activeProduct, cartSummary],
-  );
-
-  const contextLabel = activeProduct
-    ? `Đang xem: ${activeProduct.name} (${price(activeProduct.price)})`
-    : pageKind === "cart"
-      ? `Giỏ hàng: ${cartSummary.totalCount} SP · ${price(cartSummary.totalPrice)}`
-      : pageKind === "store"
-        ? `Cửa hàng (${products.length} sản phẩm) · Giỏ: ${cartSummary.totalCount} SP`
-        : `Trang chủ · Giỏ hàng: ${cartSummary.totalCount} SP`;
-
-  const llmTransport: LlmTransport | undefined = useMemo(() => {
-    if (!STORE_LLM_ENDPOINT) return undefined;
-    return async (payload) => {
-      const res = await api.post<{ answer: string; promptTokens?: number }>(
-        STORE_LLM_ENDPOINT,
-        payload,
-      );
-      return res.data;
-    };
-  }, []);
-
-  async function submitQuestion(rawText: string, overrideProduct?: Product) {
-    const trimmed = rawText.trim();
-    if (!trimmed || sending) return;
-
-    const effectiveContext: ChatPageContext = overrideProduct
-      ? { ...pageContext, activeProduct: overrideProduct }
-      : pageContext;
-
-    const userMsg: UiChatMessage = {
-      id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      role: "user",
-      text: trimmed,
-      topicProductIds: effectiveContext.activeProduct
-        ? [effectiveContext.activeProduct.id]
-        : [],
-      timestamp: Date.now(),
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setDraft("");
-    setSending(true);
-
+  async function loadOlder() {
+    const box = scrollRef.current;
+    const height = box?.scrollHeight ?? 0;
+    setLoadingOlder(true);
     try {
-      const result = await resolveContextualQuestion({
-        question: trimmed,
-        context: effectiveContext,
-        catalog: products,
-        history: messages,
-        kbArticles: kbQuery.data?.items ?? [],
-        maxInputTokens,
-        llmTransport,
-      });
-
-      if (result.needsProductPick) {
-        setPendingState({ route: pathname, question: trimmed });
-      } else {
-        setPendingState(null);
-      }
-
-      const assistantMsg: UiChatMessage = {
-        id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        role: "assistant",
-        text: result.answer,
-        source: result.source,
-        llmCalls: result.llmCalls,
-        inputTokens: result.inputTokens,
-        truncated: result.truncated,
-        needsProductPick: result.needsProductPick,
-        suggestedProducts: result.suggestedProducts,
-        citations: result.citations,
-        topicProductIds: result.resolvedProductIds,
-        timestamp: Date.now(),
-      };
-
-      setMessages((prev) => [...prev, assistantMsg]);
-      setMetrics((prev) => ({
-        totalLlmCalls: prev.totalLlmCalls + result.llmCalls,
-        lastInputTokens: result.inputTokens,
-        lastTruncated: result.truncated,
-        lastPayload: result.preparedPayload ?? prev.lastPayload,
+      const page = await loadHistory(guest, undefined, turns[0]?.id);
+      setOlder((prev) => ({
+        ...page,
+        turns: [...page.turns, ...(prev?.turns ?? [])],
       }));
+      requestAnimationFrame(() => {
+        if (box) box.scrollTop = box.scrollHeight - height;
+      });
+    } catch (e) {
+      setError(apiErrorMessage(e));
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
+
+  async function updateHistory(next: History) {
+    await client.cancelQueries({ queryKey: key });
+    client.setQueryData(key, next);
+    setElapsed(0);
+    setOlder(undefined);
+    if (next.turns.at(-1)?.ticketId)
+      void client.invalidateQueries({ queryKey: ["customer", "tickets"] });
+  }
+
+  async function linkGuest(turn: Turn) {
+    setSending(true);
+    setError("");
+    try {
+      await updateHistory(await claimChat(turn.conversationId));
+      navigate(pathname, { replace: true });
+    } catch (e) {
+      setError(apiErrorMessage(e));
     } finally {
       setSending(false);
     }
   }
 
-  function handleSelectSuggestedProduct(prod: Product) {
-    setManualSelection({ route: pathname, productId: prod.id });
-    if (lastPendingQuestion) {
-      const pending = lastPendingQuestion;
-      setPendingState(null);
-      void submitQuestion(pending, prod);
+  async function send(raw: string, resume = false) {
+    const question = raw.trim();
+    if (!question || busy || (claim && !staff)) return;
+    setSending(true);
+    setError("");
+    try {
+      if (ticketId) {
+        await customerApi.replyToTicket(ticketId, question);
+        void client.invalidateQueries({
+          queryKey: ["customer", "ticket", ticketId],
+        });
+      } else {
+        const body = {
+          question,
+          resume,
+          lastId: last?.id ?? 0,
+          viewingId: viewing?.id,
+        };
+        const fingerprint = JSON.stringify(body);
+        if (retry.current?.key !== fingerprint)
+          retry.current = { key: fingerprint, id: crypto.randomUUID() };
+        await updateHistory(
+          await postChat(guest, { ...body, requestId: retry.current.id }),
+        );
+        retry.current = null;
+      }
+      if (!resume && raw === draft) setDraft("");
+    } catch (e) {
+      setError(apiErrorMessage(e));
+    } finally {
+      setSending(false);
     }
   }
-
-  const quickPrompts = activeProduct
-    ? [
-        "Máy này giá bao nhiêu?",
-        "Tổng tiền giỏ hàng bao nhiêu?",
-        `So sánh màn hình ${activeProduct.name} và Điện thoại Pocket S`,
-      ]
-    : [
-        "Tổng tiền giỏ hàng bao nhiêu?",
-        "Máy này giá bao nhiêu?",
-        "So sánh màn hình Laptop Air 13 và Điện thoại Pocket S",
-      ];
-
+  if (status) return null;
   return (
     <div className="ch-chat-root">
       {open && (
@@ -284,8 +211,8 @@ export function FloatingContextualChat() {
           <header className="ch-chat-header">
             <div className="ch-chat-header-top">
               <span className="ch-chat-title">
-                <CustomerServiceOutlined aria-hidden="true" />
-                Trợ lý CellphoneHUST
+                <CustomerServiceOutlined aria-hidden />
+                {staff ? "Nhân viên hỗ trợ" : "Trợ lý CellphoneHUST"}
               </span>
               <button
                 type="button"
@@ -293,176 +220,213 @@ export function FloatingContextualChat() {
                 aria-label="Đóng trợ lý mua sắm"
                 onClick={() => setOpen(false)}
               >
-                <CloseOutlined aria-hidden="true" />
+                <CloseOutlined aria-hidden />
               </button>
             </div>
             <div
               className="ch-chat-context-pill"
               data-testid="chat-active-context"
             >
-              <ShoppingCartOutlined aria-hidden="true" />
-              <span title={contextLabel}>{contextLabel}</span>
+              <span>
+                {staff
+                  ? "Đã chuyển cho bộ phận hỗ trợ"
+                  : viewing
+                    ? "Đang xem · " + viewing.name
+                    : active
+                      ? "Đang tư vấn · " + active.name
+                      : "Tư vấn sản phẩm và chính sách"}
+              </span>
             </div>
           </header>
-
-          <div
-            ref={scrollRef}
-            className="ch-chat-messages"
-            aria-live="polite"
-          >
-            {messages.map((msg) => (
-              <div key={msg.id} className={`ch-chat-bubble ${msg.role}`}>
-                <div>{msg.text}</div>
-
-                {msg.citations && msg.citations.length > 0 && (
-                  <div className="ch-chat-meta">
-                    {msg.citations.map((c) => (
-                      <Tag key={c.articleCode} color="blue" className="m-0">
-                        {c.articleCode}: {c.title}
-                      </Tag>
-                    ))}
-                  </div>
-                )}
-
-                {msg.source && (
-                  <div className="ch-chat-meta">
-                    <Tag
-                      color={SOURCE_BADGE[msg.source].color}
-                      className="m-0 text-[11px]"
-                    >
-                      {SOURCE_BADGE[msg.source].label}
-                    </Tag>
-                    {typeof msg.inputTokens === "number" && (
-                      <Tag className="tabular-nums-ui m-0 text-[11px]">
-                        Token: {msg.inputTokens}
-                      </Tag>
-                    )}
-                    {msg.truncated && (
-                      <Tag color="orange" className="m-0 text-[11px]">
-                        Đã rút gọn
-                      </Tag>
-                    )}
-                  </div>
-                )}
-
-                {msg.needsProductPick &&
-                  msg.suggestedProducts &&
-                  msg.suggestedProducts.length > 0 && (
-                    <div
-                      className="ch-chat-suggestions"
-                      aria-label="Chọn sản phẩm liên quan"
-                    >
-                      {msg.suggestedProducts.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          className="ch-chat-pick-btn"
-                          onClick={() => handleSelectSuggestedProduct(item)}
-                        >
-                          {item.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-              </div>
-            ))}
-          </div>
-
-          <div className="ch-chat-prompts" aria-label="Câu hỏi gợi ý">
-            {quickPrompts.map((q) => (
-              <button
-                key={q}
-                type="button"
-                disabled={sending}
-                onClick={() => void submitQuestion(q)}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-
-          <div className="ch-chat-metrics" data-testid="chat-metrics">
-            <div className="ch-chat-metrics-bar">
-              <span className="tabular-nums-ui">
-                LLM: <strong>{metrics.totalLlmCalls} lần</strong> · Token đầu vào:{" "}
-                <strong>
-                  {metrics.lastInputTokens}/{maxInputTokens}
-                </strong>
-                {metrics.lastTruncated ? " (rút gọn)" : ""}
-              </span>
-              <button
-                type="button"
-                className="ch-chat-metrics-toggle"
-                onClick={() => setShowMetricsDetail((prev) => !prev)}
-              >
-                <InfoCircleOutlined aria-hidden="true" />{" "}
-                {showMetricsDetail ? "Ẩn chi tiết" : "Cấu hình & Payload"}
-              </button>
-            </div>
-
-            {showMetricsDetail && (
-              <div className="mt-2 space-y-2 border-t border-slate-200 pt-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span>Giới hạn token đầu vào:</span>
-                  <InputNumber
-                    aria-label="Giới hạn token đầu vào"
-                    size="small"
-                    min={60}
-                    max={2000}
-                    step={40}
-                    value={maxInputTokens}
-                    onChange={(val) => {
-                      if (typeof val === "number" && val >= 60) {
-                        setMaxInputTokens(val);
-                      }
-                    }}
-                  />
-                </div>
-                {metrics.lastPayload ? (
-                  <pre
-                    className="ch-chat-payload"
-                    data-testid="chat-prepared-payload"
-                  >
-                    {JSON.stringify(metrics.lastPayload, null, 2)}
-                  </pre>
-                ) : (
-                  <p className="mb-0 text-[11px] text-slate-500">
-                    Các câu hỏi giá/giỏ hàng được xử lý cục bộ với 0 lần gọi LLM.
-                  </p>
-                )}
+          <div ref={scrollRef} className="ch-chat-messages" aria-live="polite">
+            {query.isPending && <div role="status">Đang tải lịch sử…</div>}
+            {data && !last && (
+              <div className="ch-chat-bubble assistant">
+                Chào bạn! Mình có thể giúp bạn tìm hiểu sản phẩm và chính sách
+                của cửa hàng.
               </div>
             )}
+            {(older?.more ?? data?.more) && (
+              <Button size="small" loading={loadingOlder} onClick={loadOlder}>
+                Xem tin nhắn trước
+              </Button>
+            )}
+            {turns.map((t, i) => {
+              const label = divider(turns[i - 1], t);
+              const earlierProduct =
+                !staff &&
+                !claim &&
+                !t.ticketId &&
+                t.conversationId !== last?.conversationId &&
+                t.conversationId !== turns[i + 1]?.conversationId &&
+                findProductById(t.productId ?? undefined);
+              return (
+                <Fragment key={t.id}>
+                  {label && (
+                    <div className="ch-chat-divider">
+                      {i === 0 ? "" : label + " · "}
+                      {dateFormat.format(t.sentMs)}
+                    </div>
+                  )}
+                  <div className="ch-chat-bubble user">{t.question}</div>
+                  <div className="ch-chat-bubble assistant">
+                    {t.answer}
+                    {t.citations && (
+                      <div className="ch-chat-meta">Nguồn · {t.citations}</div>
+                    )}
+                    {earlierProduct && (
+                      <div className="ch-chat-prompts">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            void send("Tiếp tục tư vấn " + earlierProduct.name)
+                          }
+                        >
+                          Tiếp tục tư vấn {earlierProduct.name}
+                        </button>
+                      </div>
+                    )}
+                    {t.ticketId && (
+                      <Link
+                        className="block underline"
+                        to={"/my-tickets/" + t.ticketId}
+                      >
+                        Xem yêu cầu #{t.ticketId}
+                      </Link>
+                    )}
+                  </div>
+                </Fragment>
+              );
+            })}
+            {staff &&
+              replies.data?.slice(1).map((m) => (
+                <div
+                  key={m.id}
+                  className={
+                    "ch-chat-bubble " +
+                    (m.senderType === "CUSTOMER" ? "user" : "assistant")
+                  }
+                >
+                  {m.senderType !== "CUSTOMER" && (
+                    <strong>
+                      {m.senderDisplayName}
+                      {"\n"}
+                    </strong>
+                  )}
+                  {m.body}
+                </div>
+              ))}
+            {staff && replies.error && (
+              <div role="alert">Chưa tải được phản hồi của nhân viên.</div>
+            )}
+            {sending && <div role="status">Đang xử lý…</div>}
           </div>
-
+          {(error || query.error || anonymous.error) && (
+            <div className="ch-chat-notice" role="alert">
+              {error || apiErrorMessage(query.error ?? anonymous.error)}
+              <Button
+                size="small"
+                onClick={() => {
+                  setError("");
+                  void query.refetch();
+                  if (linking) void anonymous.refetch();
+                }}
+              >
+                Tải lại
+              </Button>
+            </div>
+          )}
+          {claim && !staff && (
+            <div className="ch-chat-notice">
+              <div>Tiếp tục cuộc trò chuyện trước khi đăng nhập?</div>
+              <Button
+                type="primary"
+                disabled={busy}
+                onClick={() => void linkGuest(claim)}
+              >
+                Tiếp tục
+              </Button>
+              <Button
+                type="text"
+                disabled={busy}
+                onClick={() => navigate(pathname, { replace: true })}
+              >
+                Bỏ qua
+              </Button>
+            </div>
+          )}
+          {guest && last && !guestHandoff && !ended && (
+            <Link
+              className="ch-chat-signin"
+              to="/login?returnTo=%2F%3Fchat%3Dcontinue"
+            >
+              Đăng nhập để lưu cuộc trò chuyện vào tài khoản
+            </Link>
+          )}
+          {guestHandoff && (
+            <Link
+              className="ch-chat-notice underline"
+              to="/login?returnTo=%2F%3Fchat%3Dcontinue"
+            >
+              Đăng nhập để tiếp tục với nhân viên
+            </Link>
+          )}
+          {!staff &&
+            !claim &&
+            product &&
+            !guestHandoff &&
+            !last?.ticketId &&
+            (pending || ended) && (
+              <div className="ch-chat-prompts">
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    void send(
+                      pending ? "Đúng rồi" : "Tiếp tục tư vấn " + product.name,
+                      true,
+                    )
+                  }
+                >
+                  {pending ? "Đúng, " : "Tiếp tục tư vấn "}
+                  {product.name}
+                </button>
+              </div>
+            )}
           <form
             className="ch-chat-form"
             onSubmit={(e) => {
               e.preventDefault();
-              void submitQuestion(draft);
+              void send(draft);
             }}
           >
             <input
               ref={inputRef}
               type="text"
               aria-label="Nhập câu hỏi về sản phẩm hoặc giỏ hàng"
-              placeholder="Hỏi giá máy, giỏ hàng hoặc so sánh…"
-              value={draft}
+              placeholder={
+                staff
+                  ? "Nhắn cho nhân viên…"
+                  : pending
+                    ? "Hoặc nhập tên sản phẩm khác…"
+                    : "Nhập câu hỏi…"
+              }
               maxLength={400}
-              disabled={sending}
+              value={draft}
               onChange={(e) => setDraft(e.target.value)}
+              disabled={sending}
             />
             <Button
               type="primary"
               htmlType="submit"
-              icon={<SendOutlined aria-hidden="true" />}
+              icon={<SendOutlined aria-hidden />}
               loading={sending}
-              disabled={!draft.trim()}
+              disabled={busy || (!!claim && !staff) || !draft.trim()}
               aria-label="Gửi câu hỏi"
             />
           </form>
         </section>
       )}
-
       <button
         type="button"
         className="ch-chat-fab"
