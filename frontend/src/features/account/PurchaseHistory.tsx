@@ -60,7 +60,7 @@ export function PurchaseHistory({ userId }: { userId: number }) {
               Nếu bạn đã mua hàng nhưng chưa thấy đơn, hãy{" "}
               <Link to="/ho-tro">liên hệ hỗ trợ</Link>.
             </p>
-            <Link className="button-link" to="/cua-hang">
+            <Link className="button-link" to="/store">
               Khám phá cửa hàng
             </Link>
           </>

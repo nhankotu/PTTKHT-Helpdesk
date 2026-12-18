@@ -33,6 +33,25 @@ class AccountIntegrationTest extends AbstractMySqlIntegrationTest {
     }
 
     @Test
+    void shippingAddressCanBeReplacedOnlyForCurrentAccount() {
+        var headers = new HttpHeaders();
+        headers.setBearerAuth(customer().accessToken());
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        var path = "/api/v1/customer/shipping-address";
+        for (String street : new String[]{"12 Test Street", "24 Test Street"}) {
+            var body = java.util.Map.of("recipient", "Test User", "phone", "0901234567",
+                    "province", "Hà Nội", "ward", "Bạch Mai", "street", street);
+            assertThat(http.exchange(path, HttpMethod.PUT, new HttpEntity<>(body, headers), String.class)
+                    .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+            assertThat(http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class)
+                    .getBody()).contains(street, "Bạch Mai");
+        }
+        headers.setBearerAuth(customer().accessToken());
+        assertThat(http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
     void onlyTheOwnerCanSeeImportedPurchases() {
         var owner = customer();
         var other = customer();

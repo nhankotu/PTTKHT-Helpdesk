@@ -6,9 +6,13 @@ Dùng MySQL 8 của dự án. Từ thư mục `backend`, chạy `./mvnw spring-b
 
 Flyway V8 tạo `store_product`, `store_cart` và `store_cart_item`, nạp một lần 120 sản phẩm và giữ nguyên mã sản phẩm. Giá bán lưu bằng VND ở cột `price`. Thông số kỹ thuật, ảnh và các trường bổ sung nằm trong `details`. Sau khi V8 đã chạy, cập nhật dữ liệu bằng migration mới hoặc thao tác quản trị phù hợp. Thay đổi tệp JSON dùng cho kiểm thử sẽ không sửa dữ liệu MySQL.
 
+## Thông tin nhận hàng
+
+Flyway V12 lưu một địa chỉ nhận hàng cho mỗi tài khoản khách hàng. `GET /api/v1/customer/shipping-address` trả về 204 nếu chưa lưu. `PUT` cùng đường dẫn thay thế địa chỉ của người đang đăng nhập. Thông tin người nhận độc lập với tên, email và số điện thoại của tài khoản.
+
 ## Lịch sử mua hàng
 
-Flyway V10 tạo bảng `purchase_history` cho đơn đã mua. Mỗi dòng lưu mã khách hàng `customer_id`, mã đơn `order_code`, thời điểm mua `purchased_at` (UTC), mô tả sản phẩm `product_summary` và tổng tiền `total_vnd`. Khóa chính gồm mã khách hàng và mã đơn.
+Flyway V11 tạo bảng `purchase_history` cho đơn đã mua. Mỗi dòng lưu mã khách hàng `customer_id`, mã đơn `order_code`, thời điểm mua `purchased_at` (UTC), mô tả sản phẩm `product_summary` và tổng tiền `total_vnd`. Khóa chính gồm mã khách hàng và mã đơn.
 
 `GET /api/v1/customer/purchases?page=0` trả về 10 đơn mỗi trang theo thời gian giảm dần. Máy chủ xác định khách hàng từ phiên đăng nhập. Cần nhập dữ liệu từ hệ thống bán hàng để hiển thị lịch sử. Giỏ hàng và yêu cầu tư vấn không tạo bản ghi mua hàng.
 

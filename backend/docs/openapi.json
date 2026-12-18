@@ -1855,6 +1855,44 @@
         }
       }
     },
+    "/api/v1/customer/shipping-address" : {
+      "get" : {
+        "operationId" : "getShippingAddress",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingAddress"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "No saved address"
+          }
+        }
+      },
+      "put" : {
+        "operationId" : "saveShippingAddress",
+        "requestBody" : {
+          "required" : true,
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShippingAddress"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Saved"
+          }
+        }
+      }
+    },
     "/api/v1/customer/purchases" : {
       "get" : {
         "operationId" : "purchases",
@@ -4580,6 +4618,39 @@
           "readAt" : {
             "type" : "string",
             "format" : "date-time"
+          }
+        }
+      },
+      "ShippingAddress" : {
+        "type" : "object",
+        "required" : [
+          "recipient",
+          "phone",
+          "province",
+          "ward",
+          "street"
+        ],
+        "properties" : {
+          "recipient" : {
+            "type" : "string",
+            "maxLength" : 150
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "pattern" : "[+]?[0-9](?:[ .()-]*[0-9]){8,14}"
+          },
+          "province" : {
+            "type" : "string",
+            "maxLength" : 100
+          },
+          "ward" : {
+            "type" : "string",
+            "maxLength" : 100
+          },
+          "street" : {
+            "type" : "string",
+            "maxLength" : 255
           }
         }
       },

@@ -767,6 +767,22 @@ export interface paths {
     patch: operations["changePassword"];
     trace?: never;
   };
+  "/api/v1/customer/shipping-address": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getShippingAddress"];
+    put: operations["saveShippingAddress"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/customer/purchases": {
     parameters: {
       query?: never;
@@ -2038,6 +2054,13 @@ export interface components {
       sentAt?: string;
       /** Format: date-time */
       readAt?: string;
+    };
+    ShippingAddress: {
+      recipient: string;
+      phone: string;
+      province: string;
+      ward: string;
+      street: string;
     };
     ChangePasswordRequest: {
       currentPassword: string;
@@ -3798,6 +3821,55 @@ export interface operations {
     };
     responses: {
       /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getShippingAddress: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShippingAddress"];
+        };
+      };
+      /** @description No saved address */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  saveShippingAddress: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShippingAddress"];
+      };
+    };
+    responses: {
+      /** @description Saved */
       204: {
         headers: {
           [name: string]: unknown;

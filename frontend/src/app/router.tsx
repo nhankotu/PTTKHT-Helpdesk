@@ -68,12 +68,6 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: "/staff/profile",
-        lazy: async () => ({
-          Component: (await import("../features/account/StaffProfilePage")).StaffProfilePage,
-        }),
-      },
-      {
         path: "/yeu-cau-cua-toi",
         lazy: async () => ({
           Component: (

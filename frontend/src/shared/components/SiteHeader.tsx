@@ -14,6 +14,7 @@ import {
   MenuOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
+import { AccountDropdown } from "../../features/account/AccountDropdown";
 import { accountLinks } from "./accountLinks";
 import { Brand } from "./Brand";
 import { useAuth } from "../../features/auth/hooks/useAuth";
@@ -127,16 +128,12 @@ export function SiteHeader() {
   }
 
   const accountMenu = user && (
-    <Dropdown
-      placement="bottomRight"
-      trigger={["hover", "click"]}
-      menu={{ items: [
+    <AccountDropdown items={[
         ...accountLinks(isStaff),
         { type: "divider" },
         { key: "logout", icon: <LogoutOutlined />, danger: true,
           label: "Đăng xuất", onClick: () => void handleLogout() },
-      ] }}
-    >
+      ]}>
       <button type="button" className="ops-user-chip" aria-haspopup="menu"
         aria-label={`Tài khoản ${user.fullName || user.email}`}>
         <span className="ops-user-avatar" aria-hidden="true">
@@ -145,7 +142,7 @@ export function SiteHeader() {
         <span className="ops-user-name">{user.fullName || user.email}</span>
         <DownOutlined aria-hidden="true" />
       </button>
-    </Dropdown>
+    </AccountDropdown>
   );
 
   const brandRoleTag = isAdmin

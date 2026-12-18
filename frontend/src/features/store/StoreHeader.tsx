@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { Drawer, Dropdown, Popover, type MenuProps } from "antd";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
+import { AccountDropdown } from "../account/AccountDropdown";
 import { accountLinks } from "../../shared/components/accountLinks";
 import { useAuth } from "../auth/hooks/useAuth";
 import { price } from "./catalog";
@@ -217,11 +218,7 @@ export function StoreHeader({
                 Đang tải...
               </span>
             ) : user ? (
-              <Dropdown
-                menu={{ items: accountMenuItems }}
-                trigger={["hover", "click"]}
-                placement="bottomRight"
-              >
+              <AccountDropdown items={accountMenuItems}>
                 <button
                   type="button"
                   className="ts-account-btn"
@@ -234,7 +231,7 @@ export function StoreHeader({
                     aria-hidden="true"
                   />
                 </button>
-              </Dropdown>
+              </AccountDropdown>
             ) : (
               <Link
                 to={onCartPage ? "/login?returnTo=" + cartPath : "/login"}

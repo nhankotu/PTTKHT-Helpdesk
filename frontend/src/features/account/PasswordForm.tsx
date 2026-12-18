@@ -1,4 +1,5 @@
-import { App, Alert, Button, Input } from "antd";
+import { FormActions } from "./FormActions";
+import { App, Alert, Input } from "antd";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -31,7 +32,13 @@ const fields = [
   ["confirmation", "Nhập lại mật khẩu mới"],
 ] as const;
 
-export function PasswordForm({ loginPath }: { loginPath: string }) {
+export function PasswordForm({
+  loginPath,
+  onCancel,
+}: {
+  loginPath: string;
+  onCancel: () => void;
+}) {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const { changePassword } = useAuth();
@@ -46,7 +53,7 @@ export function PasswordForm({ loginPath }: { loginPath: string }) {
   });
   return (
     <form
-      className="account-password"
+      className="account-edit"
       onSubmit={handleSubmit(async ({ currentPassword, newPassword }) => {
         try {
           if (!(await changePassword(currentPassword, newPassword))) return;
@@ -97,14 +104,7 @@ export function PasswordForm({ loginPath }: { loginPath: string }) {
       {errors.root && (
         <Alert type="error" showIcon title={errors.root.message} />
       )}
-      <Button
-        htmlType="submit"
-        type="primary"
-        size="large"
-        loading={isSubmitting}
-      >
-        Cập nhật mật khẩu
-      </Button>
+      <FormActions onCancel={onCancel} pending={isSubmitting} />
     </form>
   );
 }
