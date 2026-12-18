@@ -38,7 +38,7 @@ Tiêu chí hoàn thành từng nhóm: kiểm tra trên desktop (`1440px`) và m�
 
 - [x] **Issue #6:** Tích hợp đủ **116 sản phẩm crawl** từ `data/cellphones/raw/*.json` (tổng 120 sản phẩm sạch HTML entities), lọc danh mục không trùng lặp, sắp xếp theo giá, phân trang 16 sản phẩm/trang đồng bộ URL, giới hạn 4 sản phẩm liên quan và mở thêm alias đường dẫn tiếng Anh (`/store`, `/cart`, `/support`, `/my-tickets`).
 - [x] **Issue #10:** Đồng bộ `/login`, `/register`, `/staff/login`, `/gio-hang` theo tông đỏ CellphoneHUST + nền sáng, hiển thị đơn giá/thành tiền từng dòng, nút `"Tiến hành thanh toán"` + modal tóm tắt đơn mẫu và nút `"Tiếp tục mua sắm"` khi giỏ trống trên cả desktop và `390px`.
-- [x] **Issue #11:** Bổ sung nút chat nổi theo ngữ cảnh tại `/`, `/cua-hang*`, `/gio-hang` (có đệm đáy mobile không che CTA mua/thanh toán), cập nhật ngữ cảnh sống khi chuyển máy A→B, giải giá/giỏ hàng/thông số cơ bản với 0 lần gọi LLM, hỏi làm rõ khi thiếu tên sản phẩm, rút gọn payload đúng trường + ngân sách `maxInputTokens` có thể cấu hình và hiển thị bộ đếm LLM/token. *(Khi chưa cấu hình `VITE_STORE_CHAT_LLM_ENDPOINT` trên frontend, câu hỏi đối chiếu phức tạp dùng bộ tổng hợp cục bộ từ payload rút gọn.)*
+- [x] **Issue #11:** Chat trên cửa hàng dùng API phiên khách hoặc tài khoản. Backend tra cứu sản phẩm và giỏ hàng, gọi RAG với nguồn công khai được phép tự trả lời và chuyển Ticket khi cần. Ngữ cảnh tạm hết hạn sau 30 phút, tin nhắn sau 24 giờ mở phiên mới. Lịch sử vẫn xem được.
 
 ## Khách hàng
 

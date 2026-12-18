@@ -16,6 +16,56 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class StoreIntegrationTest extends AbstractMySqlIntegrationTest {
     @Autowired TestRestTemplate http;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Test void chatSurvivesReloadAndExpiresWithoutRevivingTickets() {
+        String url = "/api/v1/guest/chat";
+        var guest = new HttpHeaders();
+        guest.add(HttpHeaders.COOKIE, http.getForEntity(url, String.class).getHeaders()
+                .getFirst(HttpHeaders.SET_COOKIE).split(";")[0]);
+        var first = new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),"question","Máy này giá bao nhiêu?",
+                "viewingId","laptop","lastId",0),guest);
+        var reply = http.postForObject(url, first, com.fasterxml.jackson.databind.JsonNode.class);
+        var turn = reply.path("turns").path(0);
+        assertThat(turn.path("answer").asText()).contains("Laptop Air 13");
+        assertThat(http.postForObject(url,first,com.fasterxml.jackson.databind.JsonNode.class).path("turns").size()).isOne();
+        assertThat(http.getForObject(url, String.class)).doesNotContain("Laptop Air 13");
+        long id = turn.path("id").asLong();
+        jdbc.update("UPDATE store_chat_turn SET sent_ms=sent_ms-1800000 WHERE id=?",id);
+        var next = new HttpEntity<>(Map.of("requestId", UUID.randomUUID(),"question","Giá bao nhiêu?", "lastId",id),guest);
+        var prompt = http.postForObject(url,next,com.fasterxml.jackson.databind.JsonNode.class).path("turns").path(1);
+        assertThat(prompt.path("outcome").asText()).isEqualTo("CONFIRM");
+        assertThat(prompt.path("conversationId")).isEqualTo(turn.path("conversationId"));
+        var resume = new HttpEntity<>(Map.of("requestId", UUID.randomUUID(),"question","Đúng rồi","resume",true,
+                "lastId",prompt.path("id").asLong()),guest);
+        var resumed = http.postForObject(url,resume,com.fasterxml.jackson.databind.JsonNode.class).path("turns").path(2);
+        assertThat(resumed.path("answer").asText()).contains("Laptop Air 13");
+        jdbc.update("UPDATE store_chat_turn SET sent_ms=sent_ms-86400000 WHERE id=?",resumed.path("id").asLong());
+        var fresh = new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),"question","Giá bao nhiêu?",
+                "lastId",resumed.path("id").asLong()),guest);
+        var reset = http.postForObject(url,fresh,com.fasterxml.jackson.databind.JsonNode.class).path("turns").path(3);
+        assertThat(reset.path("conversationId")).isNotEqualTo(turn.path("conversationId"));
+        assertThat(reset.path("outcome").asText()).isEqualTo("ASK");
+        var issue = new HttpEntity<>(Map.of("requestId", UUID.randomUUID(),"question","Máy bị lỗi",
+                "lastId",reset.path("id").asLong()),guest);
+        var handoff = http.postForObject(url, issue,com.fasterxml.jackson.databind.JsonNode.class).path("turns").path(4);
+        assertThat(handoff.path("ticketId").isNull()).isTrue();
+        var member = customer();
+        member.add(HttpHeaders.COOKIE,guest.getFirst(HttpHeaders.COOKIE));
+        String account = "/api/v1/customer/chat";
+        var claim = new HttpEntity<>(Map.of("conversationId",handoff.path("conversationId").asText()),member);
+        var linked = http.postForObject(account+"/claim",claim,com.fasterxml.jackson.databind.JsonNode.class);
+        assertThat(linked.path("turns").size()).isEqualTo(2);
+        var ticket = linked.path("turns").path(1);
+        assertThat(ticket.path("ticketId").asLong()).isPositive();
+        jdbc.update("UPDATE store_chat_turn SET sent_ms=sent_ms-86400000 WHERE id=?",ticket.path("id").asLong());
+        var blocked = new HttpEntity<>(Map.of("requestId",UUID.randomUUID(),"question","Xin chào",
+                "lastId",ticket.path("id").asLong()),member);
+        assertThat(http.postForEntity(account,blocked,String.class).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(http.exchange(account,HttpMethod.GET,new HttpEntity<>(customer()),String.class).getBody())
+                .doesNotContain("Máy bị lỗi");
+    }
+
     static final String CART = "/api/v1/customer/cart";
 
     private HttpHeaders customer() {
