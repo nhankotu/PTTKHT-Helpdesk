@@ -17,6 +17,13 @@ class RagGuardsTest {
             """.formatted(normalized, query);
     }
 
+    @Test void configuredConfidenceAppliesToPlanning() throws Exception {
+        var raw = json.readTree(plan(input.question(), "đổi trả"));
+        var strict = new RagGuards(() -> new java.math.BigDecimal("0.96"));
+        assertThatThrownBy(() -> strict.plan(input, raw)).isInstanceOf(GateFailure.class);
+        assertThat(guards.plan(input, raw).intents()).hasSize(1);
+    }
+
     @Test void preservesOriginalNumberAndRejectsInventedSubqueryNumber() throws Exception {
         assertThat(guards.plan(input, json.readTree(plan("Máy lỗi sau 10 ngày", "đổi trả"))).intents()).hasSize(1);
         assertThatThrownBy(() -> guards.plan(input, json.readTree(plan("Máy lỗi sau 10 ngày", "đổi trả sau 15 ngày"))))

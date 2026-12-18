@@ -11,12 +11,20 @@ import static com.helpdesk.modules.knowledge.rag.pipeline.RagContracts.*;
 /** Fixed DAG; there are no model retry or self-repair loops. No transaction spans provider calls. */
 @Service
 public class RagPipeline {
+    private final AiQuality quality;
     private final RagGuards guards;
     private final QueryPreprocessor first;
     private final GroundedAnswerer second;
     private final EvidenceAssembler evidence;
     private final RagRequestStore requests;
     public RagPipeline(RagGuards guards, QueryPreprocessor first, GroundedAnswerer second, EvidenceAssembler evidence, RagRequestStore requests) {
+        this(guards, first, second, evidence, requests, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public RagPipeline(RagGuards guards, QueryPreprocessor first, GroundedAnswerer second,
+                       EvidenceAssembler evidence, RagRequestStore requests, AiQuality quality) {
+        this.quality = quality;
         this.guards = guards; this.first = first; this.second = second; this.evidence = evidence; this.requests = requests;
     }
     public Execution execute(Input input, int topK, String suppliedKey) {
@@ -42,6 +50,7 @@ public class RagPipeline {
         Draft result;
         String modelLabel = "guard";
         List<Evidence> context=List.of();
+        String gateReason = null;
         try {
             guards.input(input);
             if (!customer && !requests.claim(input.actorId(), key, 1)) throw new GateFailure("AI_SERVICE_ERROR");
@@ -72,12 +81,15 @@ public class RagPipeline {
                 }
             }
         } catch (GateFailure ex) {
+            gateReason = ex.reason();
             result = "LOW_CONFIDENCE".equals(ex.reason()) ? guards.clarification(List.of()) : Draft.stop(Decision.FALLBACK, ex.reason());
         } catch (Exception ex) {
             // Never log raw provider messages: they can contain sensitive context.
             result = Draft.stop(Decision.FAILED, "AI_SERVICE_ERROR");
         }
-        return new Execution(key, result, null, modelLabel, (int) ((System.nanoTime() - start) / 1_000_000), input.trace().audit(), context);
+        int latency = (int) ((System.nanoTime() - start) / 1_000_000);
+        if (quality != null) quality.record(customer, result, gateReason, latency, input.trace().snapshot());
+        return new Execution(key, result, null, modelLabel, latency, input.trace().audit(), context);
     }
     private void deadline(long start) { if (System.nanoTime() - start > 25_000_000_000L) throw new GateFailure("REQUEST_DEADLINE_EXCEEDED"); }
 }

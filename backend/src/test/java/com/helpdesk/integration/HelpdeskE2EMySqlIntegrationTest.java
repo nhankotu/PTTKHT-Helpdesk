@@ -200,6 +200,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         );
         assertThat(intakeRes.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         Long ticketId = intakeRes.getBody().ticketId();
+        assignToAn(ticketId);
 
         // Agent gửi 1 tin PUBLIC và 1 tin INTERNAL
         HttpHeaders agentHeaders = bearer(agentToken);
@@ -294,9 +295,10 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         );
         assertThat(intakeRes.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         Long ticketId = intakeRes.getBody().ticketId();
+        assignToAn(ticketId);
 
         // Supervisor tạo bài KB -> Submit -> Publish
-        HttpHeaders supHeaders = bearer(supervisorToken);
+        HttpHeaders kbHeaders = bearer(adminToken);
         ResponseEntity<KbArticleDetailDto> createdKb = restTemplate.postForEntity(
                 "/api/v1/kb/articles",
                 new HttpEntity<>(new KbArticleCreateRequest(
@@ -307,20 +309,20 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
                         "Chính sách bảo hành thiết bị điện tử",
                         "Quy định đổi mới trong 30 ngày",
                         "## 1. Thời gian bảo hành\nMọi thiết bị điện tử chính hãng đều được bảo hành đổi mới trong vòng 30 ngày kể từ ngày mua."
-                ), supHeaders),
+                ), kbHeaders),
                 KbArticleDetailDto.class
         );
         assertThat(createdKb.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Long versionId = createdKb.getBody().versions().get(0).id();
 
         ResponseEntity<KbVersionDto> submitted = restTemplate.postForEntity(
-                "/api/v1/kb/versions/" + versionId + "/submit", new HttpEntity<>(supHeaders), KbVersionDto.class
+                "/api/v1/kb/versions/" + versionId + "/submit", new HttpEntity<>(kbHeaders), KbVersionDto.class
         );
         assertThat(submitted.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(submitted.getBody().status()).isEqualTo(KbVersionStatus.IN_REVIEW);
 
         ResponseEntity<KbVersionDto> published = restTemplate.postForEntity(
-                "/api/v1/kb/versions/" + versionId + "/publish", new HttpEntity<>(supHeaders), KbVersionDto.class
+                "/api/v1/kb/versions/" + versionId + "/publish", new HttpEntity<>(kbHeaders), KbVersionDto.class
         );
         assertThat(published.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(published.getBody().status()).isEqualTo(KbVersionStatus.PUBLISHED);
@@ -341,7 +343,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         // Ca #7: Supervisor thu hồi bài KB -> chunk bị deactivate ngay trong MySQL
         ResponseEntity<KbRevokeResponse> revoked = restTemplate.postForEntity(
                 "/api/v1/kb/versions/" + versionId + "/revoke",
-                new HttpEntity<>(new KbRevokeRequest("Ngưng áp dụng chính sách cũ"), supHeaders),
+                new HttpEntity<>(new KbRevokeRequest("Ngưng áp dụng chính sách cũ"), kbHeaders),
                 KbRevokeResponse.class
         );
         assertThat(revoked.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -375,7 +377,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         ResponseEntity<ReportOverviewDto> reportRes = restTemplate.exchange(
                 "/api/v1/reports/overview?days=30",
                 HttpMethod.GET,
-                new HttpEntity<>(bearer(adminToken)),
+                new HttpEntity<>(bearer(supervisorToken)),
                 ReportOverviewDto.class
         );
         assertThat(reportRes.getStatusCode()).isEqualTo(HttpStatus.OK);

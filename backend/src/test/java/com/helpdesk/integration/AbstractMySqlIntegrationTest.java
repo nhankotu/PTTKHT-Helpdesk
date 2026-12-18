@@ -17,6 +17,16 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers(disabledWithoutDocker = true)
 public abstract class AbstractMySqlIntegrationTest {
 
+    protected void assignToAn(long ticketId) {
+        testDb.update("""
+            UPDATE ticket SET team_id=(SELECT id FROM support_team WHERE code='SUPPORT_GENERAL'),
+                assigned_agent_id=(SELECT id FROM app_user WHERE email='agent.an@helpdesk.local') WHERE id=?
+            """, ticketId);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.jdbc.core.JdbcTemplate testDb;
+
     static final MySQLContainer<?> MYSQL;
 
     static {

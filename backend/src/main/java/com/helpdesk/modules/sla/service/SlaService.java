@@ -667,28 +667,12 @@ public class SlaService {
     }
 
     private void enforceTicketScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket) {
-        if (principal.hasRole("ADMIN")) {
-            return;
-        }
-        List<Long> supervisedTeams = identityDirectoryService.findSupervisedTeamIds(principal.userId());
-        if (!isAccessibleToSupervisor(principal, supervisedTeams, ticket)) {
+        if (!principal.canReadTicket(ticket.teamId(), ticket.assignedAgentId())) {
             throw BusinessException.forbidden(
                     ErrorCode.TICKET_ACCESS_DENIED,
                     "Ticket nằm ngoài phạm vi nhóm bạn được phân quyền."
             );
         }
-    }
-
-    private boolean isAccessibleToSupervisor(
-            HelpdeskUserPrincipal principal,
-            List<Long> supervisedTeams,
-            TicketSnapshot ticket
-    ) {
-        boolean isAssigned = principal.userId().equals(ticket.assignedAgentId());
-        boolean inTeam = ticket.teamId() != null && principal.isInTeam(ticket.teamId());
-        boolean supervised = ticket.teamId() != null && supervisedTeams.contains(ticket.teamId());
-        boolean unassigned = ticket.teamId() == null && ticket.assignedAgentId() == null;
-        return isAssigned || inTeam || supervised || unassigned;
     }
 
     private SlaEventDto toSlaEventDto(SlaEvent e, TicketSla sla) {

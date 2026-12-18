@@ -128,9 +128,9 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<TicketSnapshot> listUnassignedNewTickets(Pageable pageable) {
+    public PageResponse<TicketSnapshot> listUnassignedNewTickets(java.util.List<Long> teams, Pageable pageable) {
         return PageResponse.from(
-                ticketRepository.findByStatusAndAssignedAgentIdIsNullOrderByCreatedAtAsc(TicketStatus.NEW, pageable)
+                ticketRepository.reviewQueue(TicketStatus.NEW, teams.isEmpty() ? List.of(-1L) : teams, pageable)
                         .map(this::toSnapshot)
         );
     }

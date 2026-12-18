@@ -75,7 +75,7 @@ export function ReportsOverviewPage() {
   const roles = user?.roles ?? [];
   const isAdmin = roles.includes("ADMIN");
   const isSupervisor = roles.includes("SUPERVISOR");
-  const hasReportAccess = isAdmin || isSupervisor;
+  const hasReportAccess = isSupervisor;
 
   const teamsQuery = useQuery({
     queryKey: ["reports", "teams"],

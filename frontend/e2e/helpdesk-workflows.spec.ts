@@ -70,6 +70,11 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/customer/cart" && method === "GET") {
       return route.fulfill({ json: { version: 0, items: {} } });
     }
+    if (path === "/api/v1/admin/ai/quality") return route.fulfill({json:{
+      chat:{conversations:5,ratings:2,averageStars:4.5,lowRatings:0,handoffs:1,ticketsCreated:1,explicitlyEnded:2},
+      agentFeedback:{total:0,accepted:0,edited:0,rejected:0,escalated:0},ragOutcomes:[],modelUsage:[],
+    }});
+    if (path === "/api/v1/admin/ai/guardrail") return route.fulfill({json:{minConfidence:0.8}});
     if (path === "/api/v1/auth/me" && method === "GET") {
       return route.fulfill({ json: user });
     }
@@ -993,17 +998,19 @@ test("Agent flow: availability, 3-column ticket workspace, INTERNAL hides status
   expect(errors).toEqual([]);
 });
 
-test("Admin flow & responsive layout (1440px and 390px) across all admin consoles", async ({
+for (const role of ["ADMIN","SUPERVISOR"] as const) test(`Responsive consoles for ${role}`, async ({
   page,
 }) => {
   const errors: string[] = [];
   trackRuntimeErrors(page, errors);
 
-  await seedSession(page, "ADMIN");
-  await installApiMocks(page, "ADMIN");
+  await seedSession(page, role);
+  await installApiMocks(page, role);
 
-  const routes = [
+  const routes = role === "ADMIN" ? [
+    {path:"/admin/ai", heading:"Chất lượng trợ lý AI"},
     { path: "/admin/kb", heading: "Phê duyệt & Kiểm soát Kho tri thức" },
+  ] : [
     { path: "/admin/routing", heading: "Phân công & Luật định tuyến (UC04)" },
     { path: "/admin/sla", heading: "Chính sách & Cảnh báo SLA (UC05)" },
     { path: "/admin/users-teams", heading: "Quản lý Tài khoản & Nhóm hỗ trợ" },
@@ -1036,7 +1043,7 @@ test("Admin flow & responsive layout (1440px and 390px) across all admin console
 });
 
 for (const [role, destination] of [
-  ["ADMIN", "/admin/tickets"],
+  ["ADMIN", "/admin/ai"],
   ["SUPERVISOR", "/supervisor/tickets"],
   ["AGENT", "/agent/tickets"],
   ["CUSTOMER", "/"],
@@ -1071,13 +1078,12 @@ for (const [role, destination] of [
     await expect(page).toHaveURL(destination);
     if (role !== "CUSTOMER")
       await expect(
-        page.getByRole("link", { name: "Hàng đợi Ticket", exact: true }),
+        page.locator("header").getByRole("link", { name: role === "ADMIN" ? "Chất lượng AI" : "Hàng đợi Ticket", exact: true }),
       ).toHaveAttribute("aria-current", "page");
   });
 }
 
 for (const [role, base] of [
-  ["ADMIN", "/admin/tickets"],
   ["SUPERVISOR", "/supervisor/tickets"],
   ["AGENT", "/agent/tickets"],
 ] as const) {
@@ -1133,11 +1139,11 @@ test("customer and agent cannot enter manager ticket routes", async ({
   }
 });
 
-test("admin returns from a ticket to the original routing page and pagination", async ({
+test("supervisor returns from a ticket to the original routing page and pagination", async ({
   page,
 }) => {
-  await seedSession(page, "ADMIN");
-  await installApiMocks(page, "ADMIN");
+  await seedSession(page, "SUPERVISOR");
+  await installApiMocks(page, "SUPERVISOR");
   await page.route("**/api/v1/routing/review-queue*", (route) =>
     route.fulfill({
       json: {
@@ -1164,7 +1170,7 @@ test("admin returns from a ticket to the original routing page and pagination", 
   );
   await page.goto("/admin/routing?tab=queue&page=1");
   await page.getByRole("link", { name: "HD-2026-0101", exact: true }).click();
-  await expect(page).toHaveURL(/\/admin\/tickets\/101\?returnTo=/);
+  await expect(page).toHaveURL(/\/supervisor\/tickets\/101\?returnTo=/);
   await page.reload();
   await page.getByRole("button", { name: "Quay lại", exact: true }).click();
   await expect(page).toHaveURL("/admin/routing?tab=queue&page=1");
@@ -1551,7 +1557,7 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
 
   for (const blockedRetailPath of ["/", "/store", "/gio-hang", "/ho-tro"]) {
     await page.goto(blockedRetailPath);
-    await expect(page).toHaveURL("/admin/tickets");
+    await expect(page).toHaveURL("/admin/ai");
   }
   await expect(
     page.locator(
@@ -1564,7 +1570,7 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /Về khu vực của tôi/ }),
-  ).toHaveAttribute("href", "/admin/tickets");
+  ).toHaveAttribute("href", "/admin/ai");
 
   // 2. AGENT session stays strictly in Agent layer (blocked from Storefront & Admin consoles)
   await seedSession(page, "AGENT");
@@ -1690,4 +1696,24 @@ test("Chat sau 24 giờ mở phiên mới và có thể chọn lại sản phẩ
   await expect(chat).toContainText("Giá cũ");
   await chat.getByRole("button",{name:/Tiếp tục tư vấn Laptop/}).click();
   await expect(chat.getByText("Chào bạn!",{exact:true})).toHaveCount(2);
+});
+
+test("Khách kết thúc và đánh giá AI", async ({page}) => {
+  await mockChat(page,true);
+  const conversationId="12345678-1234-4000-8000-000000000000";
+  const now=Date.now();
+  let calls=0;
+  await page.route("**/api/v1/guest/chat/finish", route=>{
+    const payload=route.request().postDataJSON();
+    expect(payload).toEqual(calls++===0 ? {conversationId,lastId:1}:{conversationId,lastId:1,rating:4});
+    return route.fulfill({json:{turns:[{id:1,conversationId,question:"Giá?",answer:"Giá hôm trước",
+      sentMs:now-1800000,endedMs:now,aiRating:payload.rating,outcome:"ANSWER",citations:""}],nowMs:now,more:false}});
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/store");
+  await page.getByTestId("floating-chat-toggle").click();
+  await page.getByRole("button",{name:"Kết thúc và đánh giá AI"}).click();
+  await page.getByRole("button",{name:"4 sao",exact:true}).press("Enter");
+  await expect(page.getByText("Cảm ơn bạn đã đánh giá trợ lý AI 4/5 sao.")).toBeVisible();
+  expect(calls).toBe(2);
 });

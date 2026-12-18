@@ -13,6 +13,7 @@ import { customerApi } from "../customer/api/customer.api";
 import { useStore } from "./useStore";
 import {
   claimChat,
+  finishChat,
   divider,
   endMs,
   idleMs,
@@ -77,7 +78,7 @@ function ChatSession({ userId }: { userId?: number }) {
     retry: false,
     queryFn: ({ signal }) => loadHistory(true, signal),
   });
-  const claim = linking ? anonymous.data?.turns.at(-1) : undefined;
+  const claim = linking && !anonymous.data?.turns.at(-1)?.endedMs ? anonymous.data?.turns.at(-1) : undefined;
   const data = query.data;
   const last = data?.turns.at(-1);
   const staff = isStaff(last);
@@ -95,10 +96,10 @@ function ChatSession({ userId }: { userId?: number }) {
   ];
   const age = last && data ? data.nowMs - last.sentMs + elapsed : 0;
   const expired = age >= idleMs;
-  const ended = age >= endMs;
+  const ended = !!last?.endedMs || age >= endMs;
   const pending = last?.outcome === "CONFIRM" && !ended;
   const product = findProductById(last?.productId ?? undefined);
-  const active = !expired && !pending && !last?.ticketId ? product : null;
+  const active = !ended && !expired && !pending && !last?.ticketId ? product : null;
   const busy = sending || !data || !!query.error;
   const guestHandoff = guest && last?.outcome === "HANDOFF" && !ended;
 
@@ -151,6 +152,20 @@ function ChatSession({ userId }: { userId?: number }) {
     setOlder(undefined);
     if (next.turns.at(-1)?.ticketId)
       void client.invalidateQueries({ queryKey: ["customer", "tickets"] });
+  }
+
+  async function finish(rating?: number) {
+    if (!last || busy) return;
+    setSending(true);
+    setError("");
+    try {
+      await updateHistory(await finishChat(guest, last, rating));
+      retry.current = null;
+    } catch (e) {
+      setError(apiErrorMessage(e));
+    } finally {
+      setSending(false);
+    }
   }
 
   async function linkGuest(turn: Turn) {
@@ -356,6 +371,27 @@ function ChatSession({ userId }: { userId?: number }) {
               </Button>
             </div>
           )}
+          {last && !staff && !claim && (
+            <div className="ch-chat-notice" aria-live="polite">
+              {last.aiRating ? (
+                <span>Cảm ơn bạn đã đánh giá trợ lý AI {last.aiRating}/5 sao.</span>
+              ) : ended || last.ticketId ? (
+                <div>
+                  <div>Trợ lý AI có giúp được bạn không?</div>
+                  <div className="flex flex-wrap gap-1" role="group" aria-label="Đánh giá trợ lý AI">
+                    {[1, 2, 3, 4, 5].map((score) => (
+                      <Button key={score} aria-label={score + " sao"} disabled={busy}
+                        onClick={() => void finish(score)}>{score} ★</Button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Button size="small" disabled={busy} onClick={() => void finish()}>
+                  Kết thúc và đánh giá AI
+                </Button>
+              )}
+            </div>
+          )}
           {guest && last && !guestHandoff && !ended && (
             <Link
               className="ch-chat-signin"
@@ -377,7 +413,7 @@ function ChatSession({ userId }: { userId?: number }) {
             product &&
             !guestHandoff &&
             !last?.ticketId &&
-            (pending || ended) && (
+            (pending || (ended && !last?.endedMs)) && (
               <div className="ch-chat-prompts">
                 <button
                   disabled={busy}

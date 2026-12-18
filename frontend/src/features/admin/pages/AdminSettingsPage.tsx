@@ -49,6 +49,7 @@ function AdminSettingsContent() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const isSupervisor = user?.roles?.includes("SUPERVISOR");
   const isAdmin = user?.roles?.includes("ADMIN");
 
   const [catModal, setCatModal] = useState<
@@ -168,7 +169,7 @@ function AdminSettingsContent() {
       render: (a: boolean) =>
         a ? <Tag color="green">Hoạt động</Tag> : <Tag color="red">Ẩn</Tag>,
     },
-    ...(isAdmin
+    ...(isSupervisor
       ? [
           {
             title: "Thao tác",
@@ -272,7 +273,7 @@ function AdminSettingsContent() {
               label: "Danh mục yêu cầu",
               children: (
                 <>
-                  {isAdmin && (
+                  {isSupervisor && (
                     <div className="mb-3 flex justify-end">
                       <Button
                         type="primary"

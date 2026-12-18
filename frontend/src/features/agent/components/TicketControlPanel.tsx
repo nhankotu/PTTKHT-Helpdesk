@@ -29,7 +29,7 @@ export function TicketControlPanel({
   const queryClient = useQueryClient();
   const roles = user?.roles ?? [];
   const canEditPriority =
-    roles.includes("SUPERVISOR") || roles.includes("ADMIN");
+    roles.includes("SUPERVISOR");
 
   const [targetStatus, setTargetStatus] = useState<TicketStatus>(ticket.status);
   const [resolutionCode, setResolutionCode] = useState("");
@@ -143,7 +143,7 @@ export function TicketControlPanel({
   const staffOptions = (usersQuery.data ?? [])
     .filter(
       (u) =>
-        u.isActive &&
+        u.isActive && u.isAvailable && u.roles?.includes("AGENT") &&
         (!transferTeamId || (u.teamIds ?? []).includes(transferTeamId)),
     )
     .map((u) => ({
@@ -166,7 +166,7 @@ export function TicketControlPanel({
         />
       )}
 
-      <Card size="small" title={`Chuyển trạng thái (v${ticket.version})`}>
+      {!canEditPriority && <Card size="small" title={`Chuyển trạng thái (v${ticket.version})`}>
         {nextStatuses.length === 0 ? (
           <p className="mb-0 text-xs text-slate-500">
             Ticket đang ở trạng thái kết thúc ({ticket.status}).
@@ -213,8 +213,9 @@ export function TicketControlPanel({
             </Button>
           </div>
         )}
-      </Card>
+      </Card>}
 
+      {canEditPriority && <>
       <Card size="small" title="Danh mục & Mức ưu tiên">
         <div className="space-y-2.5">
           <div>
@@ -271,7 +272,7 @@ export function TicketControlPanel({
                 setTransferTeamId(val);
                 setTransferAgentId(null);
               }}
-              options={(teamsQuery.data ?? []).map((t) => ({
+              options={(teamsQuery.data ?? []).filter((t) => t.isActive && t.supervisorId === user?.id).map((t) => ({
                 value: t.id,
                 label: t.name,
               }))}
@@ -318,7 +319,7 @@ export function TicketControlPanel({
             Chuyển giao Ticket
           </Button>
         </div>
-      </Card>
+      </Card></>}
     </div>
   );
 }

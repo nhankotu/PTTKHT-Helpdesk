@@ -269,7 +269,7 @@ function AgentTicketDetailContent() {
                 items={[
                   {
                     key: "control",
-                    label: "Xử lý & Chuyển",
+                    label: user?.roles?.includes("SUPERVISOR") ? "Phân công" : "Xử lý",
                     children: (
                       <TicketControlPanel
                         key={`${ticketQuery.data.id}-${ticketQuery.data.version}`}
@@ -296,7 +296,7 @@ function AgentTicketDetailContent() {
                     label: "SLA & Lịch sử",
                     children: <SlaHistoryPanel ticketId={ticketId} />,
                   },
-                ]}
+                ].filter((tab) => tab.key !== "ai" || user?.roles?.includes("AGENT"))}
               />
             </Card>
           </div>
@@ -329,7 +329,7 @@ function AgentTicketDetailContent() {
 
 export function AgentTicketDetailPage() {
   return (
-    <RequireRole allowedRoles={["AGENT", "SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["AGENT", "SUPERVISOR"]}>
       <AgentTicketDetailContent />
     </RequireRole>
   );

@@ -47,7 +47,7 @@ public class AiRagController {
     }
 
     @PostMapping("/tickets/{ticketId}/ai/suggestions")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('AGENT')")
     @Operation(summary = "Chạy AI RAG sinh gợi ý nháp có dẫn nguồn cho ticket (chỉ đọc tin PUBLIC & KB PUBLISHED)")
     public ResponseEntity<AiRunDto> generateSuggestion(
             @PathVariable Long ticketId,
@@ -69,7 +69,7 @@ public class AiRagController {
     }
 
     @PostMapping("/ai/runs/{aiRunId}/feedback")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('AGENT')")
     @Operation(summary = "Ghi nhận quyết định đánh giá của Agent đối với gợi ý AI")
     public ResponseEntity<AiFeedbackDto> submitFeedback(
             @PathVariable Long aiRunId,

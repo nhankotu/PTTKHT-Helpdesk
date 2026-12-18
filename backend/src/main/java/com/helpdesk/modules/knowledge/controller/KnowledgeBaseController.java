@@ -63,7 +63,7 @@ public class KnowledgeBaseController {
     }
 
     @PostMapping("/kb/articles")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Tạo bài viết KB mới kèm phiên bản v1 ở trạng thái DRAFT")
     public ResponseEntity<KbArticleDetailDto> createArticle(@Valid @RequestBody KbArticleCreateRequest request) {
         Long userId = SecurityUtils.requireCurrentPrincipal().userId();
@@ -72,7 +72,7 @@ public class KnowledgeBaseController {
     }
 
     @PostMapping("/kb/articles/{articleId}/versions")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Tạo phiên bản DRAFT mới cho bài viết KB (không ghi đè bản PUBLISHED)")
     public ResponseEntity<KbVersionDto> createNewVersion(
             @PathVariable Long articleId,
@@ -84,7 +84,7 @@ public class KnowledgeBaseController {
     }
 
     @PutMapping("/kb/versions/{versionId}")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Cập nhật nội dung phiên bản KB khi đang ở trạng thái DRAFT hoặc REJECTED")
     public ResponseEntity<KbVersionDto> updateDraftVersion(
             @PathVariable Long versionId,
@@ -94,14 +94,14 @@ public class KnowledgeBaseController {
     }
 
     @PostMapping("/kb/versions/{versionId}/submit")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Gửi duyệt phiên bản KB (DRAFT/REJECTED -> IN_REVIEW)")
     public ResponseEntity<KbVersionDto> submitForReview(@PathVariable Long versionId) {
         return ResponseEntity.ok(knowledgeBaseService.submitForReview(SecurityUtils.requireCurrentPrincipal(), versionId));
     }
 
     @PostMapping("/kb/versions/{versionId}/publish")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Phê duyệt và xuất bản phiên bản KB (IN_REVIEW -> PUBLISHED), tự archive bản cũ và sinh kb_chunk")
     public ResponseEntity<KbVersionDto> publishVersion(@PathVariable Long versionId) {
         Long reviewerId = SecurityUtils.requireCurrentPrincipal().userId();
@@ -109,7 +109,7 @@ public class KnowledgeBaseController {
     }
 
     @PostMapping("/kb/versions/{versionId}/reject")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Từ chối duyệt phiên bản KB (IN_REVIEW -> REJECTED, bắt buộc reviewNote)")
     public ResponseEntity<KbVersionDto> rejectVersion(
             @PathVariable Long versionId,
@@ -120,7 +120,7 @@ public class KnowledgeBaseController {
     }
 
     @PostMapping("/kb/versions/{versionId}/revoke")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Thu hồi phiên bản KB (PUBLISHED -> ARCHIVED), vô hiệu hóa toàn bộ kb_chunk ngay lập tức")
     public ResponseEntity<KbRevokeResponse> revokeVersion(
             @PathVariable Long versionId,

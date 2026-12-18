@@ -66,6 +66,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -402,13 +403,13 @@ public class TicketService implements TicketIntakePort {
             String keyword,
             Pageable pageable
     ) {
-        boolean restrictScope = !principal.hasRole("ADMIN");
+        boolean supervisor = principal.hasRole("SUPERVISOR");
         Collection<Long> allowedTeams = principal.teamIds().isEmpty() ? List.of(-1L) : principal.teamIds();
         String trimmedKeyword = (keyword != null && !keyword.isBlank()) ? keyword.trim() : null;
 
         Page<Ticket> page = ticketRepository.searchStaffTickets(
                 status, priority, categoryId, teamId, assignedAgentId, unassignedOnly,
-                trimmedKeyword, restrictScope, principal.userId(), allowedTeams, pageable
+                trimmedKeyword, supervisor, principal.userId(), allowedTeams, pageable
         );
         return PageResponse.from(page.map(this::toStaffDetailDto));
     }
@@ -454,9 +455,7 @@ public class TicketService implements TicketIntakePort {
         }
 
         Instant attemptAt = Instant.now(clock);
-        MessageSenderType senderType = (principal.hasRole("SUPERVISOR") || principal.hasRole("ADMIN"))
-                ? MessageSenderType.SUPERVISOR
-                : MessageSenderType.AGENT;
+        MessageSenderType senderType = MessageSenderType.AGENT;
 
         record PreparedOutbound(Ticket ticket, TicketMessage message, boolean wantsStatusChange) {
         }
@@ -465,7 +464,7 @@ public class TicketService implements TicketIntakePort {
 
         // TX1: kiểm tra quyền, optimistic lock, state machine và lưu PENDING/INTERNAL trước khi gọi kênh ngoài
         PreparedOutbound prepared = executeInRequiresNew(() -> {
-            Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
+            Ticket ticket = requireAssignedAgentTicket(principal, ticketId);
             if (ticket.getStatus().isTerminal()) {
                 throw BusinessException.unprocessable(
                         ErrorCode.INVALID_STATE_TRANSITION,
@@ -571,7 +570,7 @@ public class TicketService implements TicketIntakePort {
 
         // TX3: chuyển trạng thái ticket với optimistic lock tách biệt khỏi kết quả delivery đã commit ở TX2
         return executeInRequiresNew(() -> {
-            Ticket currentTicket = requireAccessibleStaffTicket(principal, ticketId);
+            Ticket currentTicket = requireAssignedAgentTicket(principal, ticketId);
             if (request.targetStatus() != currentTicket.getStatus()) {
                 if (request.version() == null || currentTicket.getVersion() != request.version()) {
                     Map<String, Object> extra = new LinkedHashMap<>();
@@ -605,7 +604,7 @@ public class TicketService implements TicketIntakePort {
         }
 
         RetryContext ctx = executeInRequiresNew(() -> {
-            Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
+            Ticket ticket = requireAssignedAgentTicket(principal, ticketId);
             if (ticket.getStatus().isTerminal()) {
                 throw BusinessException.unprocessable(
                         ErrorCode.INVALID_STATE_TRANSITION,
@@ -669,7 +668,7 @@ public class TicketService implements TicketIntakePort {
             Long ticketId,
             StatusUpdateRequest request
     ) {
-        Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
+        Ticket ticket = requireAssignedAgentTicket(principal, ticketId);
         verifyVersion(ticket, request.version());
         stateMachineGuard.validateTransition(ticket.getStatus(), request.targetStatus(), request.resolutionCode(), request.cancelReason());
 
@@ -690,8 +689,8 @@ public class TicketService implements TicketIntakePort {
         Instant now = Instant.now(clock);
 
         if (request.priority() != null && request.priority() != ticket.getPriority()) {
-            if (!principal.hasRole("SUPERVISOR") && !principal.hasRole("ADMIN")) {
-                throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ Supervisor hoặc Admin được thay đổi mức ưu tiên.");
+            if (!principal.hasRole("SUPERVISOR")) {
+                throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ Supervisor được thay đổi mức ưu tiên.");
             }
             String oldVal = ticket.getPriority().name();
             ticket.setPriority(request.priority());
@@ -717,13 +716,16 @@ public class TicketService implements TicketIntakePort {
     ) {
         Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
         verifyVersion(ticket, request.version());
-        identityDirectoryService.requireTeamById(request.teamId());
+        if (!principal.hasRole("SUPERVISOR") ||
+                !identityDirectoryService.findSupervisedTeamIds(principal.userId()).contains(request.teamId())) {
+            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Nhóm đích ngoài phạm vi quản lý.");
+        }
 
         if (request.assignedAgentId() != null
-                && !identityDirectoryService.isUserMemberOfTeam(request.teamId(), request.assignedAgentId())) {
+                && !identityDirectoryService.findAvailableActiveAgentIdsInTeam(request.teamId()).contains(request.assignedAgentId())) {
             throw BusinessException.unprocessable(
                     ErrorCode.AGENT_NOT_IN_TEAM,
-                    "Nhân viên được chọn không thuộc nhóm hỗ trợ đích."
+                    "Nhân viên không thuộc nhóm đích hoặc không khả dụng."
             );
         }
 
@@ -811,16 +813,18 @@ public class TicketService implements TicketIntakePort {
         return ticket;
     }
 
+    private Ticket requireAssignedAgentTicket(HelpdeskUserPrincipal principal, Long ticketId) {
+        Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
+        if (!principal.roles().equals(Set.of("AGENT")) || !principal.userId().equals(ticket.getAssignedAgentId())) {
+            throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Chỉ nhân viên được phân công mới được xử lý ticket.");
+        }
+        return ticket;
+    }
+
     private Ticket requireAccessibleStaffTicket(HelpdeskUserPrincipal principal, Long ticketId) {
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> BusinessException.notFound("Ticket", ticketId));
-        if (principal.hasRole("ADMIN")) {
-            return ticket;
-        }
-        boolean isAssigned = principal.userId().equals(ticket.getAssignedAgentId());
-        boolean inTeam = ticket.getTeamId() != null && principal.isInTeam(ticket.getTeamId());
-        boolean unassigned = ticket.getTeamId() == null && ticket.getAssignedAgentId() == null;
-        if (!isAssigned && !inTeam && !unassigned) {
+        if (!principal.canReadTicket(ticket.getTeamId(), ticket.getAssignedAgentId())) {
             throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Ticket nằm ngoài phạm vi nhóm bạn được phân quyền.");
         }
         return ticket;

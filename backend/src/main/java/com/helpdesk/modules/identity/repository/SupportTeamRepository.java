@@ -26,8 +26,9 @@ public interface SupportTeamRepository extends JpaRepository<SupportTeam, Long> 
 
     @Query("""
             SELECT m.id FROM SupportTeam t
-            JOIN t.members m
+            JOIN t.members m JOIN m.roles r
             WHERE t.id = :teamId AND t.active = true AND m.active = true AND m.available = true
+              AND r.code = com.helpdesk.modules.identity.entity.RoleCode.AGENT AND SIZE(m.roles) = 1
             ORDER BY m.id ASC
             """)
     List<Long> findAvailableActiveMemberIds(@Param("teamId") Long teamId);

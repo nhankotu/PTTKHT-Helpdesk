@@ -18,7 +18,7 @@ export function isStaffPath(pathname: string): boolean {
 
 export function staffQueue(roles: readonly string[] = []) {
   return roles.includes("ADMIN")
-    ? "/admin/tickets"
+    ? "/admin/ai"
     : roles.includes("SUPERVISOR")
       ? "/supervisor/tickets"
       : "/agent/tickets";
@@ -42,22 +42,10 @@ export function safeReturnTo(
     return null;
   const path = value.split(/[?#]/)[0];
   const staff = isStaffRole(roles);
-  const manager = roles.includes("ADMIN") || roles.includes("SUPERVISOR");
   if (staff) {
-    const allowedStaff = ["/agent/tickets", "/kb", "/notifications"];
-    if (manager)
-      allowedStaff.push(
-        "/admin/routing",
-        "/admin/sla",
-        "/admin/users-teams",
-        "/admin/settings",
-        "/admin/kb",
-        "/admin/reports",
-        "/reports",
-      );
-    if (roles.includes("ADMIN")) allowedStaff.push("/admin/tickets");
-    if (roles.includes("SUPERVISOR") || roles.includes("ADMIN"))
-      allowedStaff.push("/supervisor/tickets");
+    const allowedStaff = staffLinks(roles).map(({ to }) => to);
+    if (roles.includes("SUPERVISOR"))
+      allowedStaff.push("/reports", "/agent/tickets");
     return allowedStaff.includes(path) ? value : null;
   }
 
@@ -74,30 +62,41 @@ export function safeReturnTo(
   return allowedPublic.includes(path) ? value : null;
 }
 
-export function staffLinks(roles: readonly string[]) {
-  const links = [
-    { to: staffQueue(roles), label: "Hàng đợi Ticket" },
-    { to: "/kb", label: "Kho tri thức" },
-    { to: "/notifications", label: "Thông báo SLA" },
-  ];
-  if (roles.includes("ADMIN") || roles.includes("SUPERVISOR"))
-    links.push(
+export function managementLinks(roles: readonly string[]) {
+  if (roles.includes("ADMIN"))
+    return [
+      { to: "/admin/ai", label: "Chất lượng AI" },
+      { to: "/admin/kb", label: "Duyệt tri thức" },
+      { to: "/admin/users-teams", label: "Tài khoản" },
+      { to: "/admin/settings", label: "Kênh tích hợp" },
+    ];
+  if (roles.includes("SUPERVISOR"))
+    return [
+      { to: "/admin/reports", label: "Báo cáo" },
       { to: "/admin/routing", label: "Phân công & Định tuyến" },
       { to: "/admin/sla", label: "Chính sách & SLA" },
-      { to: "/admin/kb", label: "Duyệt tri thức" },
       { to: "/admin/users-teams", label: "Tài khoản & Nhóm" },
-      {
-        to: "/admin/settings",
-        label: roles.includes("ADMIN")
-          ? "Danh mục & Kênh"
-          : "Danh mục & Kênh (chỉ xem)",
-      },
-      { to: "/admin/reports", label: "Báo cáo" },
-    );
-  return links;
+      { to: "/admin/settings", label: "Loại ticket & Kênh" },
+    ];
+  return [];
+}
+
+export function staffLinks(roles: readonly string[]) {
+  return [
+    ...(roles.includes("ADMIN")
+      ? []
+      : [{ to: staffQueue(roles), label: "Hàng đợi Ticket" }]),
+    { to: "/kb", label: "Kho tri thức" },
+    { to: "/notifications", label: "Thông báo SLA" },
+    ...managementLinks(roles),
+  ];
 }
 
 export function cartReturnPath(params: URLSearchParams) {
   const target = params.get("returnTo");
-  return target === "/?chat=continue" || target === "/gio-hang" || target === "/cart" ? target : null;
+  return target === "/?chat=continue" ||
+    target === "/gio-hang" ||
+    target === "/cart"
+    ? target
+    : null;
 }

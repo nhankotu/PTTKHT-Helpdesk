@@ -42,10 +42,11 @@ public class IdentityTokenRevocationService implements TokenRevocationChecker, P
 
     @Override
     @Transactional(readOnly = true)
-    public Set<Long> findActiveTeamIds(Long userId) {
+    public Set<Long> findActiveTeamIds(Long userId, boolean supervisor) {
         if (userId == null || supportTeamRepository == null) {
             return Set.of();
         }
-        return supportTeamRepository.findActiveTeamIdsForUser(userId);
+        return supervisor ? Set.copyOf(supportTeamRepository.findSupervisedTeamIds(userId))
+                : supportTeamRepository.findActiveTeamIdsForUser(userId);
     }
 }

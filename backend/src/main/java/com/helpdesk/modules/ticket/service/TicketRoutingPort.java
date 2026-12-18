@@ -59,7 +59,7 @@ public interface TicketRoutingPort {
 
     Map<Long, Long> countOpenTicketsByAgents(Collection<Long> agentIds);
 
-    PageResponse<TicketSnapshot> listUnassignedNewTickets(Pageable pageable);
+    PageResponse<TicketSnapshot> listUnassignedNewTickets(java.util.List<Long> teams, Pageable pageable);
 
     TicketSnapshot applyAssignment(
             Long ticketId,

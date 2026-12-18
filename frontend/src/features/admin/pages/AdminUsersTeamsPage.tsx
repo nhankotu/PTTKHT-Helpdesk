@@ -39,6 +39,7 @@ function AdminUsersTeamsContent() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = user?.roles?.includes("ADMIN");
+  const isSupervisor = user?.roles?.includes("SUPERVISOR");
 
   const [roleFilter, setRoleFilter] = useState<RoleCode | undefined>();
   const [activeFilter, setActiveFilter] = useState<boolean | undefined>();
@@ -246,7 +247,7 @@ function AdminUsersTeamsContent() {
       title: "Thao tác",
       key: "actions",
       align: "right",
-      render: (_, t) => (
+      render: (_, t) => t.supervisorId !== user?.id || !isSupervisor ? null : (
         <Space size="small">
           <Button
             size="small"
@@ -258,7 +259,7 @@ function AdminUsersTeamsContent() {
           >
             Thành viên
           </Button>
-          {isAdmin && (
+          {isSupervisor && (
             <Button
               size="small"
               onClick={() => {
@@ -278,12 +279,7 @@ function AdminUsersTeamsContent() {
   ];
 
   const allUsers = usersQuery.data ?? [];
-  const supervisorCandidates = allUsers.filter(
-    (u) =>
-      u.isActive &&
-      ((u.roles ?? []).includes("SUPERVISOR") ||
-        (u.roles ?? []).includes("ADMIN")),
-  );
+  const supervisorCandidates = user && isSupervisor ? [user] : [];
   const currentTeamMembers = memberTeam
     ? allUsers.filter((u) => (u.teamIds ?? []).includes(memberTeam.id))
     : [];
@@ -292,15 +288,14 @@ function AdminUsersTeamsContent() {
         (u) =>
           u.isActive &&
           !(u.teamIds ?? []).includes(memberTeam.id) &&
-          ((u.roles ?? []).includes("AGENT") ||
-            (u.roles ?? []).includes("SUPERVISOR")),
+          (u.roles ?? []).includes("AGENT"),
       )
     : [];
 
   return (
     <PageShell
       title="Quản lý Tài khoản & Nhóm hỗ trợ"
-      subtitle="Quản trị nhân sự, phân quyền vai trò và điều phối thành viên các nhóm."
+      subtitle={isSupervisor ? "Tạo tài khoản Agent, thêm vào nhóm chuyên môn rồi gắn loại ticket trong Phân công & Định tuyến." : "Quản trị tài khoản và phân quyền truy cập."}
       extra={
         <Space wrap>
           <Button
@@ -310,14 +305,14 @@ function AdminUsersTeamsContent() {
           >
             Làm mới
           </Button>
-          {isAdmin && (
+          {isSupervisor && (
             <>
               <Button
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setTCode("");
                   setTName("");
-                  setTSupervisorId(undefined);
+                  setTSupervisorId(user?.id);
                   setTActive(true);
                   setTeamModal({ type: "create" });
                 }}
@@ -475,6 +470,7 @@ function AdminUsersTeamsContent() {
               className="w-full"
               value={uRoles}
               onChange={(v) => setURoles(v)}
+              disabled={!isAdmin}
               options={ALL_ROLES.map((r) => ({ value: r, label: r }))}
             />
           </div>
@@ -569,7 +565,7 @@ function AdminUsersTeamsContent() {
             <Space.Compact className="w-full">
               <Select
                 className="w-full"
-                placeholder="Chọn Agent/Supervisor để thêm..."
+                placeholder="Chọn nhân viên để thêm..."
                 value={addMemberId}
                 onChange={setAddMemberId}
                 options={addableStaff.map((u) => ({
@@ -605,6 +601,7 @@ function AdminUsersTeamsContent() {
                     <Button
                       size="small"
                       danger
+                      disabled={m.id === memberTeam.supervisorId}
                       icon={<DeleteOutlined />}
                       loading={
                         removeMemberMutation.isPending &&

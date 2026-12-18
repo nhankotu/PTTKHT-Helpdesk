@@ -1,3 +1,4 @@
+import { useAuth } from "../../auth/hooks/useAuth";
 import { useRef, useState } from "react";
 import {
   useIsMutating,
@@ -86,6 +87,7 @@ export function ConversationPanel({
   attachmentUploads: uploads,
   onTicketUpdated,
 }: ConversationPanelProps) {
+  const canReply = useAuth().user?.roles?.includes("AGENT");
   const queryClient = useQueryClient();
   const { message } = App.useApp();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -383,7 +385,7 @@ export function ConversationPanel({
                     </div>
                   )}
 
-                  {msg.deliveryStatus === "FAILED" &&
+                  {canReply && msg.deliveryStatus === "FAILED" &&
                     msg.visibility === "PUBLIC" && (
                       <div className="mt-2 flex items-center justify-between gap-2 rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700">
                         <span>Gửi qua kênh ngoài thất bại.</span>
@@ -408,6 +410,7 @@ export function ConversationPanel({
         )}
       </Card>
 
+      {canReply && <>
       <AttachmentUploadRecovery
         failures={uploads.failures.filter(
           (item) => item.ticketId === ticket.id,
@@ -599,6 +602,7 @@ export function ConversationPanel({
           </div>
         )}
       </Card>
+      </>}
     </div>
   );
 }

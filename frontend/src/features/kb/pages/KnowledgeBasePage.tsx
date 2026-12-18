@@ -42,7 +42,7 @@ function KnowledgeBaseContent() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isManager =
-    user?.roles?.includes("SUPERVISOR") || user?.roles?.includes("ADMIN");
+    user?.roles?.includes("ADMIN");
 
   const [page, setPage] = useState(0);
   const size = 20;
@@ -225,7 +225,7 @@ function KnowledgeBaseContent() {
           </Button>
           <Button
             size="small"
-            icon={<PlusOutlined />}
+            disabled={!isManager} icon={<PlusOutlined />}
             onClick={() => {
               const latest = record.versions[0];
               setVerTitle(latest?.title ?? "");
@@ -244,7 +244,7 @@ function KnowledgeBaseContent() {
   return (
     <PageShell
       title="Kho tri thức (Knowledge Base)"
-      subtitle="Tra cứu bài viết, tạo bản nháp và gửi Supervisor/Admin phê duyệt."
+      subtitle="Tra cứu bài viết. Admin phụ trách cập nhật và duyệt tri thức."
       extra={
         <Space wrap>
           <Button
@@ -256,7 +256,7 @@ function KnowledgeBaseContent() {
           </Button>
           <Button
             type="primary"
-            icon={<PlusOutlined />}
+            disabled={!isManager} icon={<PlusOutlined />}
             onClick={() => setCreateOpen(true)}
           >
             Tạo bài viết mới
@@ -328,7 +328,7 @@ function KnowledgeBaseContent() {
             {(detailQuery.data?.versions ?? []).map((ver) => {
               const editable =
                 (ver.status === "DRAFT" || ver.status === "REJECTED") &&
-                (isManager || ver.createdBy === user?.id);
+                isManager;
               return (
                 <Card
                   key={ver.id}

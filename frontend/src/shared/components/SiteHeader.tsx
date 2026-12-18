@@ -25,6 +25,7 @@ import {
   isStaffRole,
   roleHome,
   staffQueue,
+  managementLinks,
 } from "../utils/navigation";
 
 function getInitials(name?: string | null): string {
@@ -45,7 +46,7 @@ export function SiteHeader() {
   const isAdmin = roles.includes("ADMIN");
   const isManager = roles.includes("SUPERVISOR") || isAdmin;
 
-  const isQueueRoute = /^\/(agent|admin|supervisor)\/tickets(?:\/|$)/.test(
+  const isQueueRoute = pathname === "/admin/ai" || /^\/(agent|admin|supervisor)\/tickets(?:\/|$)/.test(
     pathname,
   );
   const isKbRoute = pathname === "/kb" || pathname.startsWith("/kb/");
@@ -75,48 +76,9 @@ export function SiteHeader() {
 
   const unreadCount = unreadQuery.data ?? 0;
 
-  const adminMenuItems: MenuProps["items"] = [
-    {
-      key: "routing",
-      label: (
-        <Link to="/admin/routing" onClick={() => setOpen(false)}>
-          Phân công &amp; Luật định tuyến
-        </Link>
-      ),
-    },
-    {
-      key: "sla",
-      label: (
-        <Link to="/admin/sla" onClick={() => setOpen(false)}>
-          Chính sách &amp; Cảnh báo SLA
-        </Link>
-      ),
-    },
-    {
-      key: "kb",
-      label: (
-        <Link to="/admin/kb" onClick={() => setOpen(false)}>
-          Duyệt kho tri thức
-        </Link>
-      ),
-    },
-    {
-      key: "users",
-      label: (
-        <Link to="/admin/users-teams" onClick={() => setOpen(false)}>
-          Tài khoản &amp; Nhóm hỗ trợ
-        </Link>
-      ),
-    },
-    {
-      key: "settings",
-      label: (
-        <Link to="/admin/settings" onClick={() => setOpen(false)}>
-          Cấu hình danh mục &amp; Kênh{!isAdmin ? " (chỉ xem)" : ""}
-        </Link>
-      ),
-    },
-  ];
+  const adminMenuItems: MenuProps["items"] = managementLinks(roles)
+    .filter(({to}) => to !== "/admin/reports" && to !== "/admin/ai")
+    .map(({to,label}) => ({key:to, label:<Link to={to} onClick={() => setOpen(false)}>{label}</Link>}));
 
   async function handleLogout() {
     const staffExit = isStaff || isStaffPath(pathname);
@@ -172,7 +134,7 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
               >
                 <InboxOutlined aria-hidden="true" />
-                <span>Hàng đợi Ticket</span>
+                <span>{isAdmin ? "Chất lượng AI" : "Hàng đợi Ticket"}</span>
               </NavLink>
               <NavLink
                 to="/kb"
@@ -200,7 +162,7 @@ export function SiteHeader() {
               </Link>
               {isManager && (
                 <>
-                  <NavLink
+                  {!isAdmin && <NavLink
                     to="/admin/reports"
                     aria-current={isReportsRoute ? "page" : undefined}
                     className={isReportsRoute ? "active" : ""}
@@ -208,7 +170,7 @@ export function SiteHeader() {
                   >
                     <BarChartOutlined aria-hidden="true" />
                     <span>Báo cáo</span>
-                  </NavLink>
+                  </NavLink>}
                   <Dropdown menu={{ items: adminMenuItems }} trigger={["click"]}>
                     <button
                       type="button"
@@ -244,7 +206,7 @@ export function SiteHeader() {
         >
           <nav className="mobile-nav" aria-label="Điều hướng nội bộ trên di động">
             <NavLink to={staffQueue(roles)} onClick={() => setOpen(false)}>
-              Hàng đợi Ticket
+              {isAdmin ? "Chất lượng AI" : "Hàng đợi Ticket"}
             </NavLink>
             <NavLink to="/notifications" onClick={() => setOpen(false)}>
               Thông báo SLA ({unreadCount})
@@ -252,28 +214,8 @@ export function SiteHeader() {
             <NavLink to="/kb" onClick={() => setOpen(false)}>
               Kho tri thức
             </NavLink>
-            {isManager && (
-              <>
-                <NavLink to="/admin/reports" onClick={() => setOpen(false)}>
-                  Báo cáo quản trị
-                </NavLink>
-                <NavLink to="/admin/routing" onClick={() => setOpen(false)}>
-                  Phân công &amp; Luật định tuyến
-                </NavLink>
-                <NavLink to="/admin/sla" onClick={() => setOpen(false)}>
-                  Chính sách &amp; Cảnh báo SLA
-                </NavLink>
-                <NavLink to="/admin/kb" onClick={() => setOpen(false)}>
-                  Duyệt kho tri thức
-                </NavLink>
-                <NavLink to="/admin/users-teams" onClick={() => setOpen(false)}>
-                  Tài khoản &amp; Nhóm hỗ trợ
-                </NavLink>
-                <NavLink to="/admin/settings" onClick={() => setOpen(false)}>
-                  Cấu hình danh mục &amp; Kênh
-                </NavLink>
-              </>
-            )}
+            {managementLinks(roles).filter(({to})=>to!=="/admin/ai").map(({to,label})=>
+              <NavLink key={to} to={to} onClick={()=>setOpen(false)}>{label}</NavLink>)}
           </nav>
         </Drawer>
       </header>

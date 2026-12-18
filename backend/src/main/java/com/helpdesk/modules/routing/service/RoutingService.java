@@ -193,7 +193,7 @@ public class RoutingService {
             ClassificationSuggestion suggestion,
             Instant now
     ) {
-        Optional<Category> matchedCategory = identityDirectoryService.findCategoryByCode(suggestion.categoryCode());
+        Optional<Category> matchedCategory = identityDirectoryService.findCategoryByCode(suggestion.categoryCode()).filter(Category::isActive);
         if (matchedCategory.isEmpty()) {
             ClassificationResult failed = classificationResultRepository.save(new ClassificationResult(
                     ticketId, null, suggestion.confidence(), suggestion.modelVersion(),
@@ -290,10 +290,10 @@ public class RoutingService {
     public AssignmentResultDto assignManually(Long ticketId, Long supervisorId, ManualAssignRequest request) {
         identityDirectoryService.requireCategoryById(request.categoryId());
         identityDirectoryService.requireTeamById(request.teamId());
-        if (!identityDirectoryService.isUserMemberOfTeam(request.teamId(), request.agentId())) {
+        if (!identityDirectoryService.findAvailableActiveAgentIdsInTeam(request.teamId()).contains(request.agentId())) {
             throw BusinessException.unprocessable(
                     ErrorCode.AGENT_NOT_IN_TEAM,
-                    "Nhân viên được chọn không thuộc nhóm hỗ trợ đích."
+                    "Nhân viên không thuộc nhóm đích hoặc không khả dụng."
             );
         }
 
@@ -315,8 +315,9 @@ public class RoutingService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<ReviewQueueItemDto> listReviewQueue(Pageable pageable) {
-        PageResponse<TicketSnapshot> tickets = ticketRoutingPort.listUnassignedNewTickets(pageable);
+    public PageResponse<ReviewQueueItemDto> listReviewQueue(HelpdeskUserPrincipal principal, Pageable pageable) {
+        PageResponse<TicketSnapshot> tickets = ticketRoutingPort.listUnassignedNewTickets(
+                identityDirectoryService.findSupervisedTeamIds(principal.userId()), pageable);
         List<ReviewQueueItemDto> items = tickets.items().stream()
                 .map(t -> {
                     ClassificationResultDto latest = classificationResultRepository
@@ -357,27 +358,24 @@ public class RoutingService {
     }
 
     private void enforceSupervisorOrTicketScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket, Long targetTeamId) {
-        if (principal.hasRole("ADMIN")) {
-            return;
-        }
         List<Long> supervisedTeams = identityDirectoryService.findSupervisedTeamIds(principal.userId());
-        if (ticket.teamId() != null && !supervisedTeams.contains(ticket.teamId()) && !principal.isInTeam(ticket.teamId())) {
+        if (ticket.teamId() != null && !supervisedTeams.contains(ticket.teamId())) {
             throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Ticket nằm ngoài phạm vi nhóm bạn quản lý.");
         }
-        if (targetTeamId != null && !supervisedTeams.contains(targetTeamId) && !principal.isInTeam(targetTeamId)) {
+        if (targetTeamId != null && !supervisedTeams.contains(targetTeamId)) {
             throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Bạn không có quyền phân công vào nhóm đích teamId=" + targetTeamId);
         }
     }
 
-    private void enforceTicketReadScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket) {
-        if (principal.hasRole("ADMIN")) {
-            return;
+    private void requireManagedTeam(HelpdeskUserPrincipal principal, Long teamId) {
+        if (!principal.hasRole("SUPERVISOR") ||
+                !identityDirectoryService.findSupervisedTeamIds(principal.userId()).contains(teamId)) {
+            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Nhóm ngoài phạm vi quản lý.");
         }
-        boolean isAssigned = principal.userId().equals(ticket.assignedAgentId());
-        boolean inTeam = ticket.teamId() != null && principal.isInTeam(ticket.teamId());
-        boolean supervised = ticket.teamId() != null && identityDirectoryService.findSupervisedTeamIds(principal.userId()).contains(ticket.teamId());
-        boolean unassigned = ticket.teamId() == null && ticket.assignedAgentId() == null;
-        if (!isAssigned && !inTeam && !supervised && !unassigned) {
+    }
+
+    private void enforceTicketReadScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket) {
+        if (!principal.canReadTicket(ticket.teamId(), ticket.assignedAgentId())) {
             throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Ticket nằm ngoài phạm vi nhóm bạn được phân quyền.");
         }
     }
@@ -390,7 +388,8 @@ public class RoutingService {
     }
 
     @Transactional
-    public RoutingRuleDto createRule(RoutingRuleCreateRequest request) {
+    public RoutingRuleDto createRule(HelpdeskUserPrincipal principal, RoutingRuleCreateRequest request) {
+        requireManagedTeam(principal, request.teamId());
         identityDirectoryService.requireCategoryById(request.categoryId());
         identityDirectoryService.requireTeamById(request.teamId());
         if (request.isActive() && routingRuleRepository.findByCategoryIdAndActiveTrue(request.categoryId()).isPresent()) {
@@ -407,10 +406,12 @@ public class RoutingService {
     }
 
     @Transactional
-    public RoutingRuleDto updateRule(Long ruleId, RoutingRuleUpdateRequest request) {
+    public RoutingRuleDto updateRule(HelpdeskUserPrincipal principal, Long ruleId, RoutingRuleUpdateRequest request) {
         RoutingRule rule = routingRuleRepository.findById(ruleId)
                 .orElseThrow(() -> BusinessException.notFound("RoutingRule", ruleId));
+        requireManagedTeam(principal, rule.getTeamId());
         if (request.teamId() != null) {
+            requireManagedTeam(principal, request.teamId());
             identityDirectoryService.requireTeamById(request.teamId());
             rule.setTeamId(request.teamId());
         }

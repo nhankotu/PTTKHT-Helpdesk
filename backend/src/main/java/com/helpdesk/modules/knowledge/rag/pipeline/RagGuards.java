@@ -11,6 +11,15 @@ import static com.helpdesk.modules.knowledge.rag.pipeline.RagContracts.*;
 /** Model JSON is untrusted. These structural checks do not prove semantic entailment. */
 @Component
 public class RagGuards {
+    private final java.util.function.Supplier<BigDecimal> threshold;
+
+    public RagGuards() { this(() -> new BigDecimal("0.80")); }
+
+    RagGuards(java.util.function.Supplier<BigDecimal> threshold) { this.threshold = threshold; }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public RagGuards(AiQuality quality) { this(quality::threshold); }
+
     private static final Set<String> FIELDS = Set.of("orderValue", "membershipTier", "bulkyItem", "received", "manufacturerFaultConfirmed", "returnApproved", "returnReason", "purchaseChannel", "elapsedDays", "giftOrder");
     private static final Map<String, String> QUESTIONS = Map.ofEntries(
             Map.entry("orderValue", "Giá trị đơn hàng của bạn là bao nhiêu?"), Map.entry("membershipTier", "Bạn thuộc hạng thành viên nào?"),
@@ -102,7 +111,7 @@ public class RagGuards {
         BigDecimal confidence = confidence(root, error);
         if (decision == Decision.READY && (intents.isEmpty() || !missing.isEmpty())) fail(error);
         if (decision != Decision.READY && !intents.isEmpty()) fail(error);
-        if (decision == Decision.READY && confidence.compareTo(new BigDecimal("0.8")) < 0) fail("LOW_CONFIDENCE");
+        if (decision == Decision.READY && confidence.compareTo(threshold.get()) < 0) fail("LOW_CONFIDENCE");
         return new Plan(decision, normalized, List.copyOf(intents), List.copyOf(facts), missing, ambiguities, confidence);
     }
     public Draft clarification(List<String> fields) {
@@ -122,7 +131,7 @@ public class RagGuards {
             if (!parts.isEmpty()) fail(error);
             return decision == Decision.ASK_CLARIFICATION ? clarification(missing) : Draft.stop(Decision.FALLBACK, "NO_RELEVANT_KB");
         }
-        if (parts.isEmpty() || !missing.isEmpty() || confidence.compareTo(new BigDecimal("0.8")) < 0) fail(error);
+        if (parts.isEmpty() || !missing.isEmpty() || confidence.compareTo(threshold.get()) < 0) fail(error);
         Set<String> expected = new HashSet<>(plan.intents().stream().map(Intent::id).toList());
         Set<String> covered = new HashSet<>();
         Map<Long, Evidence> citations = new LinkedHashMap<>();

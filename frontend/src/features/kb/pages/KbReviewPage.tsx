@@ -372,7 +372,7 @@ function KbReviewContent() {
 
 export function KbReviewPage() {
   return (
-    <RequireRole allowedRoles={["SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["ADMIN"]}>
       <KbReviewContent />
     </RequireRole>
   );
