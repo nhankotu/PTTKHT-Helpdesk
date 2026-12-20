@@ -1,5 +1,5 @@
 import type { SyntheticEvent } from "react";
-import type { Product } from "./catalog";
+import type { Product } from "../catalog";
 
 export type CommentItem = {
   id: number;

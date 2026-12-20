@@ -13,7 +13,7 @@ type SpecGroup = {
 };
 
 type ProductSpecsTableProps = {
-  specs: SpecPair[];
+  specs: readonly (readonly [string, string])[];
   showAll: boolean;
   storeRoot: string;
   productName?: string;
@@ -99,7 +99,9 @@ const SPEC_GROUPS: { id: string; label: string; pattern: RegExp }[] = [
   },
 ];
 
-function mergeSpecs(rawSpecs: SpecPair[]): SpecPair[] {
+function mergeSpecs(
+  rawSpecs: readonly (readonly [string, string])[],
+): SpecPair[] {
   const byKey = new Map<string, SpecPair>();
 
   for (const pair of DEFAULT_SPECS) {
@@ -109,16 +111,17 @@ function mergeSpecs(rawSpecs: SpecPair[]): SpecPair[] {
   for (const pair of rawSpecs) {
     const k = normalize(pair[0]);
     if (!k) continue;
+    const mutablePair: SpecPair = [pair[0], pair[1]];
     if (byKey.has(k)) {
-      byKey.set(k, pair);
+      byKey.set(k, mutablePair);
     } else {
       const idx = DEFAULT_SPECS.findIndex(
         (d) => normalize(d[0]).includes(k) || k.includes(normalize(d[0])),
       );
       if (idx >= 0) {
-        byKey.set(normalize(DEFAULT_SPECS[idx][0]), pair);
+        byKey.set(normalize(DEFAULT_SPECS[idx][0]), mutablePair);
       } else {
-        byKey.set(k, pair);
+        byKey.set(k, mutablePair);
       }
     }
   }
@@ -131,7 +134,7 @@ function mergeSpecs(rawSpecs: SpecPair[]): SpecPair[] {
   for (const pair of rawSpecs) {
     const k = normalize(pair[0]);
     if (!defaultKeys.has(k) && !ordered.some(([lbl]) => normalize(lbl) === k)) {
-      ordered.push(pair);
+      ordered.push([pair[0], pair[1]]);
     }
   }
 

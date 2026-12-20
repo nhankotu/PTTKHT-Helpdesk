@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowLeftOutlined,
-  ArrowRightOutlined,
   FileTextOutlined,
   HeartFilled,
   HeartOutlined,
@@ -12,11 +10,10 @@ import {
   StarFilled,
   SwapOutlined,
 } from "@ant-design/icons";
-import { ContextLink } from "../../../shared/components/ContextLink";
 import "../product-detail.css";
-import { discountPercent, price, type Product } from "../catalog";
+import { discountPercent, type Product } from "../catalog";
 import {
-  createImageFallback,
+  // createImageFallback,
   type AccessoryItem,
   type BranchItem,
   type BundleItem,
@@ -29,21 +26,19 @@ import { ProductGallery } from "./ProductGallery";
 import { ProductCommitments } from "./ProductCommitments";
 import { ProductSpecsTable } from "./ProductSpecsTable";
 import { ProductPurchaseSidebar } from "./ProductPurchaseSidebar";
-import { ProductComments } from "./ProductComments";
-import { ProductQuestions } from "./ProductQuestions";
 import { ProductStickyBar } from "./ProductStickyBar";
 import { ProductReviews } from "./ProductReviews";
 import { ProductQA } from "./ProductQA";
 
 export function ProductDetail({
-  related,
+  // related,
   product,
   atLimit,
   onAdd,
   storeRoot = "/store",
   cartPath = "/gio-hang",
   supportPath = "/ho-tro",
-  backTarget = "/store",
+  // backTarget = "/store",
 }: {
   related: Product[];
   product: Product;
@@ -55,8 +50,8 @@ export function ProductDetail({
   backTarget?: string;
 }) {
   const ext = product as ExtendedProduct;
-  const productBase = "/store";
-  const onError = createImageFallback(product.fallbackImage);
+  // const productBase = "/store";
+  // const onError = createImageFallback(product.fallbackImage);
 
   const variants: VariantOption[] = useMemo(
     () =>
