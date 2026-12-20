@@ -40,9 +40,6 @@ public class AppUser {
     @Column(name = "is_active", nullable = false)
     private boolean active = true;
 
-    @Column(name = "is_available", nullable = false)
-    private boolean available = false;
-
     @Column(name = "token_version", nullable = false)
     private int tokenVersion = 0;
 
@@ -122,14 +119,6 @@ public class AppUser {
 
     public void setActive(boolean active) {
         this.active = active;
-    }
-
-    public boolean isAvailable() {
-        return available;
-    }
-
-    public void setAvailable(boolean available) {
-        this.available = available;
     }
 
     public int getTokenVersion() {

@@ -45,6 +45,22 @@ public class Notification {
     @Column(name = "read_at")
     private Instant readAt;
 
+    @Column(name = "customer_message_id")
+    private Long customerMessageId;
+
+    public Long getCustomerMessageId() { return customerMessageId; }
+
+    public static Notification forReply(Long recipientId, Long ticketId, Long messageId, Instant now) {
+        Notification n = new Notification();
+        n.recipientId = recipientId;
+        n.ticketId = ticketId;
+        n.customerMessageId = messageId;
+        n.deliveryStatus = NotificationDeliveryStatus.SENT;
+        n.createdAt = now;
+        n.sentAt = now;
+        return n;
+    }
+
     protected Notification() {
     }
 

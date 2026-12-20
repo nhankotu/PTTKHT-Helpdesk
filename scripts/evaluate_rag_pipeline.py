@@ -179,7 +179,7 @@ def locked_sources(api):
         page += 1
     expected_codes = set(source_lock['documents'])
     live_codes = {code for code, article in current.items() if article.get('accessScope') == 'PUBLIC'
-                  and any(v['id'] == article.get('currentPublishedVersionId') and v['status'] == 'PUBLISHED' for v in article.get('versions', []))}
+                  and any(v['status'] == 'PUBLISHED' for v in article.get('versions', []))}
     if live_codes != expected_codes or {a['articleCode'] for a in articles} != expected_codes:
         raise ValueError('Live PUBLIC/PUBLISHED corpus is not exactly the locked corpus')
     locks = {}
@@ -190,7 +190,7 @@ def locked_sources(api):
         if digest != source_lock['documents'][code]['content_sha256']:
             raise ValueError('Frozen corpus does not match source lock')
         live = current.get(code, {})
-        version = next((v for v in live.get('versions', []) if v['id'] == live.get('currentPublishedVersionId')), None)
+        version = next((v for v in live.get('versions', []) if v['status'] == 'PUBLISHED'), None)
         if (live.get('accessScope') != 'PUBLIC' or not version or version['status'] != 'PUBLISHED'
                 or hashlib.sha256(version['content'].encode()).hexdigest() != digest):
             raise ValueError(f'{code}: current PUBLIC/PUBLISHED corpus differs from locked source')

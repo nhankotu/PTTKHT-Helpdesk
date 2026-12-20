@@ -22,8 +22,8 @@ public class EvidenceAssembler {
           SELECT c.id,c.version_id,a.article_code,v.content,c.chunk_index,c.heading,c.content
           FROM kb_chunk c JOIN kb_version v ON v.id=c.version_id JOIN kb_article a ON a.id=v.article_id
           WHERE c.is_active=TRUE AND v.status='PUBLISHED' AND a.access_scope='PUBLIC'
-            AND a.current_published_version_id=v.id
-          """ + (autoReply ? " AND a.allow_auto_reply=TRUE AND v.revoked_by IS NULL" : "") + (ids == null ? "" : " AND c.id IN ("+String.join(",", Collections.nCopies(ids.size(),"?"))+")") + " ORDER BY c.id" + (lock ? " FOR SHARE" : "");
+            AND v.revoked_by IS NULL
+          """ + (autoReply ? " AND a.allow_auto_reply=TRUE" : "") + (ids == null ? "" : " AND c.id IN ("+String.join(",", Collections.nCopies(ids.size(),"?"))+")") + " ORDER BY c.id" + (lock ? " FOR SHARE" : "");
         return jdbc.query(connection -> {
             var statement=connection.prepareStatement(sql); statement.setQueryTimeout(3);
             if(ids!=null) { int index=1; for(Long id:ids) statement.setLong(index++,id); }

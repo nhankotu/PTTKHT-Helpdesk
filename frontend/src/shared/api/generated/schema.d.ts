@@ -131,7 +131,7 @@ export interface paths {
     /** Lịch sử hội thoại đầy đủ (PUBLIC & INTERNAL) */
     get: operations["listMessages"];
     put?: never;
-    /** Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL (hỗ trợ đổi trạng thái nguyên tử) */
+    /** Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL */
     post: operations["postMessage"];
     delete?: never;
     options?: never;
@@ -217,7 +217,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Supervisor phân công thủ công (NEW -> ASSIGNED, bắt buộc version) */
+    /** Supervisor phân công thủ công (NEW -> IN_PROGRESS, bắt buộc version) */
     post: operations["assignManually"];
     delete?: never;
     options?: never;
@@ -320,6 +320,23 @@ export interface paths {
     put?: never;
     /** Phê duyệt và xuất bản phiên bản KB (IN_REVIEW -> PUBLISHED), tự archive bản cũ và sinh kb_chunk */
     post: operations["publishVersion"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/kb/documents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Tài liệu sử dụng đã được duyệt */
+    get: operations["listDocuments"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -652,7 +669,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Danh sách tài khoản (lọc theo role, teamId, isActive, isAvailable) */
+    /** Danh sách tài khoản (lọc theo role, teamId, isActive) */
     get: operations["listUsers"];
     put?: never;
     /** Tạo tài khoản nhân viên AGENT */
@@ -799,6 +816,23 @@ export interface paths {
     patch: operations["markRead"];
     trace?: never;
   };
+  "/api/v1/auth/me/phone": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Nhân viên cập nhật số điện thoại của mình */
+    patch: operations["updateOwnPhone"];
+    trace?: never;
+  };
   "/api/v1/auth/me/password": {
     parameters: {
       query?: never;
@@ -845,23 +879,6 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
-    trace?: never;
-  };
-  "/api/v1/auth/me/availability": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Cập nhật trạng thái sẵn sàng nhận ticket tự động (UC04) */
-    patch: operations["updateAvailability"];
     trace?: never;
   };
   "/api/v1/admin/users/{userId}": {
@@ -947,6 +964,22 @@ export interface paths {
     head?: never;
     /** Cập nhật tên hoặc trạng thái danh mục */
     patch: operations["updateCategory"];
+    trace?: never;
+  };
+  "/api/v1/tickets/me/performance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["myPerformance"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/tickets": {
@@ -1471,6 +1504,7 @@ export interface components {
       reason: string;
     };
     StaffTicketDetailDto: {
+      customerName?: string;
       /** Format: int64 */
       id?: number;
       ticketCode?: string;
@@ -1481,14 +1515,7 @@ export interface components {
       subject?: string;
       description?: string;
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** @enum {string} */
       priority?: "URGENT" | "HIGH" | "NORMAL" | "LOW";
       resolutionCode?: string;
@@ -1519,18 +1546,6 @@ export interface components {
       /** @enum {string} */
       visibility: "PUBLIC" | "INTERNAL";
       body: string;
-      /** @enum {string} */
-      targetStatus?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
-      resolutionCode?: string;
-      /** Format: int32 */
-      version?: number;
     };
     AttachmentSummaryDto: {
       /** Format: int64 */
@@ -1542,17 +1557,6 @@ export interface components {
     };
     StaffMessageCreateResponse: {
       message?: components["schemas"]["StaffMessageDto"];
-      /** @enum {string} */
-      ticketStatus?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
-      /** Format: int32 */
-      ticketVersion?: number;
     };
     StaffMessageDto: {
       /** Format: int64 */
@@ -1702,14 +1706,7 @@ export interface components {
       /** Format: int64 */
       ticketId?: number;
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** Format: int64 */
       categoryId?: number;
       /** Format: int64 */
@@ -1761,6 +1758,30 @@ export interface components {
       summary?: string;
       content: string;
     };
+    KbDocumentDto: {
+      /** Format: int64 */
+      id: number;
+      articleCode: string;
+      title: string;
+      summary: string | null;
+      content: string;
+      /** Format: int32 */
+      versionNumber: number;
+      publiclyAvailable: boolean;
+    };
+    PageResponseKbDocumentDto: {
+      items?: components["schemas"]["KbDocumentDto"][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      first?: boolean;
+      last?: boolean;
+    };
     KbArticleDetailDto: {
       /** Format: int64 */
       id?: number;
@@ -1770,8 +1791,6 @@ export interface components {
       /** @enum {string} */
       accessScope?: "PUBLIC" | "INTERNAL_AGENT";
       allowAutoReply?: boolean;
-      /** Format: int64 */
-      currentPublishedVersionId?: number;
       /** Format: date-time */
       createdAt?: string;
       /** Format: date-time */
@@ -1867,14 +1886,7 @@ export interface components {
       subject?: string;
       description?: string;
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** Format: int64 */
       channelId?: number;
       /** Format: int64 */
@@ -1964,7 +1976,6 @@ export interface components {
       /** Format: int64 */
       customerId?: number;
       isActive?: boolean;
-      isAvailable?: boolean;
     };
     RefreshTokenRequest: {
       refreshToken: string;
@@ -1996,7 +2007,6 @@ export interface components {
       password: string;
       phone?: string;
       roles: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN")[];
-      available?: boolean;
     };
     AdminTeamCreateRequest: {
       code: string;
@@ -2095,14 +2105,7 @@ export interface components {
       /** Format: int32 */
       version: number;
       /** @enum {string} */
-      targetStatus:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      targetStatus: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       resolutionCode?: string;
       cancelReason?: string;
     };
@@ -2115,6 +2118,10 @@ export interface components {
       categoryId?: number;
     };
     NotificationDto: {
+      /** Format: int64 */
+      customerMessageId?: number;
+      ticketCode?: string;
+      customerName?: string;
       /** Format: int64 */
       id?: number;
       /** Format: int64 */
@@ -2141,6 +2148,30 @@ export interface components {
       ward: string;
       street: string;
     };
+    AgentPerformance: {
+      /** Format: int64 */
+      resolvedToday: number;
+      /** Format: int64 */
+      resolvedMonth: number;
+      /** Format: int64 */
+      onTime: number;
+      /** Format: int64 */
+      withDeadline: number;
+      /** Format: int64 */
+      ratingCount: number;
+      /** Format: double */
+      averageRating: number | null;
+      daily: components["schemas"]["DailyResolutions"][];
+    };
+    DailyResolutions: {
+      /** Format: int32 */
+      day: number;
+      /** Format: int64 */
+      count: number;
+    };
+    UpdatePhoneRequest: {
+      phone: string;
+    };
     ChangePasswordRequest: {
       currentPassword: string;
       newPassword: string;
@@ -2166,21 +2197,10 @@ export interface components {
       first?: boolean;
       last?: boolean;
     };
-    AvailabilityRequest: {
-      isAvailable: boolean;
-    };
-    AvailabilityResponse: {
-      /** Format: int64 */
-      userId?: number;
-      isAvailable?: boolean;
-      /** Format: date-time */
-      updatedAt?: string;
-    };
     AdminUserUpdateRequest: {
       fullName?: string;
       phone?: string;
       active?: boolean;
-      available?: boolean;
       roles?: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN")[];
     };
     AdminTeamUpdateRequest: {
@@ -2248,7 +2268,7 @@ export interface components {
       /** Format: date-time */
       resumedAt?: string;
       /** @enum {string} */
-      reason?: "WAITING_CUSTOMER" | "RESOLVED_UNTIL_REOPEN";
+      reason?: "RESOLVED_UNTIL_REOPEN";
     };
     TicketSlaDetailDto: {
       /** Format: int64 */
@@ -2267,7 +2287,7 @@ export interface components {
       /** Format: date-time */
       completedAt?: string;
       /** @enum {string} */
-      trackingStatus?: "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED";
+      trackingStatus?: "RUNNING" | "COMPLETED" | "CANCELLED";
       /** Format: date-time */
       breachedAt?: string;
       pauses?: components["schemas"]["SlaPauseDto"][];
@@ -2330,14 +2350,7 @@ export interface components {
       /** @enum {string} */
       priority?: "URGENT" | "HIGH" | "NORMAL" | "LOW";
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** Format: int32 */
       version?: number;
       /** Format: date-time */
@@ -3174,6 +3187,30 @@ export interface operations {
       };
     };
   };
+  listDocuments: {
+    parameters: {
+      query: {
+        scope?: "PUBLIC" | "INTERNAL_AGENT";
+        q?: string;
+        pageable: components["schemas"]["Pageable"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["PageResponseKbDocumentDto"];
+        };
+      };
+    };
+  };
   listAllArticles: {
     parameters: {
       query: {
@@ -3741,7 +3778,6 @@ export interface operations {
         role?: "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
         teamId?: number;
         isActive?: boolean;
-        isAvailable?: boolean;
       };
       header?: never;
       path?: never;
@@ -3978,6 +4014,30 @@ export interface operations {
       };
     };
   };
+  updateOwnPhone: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePhoneRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["UserProfileDto"];
+        };
+      };
+    };
+  };
   changePassword: {
     parameters: {
       query?: never;
@@ -4067,30 +4127,6 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PageResponsePurchaseDto"];
-        };
-      };
-    };
-  };
-  updateAvailability: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AvailabilityRequest"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "*/*": components["schemas"]["AvailabilityResponse"];
         };
       };
     };
@@ -4225,17 +4261,32 @@ export interface operations {
       };
     };
   };
+  myPerformance: {
+    parameters: {
+      query?: {
+        month?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["AgentPerformance"];
+        };
+      };
+    };
+  };
   searchTickets: {
     parameters: {
       query: {
-        status?:
-          | "NEW"
-          | "ASSIGNED"
-          | "IN_PROGRESS"
-          | "WAITING_CUSTOMER"
-          | "RESOLVED"
-          | "CLOSED"
-          | "CANCELLED";
+        status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
         priority?: "URGENT" | "HIGH" | "NORMAL" | "LOW";
         categoryId?: number;
         teamId?: number;
@@ -4589,14 +4640,7 @@ export interface operations {
   listMyTickets: {
     parameters: {
       query: {
-        status?:
-          | "NEW"
-          | "ASSIGNED"
-          | "IN_PROGRESS"
-          | "WAITING_CUSTOMER"
-          | "RESOLVED"
-          | "CLOSED"
-          | "CANCELLED";
+        status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
         pageable: components["schemas"]["Pageable"];
       };
       header?: never;

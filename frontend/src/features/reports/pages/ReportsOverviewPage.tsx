@@ -595,8 +595,7 @@ export function ReportsOverviewPage() {
                     2. Hiệu suất & Cảnh báo SLA
                   </Title>
                   <Text type="secondary" className="text-xs">
-                    Thời gian giải quyết ròng đã trừ thời gian tạm dừng chờ
-                    khách hàng (<code>sla_pause</code>)
+                    Thời gian xử lý không tính khoảng từ khi giải quyết đến khi mở lại ticket.
                   </Text>
                 </div>
 

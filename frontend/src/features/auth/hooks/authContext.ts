@@ -10,7 +10,6 @@ export type AuthContextValue = {
     response: AuthResponse,
     signal?: AbortSignal,
   ) => Promise<void>;
-  setUserAvailability: (isAvailable: boolean) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<boolean>;
   logout: () => Promise<void>;
 };

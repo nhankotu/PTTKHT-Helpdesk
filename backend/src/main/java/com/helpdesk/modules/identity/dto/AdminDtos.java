@@ -22,8 +22,7 @@ public final class AdminDtos {
             @NotBlank @Email @Size(max = 255) String email,
             @NotBlank @Size(min = 8, max = 100) String password,
             @Size(max = 30) String phone,
-            @NotEmpty Set<RoleCode> roles,
-            Boolean available
+            @NotEmpty Set<RoleCode> roles
     ) {
     }
 
@@ -31,7 +30,6 @@ public final class AdminDtos {
             @Size(max = 150) String fullName,
             @Size(max = 30) String phone,
             Boolean active,
-            Boolean available,
             Set<RoleCode> roles
     ) {
     }

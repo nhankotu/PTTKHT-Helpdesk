@@ -29,7 +29,7 @@
     "description" : "Cổng khách hàng — chỉ trả tin nhắn PUBLIC, kiểm tra quyền sở hữu nghiêm ngặt"
   }, {
     "name" : "1. Identity & Auth (UC00)",
-    "description" : "Đăng nhập JWT, đăng ký khách hàng, hồ sơ và trạng thái sẵn sàng"
+    "description" : "Đăng nhập JWT, đăng ký khách hàng và hồ sơ"
   }, {
     "name" : "6C. Reporting & KPI Dashboard (UC08)",
     "description" : "Báo cáo hợp nhất Ticket, SLA (v_ticket_sla_summary) và CSAT theo phạm vi nhóm"
@@ -423,7 +423,7 @@
       },
       "post" : {
         "tags" : [ "3B. Staff Ticket Workspace (UC03)" ],
-        "summary" : "Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL (hỗ trợ đổi trạng thái nguyên tử)",
+        "summary" : "Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL",
         "operationId" : "postMessage",
         "parameters" : [ {
           "name" : "ticketId",
@@ -636,7 +636,7 @@
     "/api/v1/routing/tickets/{ticketId}/assign" : {
       "post" : {
         "tags" : [ "4. AI Classification & Routing (UC04)" ],
-        "summary" : "Supervisor phân công thủ công (NEW -> ASSIGNED, bắt buộc version)",
+        "summary" : "Supervisor phân công thủ công (NEW -> IN_PROGRESS, bắt buộc version)",
         "operationId" : "assignManually",
         "parameters" : [ {
           "name" : "ticketId",
@@ -881,6 +881,58 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/KbVersionDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kb/documents" : {
+      "get" : {
+        "tags" : [
+          "6A. Knowledge Base (UC06)"
+        ],
+        "summary" : "Tài liệu sử dụng đã được duyệt",
+        "operationId" : "listDocuments",
+        "parameters" : [
+          {
+            "name" : "scope",
+            "in" : "query",
+            "required" : false,
+            "schema" : {
+              "type" : "string",
+              "enum" : [
+                "PUBLIC",
+                "INTERNAL_AGENT"
+              ]
+            }
+          },
+          {
+            "name" : "q",
+            "in" : "query",
+            "required" : false,
+            "schema" : {
+              "type" : "string",
+              "default" : ""
+            }
+          },
+          {
+            "name" : "pageable",
+            "in" : "query",
+            "required" : true,
+            "schema" : {
+              "$ref" : "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseKbDocumentDto"
                 }
               }
             }
@@ -1609,7 +1661,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "tags" : [ "1B. Platform Admin CRUD (UC00 / FR01)" ],
-        "summary" : "Danh sách tài khoản (lọc theo role, teamId, isActive, isAvailable)",
+        "summary" : "Danh sách tài khoản (lọc theo role, teamId, isActive)",
         "operationId" : "listUsers",
         "parameters" : [ {
           "name" : "role",
@@ -1629,13 +1681,6 @@
           }
         }, {
           "name" : "isActive",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean"
-          }
-        }, {
-          "name" : "isAvailable",
           "in" : "query",
           "required" : false,
           "schema" : {
@@ -1935,6 +1980,37 @@
         }
       }
     },
+    "/api/v1/auth/me/phone" : {
+      "patch" : {
+        "tags" : [
+          "1. Identity & Auth (UC00)"
+        ],
+        "summary" : "Nhân viên cập nhật số điện thoại của mình",
+        "operationId" : "updateOwnPhone",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePhoneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserProfileDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me/password" : {
       "patch" : {
         "operationId" : "changePassword",
@@ -2013,35 +2089,6 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/PageResponsePurchaseDto"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/auth/me/availability" : {
-      "patch" : {
-        "tags" : [ "1. Identity & Auth (UC00)" ],
-        "summary" : "Cập nhật trạng thái sẵn sàng nhận ticket tự động (UC04)",
-        "operationId" : "updateAvailability",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/AvailabilityRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/AvailabilityResponse"
                 }
               }
             }
@@ -2239,6 +2286,36 @@
         }
       }
     },
+    "/api/v1/tickets/me/performance" : {
+      "get" : {
+        "tags" : [
+          "agent-performance-controller"
+        ],
+        "operationId" : "myPerformance",
+        "parameters" : [
+          {
+            "name" : "month",
+            "in" : "query",
+            "required" : false,
+            "schema" : {
+              "type" : "string"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgentPerformance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tickets" : {
       "get" : {
         "tags" : [ "3B. Staff Ticket Workspace (UC03)" ],
@@ -2250,7 +2327,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
+            "enum" : [ "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED" ]
           }
         }, {
           "name" : "priority",
@@ -2758,7 +2835,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
+            "enum" : [ "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED" ]
           }
         }, {
           "name" : "pageable",
@@ -3226,6 +3303,9 @@
       "StaffTicketDetailDto" : {
         "type" : "object",
         "properties" : {
+          "customerName" : {
+            "type" : "string"
+          },
           "id" : {
             "type" : "integer",
             "format" : "int64"
@@ -3249,7 +3329,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
+            "enum" : [ "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED" ]
           },
           "priority" : {
             "type" : "string",
@@ -3320,17 +3400,6 @@
             "type" : "string",
             "maxLength" : 10000,
             "minLength" : 0
-          },
-          "targetStatus" : {
-            "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
-          },
-          "resolutionCode" : {
-            "type" : "string"
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         },
         "required" : [ "body", "visibility" ]
@@ -3359,14 +3428,6 @@
         "properties" : {
           "message" : {
             "$ref" : "#/components/schemas/StaffMessageDto"
-          },
-          "ticketStatus" : {
-            "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
-          },
-          "ticketVersion" : {
-            "type" : "integer",
-            "format" : "int32"
           }
         }
       },
@@ -3682,7 +3743,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
+            "enum" : [ "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED" ]
           },
           "categoryId" : {
             "type" : "integer",
@@ -3817,6 +3878,79 @@
         },
         "required" : [ "accessScope", "articleCode", "content", "title" ]
       },
+      "KbDocumentDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "articleCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : [
+              "string",
+              "null"
+            ]
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "versionNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "publiclyAvailable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [
+          "id",
+          "articleCode",
+          "title",
+          "summary",
+          "content",
+          "versionNumber",
+          "publiclyAvailable"
+        ]
+      },
+      "PageResponseKbDocumentDto" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KbDocumentDto"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "KbArticleDetailDto" : {
         "type" : "object",
         "properties" : {
@@ -3837,10 +3971,6 @@
           },
           "allowAutoReply" : {
             "type" : "boolean"
-          },
-          "currentPublishedVersionId" : {
-            "type" : "integer",
-            "format" : "int64"
           },
           "createdAt" : {
             "type" : "string",
@@ -4104,7 +4234,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
+            "enum" : [ "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED" ]
           },
           "channelId" : {
             "type" : "integer",
@@ -4353,9 +4483,6 @@
           },
           "isActive" : {
             "type" : "boolean"
-          },
-          "isAvailable" : {
-            "type" : "boolean"
           }
         }
       },
@@ -4452,9 +4579,6 @@
               "enum" : [ "CUSTOMER", "AGENT", "SUPERVISOR", "ADMIN" ]
             },
             "uniqueItems" : true
-          },
-          "available" : {
-            "type" : "boolean"
           }
         },
         "required" : [ "email", "fullName", "password", "roles" ]
@@ -4723,7 +4847,7 @@
           },
           "targetStatus" : {
             "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
+            "enum" : [ "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED" ]
           },
           "resolutionCode" : {
             "type" : "string"
@@ -4755,6 +4879,16 @@
       "NotificationDto" : {
         "type" : "object",
         "properties" : {
+          "customerMessageId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ticketCode" : {
+            "type" : "string"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
           "id" : {
             "type" : "integer",
             "format" : "int64"
@@ -4825,6 +4959,84 @@
             "maxLength" : 255
           }
         }
+      },
+      "AgentPerformance" : {
+        "type" : "object",
+        "properties" : {
+          "resolvedToday" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "resolvedMonth" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "onTime" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "withDeadline" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ratingCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "averageRating" : {
+            "type" : [
+              "number",
+              "null"
+            ],
+            "format" : "double"
+          },
+          "daily" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DailyResolutions"
+            }
+          }
+        },
+        "required" : [
+          "resolvedToday",
+          "resolvedMonth",
+          "onTime",
+          "withDeadline",
+          "ratingCount",
+          "averageRating",
+          "daily"
+        ]
+      },
+      "DailyResolutions" : {
+        "type" : "object",
+        "required" : [
+          "day",
+          "count"
+        ],
+        "properties" : {
+          "day" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "UpdatePhoneRequest" : {
+        "type" : "object",
+        "properties" : {
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0,
+            "pattern" : "[+]?[0-9](?:[ .()-]*[0-9]){8,14}"
+          }
+        },
+        "required" : [
+          "phone"
+        ]
       },
       "ChangePasswordRequest" : {
         "type" : "object",
@@ -4902,31 +5114,6 @@
           }
         }
       },
-      "AvailabilityRequest" : {
-        "type" : "object",
-        "properties" : {
-          "isAvailable" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "isAvailable" ]
-      },
-      "AvailabilityResponse" : {
-        "type" : "object",
-        "properties" : {
-          "userId" : {
-            "type" : "integer",
-            "format" : "int64"
-          },
-          "isAvailable" : {
-            "type" : "boolean"
-          },
-          "updatedAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          }
-        }
-      },
       "AdminUserUpdateRequest" : {
         "type" : "object",
         "properties" : {
@@ -4941,9 +5128,6 @@
             "minLength" : 0
           },
           "active" : {
-            "type" : "boolean"
-          },
-          "available" : {
             "type" : "boolean"
           },
           "roles" : {
@@ -5128,7 +5312,7 @@
           },
           "reason" : {
             "type" : "string",
-            "enum" : [ "WAITING_CUSTOMER", "RESOLVED_UNTIL_REOPEN" ]
+            "enum" : [ "RESOLVED_UNTIL_REOPEN" ]
           }
         }
       },
@@ -5168,7 +5352,7 @@
           },
           "trackingStatus" : {
             "type" : "string",
-            "enum" : [ "RUNNING", "PAUSED", "COMPLETED", "CANCELLED" ]
+            "enum" : [ "RUNNING", "COMPLETED", "CANCELLED" ]
           },
           "breachedAt" : {
             "type" : "string",
@@ -5310,7 +5494,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED" ]
+            "enum" : [ "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED" ]
           },
           "version" : {
             "type" : "integer",

@@ -16,6 +16,8 @@ describe("navigation destinations", () => {
     expect(isCustomerRole(["CUSTOMER"])).toBe(true);
     expect(isCustomerRole(["AGENT", "CUSTOMER"])).toBe(false);
 
+    expect(isStaffPath("/staff/login")).toBe(true);
+    expect(isStaffPath("/login")).toBe(false);
     expect(isStaffPath("/agent/tickets")).toBe(true);
     expect(isStaffPath("/admin/reports")).toBe(true);
     expect(isStaffPath("/supervisor/tickets/101")).toBe(true);

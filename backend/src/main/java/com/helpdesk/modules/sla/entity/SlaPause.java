@@ -46,6 +46,5 @@ public class SlaPause {
     public Long getTicketSlaId() { return ticketSlaId; }
     public Instant getPausedAt() { return pausedAt; }
     public Instant getResumedAt() { return resumedAt; }
-    public void setResumedAt(Instant resumedAt) { this.resumedAt = resumedAt; }
     public SlaPauseReason getReason() { return reason; }
 }

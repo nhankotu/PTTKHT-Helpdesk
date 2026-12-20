@@ -1,16 +1,22 @@
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Alert,
   App,
   Button,
   Card,
+  Grid,
   Input,
+  Segmented,
   Select,
   Space,
-  Switch,
   Table,
   Tabs,
   Tag,
@@ -32,23 +38,44 @@ import {
   formatDateTime,
 } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { agentApi } from "../api/agent.api";
+import { QueueDeadline } from "../components/QueueDeadline";
+import { agentApi, type StaffTicketSearchParams } from "../api/agent.api";
 
-type PresetTab = "all" | "mine" | "unassigned" | "in_progress" | "waiting";
+const agentTabs = [
+  { key: "all", label: "Tất cả" },
+  { key: "unassigned", label: "Chưa tiếp nhận" },
+  { key: "in_progress", label: "Đang xử lý" },
+  { key: "completed", label: "Hoàn thành" },
+];
+const supervisorTabs = [
+  { key: "all", label: "Tất cả trong phạm vi" },
+  { key: "unassigned", label: "Chưa tiếp nhận" },
+  { key: "in_progress", label: "Đang xử lý" },
+  { key: "completed", label: "Hoàn thành" },
+];
 
 function AgentTicketsContent() {
   const { message } = App.useApp();
-  const { user, setUserAvailability } = useAuth();
-  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const { user } = useAuth();
 
+  const agent = user?.roles?.includes("AGENT") === true;
+  const screens = Grid.useBreakpoint();
+  const compact = agent && !screens.md;
+  const navigate = useNavigate();
+  const client = useQueryClient();
   const [params, setParams] = useSearchParams();
-  const preset = (
-    ["all", "mine", "unassigned", "in_progress", "waiting"].includes(
-      params.get("preset") ?? "",
-    )
-      ? params.get("preset")
-      : "all"
-  ) as PresetTab;
+  const tabs = agent ? agentTabs : supervisorTabs;
+  const requested = params.get("preset");
+  const tabKey =
+    requested === "waiting" || requested === "mine" ? "in_progress" : requested;
+  const preset = tabs.find((tab) => tab.key === tabKey)?.key ?? tabs[0].key;
+  const slaParam = params.get("sla");
+  const slaFilter =
+    agent &&
+    preset !== "completed" &&
+    (slaParam === "WARNING" || slaParam === "OVERDUE")
+      ? slaParam
+      : undefined;
   const keyword = params.get("q") ?? "";
   const [keywordDraft, setKeywordDraft] = useState({ keyword, value: keyword });
   const keywordInput =
@@ -97,43 +124,47 @@ function AgentTicketsContent() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const effectiveStatus =
-    preset === "in_progress"
-      ? "IN_PROGRESS"
-      : preset === "waiting"
-        ? "WAITING_CUSTOMER"
-        : statusFilter;
+  function searchParams(key: string): StaffTicketSearchParams {
+    const current = key === preset;
+    return {
+      status:
+        key === "in_progress"
+          ? "IN_PROGRESS"
+          : key === "unassigned"
+            ? "NEW"
+            : key === "all" && current
+              ? statusFilter
+              : undefined,
+      priority: priorityFilter,
+      categoryId: categoryFilter,
+      teamId: teamFilter,
+      assignedAgentId: agent && key === "in_progress" ? user?.id : undefined,
+      unassignedOnly: key === "unassigned",
+      includePool: agent && key === "all",
+      completed: key === "completed",
+      sla: current ? slaFilter : undefined,
+      q: keyword,
+      page: current ? page : 0,
+      size: current ? size : 1,
+    };
+  }
 
-  const ticketsQuery = useQuery({
-    queryKey: [
-      "agent",
-      "tickets",
-      preset,
-      keyword,
-      effectiveStatus,
-      priorityFilter,
-      categoryFilter,
-      teamFilter,
-      page,
-      user?.id,
-    ],
-    queryFn: ({ signal }) =>
-      agentApi.searchTickets(
-        {
-          status: effectiveStatus,
-          priority: priorityFilter,
-          categoryId: categoryFilter,
-          teamId: teamFilter,
-          assignedAgentId: preset === "mine" ? user?.id : undefined,
-          unassignedOnly: preset === "unassigned",
-          q: keyword,
-          page,
-          size,
-        },
-        signal,
-      ),
-    placeholderData: keepPreviousData,
+  const results = useQueries({
+    queries: (agent ? tabs : tabs.filter(({ key }) => key === preset)).map(
+      ({ key }) => {
+        const filters = searchParams(key);
+        return {
+          queryKey: ["agent", "tickets", key, user?.id, filters],
+          queryFn: ({ signal }: { signal: AbortSignal }) =>
+            agentApi.searchTickets(filters, signal),
+          refetchInterval: agent ? 30_000 : (false as const),
+          staleTime: 10_000,
+        };
+      },
+    ),
   });
+  const ticketsQuery =
+    results[agent ? tabs.findIndex(({ key }) => key === preset) : 0];
 
   const categoryMap = useMemo(() => {
     const map = new Map<number, string>();
@@ -151,50 +182,69 @@ function AgentTicketsContent() {
     return map;
   }, [teamsQuery.data]);
 
-  async function handleToggleAvailability(checked: boolean) {
-    setAvailabilityLoading(true);
-    try {
-      await setUserAvailability(checked);
-      void message.success(
-        checked
-          ? "Đã bật trạng thái Sẵn sàng nhận ticket tự động."
-          : "Đã chuyển sang Tạm nghỉ nhận ticket mới.",
-      );
-    } catch (err) {
-      void message.error(apiErrorMessage(err));
-    } finally {
-      setAvailabilityLoading(false);
-    }
-  }
+  const claim = useMutation({
+    mutationFn: ({
+      ticket,
+      teamId,
+    }: {
+      ticket: StaffTicketDetailDto;
+      teamId: number;
+    }) => agentApi.claimTicket(ticket.id, ticket.version, teamId),
+    onSuccess: (_, { ticket }) => {
+      void message.success(`Đã tiếp nhận ${ticket.ticketCode}`);
+      const back = encodeURIComponent(`/agent/tickets?${params}`);
+      navigate(`/agent/tickets/${ticket.id}?returnTo=${back}`);
+    },
+    onError: (error) => void message.error(apiErrorMessage(error)),
+    onSettled: () =>
+      void client.invalidateQueries({ queryKey: ["agent", "tickets"] }),
+  });
 
+  const [claimTeams, setClaimTeams] = useState<Record<number, number>>({});
+  const poolTicket = (ticket: StaffTicketDetailDto) =>
+    agent && ticket.assignedAgentId == null;
   const columns: ColumnsType<StaffTicketDetailDto> = [
     {
       title: "Mã Ticket",
       dataIndex: "ticketCode",
       key: "ticketCode",
-      width: 150,
+      width: agent ? 166 : 150,
       render: (code: string, record) => (
-        <ContextLink
-          to={`/agent/tickets/${record.id}`}
-          className="font-semibold text-[#bd1235] hover:underline"
-        >
-          {code}
-        </ContextLink>
+        <>
+          {poolTicket(record) ? (
+            <strong>{code}</strong>
+          ) : (
+            <ContextLink
+              to={`/agent/tickets/${record.id}`}
+              className="font-semibold text-[#bd1235] hover:underline"
+            >
+              {code}
+            </ContextLink>
+          )}
+          {agent && (
+            <div className="text-xs text-slate-500">
+              {formatDateTime(record.updatedAt)}
+            </div>
+          )}
+        </>
       ),
     },
     {
       title: "Tiêu đề",
       dataIndex: "subject",
       key: "subject",
-      ellipsis: true,
-      render: (subject: string, record) => (
-        <ContextLink
-          to={`/agent/tickets/${record.id}`}
-          className="text-slate-900"
-        >
-          {subject}
-        </ContextLink>
-      ),
+      width: agent ? 258 : 318,
+      render: (subject: string, record) =>
+        poolTicket(record) ? (
+          subject
+        ) : (
+          <ContextLink
+            to={`/agent/tickets/${record.id}`}
+            className="text-slate-900"
+          >
+            {subject}
+          </ContextLink>
+        ),
     },
     {
       title: "Trạng thái",
@@ -219,12 +269,22 @@ function AgentTicketsContent() {
       ),
     },
     {
-      title: "Danh mục",
+      title: agent ? "Danh mục / Nhóm" : "Danh mục",
       dataIndex: "categoryId",
       key: "categoryId",
-      width: 150,
-      render: (id: number | null) =>
-        id ? (categoryMap.get(id) ?? `#${id}`) : "Chưa phân loại",
+      width: agent ? 174 : 150,
+      render: (id: number | null, record) => (
+        <>
+          {id ? (categoryMap.get(id) ?? `#${id}`) : "Chưa phân loại"}
+          {agent && (
+            <div className="text-xs text-slate-500">
+              {record.teamId
+                ? (teamMap.get(record.teamId) ?? `Nhóm #${record.teamId}`)
+                : "Chưa gán nhóm"}
+            </div>
+          )}
+        </>
+      ),
     },
     {
       title: "Nhóm phụ trách",
@@ -242,18 +302,123 @@ function AgentTicketsContent() {
       render: (val: string) => formatDateTime(val),
     },
     {
-      title: "",
+      title: "Thao tác",
       key: "action",
-      width: 100,
+      width: 126,
+      fixed: "right",
       align: "right",
+      render: (_, record) => {
+        if (poolTicket(record)) {
+          const teams = user?.teamIds ?? [];
+          const teamId =
+            record.teamId ??
+            (teams.length === 1 ? teams[0] : claimTeams[record.id]);
+          return (
+            <Space orientation="vertical">
+              {record.teamId == null && teams.length > 1 && (
+                <Select
+                  aria-label={`Nhóm tiếp nhận ${record.ticketCode}`}
+                  placeholder="Chọn nhóm"
+                  style={{ width: 108 }}
+                  value={teamId}
+                  options={teams.map((id) => ({
+                    value: id,
+                    label: teamMap.get(id) ?? `Nhóm #${id}`,
+                  }))}
+                  onChange={(id) =>
+                    setClaimTeams((prev) => ({ ...prev, [record.id]: id }))
+                  }
+                />
+              )}
+              <Button
+                type="primary"
+                size="small"
+                className="min-w-22 enabled:bg-teal-700! enabled:hover:bg-teal-800! enabled:active:bg-teal-900!"
+                loading={
+                  claim.isPending && claim.variables.ticket.id === record.id
+                }
+                disabled={!teamId || claim.isPending}
+                onClick={() =>
+                  teamId && claim.mutate({ ticket: record, teamId })
+                }
+              >
+                Tiếp nhận
+              </Button>
+            </Space>
+          );
+        }
+        const viewOnly = ["RESOLVED", "CLOSED", "CANCELLED"].includes(
+          record.status,
+        );
+        return (
+          <ContextLink to={`/agent/tickets/${record.id}`}>
+            <Button
+              size="small"
+              type={agent && viewOnly ? "default" : "primary"}
+              className={
+                agent && !viewOnly
+                  ? "min-w-22 bg-blue-700! hover:bg-blue-800! active:bg-blue-900!"
+                  : "min-w-22"
+              }
+            >
+              {viewOnly ? "Xem" : "Xử lý"}
+            </Button>
+          </ContextLink>
+        );
+      },
+    },
+  ];
+
+  const queueColumns = agent
+    ? columns.filter(
+        (column) => column.key !== "teamId" && column.key !== "updatedAt",
+      )
+    : columns;
+  if (agent) {
+    queueColumns.splice(1, 0, {
+      title: "Khách hàng",
+      key: "customerName",
+      width: 155,
       render: (_, record) => (
-        <ContextLink to={`/agent/tickets/${record.id}`}>
-          <Button size="small" type="primary">
-            Xử lý
-          </Button>
-        </ContextLink>
+        <span className="break-words font-medium">
+          {record.customerName?.trim() || "Khách vãng lai"}
+        </span>
+      ),
+    });
+    queueColumns.splice(4, 0, {
+      title: "Thời hạn xử lý",
+      key: "sla",
+      width: 182,
+      render: (_, ticket) => (
+        <QueueDeadline sla={ticket.sla} now={ticketsQuery.dataUpdatedAt} />
+      ),
+    });
+  }
+
+  const mobileColumns: ColumnsType<StaffTicketDetailDto> = [
+    {
+      title: "Yêu cầu",
+      key: "request",
+      render: (_, record) => (
+        <div className="space-y-1 break-words">
+          <span className="block font-mono text-xs text-slate-500">
+            {record.ticketCode}
+          </span>
+          <span className="block font-medium">
+            {record.customerName?.trim() || "Khách vãng lai"}
+          </span>
+          <strong className="block text-sm">{record.subject}</strong>
+          <Tag color={TICKET_STATUS_META[record.status]?.color}>
+            {TICKET_STATUS_META[record.status]?.label}
+          </Tag>
+          <Tag color={PRIORITY_META[record.priority]?.color}>
+            {PRIORITY_META[record.priority]?.label}
+          </Tag>
+          <QueueDeadline sla={record.sla} now={ticketsQuery.dataUpdatedAt} />
+        </div>
       ),
     },
+    { ...columns[columns.length - 1], fixed: false, width: 112 },
   ];
 
   return (
@@ -265,44 +430,69 @@ function AgentTicketsContent() {
             ? "Giám sát · Hàng đợi của nhóm"
             : "Không gian xử lý Ticket"
       }
-      subtitle="Quản lý hàng đợi yêu cầu, phân loại ưu tiên và phối hợp xử lý SLA."
+      subtitle={
+        agent
+          ? "Nhận yêu cầu, phản hồi khách hàng và theo dõi tiến độ giải quyết."
+          : "Quản lý hàng đợi yêu cầu, phân loại ưu tiên và phối hợp xử lý SLA."
+      }
       extra={
-        <Space wrap>
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm">
-            <span className="text-slate-600">Sẵn sàng nhận việc:</span>
-            <Switch
-              checked={Boolean(user?.isAvailable)}
-              loading={availabilityLoading}
-              onChange={(checked) => void handleToggleAvailability(checked)}
-              checkedChildren="Bật"
-              unCheckedChildren="Tắt"
-            />
-          </div>
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => void ticketsQuery.refetch()}
-            loading={ticketsQuery.isFetching}
-          >
-            Làm mới
-          </Button>
-        </Space>
+        <Button
+          icon={<ReloadOutlined />}
+          onClick={() =>
+            void client.invalidateQueries({ queryKey: ["agent", "tickets"] })
+          }
+          loading={ticketsQuery.isFetching}
+        >
+          Làm mới
+        </Button>
       }
     >
       <Card className="mb-4">
         <Tabs
           activeKey={preset}
           onChange={(key) => {
-            updateFilters({ preset: key });
+            updateFilters({ preset: key, status: undefined, sla: undefined });
           }}
-          items={[
-            { key: "all", label: "Tất cả trong phạm vi" },
-            { key: "mine", label: "Được giao cho tôi" },
-            { key: "unassigned", label: "Chưa phân công" },
-            { key: "in_progress", label: "Đang xử lý" },
-            { key: "waiting", label: "Chờ khách hàng" },
-          ]}
+          items={
+            agent
+              ? tabs.map(({ key, label }, index) => ({
+                  key,
+                  label: (
+                    <span className="inline-flex items-center gap-2">
+                      {label}
+                      <span
+                        className={`rounded-full px-2 text-xs leading-5 font-semibold tabular-nums ${key === preset ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-600"}`}
+                      >
+                        {results[index].data?.totalElements ??
+                          (results[index].isError ? "—" : "…")}
+                      </span>
+                    </span>
+                  ),
+                }))
+              : tabs
+          }
         />
 
+        {agent && preset !== "completed" && (
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-slate-700">
+              Thời hạn xử lý
+            </span>
+            <Segmented
+              aria-label="Lọc theo thời hạn xử lý"
+              size={compact ? "small" : "middle"}
+              value={slaFilter ?? "ALL"}
+              options={[
+                { value: "ALL", label: "Tất cả" },
+                { value: "WARNING", label: "Sắp đến hạn" },
+                { value: "OVERDUE", label: "Đã trễ hạn" },
+              ]}
+              onChange={(value) =>
+                updateFilters({ sla: value === "ALL" ? undefined : value })
+              }
+            />
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <Input.Search
@@ -324,9 +514,11 @@ function AgentTicketsContent() {
 
           <Select
             allowClear
-            placeholder="Trạng thái"
-            disabled={preset === "in_progress" || preset === "waiting"}
-            value={effectiveStatus}
+            placeholder={
+              preset === "completed" ? "Đã giải quyết hoặc đóng" : "Trạng thái"
+            }
+            disabled={preset !== "all"}
+            value={searchParams(preset).status}
             onChange={(val) => {
               updateFilters({ status: val });
             }}
@@ -386,13 +578,14 @@ function AgentTicketsContent() {
         />
       )}
 
-      <Card>
+      <Card size={compact ? "small" : "default"}>
         <Table<StaffTicketDetailDto>
           rowKey="id"
-          columns={columns}
+          columns={compact ? mobileColumns : queueColumns}
           dataSource={ticketsQuery.data?.items ?? []}
           loading={ticketsQuery.isPending}
-          scroll={{ x: 960 }}
+          size={compact ? "small" : "middle"}
+          scroll={compact ? undefined : { x: agent ? 1321 : 1400 }}
           locale={{ emptyText: "Không có ticket nào khớp bộ lọc." }}
           pagination={{
             current: page + 1,

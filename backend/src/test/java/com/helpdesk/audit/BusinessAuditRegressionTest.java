@@ -174,8 +174,6 @@ class BusinessAuditRegressionTest {
         when(port.findSlaReconciliationHistory(10L)).thenReturn(new TicketSlaHistory(
                 NOW.plusSeconds(4000),
                 List.of(
-                        new StatusTransitionRecord(TicketStatus.IN_PROGRESS, TicketStatus.WAITING_CUSTOMER, NOW.plusSeconds(1000)),
-                        new StatusTransitionRecord(TicketStatus.WAITING_CUSTOMER, TicketStatus.IN_PROGRESS, NOW.plusSeconds(1600)),
                         new StatusTransitionRecord(TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED, NOW.plusSeconds(5000)),
                         new StatusTransitionRecord(TicketStatus.RESOLVED, TicketStatus.IN_PROGRESS, NOW.plusSeconds(5500))
                 )));
@@ -213,14 +211,14 @@ class BusinessAuditRegressionTest {
                 .filter(s -> s.getMetric() == SlaMetric.RESOLUTION).findFirst().orElseThrow();
         assertThat(resolution.getTrackingStatus()).isEqualTo(SlaTrackingStatus.RUNNING);
         assertThat(resolution.getCompletedAt()).isNull();
-        // 28800 + 600 (waiting) + 500 (resolved until reopen) = 29900
-        assertThat(resolution.getDeadlineAt()).isEqualTo(NOW.plusSeconds(29900));
+        // 28800 + 500 (resolved until reopen) = 29300
+        assertThat(resolution.getDeadlineAt()).isEqualTo(NOW.plusSeconds(29300));
 
         ArgumentCaptor<SlaPause> savedPauses = ArgumentCaptor.forClass(SlaPause.class);
-        verify(pauses, org.mockito.Mockito.times(2)).save(savedPauses.capture());
+        verify(pauses).save(savedPauses.capture());
         assertThat(savedPauses.getAllValues())
                 .extracting(SlaPause::getReason)
-                .containsExactly(SlaPauseReason.WAITING_CUSTOMER, SlaPauseReason.RESOLVED_UNTIL_REOPEN);
+                .containsExactly(SlaPauseReason.RESOLVED_UNTIL_REOPEN);
 
         verify(slaEvents).save(any(SlaEvent.class));
         verify(notifications).notifySlaEvent(eq(12L), eq(10L), eq(701L));
@@ -263,17 +261,15 @@ class BusinessAuditRegressionTest {
         });
 
         StaffMessageCreateResponse res = service.postStaffMessage(agent, 10L,
-                new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Done", TicketStatus.WAITING_CUSTOMER, null, 0));
+                new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Done"));
         assertThat(res.message().occurredAt()).isEqualTo(NOW.plusSeconds(45));
-        assertThat(res.ticketStatus()).isEqualTo(TicketStatus.WAITING_CUSTOMER);
+        assertThat(openTicket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
 
         ArgumentCaptor<TicketPublicReplySentEvent> replyEvent = ArgumentCaptor.forClass(TicketPublicReplySentEvent.class);
         verify(events).publishEvent(replyEvent.capture());
         assertThat(replyEvent.getValue().sentAt()).isEqualTo(NOW.plusSeconds(45));
 
-        ArgumentCaptor<TicketStatusChangedEvent> statusEvent = ArgumentCaptor.forClass(TicketStatusChangedEvent.class);
-        verify(events).publishEvent(statusEvent.capture());
-        assertThat(statusEvent.getValue().occurredAt()).isEqualTo(NOW.plusSeconds(45));
+        verify(events, org.mockito.Mockito.never()).publishEvent(any(TicketStatusChangedEvent.class));
 
         // AUD-06: Retry blocked on both CLOSED and CANCELLED tickets without calling outbound adapter
         Ticket cancelledTicket = new Ticket("HD-2", 1L, 100L, null, 1L, null, "Sub", "Body", NOW);
