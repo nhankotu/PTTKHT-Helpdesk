@@ -53,7 +53,6 @@ function AdminUsersTeamsContent() {
   const [uPhone, setUPhone] = useState("");
   const [uRoles, setURoles] = useState<RoleCode[]>(["AGENT"]);
   const [uActive, setUActive] = useState(true);
-  const [uAvailable, setUAvailable] = useState(true);
 
   const [teamModal, setTeamModal] = useState<
     { type: "create" } | { type: "edit"; team: TeamDto } | null
@@ -95,14 +94,12 @@ function AdminUsersTeamsContent() {
           password: uPassword,
           phone: uPhone.trim() || undefined,
           roles: uRoles,
-          available: uAvailable,
         });
       }
       return adminApi.updateUser(userModal.target.id!, {
         fullName: uName.trim(),
         phone: uPhone.trim(),
         active: uActive,
-        available: uAvailable,
         roles: uRoles,
       });
     },
@@ -181,12 +178,11 @@ function AdminUsersTeamsContent() {
       title: "Trạng thái",
       dataIndex: "isActive",
       key: "isActive",
-      render: (active: boolean, u) => (
+      render: (active: boolean) => (
         <Space size={4}>
           <Tag color={active ? "green" : "red"}>
             {active ? "Hoạt động" : "Đã khóa"}
           </Tag>
-          {u.isAvailable && <Tag color="cyan">Sẵn sàng</Tag>}
         </Space>
       ),
     },
@@ -206,7 +202,6 @@ function AdminUsersTeamsContent() {
                   setUPhone(r.phone ?? "");
                   setURoles((r.roles ?? []) as RoleCode[]);
                   setUActive(Boolean(r.isActive));
-                  setUAvailable(Boolean(r.isAvailable));
                   setUserModal({ type: "edit", target: r });
                 }}
               >
@@ -329,7 +324,6 @@ function AdminUsersTeamsContent() {
                   setUPhone("");
                   setURoles(["AGENT"]);
                   setUActive(true);
-                  setUAvailable(true);
                   setUserModal({ type: "create" });
                 }}
               >
@@ -482,12 +476,6 @@ function AdminUsersTeamsContent() {
               <Switch checked={uActive} onChange={setUActive} />
             </div>
           )}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-700">
-              Sẵn sàng nhận ticket tự động:
-            </span>
-            <Switch checked={uAvailable} onChange={setUAvailable} />
-          </div>
         </div>
       </Modal>
 

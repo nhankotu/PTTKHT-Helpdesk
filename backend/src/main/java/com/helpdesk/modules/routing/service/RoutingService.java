@@ -221,22 +221,22 @@ public class RoutingService {
             return toClassificationDto(review);
         }
 
-        List<Long> availableAgents = identityDirectoryService.findAvailableActiveAgentIdsInTeam(rule.getTeamId());
-        if (availableAgents.isEmpty()) {
+        List<Long> activeAgents = identityDirectoryService.findActiveAgentIdsInTeam(rule.getTeamId());
+        if (activeAgents.isEmpty()) {
             ClassificationResult review = classificationResultRepository.save(new ClassificationResult(
                     ticketId, categoryId, suggestion.confidence(), suggestion.modelVersion(),
-                    ClassificationOutcome.REVIEW_REQUIRED, "Không có nhân viên khả dụng trong nhóm đích (teamId=" + rule.getTeamId() + ")", now
+                    ClassificationOutcome.REVIEW_REQUIRED, "Không có nhân viên đang hoạt động trong nhóm đích (teamId=" + rule.getTeamId() + ")", now
             ));
             return toClassificationDto(review);
         }
 
-        Map<Long, Long> openCounts = ticketRoutingPort.countOpenTicketsByAgents(availableAgents);
+        Map<Long, Long> openCounts = ticketRoutingPort.countOpenTicketsByAgents(activeAgents);
         Map<Long, Instant> lastAutoAssigned = new HashMap<>();
-        for (Object[] row : assignmentHistoryRepository.findLastAutoAssignedAtByAgentIds(availableAgents)) {
+        for (Object[] row : assignmentHistoryRepository.findLastAutoAssignedAtByAgentIds(activeAgents)) {
             lastAutoAssigned.put((Long) row[0], (Instant) row[1]);
         }
 
-        Optional<Long> selectedAgentOpt = assignmentStrategy.selectAgent(availableAgents, openCounts, lastAutoAssigned);
+        Optional<Long> selectedAgentOpt = assignmentStrategy.selectAgent(activeAgents, openCounts, lastAutoAssigned);
         if (selectedAgentOpt.isEmpty()) {
             ClassificationResult review = classificationResultRepository.save(new ClassificationResult(
                     ticketId, categoryId, suggestion.confidence(), suggestion.modelVersion(),
@@ -290,10 +290,10 @@ public class RoutingService {
     public AssignmentResultDto assignManually(Long ticketId, Long supervisorId, ManualAssignRequest request) {
         identityDirectoryService.requireCategoryById(request.categoryId());
         identityDirectoryService.requireTeamById(request.teamId());
-        if (!identityDirectoryService.findAvailableActiveAgentIdsInTeam(request.teamId()).contains(request.agentId())) {
+        if (!identityDirectoryService.findActiveAgentIdsInTeam(request.teamId()).contains(request.agentId())) {
             throw BusinessException.unprocessable(
                     ErrorCode.AGENT_NOT_IN_TEAM,
-                    "Nhân viên không thuộc nhóm đích hoặc không khả dụng."
+                    "Nhân viên không thuộc nhóm đích hoặc tài khoản đã bị khóa."
             );
         }
 

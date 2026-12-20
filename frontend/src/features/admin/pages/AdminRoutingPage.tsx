@@ -171,7 +171,7 @@ function AdminRoutingContent() {
     (u) =>
       u.isActive &&
       (!assignTeamId || (u.teamIds ?? []).includes(assignTeamId)) &&
-      (u.roles ?? []).includes("AGENT") && u.isAvailable,
+      (u.roles ?? []).includes("AGENT"),
   );
 
   const queueColumns: ColumnsType<ReviewQueueItemDto> = [
@@ -488,7 +488,7 @@ function AdminRoutingContent() {
               onChange={setAssignAgentId}
               options={teamAgents.map((u) => ({
                 value: u.id,
-                label: `${u.fullName} (${u.isAvailable ? "Sẵn sàng" : "Bận"})`,
+                label: u.fullName,
               }))}
             />
           </div>

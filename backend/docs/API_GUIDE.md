@@ -46,7 +46,6 @@
 | `POST` | `/api/v1/auth/refresh` | Public | Cấp lại Access Token từ Refresh Token |
 | `POST` | `/api/v1/auth/logout` | Authenticated | Đăng xuất |
 | `GET` | `/api/v1/auth/me` | Authenticated | Thông tin hồ sơ người dùng hiện tại |
-| `PATCH` | `/api/v1/auth/me/availability` | `AGENT`, `SUPERVISOR`, `ADMIN` | Bật/tắt trạng thái sẵn sàng nhận ticket |
 | `GET` | `/api/v1/categories` | Public | Danh sách danh mục yêu cầu đang hoạt động |
 | `GET` | `/api/v1/teams` | Authenticated | Danh sách nhóm hỗ trợ và thành viên |
 | `GET` | `/api/v1/admin/users` | `ADMIN`, `SUPERVISOR` | Danh sách tài khoản (lọc `role`, `teamId`, `isActive`, `isAvailable`) |

@@ -17,6 +17,19 @@ import type {
 } from "../../../shared/api/types";
 import type { UserProfile } from "../../auth/api/auth.api";
 
+import type { components } from "../../../shared/api/generated/schema";
+
+export type AgentPerformance = components["schemas"]["AgentPerformance"];
+
+export interface HandoffTurn {
+  id: number;
+  customerName: string;
+  question: string;
+  answer: string;
+  productId: string | null;
+  sentMs: number;
+}
+
 export interface StaffTicketSearchParams {
   status?: TicketStatus;
   priority?: TicketPriority;
@@ -24,12 +37,20 @@ export interface StaffTicketSearchParams {
   teamId?: number;
   assignedAgentId?: number;
   unassignedOnly?: boolean;
+  includePool?: boolean;
+  completed?: boolean;
+  sla?: "WARNING" | "OVERDUE";
   q?: string;
   page?: number;
   size?: number;
 }
 
 export const agentApi = {
+  performance: async (month: string, signal?: AbortSignal) =>
+    (await api.get<AgentPerformance>("/tickets/me/performance", {
+      params: { month },
+      signal,
+    })).data,
   searchTickets: async (
     params: StaffTicketSearchParams,
     signal?: AbortSignal,
@@ -43,6 +64,9 @@ export const agentApi = {
           teamId: params.teamId || undefined,
           assignedAgentId: params.assignedAgentId || undefined,
           unassignedOnly: params.unassignedOnly || undefined,
+          includePool: params.includePool || undefined,
+          completed: params.completed || undefined,
+          sla: params.sla,
           q: params.q?.trim() || undefined,
           page: params.page ?? 0,
           size: params.size ?? 20,
@@ -50,6 +74,13 @@ export const agentApi = {
         signal,
       })
     ).data,
+
+  handoff: async (id: number, signal?: AbortSignal) =>
+    (await api.get<HandoffTurn[]>(`/tickets/${id}/handoff`, { signal })).data,
+
+  claimTicket: async (id: number, version: number, teamId: number) => {
+    await api.post<void>(`/tickets/${id}/claim`, { version, teamId });
+  },
 
   getTicketDetail: async (
     ticketId: number,
@@ -75,9 +106,6 @@ export const agentApi = {
     payload: {
       visibility: MessageVisibility;
       body: string;
-      targetStatus?: TicketStatus | null;
-      resolutionCode?: string | null;
-      version?: number | null;
     },
   ): Promise<StaffMessageCreateResponse> =>
     (

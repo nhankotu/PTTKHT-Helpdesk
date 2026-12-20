@@ -82,8 +82,8 @@ class PipelineEvaluationTest(unittest.TestCase):
         articles = [json.loads(line) for line in (Path(__file__).resolve().parents[1] / 'data/cellphones/kb/articles.jsonl').read_text(encoding='utf-8').splitlines()]
         class FakeApi:
             def call(self, path):
-                items = [dict(a, currentPublishedVersionId=i + 1, versions=[{'id': i + 1, 'status': 'PUBLISHED', 'content': a['content']}]) for i, a in enumerate(articles)]
-                items.append({'articleCode': 'EXTRA', 'accessScope': 'PUBLIC', 'currentPublishedVersionId': 99, 'versions': [{'id': 99, 'status': 'PUBLISHED', 'content': 'Extra content'}]})
+                items = [dict(a, versions=[{'id': i + 1, 'status': 'PUBLISHED', 'content': a['content']}]) for i, a in enumerate(articles)]
+                items.append({'articleCode': 'EXTRA', 'accessScope': 'PUBLIC', 'versions': [{'id': 99, 'status': 'PUBLISHED', 'content': 'Extra content'}]})
                 return {'items': items, 'totalPages': 1}
         with self.assertRaises(ValueError):
             runner.locked_sources(FakeApi())
@@ -102,8 +102,7 @@ class PipelineEvaluationTest(unittest.TestCase):
         articles = [json.loads(line) for line in (Path(__file__).resolve().parents[1] / 'data/cellphones/kb/articles.jsonl').read_text(encoding='utf-8').splitlines()]
         class FakeApi:
             def call(self, path):
-                return {'items': [dict(a, currentPublishedVersionId=i + 1,
-                    versions=[{'id': i + 1, 'status': 'PUBLISHED', 'content': a['content']}]) for i, a in enumerate(articles)], 'totalPages': 1}
+                return {'items': [dict(a, versions=[{'id': i + 1, 'status': 'PUBLISHED', 'content': a['content']}]) for i, a in enumerate(articles)], 'totalPages': 1}
         locks, versions = runner.locked_sources(FakeApi())
         self.assertEqual(len(locks), 18)
         self.assertEqual(set(versions), {'CPS-DOI-TRA', 'CPS-GIAO-HANG'})

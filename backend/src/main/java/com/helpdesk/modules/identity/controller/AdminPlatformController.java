@@ -48,15 +48,14 @@ public class AdminPlatformController {
 
     @GetMapping("/users")
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
-    @Operation(summary = "Danh sách tài khoản (lọc theo role, teamId, isActive, isAvailable)")
+    @Operation(summary = "Danh sách tài khoản (lọc theo role, teamId, isActive)")
     public ResponseEntity<List<UserProfileDto>> listUsers(
             @RequestParam(required = false) RoleCode role,
             @RequestParam(required = false) Long teamId,
-            @RequestParam(required = false) Boolean isActive,
-            @RequestParam(required = false) Boolean isAvailable
+            @RequestParam(required = false) Boolean isActive
     ) {
         return ResponseEntity.ok(adminPlatformService.listUsers(
-                SecurityUtils.requireCurrentPrincipal(), role, teamId, isActive, isAvailable
+                SecurityUtils.requireCurrentPrincipal(), role, teamId, isActive
         ));
     }
 

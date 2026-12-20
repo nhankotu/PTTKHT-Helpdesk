@@ -34,9 +34,6 @@ public class KbArticle {
     @Column(name = "allow_auto_reply", nullable = false)
     private boolean allowAutoReply = false;
 
-    @Column(name = "current_published_version_id")
-    private Long currentPublishedVersionId;
-
     @Column(name = "created_by", nullable = false)
     private Long createdBy;
 
@@ -78,8 +75,7 @@ public class KbArticle {
     public Long getCategoryId() { return categoryId; }
     public KbAccessScope getAccessScope() { return accessScope; }
     public boolean isAllowAutoReply() { return allowAutoReply; }
-    public Long getCurrentPublishedVersionId() { return currentPublishedVersionId; }
-    public void setCurrentPublishedVersionId(Long currentPublishedVersionId) { this.currentPublishedVersionId = currentPublishedVersionId; }
+    public void markPublicationChanged(Instant now) { this.updatedAt = now; }
     public Long getCreatedBy() { return createdBy; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

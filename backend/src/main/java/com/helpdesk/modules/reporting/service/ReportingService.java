@@ -41,10 +41,10 @@ public class ReportingService {
     private static final String DISPLAY_TIMEZONE = "Asia/Ho_Chi_Minh";
 
     private static final List<String> ALL_STATUSES = List.of(
-            "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED", "CLOSED", "CANCELLED"
+            "NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED"
     );
     private static final Set<String> OPEN_STATUSES = Set.of(
-            "NEW", "ASSIGNED", "IN_PROGRESS", "WAITING_CUSTOMER"
+            "NEW", "IN_PROGRESS"
     );
 
     private final ReportingQueryRepository reportingQueryRepository;

@@ -40,7 +40,7 @@ class LeastLoadedAgentStrategyTest {
     }
 
     @Test
-    @DisplayName("Trả rỗng khi không có Agent khả dụng")
+    @DisplayName("Trả rỗng khi không có Agent đang hoạt động")
     void returnsEmptyWhenNoCandidates() {
         assertThat(strategy.selectAgent(List.of(), Map.of(), Map.of())).isEmpty();
     }

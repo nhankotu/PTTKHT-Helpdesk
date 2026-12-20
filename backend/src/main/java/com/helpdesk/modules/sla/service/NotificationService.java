@@ -10,6 +10,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.helpdesk.modules.ticket.event.CustomerRepliedEvent;
+import com.helpdesk.modules.sla.repository.NotificationRepository.TicketLabel;
+import org.springframework.context.event.EventListener;
+import java.util.List;
+import java.util.stream.Collectors;
 import java.time.Clock;
 import java.time.Instant;
 
@@ -22,6 +27,11 @@ public class NotificationService implements NotificationPort {
     public NotificationService(NotificationRepository notificationRepository, Clock clock) {
         this.notificationRepository = notificationRepository;
         this.clock = clock;
+    }
+
+    @EventListener
+    public void onCustomerReply(CustomerRepliedEvent event) {
+        notificationRepository.save(Notification.forReply(event.agentId(), event.ticketId(), event.messageId(), Instant.now(clock)));
     }
 
     @Override
@@ -53,7 +63,10 @@ public class NotificationService implements NotificationPort {
         Page<Notification> page = unreadOnly
                 ? notificationRepository.findByRecipientIdAndReadAtIsNullOrderByCreatedAtDesc(recipientId, pageable)
                 : notificationRepository.findByRecipientIdOrderByCreatedAtDesc(recipientId, pageable);
-        return PageResponse.from(page.map(this::toDto));
+        var ids = page.stream().map(Notification::getTicketId).distinct().toList();
+        var labels = notificationRepository.ticketLabels(ids).stream()
+                .collect(Collectors.toMap(TicketLabel::getTicketId, label -> label));
+        return PageResponse.from(page.map(n -> toDto(n, labels.get(n.getTicketId()))));
     }
 
     @Transactional
@@ -61,7 +74,7 @@ public class NotificationService implements NotificationPort {
         Notification notif = notificationRepository.findByIdAndRecipientId(notificationId, recipientId)
                 .orElseThrow(() -> BusinessException.notFound("Notification", notificationId));
         notif.markRead(Instant.now(clock));
-        return toDto(notificationRepository.save(notif));
+        return toDto(notificationRepository.save(notif), notificationRepository.ticketLabels(List.of(notif.getTicketId())).stream().findFirst().orElse(null));
     }
 
     @Transactional
@@ -69,10 +82,13 @@ public class NotificationService implements NotificationPort {
         return notificationRepository.markAllReadForRecipient(recipientId, Instant.now(clock));
     }
 
-    private NotificationDto toDto(Notification n) {
+    private NotificationDto toDto(Notification n, TicketLabel label) {
         return new NotificationDto(
                 n.getId(), n.getRecipientId(), n.getTicketId(), n.getSlaEventId(),
-                n.getAssignmentHistoryId(), n.getDeliveryStatus(), n.getCreatedAt(), n.getSentAt(), n.getReadAt()
+                n.getAssignmentHistoryId(), n.getCustomerMessageId(),
+                label == null ? null : label.getTicketCode(),
+                label == null || n.getCustomerMessageId() == null ? null : label.getCustomerName(),
+                n.getDeliveryStatus(), n.getCreatedAt(), n.getSentAt(), n.getReadAt()
         );
     }
 }

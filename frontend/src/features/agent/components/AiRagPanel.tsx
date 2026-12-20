@@ -1,35 +1,42 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Card, Drawer, Input, Space, Tag } from "antd";
+import { Alert, App, Button, Card, Input, Space, Tag } from "antd";
 import {
   CheckOutlined,
   CloseOutlined,
   CopyOutlined,
   EditOutlined,
-  FileSearchOutlined,
   RobotOutlined,
 } from "@ant-design/icons";
 import { apiErrorMessage } from "../../../shared/api/client";
-import type { AiFeedbackDecision, AiRunDto } from "../../../shared/api/types";
-import { AI_FEEDBACK_LABEL, AI_OUTCOME_META, formatDateTime } from "../../../shared/utils/format";
+import { DraftSources } from "./DraftSources";
+import type {
+  AiCitationDto,
+  AiFeedbackDecision,
+  AiRunDto,
+} from "../../../shared/api/types";
+import {
+  AI_FEEDBACK_LABEL,
+  AI_OUTCOME_META,
+  formatDateTime,
+} from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
+import { aiSuggestionReason } from "./aiSuggestionReason";
 import { agentApi } from "../api/agent.api";
 
 interface AiRagPanelProps {
   ticketId: number;
-  onInsertDraft: (draftText: string) => void;
+  onInsertDraft: (draftText: string, citations: AiCitationDto[]) => void;
 }
 
 export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
   const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const canGenerate =
-    user?.roles?.includes("AGENT");
+  const canGenerate = user?.roles?.includes("AGENT");
 
   const [customQuery, setCustomQuery] = useState("");
   const [feedbackNote, setFeedbackNote] = useState<Record<number, string>>({});
-  const [selectedChunkId, setSelectedChunkId] = useState<number | null>(null);
   const [insertedRunId, setInsertedRunId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -49,12 +56,6 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
     queryFn: ({ signal }) => agentApi.listAiSuggestions(ticketId, signal),
   });
 
-  const chunkQuery = useQuery({
-    queryKey: ["kb", "chunk", selectedChunkId],
-    queryFn: ({ signal }) => agentApi.getKbChunk(selectedChunkId!, signal),
-    enabled: selectedChunkId !== null,
-  });
-
   const generateMutation = useMutation({
     mutationFn: () => {
       const idempotencyKey = crypto.randomUUID();
@@ -71,9 +72,11 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
       if (run.outcome === "SUGGESTED" || run.outcome === "AUTO_SENT") {
         void message.success("Đã sinh gợi ý AI kèm dẫn nguồn.");
       } else {
-        void message.info(
-          `AI trả về trạng thái ${AI_OUTCOME_META[run.outcome]?.label ?? run.outcome} (${run.fallbackReason ?? "Chuyển nhân viên"}).`,
-        );
+        if (run.outcome === "CLARIFICATION_REQUIRED" && run.answerText) {
+          void message.info("AI đã gợi ý câu hỏi để làm rõ yêu cầu.");
+        } else {
+          void message.info(aiSuggestionReason(run.fallbackReason), 6);
+        }
       }
     },
     onError: (err) => void message.error(apiErrorMessage(err)),
@@ -120,7 +123,7 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
           </div>
         )}
         <p className="mb-2 text-xs text-slate-600">
-          AI chỉ đọc tin PUBLIC & KB PUBLISHED. Agent luôn kiểm duyệt trước khi gửi khách hàng.
+          AI tra cứu tài liệu đã công bố và tin nhắn công khai. Hãy kiểm tra nội dung trước khi gửi khách.
         </p>
         <Space.Compact className="w-full">
           <Input
@@ -161,7 +164,6 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
                 <Tag color={AI_OUTCOME_META[run.outcome]?.color ?? "orange"}>
                   {AI_OUTCOME_META[run.outcome]?.label ?? run.outcome}
                 </Tag>
-                {run.fallbackReason && <Tag color="gold">{run.fallbackReason}</Tag>}
                 {run.confidence !== null && (
                   <span className="tabular-nums-ui text-slate-600">
                     Độ tin cậy: {(Number(run.confidence) * 100).toFixed(0)}%
@@ -180,28 +182,13 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
             </div>
           ) : (
             <p className="mb-3 text-xs italic text-slate-500">
-              Không đủ bằng chứng để sinh câu trả lời nháp ({run.fallbackReason}).
+              {aiSuggestionReason(run.fallbackReason)}
             </p>
           )}
 
           {run.citations?.length > 0 && (
             <div className="mb-3">
-              <div className="mb-1 text-xs font-semibold text-slate-600">
-                Nguồn trích dẫn KB:
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {run.citations.map((cit) => (
-                  <Button
-                    key={cit.id}
-                    size="small"
-                    icon={<FileSearchOutlined />}
-                    onClick={() => setSelectedChunkId(cit.kbChunkId)}
-                  >
-                    [{cit.citationOrder}] {cit.articleCode}
-                    {cit.heading ? ` · ${cit.heading}` : ""}
-                  </Button>
-                ))}
-              </div>
+              <DraftSources citations={run.citations} />
             </div>
           )}
 
@@ -211,9 +198,15 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
                 size="small"
                 type={insertedRunId === run.id ? "default" : "dashed"}
                 className="min-w-[215px]"
-                icon={insertedRunId === run.id ? <CheckOutlined /> : <CopyOutlined />}
+                icon={
+                  insertedRunId === run.id ? (
+                    <CheckOutlined />
+                  ) : (
+                    <CopyOutlined />
+                  )
+                }
                 onClick={() => {
-                  onInsertDraft(run.answerText ?? "");
+                  onInsertDraft(run.answerText ?? "", run.citations ?? []);
                   setInsertedRunId(run.id);
                   void message.success(
                     "Đã chèn nháp AI vào khung Phản hồi công khai.",
@@ -229,7 +222,11 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
 
           {run.feedback ? (
             <div className="rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-900">
-              Đã đánh giá: <strong>{AI_FEEDBACK_LABEL[run.feedback.decision] ?? run.feedback.decision}</strong>
+              Đã đánh giá:{" "}
+              <strong>
+                {AI_FEEDBACK_LABEL[run.feedback.decision] ??
+                  run.feedback.decision}
+              </strong>
               {run.feedback.note ? ` — ${run.feedback.note}` : ""}
             </div>
           ) : (
@@ -293,37 +290,6 @@ export function AiRagPanel({ ticketId, onInsertDraft }: AiRagPanelProps) {
           )}
         </Card>
       ))}
-
-      <Drawer
-        title={`Đoạn trích KB Chunk #${selectedChunkId ?? ""}`}
-        open={selectedChunkId !== null}
-        onClose={() => setSelectedChunkId(null)}
-        size="min(520px, 100vw)"
-      >
-        {chunkQuery.isPending ? (
-          <p className="text-sm text-slate-500">Đang tải nội dung đoạn trích...</p>
-        ) : chunkQuery.error ? (
-          <Alert type="error" showIcon title={apiErrorMessage(chunkQuery.error)} />
-        ) : chunkQuery.data ? (
-          <div className="space-y-3">
-            <Space>
-              <Tag color={chunkQuery.data.isActive ? "green" : "red"}>
-                {chunkQuery.data.isActive ? "Đang hiệu lực" : "Đã thu hồi"}
-              </Tag>
-              <Tag>Đoạn #{chunkQuery.data.chunkIndex}</Tag>
-              <Tag>{chunkQuery.data.tokenCount} tokens</Tag>
-            </Space>
-            {chunkQuery.data.heading && (
-              <h3 className="text-base font-bold text-slate-900">
-                {chunkQuery.data.heading}
-              </h3>
-            )}
-            <div className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
-              {chunkQuery.data.content}
-            </div>
-          </div>
-        ) : null}
-      </Drawer>
     </div>
   );
 }

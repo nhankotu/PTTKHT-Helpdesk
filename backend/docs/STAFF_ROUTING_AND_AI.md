@@ -2,12 +2,12 @@
 
 ## Ví dụ thiết lập nhóm bảo hành
 
-1. Supervisor mở **Tài khoản & Nhóm**, tạo tài khoản Agent và bật sẵn sàng nhận việc.
+1. Supervisor mở **Tài khoản & Nhóm**, tạo tài khoản Agent và thêm vào nhóm hỗ trợ đang hoạt động.
 2. Tạo nhóm chuyên môn Bảo hành, thêm Agent A. Nếu chỉ A phụ trách, để A là Agent duy nhất trong nhóm. Một Agent có thể tham gia nhiều nhóm.
 3. Trong **Loại ticket & Kênh**, tạo danh mục Bảo hành nếu chưa có.
 4. Trong **Phân công & Định tuyến**, tạo luật cho danh mục này, chọn nhóm Bảo hành và bật luật cùng tùy chọn tự động phân công.
 
-Khi khách đã chọn loại ticket hợp lệ, hệ thống dùng loại đó. Nếu chưa chọn, bộ phân loại đề xuất danh mục. Luật chỉ tự giao cho Agent đang hoạt động và sẵn sàng trong nhóm đang hoạt động. Nhiều Agent cùng phụ trách thì áp dụng chiến lược cân bằng tải hiện có. Thiếu luật, thiếu nhân viên hoặc độ tin cậy thấp thì Supervisor xem hàng chờ. Khi có người sẵn sàng trở lại, Supervisor có thể chạy lại phân loại hoặc giao thủ công.
+Khi khách đã chọn loại ticket hợp lệ, hệ thống dùng loại đó. Nếu chưa chọn, bộ phân loại đề xuất danh mục. Luật chỉ tự giao cho Agent có tài khoản đang hoạt động trong nhóm đang hoạt động. Nhiều Agent cùng phụ trách thì áp dụng chiến lược cân bằng tải hiện có. Thiếu luật, thiếu nhân viên hoặc độ tin cậy thấp thì yêu cầu chuyển vào hàng chờ. Nhân viên tiếp nhận hoặc được phân công sẽ xử lý ngay cho đến khi giải quyết hoặc hủy. Khi có nhân viên trong nhóm, Supervisor có thể chạy lại phân loại hoặc giao thủ công.
 
 ## Quyền thao tác
 

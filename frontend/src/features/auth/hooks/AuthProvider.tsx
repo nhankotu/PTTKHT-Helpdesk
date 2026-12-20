@@ -41,13 +41,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setHasSession(true);
   }
 
-  async function setUserAvailability(isAvailable: boolean) {
-    const res = await authApi.updateAvailability(isAvailable);
-    queryClient.setQueryData<UserProfile | undefined>(profileKey, (prev) =>
-      prev ? { ...prev, isAvailable: res.isAvailable } : prev,
-    );
-  }
-
   async function changePassword(currentPassword: string, newPassword: string) {
     const userId = profile.data?.id;
     await authApi.changePassword({ currentPassword, newPassword });
@@ -82,7 +75,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           void profile.refetch();
         },
         acceptSession,
-        setUserAvailability,
         changePassword,
         logout,
       }}

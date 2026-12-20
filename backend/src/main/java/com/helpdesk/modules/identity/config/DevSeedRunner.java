@@ -51,10 +51,10 @@ public class DevSeedRunner implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        AppUser admin = ensureUser("Quản trị viên", "admin@helpdesk.local", "0900000001", RoleCode.ADMIN, false);
-        AppUser supervisor = ensureUser("Lê Quốc Bảo (Supervisor)", "supervisor@helpdesk.local", "0900000002", RoleCode.SUPERVISOR, true);
-        AppUser agent = ensureUser("Nguyễn Văn An (Agent)", "agent.an@helpdesk.local", "0900000003", RoleCode.AGENT, true);
-        AppUser customer = ensureUser("Trần Minh Quân (Customer)", "customer@helpdesk.local", "0900000004", RoleCode.CUSTOMER, false);
+        AppUser admin = ensureUser("Quản trị viên", "admin@helpdesk.local", "0900000001", RoleCode.ADMIN);
+        AppUser supervisor = ensureUser("Lê Quốc Bảo (Supervisor)", "supervisor@helpdesk.local", "0900000002", RoleCode.SUPERVISOR);
+        AppUser agent = ensureUser("Nguyễn Văn An (Agent)", "agent.an@helpdesk.local", "0900000003", RoleCode.AGENT);
+        AppUser customer = ensureUser("Trần Minh Quân (Customer)", "customer@helpdesk.local", "0900000004", RoleCode.CUSTOMER);
 
         CustomerAccountPort customerPort = customerAccountPortProvider.getIfAvailable();
         if (customerPort != null && customerPort.findCustomerIdByUserId(customer.getId()).isEmpty()) {
@@ -74,12 +74,11 @@ public class DevSeedRunner implements CommandLineRunner {
                 admin.getEmail(), supervisor.getEmail(), agent.getEmail(), DEFAULT_DEV_PASSWORD);
     }
 
-    private AppUser ensureUser(String fullName, String email, String phone, RoleCode roleCode, boolean available) {
+    private AppUser ensureUser(String fullName, String email, String phone, RoleCode roleCode) {
         return appUserRepository.findByEmailIgnoreCase(email).orElseGet(() -> {
             Role role = roleRepository.findByCode(roleCode)
                     .orElseThrow(() -> new IllegalStateException("Missing seeded role: " + roleCode));
             AppUser user = new AppUser(fullName, email, passwordEncoder.encode(DEFAULT_DEV_PASSWORD), phone);
-            user.setAvailable(available);
             user.addRole(role);
             return appUserRepository.save(user);
         });

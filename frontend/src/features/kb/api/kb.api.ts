@@ -6,7 +6,22 @@ import type {
   PageResponse,
 } from "../../../shared/api/types";
 
+import type { components } from "../../../shared/api/generated/schema";
+
+export type KbDocument = components["schemas"]["KbDocumentDto"];
+
 export const kbApi = {
+  documents: async (
+    filters: { page: number; size: number; q: string; scope?: KbAccessScope },
+    signal?: AbortSignal,
+  ) =>
+    (
+      await api.get<PageResponse<KbDocument>>("/kb/documents", {
+        params: filters,
+        signal,
+      })
+    ).data,
+
   listArticles: async (
     page = 0,
     size = 20,

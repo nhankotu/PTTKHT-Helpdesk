@@ -137,7 +137,12 @@ public class Ticket {
     public Long getTeamId() { return teamId; }
     public void setTeamId(Long teamId) { this.teamId = teamId; }
     public Long getAssignedAgentId() { return assignedAgentId; }
-    public void setAssignedAgentId(Long assignedAgentId) { this.assignedAgentId = assignedAgentId; }
+    public void setAssignedAgentId(Long assignedAgentId) {
+        this.assignedAgentId = assignedAgentId;
+        if (status.isOpen()) {
+            status = assignedAgentId == null ? TicketStatus.NEW : TicketStatus.IN_PROGRESS;
+        }
+    }
     public String getSubject() { return subject; }
     public String getDescription() { return description; }
     public TicketStatus getStatus() { return status; }

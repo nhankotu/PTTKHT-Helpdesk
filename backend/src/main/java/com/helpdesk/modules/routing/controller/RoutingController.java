@@ -74,7 +74,7 @@ public class RoutingController {
 
     @PostMapping("/routing/tickets/{ticketId}/assign")
     @PreAuthorize("hasRole('SUPERVISOR')")
-    @Operation(summary = "Supervisor phân công thủ công (NEW -> ASSIGNED, bắt buộc version)")
+    @Operation(summary = "Supervisor phân công thủ công (NEW -> IN_PROGRESS, bắt buộc version)")
     public ResponseEntity<AssignmentResultDto> assignManually(
             @PathVariable Long ticketId,
             @Valid @RequestBody ManualAssignRequest request

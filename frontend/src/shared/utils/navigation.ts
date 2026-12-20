@@ -11,7 +11,7 @@ export function isCustomerRole(roles: readonly string[] = []): boolean {
 }
 
 export function isStaffPath(pathname: string): boolean {
-  return /^\/(agent|admin|supervisor|kb|notifications|reports)(?:\/|$)/.test(
+  return /^\/(staff|agent|admin|supervisor|kb|reports)(?:\/|$)/.test(
     pathname,
   );
 }
@@ -87,7 +87,6 @@ export function staffLinks(roles: readonly string[]) {
       ? []
       : [{ to: staffQueue(roles), label: "Hàng đợi Ticket" }]),
     { to: "/kb", label: "Kho tri thức" },
-    { to: "/notifications", label: "Thông báo SLA" },
     ...managementLinks(roles),
   ];
 }

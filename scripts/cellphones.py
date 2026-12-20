@@ -311,7 +311,7 @@ def import_local(base: str) -> None:
         if version['status'] == 'IN_REVIEW':
             version = api_request(base, f'/kb/versions/{version["id"]}/publish', token, {})
         detail = api_request(base, f'/kb/articles/{article_id}', token)
-        if detail['currentPublishedVersionId'] != version['id']:
+        if not any(v['id'] == version['id'] and v['status'] == 'PUBLISHED' for v in detail['versions']):
             raise ValueError('Imported version is not the current published version')
         result = {'article_code': article['articleCode'], 'article_id': article_id, 'version_id': version['id'],
                   'status': version['status'], 'content_sha256': digest(article['content'].encode()), 'expected_chunks': len(article['content'].split('\n\n'))}

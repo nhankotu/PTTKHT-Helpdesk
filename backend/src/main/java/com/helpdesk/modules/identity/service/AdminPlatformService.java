@@ -117,8 +117,7 @@ public class AdminPlatformService {
             HelpdeskUserPrincipal principal,
             RoleCode roleFilter,
             Long teamIdFilter,
-            Boolean isActive,
-            Boolean isAvailable
+            Boolean isActive
     ) {
         List<Long> allowedTeamIds = null;
         if (!principal.hasRole("ADMIN")) {
@@ -132,7 +131,6 @@ public class AdminPlatformService {
         List<AppUser> filteredUsers = appUserRepository.findAllByOrderByIdAsc().stream()
                 .filter(u -> roleFilter == null || u.getRoles().stream().anyMatch(r -> r.getCode() == roleFilter))
                 .filter(u -> isActive == null || u.isActive() == isActive)
-                .filter(u -> isAvailable == null || u.isAvailable() == isAvailable)
                 .toList();
         if (filteredUsers.isEmpty()) {
             return List.of();
@@ -164,7 +162,7 @@ public class AdminPlatformService {
                     Long customerId = customerIdByUserId.get(user.getId());
                     return new UserProfileDto(
                             user.getId(), user.getFullName(), user.getEmail(), user.getPhone(),
-                            roles, teamIds, customerId, user.isActive(), user.isAvailable()
+                            roles, teamIds, customerId, user.isActive()
                     );
                 })
                 .filter(dto -> {
@@ -200,7 +198,6 @@ public class AdminPlatformService {
                 passwordEncoder.encode(request.password()),
                 request.phone() != null ? request.phone().trim() : null
         );
-        user.setAvailable(Boolean.TRUE.equals(request.available()));
         for (RoleCode rc : request.roles()) {
             Role role = roleRepository.findByCode(rc)
                     .orElseThrow(() -> BusinessException.notFound("Role", rc));
@@ -234,9 +231,6 @@ public class AdminPlatformService {
                 shouldRevokeTokens = true;
             }
             user.setActive(request.active());
-        }
-        if (request.available() != null) {
-            user.setAvailable(request.available());
         }
         if (request.roles() != null && !request.roles().isEmpty()) {
             Set<RoleCode> currentRoles = user.getRoles().stream()
@@ -426,7 +420,7 @@ public class AdminPlatformService {
         Long customerId = (port != null) ? port.findCustomerIdByUserId(user.getId()).orElse(null) : null;
         return new UserProfileDto(
                 user.getId(), user.getFullName(), user.getEmail(), user.getPhone(),
-                roles, teamIds, customerId, user.isActive(), user.isAvailable()
+                roles, teamIds, customerId, user.isActive()
         );
     }
 

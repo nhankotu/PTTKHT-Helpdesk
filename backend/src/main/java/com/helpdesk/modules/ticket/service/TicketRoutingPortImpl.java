@@ -159,9 +159,6 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
         }
         ticket.setTeamId(teamId);
         ticket.setAssignedAgentId(agentId);
-        if (ticket.getStatus() == TicketStatus.NEW && agentId != null) {
-            ticket.setStatus(TicketStatus.ASSIGNED);
-        }
 
         Ticket saved = ticketRepository.saveAndFlush(ticket);
         String newVal = "status=" + saved.getStatus() + ",team=" + saved.getTeamId() + ",agent=" + saved.getAssignedAgentId();

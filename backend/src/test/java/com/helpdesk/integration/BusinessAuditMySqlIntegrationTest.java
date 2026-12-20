@@ -127,7 +127,7 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
     }
 
     @Test
-    void aud03ConflictResponseIncludesDeliveryMetadataAndCompletesFirstResponseSla() {
+    void concurrentTicketChangeDoesNotInterruptDeliveryOrFirstResponseSla() {
         long ticketId = createTicket(login("customer@helpdesk.local"));
         assignToAn(ticketId);
         slaService.initializeTicketSla(ticketId);
@@ -142,14 +142,13 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         ResponseEntity<String> response = http.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.PUBLIC, "Delivered before status conflict",
-                        TicketStatus.WAITING_CUSTOMER, null, version), login("agent.an@helpdesk.local")),
+                        MessageVisibility.PUBLIC, "Delivered before status conflict"), login("agent.an@helpdesk.local")),
                 String.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-        assertThat(response.getBody()).contains("\"messageDelivered\":true");
-        assertThat(response.getBody()).contains("\"deliveryStatus\":\"SENT\"");
-        assertThat(response.getBody()).contains("\"currentVersion\":" + (version + 1));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).doesNotContain("ticketStatus", "ticketVersion");
+        assertThat(jdbc.queryForObject("SELECT version FROM ticket WHERE id=?", Integer.class, ticketId))
+                .isEqualTo(version + 1);
 
         assertThat(jdbc.queryForObject(
                 "SELECT delivery_status FROM ticket_message WHERE ticket_id=? AND direction='OUTBOUND'",
@@ -172,7 +171,7 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         ResponseEntity<StaffMessageCreateResponse> failedMsg = http.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.PUBLIC, "FAILED_OUTBOUND_SECRET", null, null, null), agent),
+                        MessageVisibility.PUBLIC, "FAILED_OUTBOUND_SECRET"), agent),
                 StaffMessageCreateResponse.class);
         assertThat(failedMsg.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         long msgId = failedMsg.getBody().message().id();

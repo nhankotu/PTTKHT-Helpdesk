@@ -234,47 +234,12 @@ public class SlaService {
         }
 
         // RESOLUTION metric: replay committed status transitions first, then reconcile against current ticket status
-        PendingPause openPause = null;
         Instant breachAt = null;
         for (StatusTransitionRecord tr : history.statusTransitions()) {
             Instant eventAt = clampAtLeast(tr.occurredAt(), startedAt);
-            if (tr.newStatus() == TicketStatus.CANCELLED) {
-                if (sla.getTrackingStatus() == SlaTrackingStatus.RUNNING
-                        || sla.getTrackingStatus() == SlaTrackingStatus.PAUSED) {
-                    if (openPause != null) {
-                        Instant closeAt = clampAtLeast(eventAt, openPause.pausedAt());
-                        pausesToSave.add(new PendingPause(openPause.pausedAt(), closeAt, openPause.reason()));
-                        openPause = null;
-                    }
-                    sla.setTrackingStatus(SlaTrackingStatus.CANCELLED);
-                }
-            } else if (tr.newStatus() == TicketStatus.WAITING_CUSTOMER
-                    && sla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
-                sla.setTrackingStatus(SlaTrackingStatus.PAUSED);
-                if (openPause == null) {
-                    openPause = new PendingPause(eventAt, null, SlaPauseReason.WAITING_CUSTOMER);
-                }
-            } else if (tr.previousStatus() == TicketStatus.WAITING_CUSTOMER
-                    && tr.newStatus() == TicketStatus.IN_PROGRESS
-                    && sla.getTrackingStatus() == SlaTrackingStatus.PAUSED) {
-                if (openPause != null) {
-                    Instant closeAt = clampAtLeast(eventAt, openPause.pausedAt());
-                    pausesToSave.add(new PendingPause(openPause.pausedAt(), closeAt, openPause.reason()));
-                    long pausedSec = Math.max(0, Duration.between(openPause.pausedAt(), closeAt).getSeconds());
-                    sla.setDeadlineAt(sla.getDeadlineAt().plusSeconds(pausedSec));
-                    openPause = null;
-                }
-                sla.setTrackingStatus(SlaTrackingStatus.RUNNING);
-            } else if (tr.newStatus() == TicketStatus.RESOLVED
-                    && (sla.getTrackingStatus() == SlaTrackingStatus.RUNNING
-                    || sla.getTrackingStatus() == SlaTrackingStatus.PAUSED)) {
-                if (openPause != null) {
-                    Instant closeAt = clampAtLeast(eventAt, openPause.pausedAt());
-                    pausesToSave.add(new PendingPause(openPause.pausedAt(), closeAt, openPause.reason()));
-                    long pausedSec = Math.max(0, Duration.between(openPause.pausedAt(), closeAt).getSeconds());
-                    sla.setDeadlineAt(sla.getDeadlineAt().plusSeconds(pausedSec));
-                    openPause = null;
-                }
+            if (tr.newStatus() == TicketStatus.CANCELLED && sla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
+                sla.setTrackingStatus(SlaTrackingStatus.CANCELLED);
+            } else if (tr.newStatus() == TicketStatus.RESOLVED && sla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
                 sla.setCompletedAt(eventAt);
                 sla.setTrackingStatus(SlaTrackingStatus.COMPLETED);
                 if (eventAt.isAfter(sla.getDeadlineAt()) && sla.getBreachedAt() == null) {
@@ -297,29 +262,10 @@ public class SlaService {
 
         // Fallback when current ticket status was modified without a matching TicketEvent (e.g. direct SQL or unit mock)
         Instant fallbackNow = clampAtLeast(Instant.now(clock), startedAt);
-        if (ticket.status() == TicketStatus.CANCELLED
-                && (sla.getTrackingStatus() == SlaTrackingStatus.RUNNING
-                || sla.getTrackingStatus() == SlaTrackingStatus.PAUSED)) {
-            if (openPause != null) {
-                Instant closeAt = clampAtLeast(fallbackNow, openPause.pausedAt());
-                pausesToSave.add(new PendingPause(openPause.pausedAt(), closeAt, openPause.reason()));
-                openPause = null;
-            }
+        if (ticket.status() == TicketStatus.CANCELLED && sla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
             sla.setTrackingStatus(SlaTrackingStatus.CANCELLED);
-        } else if (ticket.status() == TicketStatus.WAITING_CUSTOMER
-                && sla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
-            sla.setTrackingStatus(SlaTrackingStatus.PAUSED);
-            openPause = new PendingPause(fallbackNow, null, SlaPauseReason.WAITING_CUSTOMER);
         } else if ((ticket.status() == TicketStatus.RESOLVED || ticket.status() == TicketStatus.CLOSED)
-                && (sla.getTrackingStatus() == SlaTrackingStatus.RUNNING
-                || sla.getTrackingStatus() == SlaTrackingStatus.PAUSED)) {
-            if (openPause != null) {
-                Instant closeAt = clampAtLeast(fallbackNow, openPause.pausedAt());
-                pausesToSave.add(new PendingPause(openPause.pausedAt(), closeAt, openPause.reason()));
-                long pausedSec = Math.max(0, Duration.between(openPause.pausedAt(), closeAt).getSeconds());
-                sla.setDeadlineAt(sla.getDeadlineAt().plusSeconds(pausedSec));
-                openPause = null;
-            }
+                && sla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
             sla.setCompletedAt(fallbackNow);
             sla.setTrackingStatus(SlaTrackingStatus.COMPLETED);
             if (fallbackNow.isAfter(sla.getDeadlineAt()) && sla.getBreachedAt() == null) {
@@ -328,9 +274,6 @@ public class SlaService {
             }
         }
 
-        if (openPause != null) {
-            pausesToSave.add(openPause);
-        }
         return breachAt;
     }
 
@@ -364,13 +307,7 @@ public class SlaService {
         Instant now = event.occurredAt();
         if (event.newStatus() == TicketStatus.CANCELLED) {
             for (TicketSla sla : ticketSlaRepository.findByTicketId(event.ticketId())) {
-                if (sla.getTrackingStatus() == SlaTrackingStatus.RUNNING || sla.getTrackingStatus() == SlaTrackingStatus.PAUSED) {
-                    if (sla.getTrackingStatus() == SlaTrackingStatus.PAUSED) {
-                        slaPauseRepository.findByTicketSlaIdAndResumedAtIsNull(sla.getId()).ifPresent(pause -> {
-                            pause.setResumedAt(clampAtLeast(now, pause.getPausedAt()));
-                            slaPauseRepository.save(pause);
-                        });
-                    }
+                if (sla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
                     sla.setTrackingStatus(SlaTrackingStatus.CANCELLED);
                     ticketSlaRepository.save(sla);
                 }
@@ -383,30 +320,7 @@ public class SlaService {
     }
 
     private void handleResolutionStatusChange(TicketSla resSla, TicketStatus prev, TicketStatus next, Instant now) {
-        if (next == TicketStatus.WAITING_CUSTOMER && resSla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
-            resSla.setTrackingStatus(SlaTrackingStatus.PAUSED);
-            ticketSlaRepository.save(resSla);
-            if (slaPauseRepository.findByTicketSlaIdAndResumedAtIsNull(resSla.getId()).isEmpty()) {
-                slaPauseRepository.save(new SlaPause(resSla.getId(), now, null, SlaPauseReason.WAITING_CUSTOMER));
-            }
-        } else if (prev == TicketStatus.WAITING_CUSTOMER && next == TicketStatus.IN_PROGRESS
-                && resSla.getTrackingStatus() == SlaTrackingStatus.PAUSED) {
-            slaPauseRepository.findByTicketSlaIdAndResumedAtIsNull(resSla.getId()).ifPresent(pause -> {
-                pause.setResumedAt(now);
-                slaPauseRepository.save(pause);
-                long pausedSec = Math.max(0, Duration.between(pause.getPausedAt(), now).getSeconds());
-                resSla.setDeadlineAt(resSla.getDeadlineAt().plusSeconds(pausedSec));
-            });
-            resSla.setTrackingStatus(SlaTrackingStatus.RUNNING);
-            ticketSlaRepository.save(resSla);
-        } else if (next == TicketStatus.RESOLVED && (resSla.getTrackingStatus() == SlaTrackingStatus.RUNNING
-                || resSla.getTrackingStatus() == SlaTrackingStatus.PAUSED)) {
-            slaPauseRepository.findByTicketSlaIdAndResumedAtIsNull(resSla.getId()).ifPresent(pause -> {
-                pause.setResumedAt(now);
-                slaPauseRepository.save(pause);
-                long pausedSec = Math.max(0, Duration.between(pause.getPausedAt(), now).getSeconds());
-                resSla.setDeadlineAt(resSla.getDeadlineAt().plusSeconds(pausedSec));
-            });
+        if (next == TicketStatus.RESOLVED && resSla.getTrackingStatus() == SlaTrackingStatus.RUNNING) {
             resSla.setCompletedAt(now);
             resSla.setTrackingStatus(SlaTrackingStatus.COMPLETED);
             if (now.isAfter(resSla.getDeadlineAt()) && resSla.getBreachedAt() == null) {

@@ -6,7 +6,6 @@ import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.common.security.JwtTokenProvider;
 import com.helpdesk.modules.identity.dto.AuthResponse;
 import com.helpdesk.modules.identity.dto.ChangePasswordRequest;
-import com.helpdesk.modules.identity.dto.AvailabilityResponse;
 import com.helpdesk.modules.identity.dto.LoginRequest;
 import com.helpdesk.modules.identity.dto.RefreshTokenRequest;
 import com.helpdesk.modules.identity.dto.RegisterRequest;
@@ -240,20 +239,19 @@ public class AuthService {
         }
     }
 
+    @Transactional
+    public UserProfileDto updateOwnPhone(Long userId, String phone) {
+        AppUser user = appUserRepository.findForUpdateById(userId)
+                .orElseThrow(() -> BusinessException.notFound("User", userId));
+        user.setPhone(phone);
+        return toUserProfileDto(user);
+    }
+
     @Transactional(readOnly = true)
     public UserProfileDto getCurrentProfile(Long userId) {
         AppUser user = appUserRepository.findWithRolesById(userId)
                 .orElseThrow(() -> BusinessException.notFound("User", userId));
         return toUserProfileDto(user);
-    }
-
-    @Transactional
-    public AvailabilityResponse updateAvailability(Long userId, boolean available) {
-        AppUser user = appUserRepository.findById(userId)
-                .orElseThrow(() -> BusinessException.notFound("User", userId));
-        user.setAvailable(available);
-        appUserRepository.save(user);
-        return new AvailabilityResponse(user.getId(), user.isAvailable(), Instant.now(clock));
     }
 
     private AuthResponse issueTokens(AppUser user) {
@@ -302,8 +300,7 @@ public class AuthService {
                 roles,
                 teamIds,
                 customerId,
-                user.isActive(),
-                user.isAvailable()
+                user.isActive()
         );
     }
 

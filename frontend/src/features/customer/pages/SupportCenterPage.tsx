@@ -45,7 +45,7 @@ function getPublishedVersion(article: KbArticleDetailDto): KbVersionDto | null {
   return (
     article.versions.find(
       (v) =>
-        v.id === article.currentPublishedVersionId || v.status === "PUBLISHED",
+        v.status === "PUBLISHED",
     ) ?? null
   );
 }

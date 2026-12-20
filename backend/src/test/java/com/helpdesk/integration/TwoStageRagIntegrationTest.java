@@ -67,7 +67,7 @@ class TwoStageRagIntegrationTest extends AbstractMySqlIntegrationTest {
 
     @Autowired com.helpdesk.modules.routing.service.RoutingService routing;
 
-    @Test void routingUsesOnlyAvailableAgentsInSpecialty() {
+    @Test void routingUsesOnlyActiveAgentsInSpecialty() {
         var supervisor = login("supervisor@helpdesk.local");
         long supervisorId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='supervisor@helpdesk.local'", Long.class);
         String base = "/api/v1/admin/";
