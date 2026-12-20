@@ -29,7 +29,7 @@ import {
   price,
   type Product,
 } from "./catalog";
-import { ProductDetail } from "./ProductDetail";
+import { ProductDetail } from "./components/ProductDetail";
 import { summarizeCart } from "./cartStorage";
 import { useStore } from "./useStore";
 import { StoreHeader, ShoppingGuide } from "./StoreHeader";
@@ -311,7 +311,7 @@ export function StorePage() {
         jumpToCategory={jumpToCategory}
         onGuide={() => setPanel("support")}
       />
-      <main id="main-content" className="ts-main">
+      <main id="main-content">
         {productId ? (
           selected ? (
             <ProductDetail
