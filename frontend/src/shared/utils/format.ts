@@ -11,10 +11,8 @@ export const TICKET_STATUS_META: Record<
   TicketStatus,
   { label: string; color: string }
 > = {
-  NEW: { label: "Mới tạo", color: "blue" },
-  ASSIGNED: { label: "Đã phân công", color: "cyan" },
+  NEW: { label: "Chưa tiếp nhận", color: "blue" },
   IN_PROGRESS: { label: "Đang xử lý", color: "processing" },
-  WAITING_CUSTOMER: { label: "Chờ khách hàng", color: "orange" },
   RESOLVED: { label: "Đã giải quyết", color: "green" },
   CLOSED: { label: "Đã đóng", color: "default" },
   CANCELLED: { label: "Đã hủy", color: "red" },
@@ -45,7 +43,6 @@ export const SLA_STATUS_META: Record<
   { label: string; color: string }
 > = {
   RUNNING: { label: "Đang chạy", color: "processing" },
-  PAUSED: { label: "Tạm dừng", color: "gold" },
   COMPLETED: { label: "Hoàn thành", color: "green" },
   CANCELLED: { label: "Đã hủy", color: "default" },
 };
@@ -74,6 +71,7 @@ export const INBOUND_STATUS_META: Record<string, { label: string; color: string 
 };
 
 export const AI_OUTCOME_META: Record<string, { label: string; color: string }> = {
+  CLARIFICATION_REQUIRED: { label: "Cần hỏi thêm thông tin", color: "blue" },
   SUGGESTED: { label: "Đã gợi ý", color: "green" },
   AUTO_SENT: { label: "Tự động phản hồi", color: "cyan" },
   FALLBACK_TO_AGENT: { label: "Chuyển nhân viên", color: "orange" },

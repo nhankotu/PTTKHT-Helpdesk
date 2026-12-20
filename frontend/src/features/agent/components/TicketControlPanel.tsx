@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Card, Input, InputNumber, Select } from "antd";
+import {
+  Alert,
+  App,
+  Button,
+  Card,
+  Input,
+  InputNumber,
+  Select,
+  Popover,
+} from "antd";
 import {
   apiErrorMessage,
   isOptimisticLockError,
@@ -11,7 +20,7 @@ import type {
   TicketPriority,
   TicketStatus,
 } from "../../../shared/api/types";
-import { PRIORITY_META, TICKET_STATUS_META } from "../../../shared/utils/format";
+import { PRIORITY_META } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { agentApi } from "../api/agent.api";
 
@@ -28,11 +37,8 @@ export function TicketControlPanel({
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const roles = user?.roles ?? [];
-  const canEditPriority =
-    roles.includes("SUPERVISOR");
+  const canEditPriority = roles.includes("SUPERVISOR");
 
-  const [targetStatus, setTargetStatus] = useState<TicketStatus>(ticket.status);
-  const [resolutionCode, setResolutionCode] = useState("");
   const [cancelReason, setCancelReason] = useState("");
 
   const [priority, setPriority] = useState<TicketPriority>(ticket.priority);
@@ -52,12 +58,14 @@ export function TicketControlPanel({
   const categoriesQuery = useQuery({
     queryKey: ["reference", "categories", "active"],
     queryFn: ({ signal }) => referenceApi.listCategories(true, signal),
+    enabled: canEditPriority,
     staleTime: 5 * 60 * 1000,
   });
 
   const teamsQuery = useQuery({
     queryKey: ["reference", "teams"],
     queryFn: ({ signal }) => referenceApi.listTeams(signal),
+    enabled: canEditPriority,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -84,20 +92,21 @@ export function TicketControlPanel({
   }
 
   const statusMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (next: TicketStatus) =>
       agentApi.updateStatus(ticket.id, {
         version: ticket.version,
-        targetStatus,
-        resolutionCode:
-          targetStatus === "RESOLVED" ? resolutionCode.trim() : undefined,
-        cancelReason:
-          targetStatus === "CANCELLED" ? cancelReason.trim() : undefined,
+        targetStatus: next,
+        resolutionCode: next === "RESOLVED" ? "MANUAL_RESOLUTION" : undefined,
+        cancelReason: next === "CANCELLED" ? cancelReason.trim() : undefined,
       }),
-    onSuccess: () => {
-      setResolutionCode("");
+    onSuccess: (_, nextStatus) => {
       setCancelReason("");
       invalidateTicket();
-      void message.success("Đã cập nhật trạng thái ticket.");
+      void message.success(
+        nextStatus === "RESOLVED"
+          ? "Đã chuyển ticket vào Hoàn thành."
+          : "Đã cập nhật trạng thái ticket.",
+      );
     },
     onError: handleMutationError,
   });
@@ -143,7 +152,8 @@ export function TicketControlPanel({
   const staffOptions = (usersQuery.data ?? [])
     .filter(
       (u) =>
-        u.isActive && u.isAvailable && u.roles?.includes("AGENT") &&
+        u.isActive &&
+        u.roles?.includes("AGENT") &&
         (!transferTeamId || (u.teamIds ?? []).includes(transferTeamId)),
     )
     .map((u) => ({
@@ -166,160 +176,182 @@ export function TicketControlPanel({
         />
       )}
 
-      {!canEditPriority && <Card size="small" title={`Chuyển trạng thái (v${ticket.version})`}>
-        {nextStatuses.length === 0 ? (
-          <p className="mb-0 text-xs text-slate-500">
-            Ticket đang ở trạng thái kết thúc ({ticket.status}).
-          </p>
-        ) : (
-          <div className="space-y-2.5">
-            <Select
-              className="w-full"
-              value={targetStatus === ticket.status ? undefined : targetStatus}
-              placeholder="Chọn trạng thái tiếp theo"
-              onChange={(val) => setTargetStatus(val)}
-              options={nextStatuses.map((st) => ({
-                value: st,
-                label: TICKET_STATUS_META[st]?.label ?? st,
-              }))}
-            />
-            {targetStatus === "RESOLVED" && (
-              <Input
-                placeholder="Mã kết quả xử lý (ví dụ: FIXED, EXPLAINED)"
-                value={resolutionCode}
-                onChange={(e) => setResolutionCode(e.target.value)}
-              />
-            )}
-            {targetStatus === "CANCELLED" && (
-              <Input.TextArea
-                rows={2}
-                placeholder="Lý do hủy ticket (tối thiểu 10 ký tự)"
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-              />
-            )}
+      {!canEditPriority && (
+        <div className="flex flex-wrap items-center gap-2">
+          {nextStatuses.includes("IN_PROGRESS") && (
+            <Button
+              type="default"
+              loading={statusMutation.isPending}
+              onClick={() => statusMutation.mutate("IN_PROGRESS")}
+            >
+              {ticket.status === "NEW"
+                ? "Bắt đầu xử lý"
+                : "Tiếp tục xử lý"}
+            </Button>
+          )}
+          {nextStatuses.includes("RESOLVED") && (
             <Button
               type="primary"
-              block
-              disabled={
-                targetStatus === ticket.status ||
-                (targetStatus === "RESOLVED" && !resolutionCode.trim()) ||
-                (targetStatus === "CANCELLED" && cancelReason.trim().length < 10)
-              }
               loading={statusMutation.isPending}
-              onClick={() => statusMutation.mutate()}
+              onClick={() => statusMutation.mutate("RESOLVED")}
             >
-              Cập nhật trạng thái
+              Đã giải quyết
             </Button>
-          </div>
-        )}
-      </Card>}
-
-      {canEditPriority && <>
-      <Card size="small" title="Danh mục & Mức ưu tiên">
-        <div className="space-y-2.5">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
-              Danh mục
-            </label>
-            <Select
-              className="w-full"
-              placeholder="Chọn danh mục"
-              value={categoryId}
-              onChange={(val) => setCategoryId(val)}
-              options={(categoriesQuery.data ?? []).map((c) => ({
-                value: c.id,
-                label: c.name,
-              }))}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
-              Mức ưu tiên {!canEditPriority && "(chỉ Supervisor/Admin)"}
-            </label>
-            <Select
-              className="w-full"
-              disabled={!canEditPriority}
-              value={priority}
-              onChange={(val) => setPriority(val)}
-              options={Object.entries(PRIORITY_META).map(([k, v]) => ({
-                value: k,
-                label: v.label,
-              }))}
-            />
-          </div>
-          <Button
-            block
-            loading={metadataMutation.isPending}
-            onClick={() => metadataMutation.mutate()}
-          >
-            Lưu thông tin phân loại
-          </Button>
+          )}
+          {nextStatuses.includes("CLOSED") && (
+            <Button
+              disabled={statusMutation.isPending}
+              onClick={() => statusMutation.mutate("CLOSED")}
+            >
+              Đóng ticket
+            </Button>
+          )}
+          {nextStatuses.includes("CANCELLED") && (
+            <Popover
+              trigger="click"
+              placement="bottomRight"
+              title="Hủy ticket"
+              content={
+                <div className="w-64 max-w-[70vw]">
+                  <Input.TextArea
+                    className="mb-2"
+                    value={cancelReason}
+                    onChange={(event) => setCancelReason(event.target.value)}
+                    aria-label="Lý do hủy ticket"
+                    placeholder="Nhập lý do hủy (ít nhất 10 ký tự)"
+                  />
+                  <Button
+                    danger
+                    block
+                    disabled={
+                      statusMutation.isPending ||
+                      cancelReason.trim().length < 10
+                    }
+                    onClick={() => statusMutation.mutate("CANCELLED")}
+                  >
+                    Xác nhận hủy
+                  </Button>
+                </div>
+              }
+            >
+              <Button type="text" aria-label="Tùy chọn hủy ticket">
+                •••
+              </Button>
+            </Popover>
+          )}
         </div>
-      </Card>
+      )}
 
-      <Card size="small" title="Chuyển giao nhóm / Agent">
-        <div className="space-y-2.5">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
-              Nhóm tiếp nhận
-            </label>
-            <Select
-              className="w-full"
-              placeholder="Chọn nhóm hỗ trợ"
-              value={transferTeamId}
-              onChange={(val) => {
-                setTransferTeamId(val);
-                setTransferAgentId(null);
-              }}
-              options={(teamsQuery.data ?? []).filter((t) => t.isActive && t.supervisorId === user?.id).map((t) => ({
-                value: t.id,
-                label: t.name,
-              }))}
-            />
-          </div>
+      {canEditPriority && (
+        <>
+          <Card size="small" title="Danh mục & Mức ưu tiên">
+            <div className="space-y-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  Danh mục
+                </label>
+                <Select
+                  className="w-full"
+                  placeholder="Chọn danh mục"
+                  value={categoryId}
+                  onChange={(val) => setCategoryId(val)}
+                  options={(categoriesQuery.data ?? []).map((c) => ({
+                    value: c.id,
+                    label: c.name,
+                  }))}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  Mức ưu tiên {!canEditPriority && "(chỉ Supervisor/Admin)"}
+                </label>
+                <Select
+                  className="w-full"
+                  disabled={!canEditPriority}
+                  value={priority}
+                  onChange={(val) => setPriority(val)}
+                  options={Object.entries(PRIORITY_META).map(([k, v]) => ({
+                    value: k,
+                    label: v.label,
+                  }))}
+                />
+              </div>
+              <Button
+                block
+                loading={metadataMutation.isPending}
+                onClick={() => metadataMutation.mutate()}
+              >
+                Lưu thông tin phân loại
+              </Button>
+            </div>
+          </Card>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">
-              Agent phụ trách (tùy chọn)
-            </label>
-            {canEditPriority ? (
-              <Select
-                allowClear
-                className="w-full"
-                placeholder="Để trống nếu giao chung cho nhóm"
-                value={transferAgentId ?? undefined}
-                onChange={(val) => setTransferAgentId(val ?? null)}
-                options={staffOptions}
+          <Card size="small" title="Chuyển giao nhóm / Agent">
+            <div className="space-y-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  Nhóm tiếp nhận
+                </label>
+                <Select
+                  className="w-full"
+                  placeholder="Chọn nhóm hỗ trợ"
+                  value={transferTeamId}
+                  onChange={(val) => {
+                    setTransferTeamId(val);
+                    setTransferAgentId(null);
+                  }}
+                  options={(teamsQuery.data ?? [])
+                    .filter((t) => t.isActive && t.supervisorId === user?.id)
+                    .map((t) => ({
+                      value: t.id,
+                      label: t.name,
+                    }))}
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-600">
+                  Agent phụ trách (tùy chọn)
+                </label>
+                {canEditPriority ? (
+                  <Select
+                    allowClear
+                    className="w-full"
+                    placeholder="Để trống nếu giao chung cho nhóm"
+                    value={transferAgentId ?? undefined}
+                    onChange={(val) => setTransferAgentId(val ?? null)}
+                    options={staffOptions}
+                  />
+                ) : (
+                  <InputNumber
+                    className="w-full"
+                    min={1}
+                    placeholder="ID Agent (nếu có)"
+                    value={transferAgentId ?? undefined}
+                    onChange={(val) => setTransferAgentId(val ?? null)}
+                  />
+                )}
+              </div>
+
+              <Input.TextArea
+                rows={2}
+                placeholder="Lý do chuyển giao (bắt buộc)"
+                value={transferReason}
+                onChange={(e) => setTransferReason(e.target.value)}
               />
-            ) : (
-              <InputNumber
-                className="w-full"
-                min={1}
-                placeholder="ID Agent (nếu có)"
-                value={transferAgentId ?? undefined}
-                onChange={(val) => setTransferAgentId(val ?? null)}
-              />
-            )}
-          </div>
 
-          <Input.TextArea
-            rows={2}
-            placeholder="Lý do chuyển giao (bắt buộc)"
-            value={transferReason}
-            onChange={(e) => setTransferReason(e.target.value)}
-          />
-
-          <Button
-            block
-            disabled={!transferTeamId || !transferReason.trim()}
-            loading={transferMutation.isPending}
-            onClick={() => transferMutation.mutate()}
-          >
-            Chuyển giao Ticket
-          </Button>
-        </div>
-      </Card></>}
+              <Button
+                block
+                disabled={!transferTeamId || !transferReason.trim()}
+                loading={transferMutation.isPending}
+                onClick={() => transferMutation.mutate()}
+              >
+                Chuyển giao Ticket
+              </Button>
+            </div>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

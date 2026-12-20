@@ -100,6 +100,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "/agent/statistics",
+        lazy: async () => ({
+          Component: (await import("../features/agent/pages/AgentStatisticsPage")).AgentStatisticsPage,
+        }),
+      },
+      {
         path: "/agent/tickets",
         lazy: async () => ({
           Component: (await import("../features/agent/pages/AgentTicketsPage"))
@@ -133,11 +139,9 @@ export const router = createBrowserRouter([
         },
       ]),
       {
-        path: "/notifications",
+        path: "/kb/articles/:articleId/versions/:versionId/chunks/:chunkId",
         lazy: async () => ({
-          Component: (
-            await import("../features/notifications/pages/NotificationsPage")
-          ).NotificationsPage,
+          Component: (await import("../features/kb/pages/CitedDocumentPage")).CitedDocumentPage,
         }),
       },
       {

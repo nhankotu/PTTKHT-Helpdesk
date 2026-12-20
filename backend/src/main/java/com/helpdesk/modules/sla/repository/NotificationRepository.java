@@ -10,8 +10,24 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.List;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
+
+    interface TicketLabel {
+        Long getTicketId();
+        String getTicketCode();
+        String getCustomerName();
+    }
+
+    @Query("""
+            SELECT t.id AS ticketId, t.ticketCode AS ticketCode,
+                   COALESCE(NULLIF(TRIM(u.fullName), ''), c.fullName) AS customerName
+            FROM Ticket t LEFT JOIN Customer c ON c.id = t.customerId
+            LEFT JOIN AppUser u ON u.id = c.userId
+            WHERE t.id IN :ids
+            """)
+    List<TicketLabel> ticketLabels(@Param("ids") List<Long> ids);
 
     boolean existsBySlaEventIdAndRecipientId(Long slaEventId, Long recipientId);
 

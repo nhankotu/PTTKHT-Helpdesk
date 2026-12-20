@@ -26,7 +26,6 @@ function makeProfile(role: Role) {
     teamIds: role === "CUSTOMER" ? [] : [2],
     customerId: role === "CUSTOMER" ? 100 : null,
     isActive: true,
-    isAvailable: true,
   };
 }
 
@@ -48,12 +47,10 @@ async function installApiMocks(page: Page, role: Role) {
     intakeIdempotencyKey: string | null;
     ragIdempotencyKey: string | null;
     submittedCsatScore: number | null;
-    toggledAvailability: boolean | null;
   } = {
     intakeIdempotencyKey: null,
     ragIdempotencyKey: null,
     submittedCsatScore: null,
-    toggledAvailability: null,
   };
   const generatedAiRuns: unknown[] = [];
 
@@ -77,17 +74,6 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/admin/ai/guardrail") return route.fulfill({json:{minConfidence:0.8}});
     if (path === "/api/v1/auth/me" && method === "GET") {
       return route.fulfill({ json: user });
-    }
-    if (path === "/api/v1/auth/me/availability" && method === "PATCH") {
-      const body = req.postDataJSON() as { isAvailable: boolean };
-      captured.toggledAvailability = body.isAvailable;
-      return route.fulfill({
-        json: {
-          userId: user.id,
-          isAvailable: body.isAvailable,
-          updatedAt: "2026-12-01T10:00:00Z",
-        },
-      });
     }
     if (path === "/api/v1/categories") {
       return route.fulfill({
@@ -126,7 +112,6 @@ async function installApiMocks(page: Page, role: Role) {
               categoryId: 1,
               accessScope: "PUBLIC",
               allowAutoReply: true,
-              currentPublishedVersionId: 71,
               createdAt: "2026-11-20T08:00:00Z",
               updatedAt: "2026-11-21T08:00:00Z",
               versions: [
@@ -274,6 +259,7 @@ async function installApiMocks(page: Page, role: Role) {
         },
       });
     }
+    if (path === "/api/v1/notifications/501/read") return route.fulfill({json: {id:501, readAt:new Date().toISOString()}});
     if (path === "/api/v1/notifications") {
       return route.fulfill({
         json: {
@@ -282,7 +268,10 @@ async function installApiMocks(page: Page, role: Role) {
               id: 501,
               recipientId: user.id,
               ticketId: 101,
-              slaEventId: 90,
+              slaEventId: null,
+              customerMessageId: 123,
+              customerName: "Trần Văn B",
+              ticketCode: "TK-101",
               assignmentHistoryId: null,
               deliveryStatus: "SENT",
               createdAt: "2026-12-01T09:30:00Z",
@@ -297,6 +286,11 @@ async function installApiMocks(page: Page, role: Role) {
           first: true,
           last: true,
         },
+      });
+    }
+    if (path === "/api/v1/tickets/me/performance") {
+      return route.fulfill({
+        json: { resolvedToday: 2, resolvedMonth: 10, onTime: 8, withDeadline: 10, ratingCount: 5, averageRating: 4.6, daily: [{ day: 1, count: 10 }] },
       });
     }
     if (path === "/api/v1/tickets") {
@@ -319,7 +313,7 @@ async function installApiMocks(page: Page, role: Role) {
               teamId: 2,
               assignedAgentId: 12,
               customerId: 100,
-              allowedTransitions: ["WAITING_CUSTOMER", "RESOLVED", "CANCELLED"],
+              allowedTransitions: ["RESOLVED", "CANCELLED"],
               resolvedAt: null,
               closedAt: null,
               createdAt: "2026-12-01T08:00:00Z",
@@ -354,7 +348,7 @@ async function installApiMocks(page: Page, role: Role) {
           teamId: 2,
           assignedAgentId: 12,
           customerId: 100,
-          allowedTransitions: ["WAITING_CUSTOMER", "RESOLVED", "CANCELLED"],
+          allowedTransitions: ["RESOLVED", "CANCELLED"],
           resolvedAt: null,
           closedAt: null,
           createdAt: "2026-12-01T08:00:00Z",
@@ -450,7 +444,7 @@ async function installApiMocks(page: Page, role: Role) {
           versionId: 71,
           chunkIndex: 0,
           heading: "Điều kiện bảo hành",
-          content: "Sản phẩm chính hãng được bảo hành 12 tháng miễn phí.",
+          content: "Sản phẩm chính hãng được bảo hành 12 tháng miễn phí.\nNguồn: https://example.com/bao-hanh",
           tokenCount: 18,
           isActive: true,
         },
@@ -463,6 +457,12 @@ async function installApiMocks(page: Page, role: Role) {
     ) {
       return route.fulfill({ json: [] });
     }
+    if (path === "/api/v1/kb/documents") {
+      return route.fulfill({ json: {
+        items: [{ id: 7, articleCode: "KB-WARRANTY-01", title: "Hướng dẫn bảo hành", summary: "Điều kiện áp dụng", content: "## Thời hạn\nBảo hành trong 12 tháng.", versionNumber: 3, publiclyAvailable: true }],
+        page: 0, size: 20, totalElements: 1, totalPages: 1, first: true, last: true,
+      } });
+    }
     if (path === "/api/v1/kb/articles") {
       return route.fulfill({
         json: {
@@ -473,7 +473,6 @@ async function installApiMocks(page: Page, role: Role) {
               categoryId: 1,
               accessScope: "PUBLIC",
               allowAutoReply: true,
-              currentPublishedVersionId: 71,
               createdAt: "2026-11-20T08:00:00Z",
               updatedAt: "2026-11-21T08:00:00Z",
               versions: [
@@ -648,7 +647,7 @@ test("Agent drafts stay with their ticket and PUBLIC/INTERNAL mode", async ({
       mimeType: "text/plain",
       buffer: Buffer.from("public"),
     });
-  await page.getByText("Ghi chú nội bộ (INTERNAL)", { exact: true }).click();
+  await page.getByRole("radiogroup", { name: "Chế độ soạn tin" }).getByText("Ghi chú nội bộ").click();
   await expect(internalDraft).toHaveValue("");
   await expect(page.getByText("public.txt", { exact: false })).toHaveCount(0);
   await internalDraft.fill("Ghi chú riêng cho ticket A");
@@ -659,7 +658,7 @@ test("Agent drafts stay with their ticket and PUBLIC/INTERNAL mode", async ({
       mimeType: "text/plain",
       buffer: Buffer.from("private"),
     });
-  await page.getByText("Phản hồi công khai (PUBLIC)", { exact: true }).click();
+  await page.getByText("Trả lời khách", { exact: true }).click();
   await expect(publicDraft).toHaveValue("Phản hồi cho ticket A");
   await expect(page.getByText("public.txt", { exact: false })).toBeVisible();
   await expect(page.getByText("internal.txt", { exact: false })).toHaveCount(0);
@@ -669,17 +668,15 @@ test("Agent drafts stay with their ticket and PUBLIC/INTERNAL mode", async ({
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(
-    page.getByRole("heading", { name: "Xử lý Ticket HD-2026-0102" }),
+    page.getByText("HD-2026-0102", { exact: true }),
   ).toBeVisible();
   await expect(publicDraft).toHaveValue("");
   await expect(page.getByText("public.txt", { exact: false })).toHaveCount(0);
   await publicDraft.fill("Phản hồi cho ticket B");
-  await page
-    .getByRole("link")
-    .filter({ hasText: "Kiểm tra bảo hành tai nghe" })
-    .click();
+  await page.goBack();
+  await expect(page).toHaveURL(/agent\/tickets\/101/);
   await expect(publicDraft).toHaveValue("Phản hồi cho ticket A");
-  await page.getByText("Ghi chú nội bộ (INTERNAL)", { exact: true }).click();
+  await page.getByRole("radiogroup", { name: "Chế độ soạn tin" }).getByText("Ghi chú nội bộ").click();
   await expect(internalDraft).toHaveValue("Ghi chú riêng cho ticket A");
   await expect(page.getByText("internal.txt", { exact: false })).toBeVisible();
 });
@@ -724,8 +721,6 @@ test("A late send response cannot clear another ticket's draft", async ({
           deliveryStatus: "SENT",
           attachments: [],
         },
-        ticketStatus: "IN_PROGRESS",
-        ticketVersion: 2,
       },
     });
   });
@@ -741,7 +736,7 @@ test("A late send response cannot clear another ticket's draft", async ({
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(
-    page.getByRole("heading", { name: "Xử lý Ticket HD-2026-0102" }),
+    page.getByText("HD-2026-0102", { exact: true }),
   ).toBeVisible();
   await composer.fill("Draft mới của B");
   releaseSend();
@@ -749,10 +744,8 @@ test("A late send response cannot clear another ticket's draft", async ({
     page.getByText("Đã gửi phản hồi công khai.", { exact: true }),
   ).toBeVisible();
   await expect(composer).toHaveValue("Draft mới của B");
-  await page
-    .getByRole("link")
-    .filter({ hasText: "Kiểm tra bảo hành tai nghe" })
-    .click();
+  await page.goBack();
+  await expect(page).toHaveURL(/agent\/tickets\/101/);
   await expect(composer).toHaveValue("");
 });
 
@@ -942,7 +935,44 @@ test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /store KB Q
   expect(errors).toEqual([]);
 });
 
-test("Agent flow: availability, 3-column ticket workspace, INTERNAL hides status, RAG no auto-send, notifications, KB", async ({
+test("Agent handoff renders the whole conversation once, in order", async ({ page }) => {
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  const transcript = "Cần hỗ trợ\nKhách: Chào bạn\nAI: Chào anh";
+  await page.route("**/api/v1/tickets/101", route => route.fulfill({ json: {
+    id: 101, ticketCode: "HD-101", subject: "[Chat] Cần hỗ trợ", description: transcript,
+    status: "IN_PROGRESS", priority: "NORMAL", assignedAgentId: 12, allowedTransitions: ["RESOLVED"], version: 1,
+  }}));
+  await page.route("**/tickets/101/handoff", route => route.fulfill({ json: [
+    {id: 1, customerName: "An", question: "Chào bạn", answer: "Chào anh", sentMs: 1700000000000},
+    {id: 2, customerName: "An", question: "Cần hỗ trợ", answer: "Đã chuyển cho nhân viên", sentMs: 1700000001000},
+  ]}));
+  await page.route("**/tickets/101/messages*", route => route.fulfill({ json: [
+    {id: 20, senderType: "CUSTOMER", visibility: "PUBLIC", body: transcript, occurredAt: "2026-01-01T00:00:00Z", attachments: []},
+    {id: 21, senderType: "AGENT", senderUserId: 12, visibility: "PUBLIC", body: "Tôi đang kiểm tra", occurredAt: "2026-01-01T00:01:00Z", attachments: []},
+  ]}));
+  await page.goto("/agent/tickets/101");
+  const log = page.getByRole("log");
+  await expect(log.locator("article")).toHaveCount(5);
+  await expect(log.locator("article")).toContainText(["Chào bạn", "Chào anh", "Cần hỗ trợ", "Đã chuyển cho nhân viên", "Tôi đang kiểm tra"]);
+  await expect(log.locator("details")).toHaveCount(0);
+});
+
+test("Agent AI explains out-of-scope requests without changing the draft", async ({ page }) => {
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.route("**/tickets/101/ai/suggestions", route =>
+    route.fulfill({ json: { outcome: "FALLBACK_TO_AGENT", fallbackReason: "OUT_OF_AUTO_SCOPE", answerText: null } }),
+  );
+  await page.goto("/agent/tickets/101");
+  const draft = page.getByLabel("Nội dung phản hồi công khai");
+  await draft.fill("Đang kiểm tra");
+  await page.getByRole("button", { name: "Gợi ý AI", exact: true }).click();
+  await expect(page.getByText(/Yêu cầu này cần nhân viên kiểm tra trực tiếp/)).toBeVisible();
+  await expect(draft).toHaveValue("Đang kiểm tra");
+});
+
+test("Agent flow: editable AI draft, no auto-send, notifications, KB", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -953,14 +983,19 @@ test("Agent flow: availability, 3-column ticket workspace, INTERNAL hides status
 
   await page.goto("/agent/tickets");
   await expect(page.getByText("HD-2026-0101")).toBeVisible();
-  await page.getByRole("switch").click();
-  await expect.poll(() => captured.toggledAvailability).toBe(false);
+  await expect(page.getByRole("switch")).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Tất cả" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Đang xử lý" })).toBeVisible();
 
   await page.goto("/agent/tickets/101");
   await expect(page.getByText("Đã check serial trong kho.")).toBeVisible();
 
-  // Switch composer to INTERNAL -> targetStatus select is hidden
-  await page.getByText("Ghi chú nội bộ (INTERNAL)").click();
+  await expect(page.getByLabel("Đổi trạng thái kèm phản hồi")).toHaveCount(0);
+  let sentMessages = 0;
+  page.on("request", request => {
+    if (request.method() === "POST" && request.url().endsWith("/tickets/101/messages")) sentMessages++;
+  });
+  await page.getByRole("radiogroup", { name: "Chế độ soạn tin" }).getByText("Ghi chú nội bộ").click();
   await expect(
     page.getByText("Ghi chú nội bộ chỉ hiển thị cho nhân viên"),
   ).toBeVisible();
@@ -968,32 +1003,55 @@ test("Agent flow: availability, 3-column ticket workspace, INTERNAL hides status
     page.getByRole("button", { name: "Lưu ghi chú nội bộ" }),
   ).toBeVisible();
 
-  // Trigger 2-step AI RAG suggestion & inspect chunk citation without auto-sending
-  await page.getByRole("tab", { name: "AI RAG" }).click();
-  await page.getByRole("button", { name: "Sinh gợi ý" }).click();
-  await expect(
-    page.getByText(
-      "Sản phẩm được bảo hành 12 tháng tại trung tâm CellphoneHUST.",
-    ),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Gợi ý AI", exact: true })).toHaveCount(0);
+  await page.getByRole("radiogroup", { name: "Chế độ soạn tin" }).getByText("Trả lời khách").click();
+  const draft = page.getByLabel("Nội dung phản hồi công khai");
+  await draft.fill("Chào bạn!");
+  await page.getByRole("button", { name: "Gợi ý AI", exact: true }).click();
+  await expect(draft).toHaveValue("Chào bạn!\n\nSản phẩm được bảo hành 12 tháng tại trung tâm CellphoneHUST.");
+  await draft.fill("Phản hồi đã chỉnh sửa");
   expect(captured.ragIdempotencyKey).toBeTruthy();
+  expect(sentMessages).toBe(0);
+  const sources = page.getByRole("complementary", { name: "Nguồn AI" });
+  await expect(page.getByRole("button", { name: "Nguồn và lịch sử gợi ý AI" })).toHaveCount(0);
+  await sources.getByRole("button", { name: /Chính sách bảo hành 12 tháng.*Điều kiện bảo hành/ }).click();
+  const evidence = page.getByRole("dialog", { name: "Chính sách bảo hành 12 tháng" });
+  await expect(evidence.getByText("Bảo hành miễn phí 12 tháng")).toBeVisible();
+  await expect(evidence.getByText(/Mở trang gốc/)).toHaveCount(0);
+  const citationLink = evidence.getByRole("link", { name: "Đọc toàn bộ mục trích dẫn" });
+  await expect(citationLink).toHaveAttribute("href", "/kb/articles/30/versions/71/chunks/801");
+  await expect(citationLink).toHaveAttribute("target", "_blank");
+  await page.keyboard.press("Escape");
+  await expect(draft).toHaveValue("Phản hồi đã chỉnh sửa");
+  expect(sentMessages).toBe(0);
+  await page.getByRole("radiogroup", { name: "Chế độ soạn tin" }).getByText("Ghi chú nội bộ").click();
+  await expect(sources).toHaveCount(0);
+  await page.getByRole("radiogroup", { name: "Chế độ soạn tin" }).getByText("Trả lời khách").click();
+  await expect(sources).toBeVisible();
+  await page.route("**/api/v1/tickets/101/messages", route => {
+    if (route.request().method() !== "POST") return route.fallback();
+    expect(route.request().postDataJSON()).toEqual({ visibility: "PUBLIC", body: "Phản hồi đã chỉnh sửa" });
+    return route.fulfill({status: 201, json: {message: {id: 303, deliveryStatus: "SENT"}}});
+  });
+  await page.getByRole("button", { name: "Gửi phản hồi công khai" }).click();
+  await expect(sources).toHaveCount(0);
+  await expect(draft).toHaveValue("");
 
-  await page.getByRole("button", { name: /KB-WARRANTY-01/ }).click();
-  await expect(page.getByText("Đoạn trích KB Chunk #801")).toBeVisible();
-  await page.locator(".ant-drawer-close").click();
-
-  await page
-    .getByRole("button", { name: "Chèn vào phản hồi công khai" })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Gửi phản hồi công khai" }),
-  ).toBeVisible();
-
-  await page.goto("/notifications");
-  await expect(page.getByText("Ticket #101")).toBeVisible();
+  await page.goto("/agent/tickets");
+  await expect(page.getByRole("columnheader", {name: "Khách hàng"})).toBeVisible();
+  await page.getByRole("button", {name: /Thông báo/}).click();
+  await page.getByRole("link", {name: /TK-101.*Trần Văn B đã trả lời/}).click();
+  await expect(page).toHaveURL(/agent\/tickets\/101$/);
 
   await page.goto("/kb");
+  await expect(page.getByRole("heading", { name: "Tài liệu sử dụng" })).toBeVisible();
   await expect(page.getByText("KB-WARRANTY-01")).toBeVisible();
+  await expect(page.getByRole("columnheader")).toHaveText(["Mã tài liệu", "Tên tài liệu", "Phiên bản", "Công bố công khai"]);
+  await page.getByRole("button", { name: "Hướng dẫn bảo hành" }).click();
+  const reader = page.getByRole("dialog", { name: "Hướng dẫn bảo hành" });
+  await expect(reader.getByText("Bảo hành trong 12 tháng.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(reader).not.toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -1326,7 +1384,7 @@ test("Issue #6: store integrates 120 products, deduplicated filters, pagination,
   ).toBeVisible();
 });
 
-test("Backlog P1: Agent 390px view opens quick-rail Drawer without losing draft", async ({
+test("Agent 390px view opens ticket history without losing the chat draft", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1337,19 +1395,24 @@ test("Backlog P1: Agent 390px view opens quick-rail Drawer without losing draft"
   const draftBox = page.getByPlaceholder(
     "Nhập nội dung phản hồi gửi tới khách hàng...",
   );
-  await draftBox.fill("Nháp giữ nguyên khi mở hàng đợi");
-
-  const railTrigger = page.getByRole("button", { name: "Hàng đợi nhanh" });
-  await expect(railTrigger).toBeVisible();
-  await railTrigger.click();
-
-  const drawer = page.getByRole("dialog", { name: "Hàng đợi nhanh" });
+  await page.route("**/api/v1/tickets/101/events", route => route.fulfill({ json: [
+    { id: 1, actorId: 12, actionType: "ASSIGNMENT_CHANGE", newValue: "team=2,agent=12", reason: "Nhân viên tự tiếp nhận", createdAt: "2026-12-01T10:00:00Z" },
+    { id: 2, actorId: 12, actionType: "STATUS_CHANGE", newValue: "RESOLVED", reason: "MANUAL_RESOLUTION", createdAt: "2026-12-01T11:00:00Z" },
+  ] }));
+  await draftBox.fill("Nháp giữ nguyên khi xem lịch sử");
+  await page.getByRole("button", { name: "Đồng bộ", exact: true }).click();
+  await expect(draftBox).toHaveValue("Nháp giữ nguyên khi xem lịch sử");
+  await expect(page.getByRole("button", { name: "Hàng đợi nhanh" })).toHaveCount(0);
+  await expect(page.getByRole("log", { name: "Dòng hội thoại" })).toBeVisible();
+  await page.getByRole("button", { name: "Thời hạn & lịch sử" }).click();
+  const drawer = page.getByRole("dialog", { name: "Thời hạn & lịch sử" });
   await expect(drawer).toBeVisible();
-  await expect(drawer.getByText("HD-2026-0101")).toBeVisible();
-
-  await drawer.getByRole("button", { name: "Close" }).or(drawer.getByRole("button", { name: "Đóng" })).click();
+  await expect(drawer.getByText("Bạn đã tiếp nhận yêu cầu")).toBeVisible();
+  await expect(drawer.getByText("Bạn đã giải quyết yêu cầu")).toBeVisible();
+  await expect(drawer).not.toContainText("MANUAL_RESOLUTION");
+  await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
-  await expect(draftBox).toHaveValue("Nháp giữ nguyên khi mở hàng đợi");
+  await expect(draftBox).toHaveValue("Nháp giữ nguyên khi xem lịch sử");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -1462,6 +1525,96 @@ test("Issue #11: floating contextual chat tracks A->B route context and guards m
   await installApiMocks(page, "AGENT");
   await page.goto("/agent/tickets");
   await expect(page.getByTestId("floating-chat-toggle")).toHaveCount(0);
+});
+
+test("Agent performance switches month independently of the ticket queue", async ({ page }) => {
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.clock.setFixedTime(new Date("2026-02-28T17:05:00Z"));
+  await page.route("**/api/v1/tickets/me/performance?month=2026-02", (route) =>
+    route.fulfill({
+      json: { resolvedToday: 2, resolvedMonth: 0, onTime: 0, withDeadline: 0, ratingCount: 0, averageRating: null, daily: [] },
+    }),
+  );
+  await page.goto("/agent/tickets?preset=in_progress");
+  await expect(page.getByRole("region", { name: "Kết quả của tôi" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Thống kê", exact: true }).click();
+  await expect(page).toHaveURL("/agent/statistics");
+  const panel = page.getByRole("region", { name: "Kết quả của tôi" });
+  await expect(panel.getByRole("img", { name: "Ngày 1/03: 10 ticket" })).toBeVisible();
+  await expect(panel.getByText("Trễ hạn")).toBeVisible();
+  const picker = panel.getByLabel("Tháng thống kê");
+  await expect(picker).toHaveValue("Tháng 03/2026");
+  await expect(panel.getByText("80%")).toBeVisible();
+  await expect(panel.getByText("4,6/5")).toBeVisible();
+  await picker.click();
+  await page.getByText("Th 02", { exact: true }).click();
+  await expect(panel.getByText("Chưa có đánh giá")).toBeVisible();
+  await expect(panel.getByText("2", { exact: true })).toBeVisible();
+  await expect(panel.getByText("Bạn chưa giải quyết ticket nào trong tháng này.")).toBeVisible();
+  await panel.getByRole("button", { name: "Tháng này" }).click();
+  await expect(panel.getByText("80%")).toBeVisible();
+});
+
+test("Agent account edits only the phone and tabs show full totals", async ({ page }) => {
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.route("**/api/v1/tickets?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    const totalElements = params.has("unassignedOnly")
+      ? 22
+      : params.has("completed")
+        ? 0
+        : params.has("includePool")
+          ? 25
+          : 3;
+    return route.fulfill({ json: { items: [], totalElements } });
+  });
+  await page.route("**/api/v1/auth/me/phone", (route) => {
+    expect(route.request().method()).toBe("PATCH");
+    expect(route.request().postDataJSON()).toEqual({ phone: "0987654321" });
+    return route.fulfill({ json: { ...makeProfile("AGENT"), phone: "0987654321" } });
+  });
+  await page.goto("/agent/tickets");
+  await expect(page.getByRole("tab")).toHaveText([
+    /Tất cả\s*25/,
+    /Chưa tiếp nhận\s*22/,
+    /Đang xử lý\s*3/,
+    /Hoàn thành\s*0/,
+  ]);
+  await page.getByRole("button", { name: /^Tài khoản / }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).not.toBeVisible();
+  await page.getByRole("menuitem", { name: "Thông tin cá nhân" }).click();
+  await expect(dialog).toHaveAccessibleName("Thông tin cá nhân");
+  await dialog.getByRole("button", { name: "Sửa số điện thoại" }).click();
+  const phone = dialog.getByRole("textbox");
+  await phone.fill("123");
+  await dialog.getByRole("button", { name: "Lưu" }).click();
+  await expect(dialog.getByText("Nhập từ 9 đến 15 chữ số")).toBeVisible();
+  await phone.fill("0987654321");
+  await dialog.getByRole("button", { name: "Lưu" }).click();
+  await expect(dialog.getByText("0987654321")).toBeVisible();
+});
+
+test("Staff header stays internal before login and shows only the brand for agents", async ({
+  page,
+}) => {
+  const header = page.locator("header.site-header");
+  const brand = header.locator(".brand");
+  await page.goto("/agent/tickets");
+  await expect(brand).toHaveAttribute("href", "/staff/login");
+  await expect(header.locator("a")).toHaveCount(1);
+  await brand.click();
+  await expect(page).toHaveURL("/staff/login");
+  await expect(header).toContainText("Cổng nội bộ");
+  await expect(header.locator("a")).toHaveCount(1);
+
+  await seedSession(page, "AGENT");
+  await installApiMocks(page, "AGENT");
+  await page.goto("/agent/tickets");
+  await expect(brand).toHaveAttribute("href", "/agent/tickets");
+  await expect(brand).toHaveText("CellphoneHUST");
 });
 
 test("Strict 2-way portal isolation, token revocation, /admin/login redirect, and staff logout", async ({

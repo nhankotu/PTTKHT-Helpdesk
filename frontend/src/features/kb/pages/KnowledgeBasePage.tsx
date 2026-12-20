@@ -5,7 +5,6 @@ import {
   App,
   Button,
   Card,
-  Drawer,
   Input,
   Modal,
   Segmented,
@@ -18,7 +17,6 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import {
   EditOutlined,
-  EyeOutlined,
   PlusOutlined,
   ReloadOutlined,
   SearchOutlined,
@@ -37,12 +35,11 @@ import { KB_STATUS_META, formatDateTime } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { kbApi } from "../api/kb.api";
 
+import { DocumentLibrary } from "./DocumentLibrary";
+
 function KnowledgeBaseContent() {
   const { message } = App.useApp();
-  const { user } = useAuth();
   const queryClient = useQueryClient();
-  const isManager =
-    user?.roles?.includes("ADMIN");
 
   const [page, setPage] = useState(0);
   const size = 20;
@@ -64,7 +61,9 @@ function KnowledgeBaseContent() {
 
   // Create or edit version modal state
   const [versionModalMode, setVersionModalMode] = useState<
-    { type: "create"; articleId: number } | { type: "edit"; version: KbVersionDto } | null
+    | { type: "create"; articleId: number }
+    | { type: "edit"; version: KbVersionDto }
+    | null
   >(null);
   const [verTitle, setVerTitle] = useState("");
   const [verSummary, setVerSummary] = useState("");
@@ -164,86 +163,44 @@ function KnowledgeBaseContent() {
 
   const columns: ColumnsType<KbArticleDetailDto> = [
     {
-      title: "Mã bài viết",
+      title: "Mã tài liệu",
       dataIndex: "articleCode",
-      key: "articleCode",
-      width: 150,
-      render: (code: string) => <Tag color="blue">{code}</Tag>,
+      width: 160,
     },
     {
-      title: "Tiêu đề phiên bản mới nhất",
-      key: "title",
-      render: (_, record) => record.versions[0]?.title ?? "—",
-    },
-    {
-      title: "Phạm vi",
-      dataIndex: "accessScope",
-      key: "accessScope",
-      width: 130,
-      render: (scope: KbAccessScope) => (
-        <Tag color={scope === "PUBLIC" ? "green" : "gold"}>
-          {scope === "PUBLIC" ? "Công khai" : "Nội bộ"}
-        </Tag>
-      ),
-    },
-    {
-      title: "Trạng thái mới nhất",
-      key: "latestStatus",
-      width: 150,
-      render: (_, record) => {
-        const st = record.versions[0]?.status;
-        if (!st) return "—";
-        return (
-          <Tag color={KB_STATUS_META[st]?.color ?? "default"}>
-            {KB_STATUS_META[st]?.label ?? st} (v
-            {record.versions[0]?.versionNumber})
-          </Tag>
-        );
-      },
-    },
-    {
-      title: "Bản đang xuất bản",
-      dataIndex: "currentPublishedVersionId",
-      key: "currentPublishedVersionId",
-      width: 150,
-      render: (id: number | null) =>
-        id ? <Tag color="green">Đang bật (#{id})</Tag> : <Tag>Chưa có</Tag>,
-    },
-    {
-      title: "Thao tác",
-      key: "actions",
-      width: 220,
-      align: "right",
+      title: "Tên tài liệu",
       render: (_, record) => (
-        <Space size="small">
-          <Button
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => setSelectedArticleId(record.id)}
-          >
-            Phiên bản
-          </Button>
-          <Button
-            size="small"
-            disabled={!isManager} icon={<PlusOutlined />}
-            onClick={() => {
-              const latest = record.versions[0];
-              setVerTitle(latest?.title ?? "");
-              setVerSummary(latest?.summary ?? "");
-              setVerContent(latest?.content ?? "");
-              setVersionModalMode({ type: "create", articleId: record.id });
-            }}
-          >
-            Tạo v mới
-          </Button>
-        </Space>
+        <button
+          type="button"
+          className="cursor-pointer border-0 bg-transparent p-0 text-left text-sm font-semibold text-blue-700 hover:underline"
+          onClick={() => setSelectedArticleId(record.id)}
+        >
+          {record.versions[0]?.title ?? record.articleCode}
+        </button>
       ),
+    },
+    {
+      title: "Phiên bản",
+      width: 110,
+      render: (_, record) =>
+        record.versions[0] ? "v" + record.versions[0].versionNumber : "—",
+    },
+    {
+      title: "Công bố công khai",
+      width: 170,
+      render: (_, record) =>
+        record.accessScope === "PUBLIC" &&
+        record.versions[0]?.status === "PUBLISHED" ? (
+          <Tag color="green">Có</Tag>
+        ) : (
+          <Tag>Không</Tag>
+        ),
     },
   ];
 
   return (
     <PageShell
-      title="Kho tri thức (Knowledge Base)"
+      title="Tài liệu sử dụng"
       subtitle="Tra cứu bài viết. Admin phụ trách cập nhật và duyệt tri thức."
       extra={
         <Space wrap>
@@ -256,7 +213,7 @@ function KnowledgeBaseContent() {
           </Button>
           <Button
             type="primary"
-            disabled={!isManager} icon={<PlusOutlined />}
+            icon={<PlusOutlined />}
             onClick={() => setCreateOpen(true)}
           >
             Tạo bài viết mới
@@ -311,24 +268,48 @@ function KnowledgeBaseContent() {
         />
       </Card>
 
-      <Drawer
+      <Modal
+        centered
+        footer={null}
         title={
           detailQuery.data
             ? `Lịch sử phiên bản · ${detailQuery.data.articleCode}`
             : "Chi tiết bài viết KB"
         }
         open={selectedArticleId !== null}
-        onClose={() => setSelectedArticleId(null)}
-        size="min(720px, 100vw)"
+        onCancel={() => setSelectedArticleId(null)}
+        width={760}
+        styles={{ body: { maxHeight: "72dvh", overflowY: "auto" } }}
       >
         {detailQuery.error ? (
-          <Alert type="error" showIcon title={apiErrorMessage(detailQuery.error)} />
+          <Alert
+            type="error"
+            showIcon
+            title={apiErrorMessage(detailQuery.error)}
+          />
         ) : (
           <div className="space-y-4">
+            {detailQuery.data && (
+              <Button
+                icon={<PlusOutlined />}
+                onClick={() => {
+                  const article = detailQuery.data;
+                  const latest = article.versions[0];
+                  setVerTitle(latest?.title ?? "");
+                  setVerSummary(latest?.summary ?? "");
+                  setVerContent(latest?.content ?? "");
+                  setVersionModalMode({
+                    type: "create",
+                    articleId: article.id,
+                  });
+                }}
+              >
+                Tạo phiên bản mới
+              </Button>
+            )}
             {(detailQuery.data?.versions ?? []).map((ver) => {
               const editable =
-                (ver.status === "DRAFT" || ver.status === "REJECTED") &&
-                isManager;
+                ver.status === "DRAFT" || ver.status === "REJECTED";
               return (
                 <Card
                   key={ver.id}
@@ -404,7 +385,7 @@ function KnowledgeBaseContent() {
             })}
           </div>
         )}
-      </Drawer>
+      </Modal>
 
       <Modal
         title="Tạo bài viết KB mới"
@@ -455,7 +436,10 @@ function KnowledgeBaseContent() {
                 value={accessScope}
                 onChange={(val) => setAccessScope(val)}
                 options={[
-                  { value: "PUBLIC", label: "Công khai (Khách hàng & Nhân viên)" },
+                  {
+                    value: "PUBLIC",
+                    label: "Công khai (Khách hàng & Nhân viên)",
+                  },
                   { value: "INTERNAL_AGENT", label: "Nội bộ (Chỉ Nhân viên)" },
                 ]}
               />
@@ -554,9 +538,14 @@ function KnowledgeBaseContent() {
 }
 
 export function KnowledgeBasePage() {
+  const { user } = useAuth();
   return (
     <RequireRole allowedRoles={["AGENT", "SUPERVISOR", "ADMIN"]}>
-      <KnowledgeBaseContent />
+      {user?.roles?.includes("ADMIN") ? (
+        <KnowledgeBaseContent />
+      ) : (
+        <DocumentLibrary />
+      )}
     </RequireRole>
   );
 }

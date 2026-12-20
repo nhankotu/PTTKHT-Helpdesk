@@ -33,10 +33,8 @@ describe("Lịch sử chat", () => {
     expect(isStaff(first)).toBe(false);
     for (const ticketStatus of [
       "NEW",
-      "ASSIGNED",
       "IN_PROGRESS",
       "RESOLVED",
-      "WAITING_CUSTOMER",
     ])
       expect(isStaff({ ...first, ticketId: 31, ticketStatus })).toBe(true);
     for (const ticketStatus of ["CLOSED", "CANCELLED"])

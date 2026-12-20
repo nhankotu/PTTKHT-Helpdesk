@@ -14,9 +14,12 @@ import com.helpdesk.modules.ticket.entity.MessageVisibility;
 import com.helpdesk.modules.ticket.entity.TicketPriority;
 import com.helpdesk.modules.ticket.entity.TicketStatus;
 import com.helpdesk.modules.ticket.service.TicketService;
+import com.helpdesk.modules.ticket.service.TicketClaimService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import com.helpdesk.modules.ticket.repository.TicketRepository.HandoffTurn;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -42,9 +45,23 @@ public class StaffTicketController {
 
     private final TicketService ticketService;
 
-    public StaffTicketController(TicketService ticketService) {
+    private final TicketClaimService claims;
+
+    public StaffTicketController(TicketService ticketService, TicketClaimService claims) {
+        this.claims = claims;
         this.ticketService = ticketService;
     }
+
+    public record ClaimRequest(@NotNull Integer version, Long teamId) {}
+
+    @PostMapping("/{ticketId}/claim")
+    @PreAuthorize("hasRole('AGENT')")
+    public ResponseEntity<Void> claim(@PathVariable Long ticketId, @Valid @RequestBody ClaimRequest request) {
+        claims.claim(SecurityUtils.requireCurrentPrincipal(), ticketId, request.version(), request.teamId());
+        return ResponseEntity.noContent().build();
+    }
+
+    public enum SlaFilter { WARNING, OVERDUE }
 
     @GetMapping
     @Operation(summary = "Danh sách ticket theo phạm vi phân quyền")
@@ -55,12 +72,16 @@ public class StaffTicketController {
             @RequestParam(required = false) Long teamId,
             @RequestParam(required = false) Long assignedAgentId,
             @RequestParam(defaultValue = "false") boolean unassignedOnly,
+            @RequestParam(defaultValue = "false") boolean includePool,
+            @RequestParam(defaultValue = "false") boolean completed,
+            @RequestParam(required = false) SlaFilter sla,
             @RequestParam(required = false) String q,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ResponseEntity.ok(ticketService.searchStaffTickets(
                 SecurityUtils.requireCurrentPrincipal(),
-                status, priority, categoryId, teamId, assignedAgentId, unassignedOnly, q, pageable
+                status, priority, categoryId, teamId, assignedAgentId, unassignedOnly, includePool, completed,
+                sla == null ? null : sla == SlaFilter.OVERDUE ? 0 : 1, q, pageable
         ));
     }
 
@@ -68,6 +89,12 @@ public class StaffTicketController {
     @Operation(summary = "Chi tiết ticket cho nhân viên (kèm version và allowedTransitions)")
     public ResponseEntity<StaffTicketDetailDto> getTicketDetail(@PathVariable Long ticketId) {
         return ResponseEntity.ok(ticketService.getStaffTicketDetail(SecurityUtils.requireCurrentPrincipal(), ticketId));
+    }
+
+    @GetMapping("/{ticketId}/handoff")
+    @PreAuthorize("hasRole('AGENT')")
+    public List<HandoffTurn> handoff(@PathVariable Long ticketId) {
+        return ticketService.handoffTurns(SecurityUtils.requireCurrentPrincipal(), ticketId);
     }
 
     @GetMapping("/{ticketId}/messages")
@@ -81,7 +108,7 @@ public class StaffTicketController {
 
     @PreAuthorize("hasRole('AGENT')")
     @PostMapping("/{ticketId}/messages")
-    @Operation(summary = "Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL (hỗ trợ đổi trạng thái nguyên tử)")
+    @Operation(summary = "Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL")
     public ResponseEntity<StaffMessageCreateResponse> postMessage(
             @PathVariable Long ticketId,
             @Valid @RequestBody StaffMessageCreateRequest request

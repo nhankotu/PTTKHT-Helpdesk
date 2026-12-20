@@ -80,7 +80,7 @@ class AttachmentAndAdminIntegrationTest extends AbstractMySqlIntegrationTest {
         ResponseEntity<StaffMessageCreateResponse> internalMsgRes = restTemplate.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.INTERNAL, "Đính kèm báo cáo nội bộ", null, null, null
+                        MessageVisibility.INTERNAL, "Đính kèm báo cáo nội bộ"
                 ), bearer(agentToken)),
                 StaffMessageCreateResponse.class
         );

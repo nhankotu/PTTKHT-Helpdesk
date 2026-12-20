@@ -28,7 +28,6 @@ CREATE TABLE app_user (
     password_hash  VARCHAR(255) NOT NULL,
     phone          VARCHAR(30) NULL,
     is_active      BOOLEAN NOT NULL DEFAULT TRUE,
-    is_available   BOOLEAN NOT NULL DEFAULT FALSE,
     created_at     DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at     DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     UNIQUE KEY uq_app_user_email (email)
@@ -179,8 +178,8 @@ CREATE TABLE ticket (
     CONSTRAINT fk_ticket_team_member FOREIGN KEY (team_id, assigned_agent_id)
         REFERENCES team_member(team_id, user_id),
     CONSTRAINT chk_ticket_status CHECK (status IN (
-        'NEW', 'ASSIGNED', 'IN_PROGRESS',
-        'WAITING_CUSTOMER', 'RESOLVED', 'CLOSED', 'CANCELLED'
+        'NEW', 'IN_PROGRESS',
+        'RESOLVED', 'CLOSED', 'CANCELLED'
     )),
     CONSTRAINT chk_ticket_priority CHECK (priority IN ('URGENT', 'HIGH', 'NORMAL', 'LOW')),
     CONSTRAINT chk_ticket_version CHECK (version >= 0),
@@ -389,14 +388,13 @@ CREATE TABLE ticket_sla (
     CONSTRAINT chk_ticket_sla_metric CHECK (metric IN ('FIRST_RESPONSE', 'RESOLUTION')),
     CONSTRAINT chk_ticket_sla_seconds CHECK (target_seconds > 0),
     CONSTRAINT chk_ticket_sla_ratio CHECK (warning_ratio > 0 AND warning_ratio < 1),
-    CONSTRAINT chk_ticket_sla_status CHECK (tracking_status IN ('RUNNING', 'PAUSED', 'COMPLETED', 'CANCELLED')),
+    CONSTRAINT chk_ticket_sla_status CHECK (tracking_status IN ('RUNNING', 'COMPLETED', 'CANCELLED')),
     CONSTRAINT chk_ticket_sla_deadline CHECK (deadline_at >= started_at),
     CONSTRAINT chk_ticket_sla_completed_time CHECK (completed_at IS NULL OR completed_at >= started_at),
     CONSTRAINT chk_ticket_sla_completed_flag CHECK (
         (tracking_status = 'COMPLETED' AND completed_at IS NOT NULL)
         OR (tracking_status <> 'COMPLETED' AND completed_at IS NULL)
-    ),
-    CONSTRAINT chk_ticket_sla_pause_only_res CHECK (metric = 'RESOLUTION' OR tracking_status <> 'PAUSED')
+    )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sla_pause (
@@ -409,7 +407,7 @@ CREATE TABLE sla_pause (
     open_pause_key BIGINT GENERATED ALWAYS AS (IF(resumed_at IS NULL, ticket_sla_id, NULL)) STORED,
     UNIQUE KEY uq_one_open_pause (open_pause_key),
     CONSTRAINT fk_sla_pause_ticket_sla FOREIGN KEY (ticket_sla_id) REFERENCES ticket_sla(id),
-    CONSTRAINT chk_sla_pause_reason CHECK (reason IN ('WAITING_CUSTOMER', 'RESOLVED_UNTIL_REOPEN')),
+    CONSTRAINT chk_sla_pause_reason CHECK (reason IN ('RESOLVED_UNTIL_REOPEN')),
     CONSTRAINT chk_sla_pause_time CHECK (resumed_at IS NULL OR resumed_at >= paused_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

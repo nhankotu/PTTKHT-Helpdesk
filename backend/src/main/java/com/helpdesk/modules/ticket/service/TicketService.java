@@ -25,6 +25,7 @@ import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StaffTicketDetailDto;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StatusUpdateRequest;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.TicketEventDto;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.TransferTicketRequest;
+import com.helpdesk.modules.ticket.entity.QueueSla;
 import com.helpdesk.modules.ticket.entity.Attachment;
 import com.helpdesk.modules.ticket.entity.MessageDeliveryStatus;
 import com.helpdesk.modules.ticket.entity.MessageDirection;
@@ -39,6 +40,7 @@ import com.helpdesk.modules.ticket.entity.TicketPriority;
 import com.helpdesk.modules.ticket.entity.TicketStatus;
 import com.helpdesk.modules.ticket.event.TicketPublicReplySentEvent;
 import com.helpdesk.modules.ticket.event.TicketStatusChangedEvent;
+import com.helpdesk.modules.ticket.event.CustomerRepliedEvent;
 import com.helpdesk.modules.ticket.repository.AttachmentRepository;
 import com.helpdesk.modules.ticket.repository.SatisfactionRatingRepository;
 import com.helpdesk.modules.ticket.repository.TicketEventRepository;
@@ -49,7 +51,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -61,7 +62,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -186,12 +186,11 @@ public class TicketService implements TicketIntakePort {
         } else {
             ticket = latestTicketOpt.get();
             createdNew = false;
-            if (ticket.getStatus() == TicketStatus.WAITING_CUSTOMER || ticket.getStatus() == TicketStatus.RESOLVED) {
+            if (ticket.getStatus() == TicketStatus.RESOLVED) {
                 TicketStatus oldStatus = ticket.getStatus();
                 ticket.setStatus(TicketStatus.IN_PROGRESS);
                 ticketRepository.save(ticket);
-                TicketEventAction action = oldStatus == TicketStatus.RESOLVED ? TicketEventAction.REOPENED : TicketEventAction.STATUS_CHANGE;
-                recordEvent(ticket.getId(), null, action, "status", oldStatus.name(), TicketStatus.IN_PROGRESS.name(), "Khách hàng phản hồi mới", now);
+                recordEvent(ticket.getId(), null, TicketEventAction.REOPENED, "status", oldStatus.name(), TicketStatus.IN_PROGRESS.name(), "Khách hàng phản hồi mới", now);
                 eventPublisher.publishEvent(new TicketStatusChangedEvent(ticket.getId(), oldStatus, TicketStatus.IN_PROGRESS, now));
             }
         }
@@ -210,6 +209,7 @@ public class TicketService implements TicketIntakePort {
                 now
         );
         message = ticketMessageRepository.save(message);
+        if (!createdNew) notifyReply(ticket, message);
 
         return new IntakeTicketResult(ticket.getId(), ticket.getTicketCode(), message.getId(), createdNew);
     }
@@ -293,12 +293,11 @@ public class TicketService implements TicketIntakePort {
         }
 
         Instant now = Instant.now(clock);
-        if (ticket.getStatus() == TicketStatus.WAITING_CUSTOMER || ticket.getStatus() == TicketStatus.RESOLVED) {
+        if (ticket.getStatus() == TicketStatus.RESOLVED) {
             TicketStatus oldStatus = ticket.getStatus();
             ticket.setStatus(TicketStatus.IN_PROGRESS);
             ticketRepository.save(ticket);
-            TicketEventAction action = oldStatus == TicketStatus.RESOLVED ? TicketEventAction.REOPENED : TicketEventAction.STATUS_CHANGE;
-            recordEvent(ticket.getId(), principal.userId(), action, "status", oldStatus.name(), TicketStatus.IN_PROGRESS.name(), "Khách hàng bổ sung thông tin", now);
+            recordEvent(ticket.getId(), principal.userId(), TicketEventAction.REOPENED, "status", oldStatus.name(), TicketStatus.IN_PROGRESS.name(), "Khách hàng bổ sung thông tin", now);
             eventPublisher.publishEvent(new TicketStatusChangedEvent(ticket.getId(), oldStatus, TicketStatus.IN_PROGRESS, now));
         }
 
@@ -315,7 +314,15 @@ public class TicketService implements TicketIntakePort {
                 MessageDeliveryStatus.DELIVERED,
                 now
         );
-        return toCustomerMessageDto(ticketMessageRepository.save(message));
+        message = ticketMessageRepository.save(message);
+        notifyReply(ticket, message);
+        return toCustomerMessageDto(message);
+    }
+
+    private void notifyReply(Ticket ticket, TicketMessage message) {
+        if (ticket.getAssignedAgentId() != null) {
+            eventPublisher.publishEvent(new CustomerRepliedEvent(ticket.getId(), ticket.getAssignedAgentId(), message.getId()));
+        }
     }
 
     @Transactional
@@ -399,7 +406,7 @@ public class TicketService implements TicketIntakePort {
             Long categoryId,
             Long teamId,
             Long assignedAgentId,
-            boolean unassignedOnly,
+            boolean unassignedOnly, boolean includePool, boolean completed, Integer urgency,
             String keyword,
             Pageable pageable
     ) {
@@ -407,17 +414,35 @@ public class TicketService implements TicketIntakePort {
         Collection<Long> allowedTeams = principal.teamIds().isEmpty() ? List.of(-1L) : principal.teamIds();
         String trimmedKeyword = (keyword != null && !keyword.isBlank()) ? keyword.trim() : null;
 
-        Page<Ticket> page = ticketRepository.searchStaffTickets(
+        Page<TicketRepository.QueueRow> page = ticketRepository.searchStaffTickets(
+                supervisor ? null : urgency,
                 status, priority, categoryId, teamId, assignedAgentId, unassignedOnly,
-                trimmedKeyword, supervisor, principal.userId(), allowedTeams, pageable
+                trimmedKeyword, supervisor,
+                (includePool || unassignedOnly) && principal.roles().equals(Set.of("AGENT")) && !principal.teamIds().isEmpty(),
+                completed, principal.userId(), allowedTeams, pageable
         );
-        return PageResponse.from(page.map(this::toStaffDetailDto));
+        return PageResponse.from(page.map(row -> {
+            Ticket ticket = row.getTicket();
+            QueueSla.Summary sla = row.getSla() == null ? null : row.getSla().summary();
+            if (supervisor || ticket.getAssignedAgentId() != null) return toStaffDetailDto(ticket, sla, row.getCustomerName());
+            // Include the display name but omit customer and conversation IDs and the transcript.
+            return new StaffTicketDetailDto(ticket.getId(), ticket.getTicketCode(), null, null,
+                    ticket.getSubject(), null, ticket.getStatus(), ticket.getPriority(), null, null,
+                    ticket.getChannelId(), ticket.getCategoryId(), ticket.getTeamId(), null, null,
+                    List.of(), null, null, ticket.getCreatedAt(), ticket.getUpdatedAt(), ticket.getVersion(), sla, row.getCustomerName());
+        }));
     }
 
     @Transactional(readOnly = true)
     public StaffTicketDetailDto getStaffTicketDetail(HelpdeskUserPrincipal principal, Long ticketId) {
         Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
         return toStaffDetailDto(ticket);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TicketRepository.HandoffTurn> handoffTurns(HelpdeskUserPrincipal principal, Long ticketId) {
+        requireAssignedAgentTicket(principal, ticketId);
+        return ticketRepository.handoffTurns(ticketId, principal.userId(), principal.teamIds());
     }
 
     @Transactional(readOnly = true)
@@ -447,22 +472,12 @@ public class TicketService implements TicketIntakePort {
             Long ticketId,
             StaffMessageCreateRequest request
     ) {
-        if (request.visibility() == MessageVisibility.INTERNAL && request.targetStatus() != null) {
-            throw BusinessException.unprocessable(
-                    ErrorCode.VALIDATION_ERROR,
-                    "Ghi chú nội bộ không được đồng thời đổi trạng thái ticket."
-            );
-        }
-
         Instant attemptAt = Instant.now(clock);
         MessageSenderType senderType = MessageSenderType.AGENT;
 
-        record PreparedOutbound(Ticket ticket, TicketMessage message, boolean wantsStatusChange) {
-        }
-        record DeliveryCommitResult(TicketMessage message, TicketStatus ticketStatus, int ticketVersion) {
-        }
+        record PreparedOutbound(Ticket ticket, TicketMessage message) {}
 
-        // TX1: kiểm tra quyền, optimistic lock, state machine và lưu PENDING/INTERNAL trước khi gọi kênh ngoài
+        // Lưu tin trước khi gọi kênh ngoài, không thay đổi trạng thái ticket.
         PreparedOutbound prepared = executeInRequiresNew(() -> {
             Ticket ticket = requireAssignedAgentTicket(principal, ticketId);
             if (ticket.getStatus().isTerminal()) {
@@ -470,16 +485,6 @@ public class TicketService implements TicketIntakePort {
                         ErrorCode.INVALID_STATE_TRANSITION,
                         "Không thể thêm tin nhắn vào ticket đã đóng hoặc đã hủy."
                 );
-            }
-
-            boolean wantsStatusChange = request.targetStatus() != null && request.targetStatus() != ticket.getStatus();
-            if (wantsStatusChange) {
-                if (request.version() == null) {
-                    throw new BusinessException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR,
-                            "Bắt buộc truyền version khi đổi trạng thái ticket.");
-                }
-                verifyVersion(ticket, request.version());
-                stateMachineGuard.validateTransition(ticket.getStatus(), request.targetStatus(), request.resolutionCode(), null);
             }
 
             if (request.visibility() == MessageVisibility.INTERNAL) {
@@ -497,7 +502,7 @@ public class TicketService implements TicketIntakePort {
                         attemptAt
                 );
                 internalNote = ticketMessageRepository.save(internalNote);
-                return new PreparedOutbound(ticket, internalNote, false);
+                return new PreparedOutbound(ticket, internalNote);
             }
 
             TicketMessage outbound = new TicketMessage(
@@ -514,15 +519,11 @@ public class TicketService implements TicketIntakePort {
                     attemptAt
             );
             outbound = ticketMessageRepository.save(outbound);
-            return new PreparedOutbound(ticket, outbound, wantsStatusChange);
+            return new PreparedOutbound(ticket, outbound);
         });
 
         if (request.visibility() == MessageVisibility.INTERNAL) {
-            return new StaffMessageCreateResponse(
-                    toStaffMessageDto(prepared.message()),
-                    prepared.ticket().getStatus(),
-                    prepared.ticket().getVersion()
-            );
+            return new StaffMessageCreateResponse(toStaffMessageDto(prepared.message()));
         }
 
         // Gọi kênh ngoài NGOÀI transaction DB để không giữ connection pool
@@ -538,8 +539,7 @@ public class TicketService implements TicketIntakePort {
         boolean deliverySucceeded = finalDeliveryStatus == MessageDeliveryStatus.SENT
                 || finalDeliveryStatus == MessageDeliveryStatus.DELIVERED;
 
-        // TX2: commit độc lập kết quả delivery và FIRST_RESPONSE SLA trước khi thử đổi trạng thái ticket
-        DeliveryCommitResult committed = executeInRequiresNew(() -> {
+        TicketMessage committed = executeInRequiresNew(() -> {
             TicketMessage outbound = reloadOrFallback(prepared.message());
             outbound.setDeliveryStatus(finalDeliveryStatus);
             if (deliverySucceeded) {
@@ -547,55 +547,14 @@ public class TicketService implements TicketIntakePort {
             }
             outbound = ticketMessageRepository.save(outbound);
 
-            Ticket currentTicket = ticketRepository.findById(ticketId)
-                    .orElseThrow(() -> BusinessException.notFound("Ticket", ticketId));
-
-            // UC03-E1: Gửi kênh lỗi -> KHÔNG đổi trạng thái & KHÔNG tính FIRST_RESPONSE SLA
             if (deliverySucceeded) {
                 eventPublisher.publishEvent(
-                        new TicketPublicReplySentEvent(currentTicket.getId(), outbound.getId(), senderType, deliveredAt)
+                        new TicketPublicReplySentEvent(ticketId, outbound.getId(), senderType, deliveredAt)
                 );
             }
-
-            return new DeliveryCommitResult(outbound, currentTicket.getStatus(), currentTicket.getVersion());
+            return outbound;
         });
-
-        if (!deliverySucceeded || !prepared.wantsStatusChange()) {
-            return new StaffMessageCreateResponse(
-                    toStaffMessageDto(committed.message()),
-                    committed.ticketStatus(),
-                    committed.ticketVersion()
-            );
-        }
-
-        // TX3: chuyển trạng thái ticket với optimistic lock tách biệt khỏi kết quả delivery đã commit ở TX2
-        return executeInRequiresNew(() -> {
-            Ticket currentTicket = requireAssignedAgentTicket(principal, ticketId);
-            if (request.targetStatus() != currentTicket.getStatus()) {
-                if (request.version() == null || currentTicket.getVersion() != request.version()) {
-                    Map<String, Object> extra = new LinkedHashMap<>();
-                    extra.put("messageDelivered", true);
-                    extra.put("deliveryStatus", finalDeliveryStatus.name());
-                    if (committed.message().getId() != null) {
-                        extra.put("messageId", committed.message().getId());
-                    }
-                    throw new OptimisticLockConflictException(
-                            currentTicket.getVersion(),
-                            "Tin nhắn đã được gửi thành công, nhưng không thể cập nhật trạng thái do ticket đã thay đổi. Vui lòng tải lại bản mới nhất.",
-                            extra
-                    );
-                }
-                stateMachineGuard.validateTransition(currentTicket.getStatus(), request.targetStatus(), request.resolutionCode(), null);
-                applyStatusTransition(currentTicket, principal.userId(), request.targetStatus(), request.resolutionCode(), null, deliveredAt);
-                currentTicket = ticketRepository.saveAndFlush(currentTicket);
-            }
-
-            return new StaffMessageCreateResponse(
-                    toStaffMessageDto(committed.message()),
-                    currentTicket.getStatus(),
-                    currentTicket.getVersion()
-            );
-        });
+        return new StaffMessageCreateResponse(toStaffMessageDto(committed));
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -722,10 +681,10 @@ public class TicketService implements TicketIntakePort {
         }
 
         if (request.assignedAgentId() != null
-                && !identityDirectoryService.findAvailableActiveAgentIdsInTeam(request.teamId()).contains(request.assignedAgentId())) {
+                && !identityDirectoryService.findActiveAgentIdsInTeam(request.teamId()).contains(request.assignedAgentId())) {
             throw BusinessException.unprocessable(
                     ErrorCode.AGENT_NOT_IN_TEAM,
-                    "Nhân viên không thuộc nhóm đích hoặc không khả dụng."
+                    "Nhân viên không thuộc nhóm đích hoặc tài khoản đã bị khóa."
             );
         }
 
@@ -733,9 +692,6 @@ public class TicketService implements TicketIntakePort {
         String oldAssignment = "team=" + ticket.getTeamId() + ",agent=" + ticket.getAssignedAgentId();
         ticket.setTeamId(request.teamId());
         ticket.setAssignedAgentId(request.assignedAgentId());
-        if (ticket.getStatus() == TicketStatus.NEW && request.assignedAgentId() != null) {
-            ticket.setStatus(TicketStatus.ASSIGNED);
-        }
 
         Ticket saved = ticketRepository.saveAndFlush(ticket);
         String newAssignment = "team=" + saved.getTeamId() + ",agent=" + saved.getAssignedAgentId();
@@ -957,13 +913,17 @@ public class TicketService implements TicketIntakePort {
     }
 
     private StaffTicketDetailDto toStaffDetailDto(Ticket t) {
+        return toStaffDetailDto(t, null, null);
+    }
+
+    private StaffTicketDetailDto toStaffDetailDto(Ticket t, QueueSla.Summary sla, String customerName) {
         return new StaffTicketDetailDto(
                 t.getId(), t.getTicketCode(), t.getConversationId(), t.getParentTicketId(),
                 t.getSubject(), t.getDescription(), t.getStatus(), t.getPriority(),
                 t.getResolutionCode(), t.getCancelReason(), t.getChannelId(), t.getCategoryId(),
                 t.getTeamId(), t.getAssignedAgentId(), t.getCustomerId(),
                 stateMachineGuard.allowedTransitionNames(t.getStatus()),
-                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion()
+                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion(), sla, customerName
         );
     }
 

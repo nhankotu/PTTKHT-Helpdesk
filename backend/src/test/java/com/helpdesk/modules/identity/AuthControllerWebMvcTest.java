@@ -12,7 +12,6 @@ import com.helpdesk.modules.identity.controller.PurchaseHistoryController;
 import com.helpdesk.modules.identity.dto.ChangePasswordRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import static org.mockito.Mockito.verify;
-import com.helpdesk.modules.identity.dto.AvailabilityResponse;
 import com.helpdesk.modules.identity.service.AuthService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +25,6 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.Instant;
 import java.util.Set;
 
 import static org.mockito.Mockito.when;
@@ -68,6 +66,40 @@ class AuthControllerWebMvcTest {
 
     @MockitoBean
     private JdbcTemplate jdbc;
+
+    @Test
+    void updatePhoneUsesAuthenticatedAgentAndValidatesInput() throws Exception {
+        String token = jwtTokenProvider.generateAccessToken(
+                new HelpdeskUserPrincipal(99L, "agent@test.local", Set.of("AGENT"), Set.of(), 50L));
+        mockMvc.perform(patch("/api/v1/auth/me/phone")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phone":"0901234567"}
+                                """))
+                .andExpect(status().isOk());
+        verify(authService).updateOwnPhone(99L, "0901234567");
+        mockMvc.perform(patch("/api/v1/auth/me/phone")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phone":"123"}
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void customerCannotEditAgentPhone() throws Exception {
+        String token = jwtTokenProvider.generateAccessToken(
+                new HelpdeskUserPrincipal(5L, "customer@test.local", Set.of("CUSTOMER"), Set.of(), 50L));
+        mockMvc.perform(patch("/api/v1/auth/me/phone")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"phone":"0901234567"}
+                                """))
+                .andExpect(status().isForbidden());
+    }
 
     @Test
     void changeOwnPassword() throws Exception {
@@ -128,41 +160,4 @@ class AuthControllerWebMvcTest {
                 .andExpect(jsonPath("$.errorCode").value("UNAUTHORIZED"));
     }
 
-    @Test
-    @DisplayName("PATCH /api/v1/auth/me/availability chặn CUSTOMER với 403 Forbidden")
-    void availabilityForbiddenForCustomer() throws Exception {
-        String customerToken = jwtTokenProvider.generateAccessToken(
-                new HelpdeskUserPrincipal(99L, "cus@test.local", Set.of("CUSTOMER"), Set.of(), 50L)
-        );
-
-        mockMvc.perform(patch("/api/v1/auth/me/availability")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + customerToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "isAvailable": true }
-                                """))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.errorCode").value("FORBIDDEN"));
-    }
-
-    @Test
-    @DisplayName("PATCH /api/v1/auth/me/availability cho phép AGENT cập nhật trạng thái sẵn sàng")
-    void availabilityAllowedForAgent() throws Exception {
-        String agentToken = jwtTokenProvider.generateAccessToken(
-                new HelpdeskUserPrincipal(12L, "agent@test.local", Set.of("AGENT"), Set.of(2L), null)
-        );
-        when(authService.updateAvailability(12L, true))
-                .thenReturn(new AvailabilityResponse(12L, true, Instant.parse("2026-11-21T16:00:00Z")));
-
-        mockMvc.perform(patch("/api/v1/auth/me/availability")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + agentToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "isAvailable": true }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value(12))
-                .andExpect(jsonPath("$.isAvailable").value(true));
-    }
 }

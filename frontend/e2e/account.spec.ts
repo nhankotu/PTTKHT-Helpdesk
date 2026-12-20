@@ -23,7 +23,6 @@ async function session(page: Page, role: string) {
           teamIds: [2],
           email: "anh@example.test",
           phone: "0900000000",
-          isAvailable: true,
         },
       });
     return route.fulfill({ json: { items: [], totalElements: 0, size: 10 } });
@@ -101,9 +100,9 @@ test("Khách hàng xem hồ sơ và lịch sử mua hàng", async ({ page }) => 
 test("Nội bộ trên di động", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await session(page, "AGENT");
-  await page.goto("/notifications");
+  await page.goto("/kb");
   await page.getByRole("button", { name: /Tài khoản Nguyễn/ }).click();
-  await page.getByRole("menuitem", { name: "Hồ sơ nội bộ" }).click();
+  await page.getByRole("menuitem", { name: "Thông tin cá nhân" }).click();
   await expect(page.getByText("Nhân viên hỗ trợ")).toBeVisible();
   await page.getByRole("button", { name: "Đóng", exact: true }).click();
 
@@ -111,7 +110,9 @@ test("Nội bộ trên di động", async ({ page }) => {
   await expect(
     page.getByRole("menuitem", { name: "Đơn hàng đã mua" }),
   ).toHaveCount(0);
+  await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.getByRole("menuitem", { name: "Đổi mật khẩu" }).click();
+  await expect(page.getByRole("dialog", { name: "Đổi mật khẩu" })).toBeVisible();
   await expect(page.getByLabel("Mật khẩu hiện tại")).toBeVisible();
   await page.goto("/tai-khoan");
   await expect(page).toHaveURL(/agent\/tickets$/);

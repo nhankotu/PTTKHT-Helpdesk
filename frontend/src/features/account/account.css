@@ -148,3 +148,21 @@
   font-variant-numeric: tabular-nums;
   color: var(--brand);
 }
+
+.agent-account-modal .account-popover {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  max-height: 74dvh;
+}
+.agent-account-modal .staff-profile section {
+  border-top: 1px solid #e2e8f0;
+  padding-bottom: 16px;
+}
+.agent-account-modal .staff-profile h2 {
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.agent-account-modal .staff-profile dl {
+  align-items: baseline;
+}

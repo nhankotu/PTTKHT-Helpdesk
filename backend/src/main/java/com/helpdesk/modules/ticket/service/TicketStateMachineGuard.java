@@ -22,16 +22,10 @@ public class TicketStateMachineGuard {
 
     static {
         ALLOWED_TRANSITIONS.put(TicketStatus.NEW, Set.of(
-                TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS, TicketStatus.CANCELLED
-        ));
-        ALLOWED_TRANSITIONS.put(TicketStatus.ASSIGNED, Set.of(
                 TicketStatus.IN_PROGRESS, TicketStatus.CANCELLED
         ));
         ALLOWED_TRANSITIONS.put(TicketStatus.IN_PROGRESS, Set.of(
-                TicketStatus.WAITING_CUSTOMER, TicketStatus.RESOLVED, TicketStatus.CANCELLED
-        ));
-        ALLOWED_TRANSITIONS.put(TicketStatus.WAITING_CUSTOMER, Set.of(
-                TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED, TicketStatus.CANCELLED
+                TicketStatus.RESOLVED, TicketStatus.CANCELLED
         ));
         ALLOWED_TRANSITIONS.put(TicketStatus.RESOLVED, Set.of(
                 TicketStatus.IN_PROGRESS, TicketStatus.CLOSED

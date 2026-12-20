@@ -51,8 +51,8 @@ export function RootLayout() {
       )
     )
       document.title = "Không gian xử lý Ticket | CellphoneHUST";
-    if (pathname.startsWith("/notifications"))
-      document.title = "Thông báo SLA | CellphoneHUST";
+    if (pathname === "/agent/statistics")
+      document.title = "Thống kê cá nhân | CellphoneHUST";
     if (pathname.startsWith("/kb"))
       document.title = "Kho tri thức | CellphoneHUST";
     if (pathname.startsWith("/admin/kb"))

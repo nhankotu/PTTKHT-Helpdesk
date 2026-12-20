@@ -7,12 +7,15 @@ import {
 import type { MenuProps } from "antd";
 import { Link } from "react-router-dom";
 
-export function accountLinks(staff: boolean): NonNullable<MenuProps["items"]> {
+export function accountLinks(
+  staff: boolean,
+  agent = false,
+): NonNullable<MenuProps["items"]> {
   const items: MenuProps["items"] = [
     {
       key: "profile",
       icon: staff ? <IdcardOutlined /> : <UserOutlined />,
-      label: staff ? "Hồ sơ nội bộ" : "Thông tin cá nhân",
+      label: staff && !agent ? "Hồ sơ nội bộ" : "Thông tin cá nhân",
     },
   ];
   if (!staff)

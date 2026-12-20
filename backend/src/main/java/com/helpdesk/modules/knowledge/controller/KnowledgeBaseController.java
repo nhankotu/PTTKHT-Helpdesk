@@ -2,6 +2,9 @@ package com.helpdesk.modules.knowledge.controller;
 
 import com.helpdesk.common.dto.PageResponse;
 import com.helpdesk.common.security.SecurityUtils;
+import com.helpdesk.modules.knowledge.dto.KbDocumentDto;
+import com.helpdesk.modules.knowledge.entity.KbAccessScope;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleCreateRequest;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleDetailDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbChunkDto;
@@ -44,6 +47,16 @@ public class KnowledgeBaseController {
             @PageableDefault(size = 20) Pageable pageable
     ) {
         return ResponseEntity.ok(knowledgeBaseService.listPublicPublishedArticles(pageable));
+    }
+
+    @GetMapping("/kb/documents")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @Operation(summary = "Tài liệu sử dụng đã được duyệt")
+    public PageResponse<KbDocumentDto> listDocuments(
+            @RequestParam(required = false) KbAccessScope scope,
+            @RequestParam(defaultValue = "") String q,
+            @PageableDefault(size = 20) Pageable pageable) {
+        return knowledgeBaseService.listDocuments(scope, q, pageable);
     }
 
     @GetMapping("/kb/articles")

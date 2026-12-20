@@ -90,7 +90,7 @@ class RoutingServiceFallbackTest {
     }
 
     @Test
-    @DisplayName("Ca kiểm thử #5b: Khi không có Agent khả dụng trong nhóm đích, lưu REVIEW_REQUIRED và giữ NEW")
+    @DisplayName("Ca kiểm thử #5b: Khi không có Agent đang hoạt động trong nhóm đích, lưu REVIEW_REQUIRED và giữ NEW")
     void noAvailableAgentFallsBackToSupervisorQueue() {
         TicketSnapshot snapshot = new TicketSnapshot(
                 11L, "HD-2026-002", "Lỗi chuyển khoản", "Chi tiết", TicketStatus.NEW,
@@ -107,7 +107,7 @@ class RoutingServiceFallbackTest {
         when(identityDirectoryService.findCategoryByCode("PAYMENT")).thenReturn(Optional.of(paymentCat));
         when(routingRuleRepository.findByCategoryIdAndActiveTrue(1L))
                 .thenReturn(Optional.of(new RoutingRule(1L, 2L, new BigDecimal("0.7500"), true, true)));
-        when(identityDirectoryService.findAvailableActiveAgentIdsInTeam(2L)).thenReturn(List.of());
+        when(identityDirectoryService.findActiveAgentIdsInTeam(2L)).thenReturn(List.of());
         when(classificationResultRepository.save(any(ClassificationResult.class))).thenAnswer(inv -> inv.getArgument(0));
 
         ClassificationResultDto res = routingService.classifyAndAutoRoute(11L);
@@ -131,7 +131,7 @@ class RoutingServiceFallbackTest {
         when(identityDirectoryService.findCategoryByCode("TECHNICAL")).thenReturn(Optional.of(techCat));
         when(routingRuleRepository.findByCategoryIdAndActiveTrue(3L))
                 .thenReturn(Optional.of(new RoutingRule(3L, 1L, new BigDecimal("0.7500"), true, true)));
-        when(identityDirectoryService.findAvailableActiveAgentIdsInTeam(1L)).thenReturn(List.of(3L));
+        when(identityDirectoryService.findActiveAgentIdsInTeam(1L)).thenReturn(List.of(3L));
         when(ticketRoutingPort.countOpenTicketsByAgents(List.of(3L))).thenReturn(Map.of(3L, 0L));
         when(assignmentHistoryRepository.findLastAutoAssignedAtByAgentIds(List.of(3L))).thenReturn(List.of());
         when(classificationResultRepository.save(any(ClassificationResult.class))).thenAnswer(inv -> inv.getArgument(0));

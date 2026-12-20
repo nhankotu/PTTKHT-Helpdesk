@@ -119,11 +119,11 @@ public class IdentityDirectoryService {
         return categoryRepository.findByCode(code.trim().toUpperCase());
     }
 
-    public java.util.List<Long> findAvailableActiveAgentIdsInTeam(Long teamId) {
+    public java.util.List<Long> findActiveAgentIdsInTeam(Long teamId) {
         if (teamId == null) {
             return java.util.List.of();
         }
-        return supportTeamRepository.findAvailableActiveMemberIds(teamId);
+        return supportTeamRepository.findActiveMemberIds(teamId);
     }
 
     public Optional<Long> findSupervisorIdOfTeam(Long teamId) {

@@ -5,6 +5,7 @@ import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
+import com.helpdesk.modules.knowledge.dto.KbDocumentDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleCreateRequest;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleDetailDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbChunkDto;
@@ -56,7 +57,7 @@ public class KnowledgeBaseService {
     @Transactional(readOnly = true)
     public PageResponse<KbArticleDetailDto> listPublicPublishedArticles(Pageable pageable) {
         Page<KbArticle> page = kbArticleRepository
-                .findByAccessScopeAndCurrentPublishedVersionIdIsNotNullOrderByUpdatedAtDesc(KbAccessScope.PUBLIC, pageable);
+                .findPublishedByScope(KbAccessScope.PUBLIC, pageable);
         return PageResponse.from(page.map(article -> {
             List<KbVersionDto> published = kbVersionRepository
                     .findByArticleIdAndStatus(article.getId(), KbVersionStatus.PUBLISHED)
@@ -64,6 +65,11 @@ public class KnowledgeBaseService {
                     .orElse(List.of());
             return toArticleDto(article, published);
         }));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<KbDocumentDto> listDocuments(KbAccessScope scope, String q, Pageable pageable) {
+        return PageResponse.from(kbArticleRepository.findDocuments(scope, q.trim(), pageable));
     }
 
     @Transactional(readOnly = true)
@@ -186,7 +192,7 @@ public class KnowledgeBaseService {
         version.setPublishedAt(now);
         KbVersion saved = kbVersionRepository.saveAndFlush(version);
 
-        article.setCurrentPublishedVersionId(saved.getId());
+        article.markPublicationChanged(now);
         kbArticleRepository.save(article);
 
         buildAndSaveChunks(saved, now);
@@ -226,12 +232,8 @@ public class KnowledgeBaseService {
         }
         kbVersionRepository.save(version);
 
-        kbArticleRepository.findById(version.getArticleId()).ifPresent(article -> {
-            if (version.getId().equals(article.getCurrentPublishedVersionId())) {
-                article.setCurrentPublishedVersionId(null);
-                kbArticleRepository.save(article);
-            }
-        });
+        kbArticleRepository.findById(version.getArticleId())
+                .ifPresent(article -> article.markPublicationChanged(now));
 
         int deactivatedCount = kbChunkRepository.deactivateChunksByVersionId(version.getId());
         return new KbRevokeResponse(version.getId(), KbVersionStatus.ARCHIVED, deactivatedCount, now);
@@ -278,7 +280,7 @@ public class KnowledgeBaseService {
     private KbArticleDetailDto toArticleDto(KbArticle a, List<KbVersionDto> versions) {
         return new KbArticleDetailDto(
                 a.getId(), a.getArticleCode(), a.getCategoryId(), a.getAccessScope(),
-                a.isAllowAutoReply(), a.getCurrentPublishedVersionId(), a.getCreatedAt(), a.getUpdatedAt(), versions
+                a.isAllowAutoReply(), a.getCreatedAt(), a.getUpdatedAt(), versions
         );
     }
 

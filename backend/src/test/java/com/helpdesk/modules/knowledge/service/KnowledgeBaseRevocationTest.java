@@ -81,7 +81,6 @@ class KnowledgeBaseRevocationTest {
     void revokeVersionDeactivatesChunksAndPreventsRagCitation() {
         KbArticle article = new KbArticle("KB-REFUND-01", 1L, KbAccessScope.PUBLIC, true, 5L, FIXED_NOW);
         ReflectionTestUtils.setField(article, "id", 30L);
-        article.setCurrentPublishedVersionId(71L);
 
         KbVersion publishedVersion = new KbVersion(30L, 1, "Chính sách hoàn tiền", null, "Hoàn tiền trong 7 ngày", 5L, FIXED_NOW);
         ReflectionTestUtils.setField(publishedVersion, "id", 71L);
@@ -104,7 +103,7 @@ class KnowledgeBaseRevocationTest {
         assertThat(publishedVersion.getReviewNote()).isEqualTo("Reviewed");
         assertThat(publishedVersion.getRevokedBy()).isEqualTo(9L);
         assertThat(publishedVersion.getRevokeReason()).isEqualTo("Chính sách hoàn tiền đã thay đổi");
-        assertThat(article.getCurrentPublishedVersionId()).isNull();
+        assertThat(article.getUpdatedAt()).isEqualTo(FIXED_NOW);
         verify(kbChunkRepository).deactivateChunksByVersionId(71L);
 
         // Ngay sau khi thu hồi, tập chunk active+PUBLISHED không còn chunk của version 71 -> RAG fallback
