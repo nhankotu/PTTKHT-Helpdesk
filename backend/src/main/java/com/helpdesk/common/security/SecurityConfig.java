@@ -90,14 +90,14 @@ public class SecurityConfig {
                             // Customer Portal (strictly CUSTOMER)
                             .requestMatchers("/api/v1/customer/tickets/**").hasRole("CUSTOMER")
                             .requestMatchers("/api/v1/tickets/**").hasAnyRole("AGENT", "SUPERVISOR")
-                            .requestMatchers("/api/v1/notifications/**", "/api/v1/ai/**", "/api/v1/kb/**").hasAnyRole("AGENT", "SUPERVISOR", "ADMIN")
+                            .requestMatchers("/api/v1/notifications/**", "/api/v1/ai/**", "/api/v1/kb/**").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers(HttpMethod.GET, "/api/v1/routing/tickets/*/classifications").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers("/api/v1/reports/**", "/api/v1/routing/**", "/api/v1/sla/**",
                                     "/api/v1/admin/routing/**", "/api/v1/admin/sla/**", "/api/v1/admin/categories/**",
                                     "/api/v1/admin/teams/**").hasRole("SUPERVISOR")
                             .requestMatchers(HttpMethod.POST, "/api/v1/admin/users").hasRole("SUPERVISOR")
-                            .requestMatchers(HttpMethod.GET, "/api/v1/admin/users", "/api/v1/admin/channels", "/api/v1/admin/inbound-events").hasAnyRole("SUPERVISOR", "ADMIN")
-                            .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/admin/users", "/api/v1/admin/channels", "/api/v1/admin/inbound-events").hasRole("SUPERVISOR")
+                            .requestMatchers("/api/v1/admin/**").hasRole("SUPERVISOR")
                             // Attachments (upload/download checked in service layer)
                             .requestMatchers("/api/v1/attachments/**").authenticated()
                             // All other endpoints require authentication

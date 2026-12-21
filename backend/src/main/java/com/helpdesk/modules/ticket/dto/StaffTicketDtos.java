@@ -16,7 +16,7 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Bộ DTO dành cho Không gian Nhân viên (AGENT, SUPERVISOR, ADMIN).
+ * Bộ DTO dành cho Không gian Nhân viên (AGENT, SUPERVISOR).
  */
 public final class StaffTicketDtos {
 

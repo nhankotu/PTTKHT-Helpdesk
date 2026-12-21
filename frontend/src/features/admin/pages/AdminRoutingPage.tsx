@@ -472,7 +472,7 @@ function AdminRoutingContent() {
                 setAssignTeamId(val);
                 setAssignAgentId(undefined);
               }}
-              options={(teamsQuery.data ?? []).filter((t) => t.isActive && t.supervisorId === user?.id).map((t) => ({
+              options={(teamsQuery.data ?? []).filter((t) => t.isActive).map((t) => ({
                 value: t.id,
                 label: t.name,
               }))}
@@ -545,7 +545,7 @@ function AdminRoutingContent() {
               className="w-full"
               value={ruleTeamId}
               onChange={setRuleTeamId}
-              options={(teamsQuery.data ?? []).filter((t) => t.isActive && t.supervisorId === user?.id).map((t) => ({
+              options={(teamsQuery.data ?? []).filter((t) => t.isActive).map((t) => ({
                 value: t.id,
                 label: t.name,
               }))}

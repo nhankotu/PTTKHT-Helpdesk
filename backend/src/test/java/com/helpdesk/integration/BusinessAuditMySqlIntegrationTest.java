@@ -219,17 +219,16 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
     }
 
     @Test
-    void aud08EscalationsPaginationFiltersByTeamBeforePagingAndCount() {
-        HttpHeaders admin = login("admin@helpdesk.local");
+    void aud08ManagerSeesEscalationsAcrossAllTeams() {
         HttpHeaders supervisor = login("supervisor@helpdesk.local");
         HttpHeaders customer = login("customer@helpdesk.local");
 
         long generalTeamId = jdbc.queryForObject("SELECT id FROM support_team WHERE code='SUPPORT_GENERAL'", Long.class);
-        long adminId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='admin@helpdesk.local'", Long.class);
+        long managerId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='supervisor@helpdesk.local'", Long.class);
 
         String otherTeamCode = "OTHER_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         jdbc.update("INSERT INTO support_team(code, name, supervisor_id, is_active) VALUES (?, ?, ?, TRUE)",
-                otherTeamCode, "Other Team " + otherTeamCode, adminId);
+                otherTeamCode, "Other Team " + otherTeamCode, managerId);
         long otherTeamId = jdbc.queryForObject("SELECT id FROM support_team WHERE code=?", Long.class, otherTeamCode);
 
         long myTicketId = createTicket(customer);
@@ -259,17 +258,17 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
             assertThat(supPage.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(supPage.getBody()).isNotNull();
             assertThat(supPage.getBody().items()).hasSize(1);
-            assertThat(supPage.getBody().items().get(0).ticketId()).isEqualTo(myTicketId);
-            assertThat(supPage.getBody().totalElements()).isEqualTo(1L);
-            assertThat(supPage.getBody().totalPages()).isEqualTo(1);
+            assertThat(supPage.getBody().items().get(0).ticketId()).isEqualTo(otherTicketId);
+            assertThat(supPage.getBody().totalElements()).isGreaterThanOrEqualTo(2L);
+            assertThat(supPage.getBody().totalPages()).isGreaterThanOrEqualTo(2);
 
-            ResponseEntity<PageResponse<SlaEventDto>> adminPage = http.exchange(
+            ResponseEntity<PageResponse<SlaEventDto>> customerPage = http.exchange(
                     "/api/v1/sla/escalations?eventType=BREACH&page=0&size=1",
                     HttpMethod.GET,
-                    new HttpEntity<>(admin),
+                    new HttpEntity<>(customer),
                     new ParameterizedTypeReference<>() {
                     });
-            assertThat(adminPage.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(customerPage.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         } finally {
             jdbc.update("DELETE FROM sla_event WHERE id IN (?, ?)", myEvent.getId(), otherEvent.getId());
             jdbc.update("UPDATE ticket SET team_id=? WHERE id=?", generalTeamId, otherTicketId);

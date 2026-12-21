@@ -28,7 +28,6 @@ import {
   ExclamationCircleOutlined,
   ReloadOutlined,
   StarFilled,
-  TeamOutlined,
   WarningOutlined,
 } from "@ant-design/icons";
 import { SiteHeader } from "../../../shared/components/SiteHeader";
@@ -73,14 +72,13 @@ export function ReportsOverviewPage() {
   const [previewError, setPreviewError] = useState<string | null>(null);
 
   const roles = user?.roles ?? [];
-  const isAdmin = roles.includes("ADMIN");
   const isSupervisor = roles.includes("SUPERVISOR");
   const hasReportAccess = isSupervisor;
 
   const teamsQuery = useQuery({
     queryKey: ["reports", "teams"],
     queryFn: ({ signal }) => reportsApi.listTeams(signal),
-    enabled: Boolean(user && isAdmin),
+    enabled: Boolean(user && isSupervisor),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -171,7 +169,7 @@ export function ReportsOverviewPage() {
           <Result
             status="403"
             title="403 — Không có quyền truy cập"
-            subTitle="Tài khoản của bạn không thuộc vai trò SUPERVISOR hoặc ADMIN nên không thể xem báo cáo tổng quan."
+            subTitle="Chỉ quản lý có quyền xem báo cáo tổng quan."
             extra={
               <Link to="/" className="button-link">
                 Quay về trang chủ
@@ -304,9 +302,7 @@ export function ReportsOverviewPage() {
                 <Title level={3} className="!mb-0">
                   Báo cáo Tổng quan Quản trị (UC08)
                 </Title>
-                <Tag color={isAdmin ? "geekblue" : "purple"}>
-                  {isAdmin ? "ADMIN" : "SUPERVISOR"}
-                </Tag>
+                <Tag color="geekblue">Quản lý </Tag>
               </div>
               <Text type="secondary" className="mt-1 block text-sm">
                 Theo dõi nhất quán 3 khối KPI Ticket, SLA (
@@ -339,28 +335,21 @@ export function ReportsOverviewPage() {
                 />
               </div>
 
-              {isAdmin ? (
-                <Select
-                  aria-label="Lọc theo nhóm hỗ trợ"
-                  className="min-w-48"
-                  allowClear
-                  placeholder="Toàn hệ thống"
-                  loading={teamsQuery.isPending}
-                  value={selectedTeamId ?? undefined}
-                  onChange={(val) =>
-                    setSelectedTeamId(typeof val === "number" ? val : null)
-                  }
-                  options={(teamsQuery.data ?? []).map((team) => ({
-                    label: `${team.name} (${team.code})`,
-                    value: team.id,
-                  }))}
-                />
-              ) : (
-                <Tag icon={<TeamOutlined />} color="processing">
-                  Phạm vi: {data?.scope.teamName ?? "Nhóm phụ trách"}
-                </Tag>
-              )}
-
+              <Select
+                aria-label="Lọc theo nhóm hỗ trợ"
+                className="min-w-48"
+                allowClear
+                placeholder="Toàn hệ thống"
+                loading={teamsQuery.isPending}
+                value={selectedTeamId ?? undefined}
+                onChange={(val) =>
+                  setSelectedTeamId(typeof val === "number" ? val : null)
+                }
+                options={(teamsQuery.data ?? []).map((team) => ({
+                  label: `${team.name} (${team.code})`,
+                  value: team.id,
+                }))}
+              />
               <Button
                 icon={<ReloadOutlined />}
                 loading={overviewQuery.isFetching}
@@ -372,12 +361,7 @@ export function ReportsOverviewPage() {
           </div>
 
           {daysError && (
-            <Alert
-              type="warning"
-              showIcon
-              className="mt-4"
-              title={daysError}
-            />
+            <Alert type="warning" showIcon className="mt-4" title={daysError} />
           )}
 
           {data && (
@@ -595,7 +579,8 @@ export function ReportsOverviewPage() {
                     2. Hiệu suất & Cảnh báo SLA
                   </Title>
                   <Text type="secondary" className="text-xs">
-                    Thời gian xử lý không tính khoảng từ khi giải quyết đến khi mở lại ticket.
+                    Thời gian xử lý không tính khoảng từ khi giải quyết đến khi
+                    mở lại ticket.
                   </Text>
                 </div>
 

@@ -121,6 +121,19 @@ class TicketServiceInvariantsTest {
     }
 
     @Test
+    void supervisorMayReadHandoffAcrossTeamsButOtherAgentsCannot() {
+        var ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
+        var other = new HelpdeskUserPrincipal(13L, "agent@ex.com", Set.of("AGENT"), Set.of(2L), null);
+        assertThatThrownBy(() -> ticketService.handoffTurns(other, 10L))
+                .isInstanceOf(BusinessException.class);
+        verify(ticketRepository, never()).handoffTurns(10L);
+        var manager = new HelpdeskUserPrincipal(9L, "sup@ex.com", Set.of("SUPERVISOR"), Set.of(), null);
+        ticketService.handoffTurns(manager, 10L);
+        verify(ticketRepository).handoffTurns(10L);
+    }
+
+    @Test
     @DisplayName("Optimistic Locking: Cập nhật trạng thái với version cũ trả 409 OPTIMISTIC_LOCK_CONFLICT kèm currentVersion")
     void staleVersionThrows409Conflict() {
         Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 3);
@@ -177,7 +190,7 @@ class TicketServiceInvariantsTest {
     void adminCannotPostMessage() {
         Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
         when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
-        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@ex.com", Set.of("ADMIN"), Set.of(), null);
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@ex.com", Set.of("SUPERVISOR"), Set.of(), null);
         StaffMessageCreateRequest req = new StaffMessageCreateRequest(
                 MessageVisibility.INTERNAL, "Admin kiểm tra xử lý"
         );

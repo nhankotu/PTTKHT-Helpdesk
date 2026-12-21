@@ -6,7 +6,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Alert, App, Button, Card, Input, Segmented, Space, Tag } from "antd";
+import { Alert, App, Button, Input, Segmented, Tag } from "antd";
 import {
   DownloadOutlined,
   MessageOutlined,
@@ -27,12 +27,7 @@ import type {
   StaffMessageDto,
   StaffTicketDetailDto,
 } from "../../../shared/api/types";
-import {
-  DELIVERY_STATUS_META,
-  TICKET_STATUS_META,
-  formatDateTime,
-  formatFileSize,
-} from "../../../shared/utils/format";
+import { formatDateTime, formatFileSize } from "../../../shared/utils/format";
 import { DraftSources } from "./DraftSources";
 import { aiSuggestionReason } from "./aiSuggestionReason";
 import { agentApi } from "../api/agent.api";
@@ -82,11 +77,10 @@ export function ConversationPanel({
   onSuggestion,
 }: ConversationPanelProps) {
   const { user } = useAuth();
-  const canReply = user?.roles?.includes("AGENT");
+  const canReply =
+    user?.roles?.includes("AGENT") && !user.roles.includes("SUPERVISOR");
   const showHandoff = Boolean(
-    canReply &&
-    ticket.subject.startsWith("[Chat] ") &&
-    visibilityFilter !== "INTERNAL",
+    ticket.subject.startsWith("[Chat] ") && visibilityFilter !== "INTERNAL",
   );
   const handoff = useQuery({
     queryKey: ["agent", "ticket", ticket.id, "handoff", user?.id],
@@ -340,62 +334,16 @@ export function ConversationPanel({
             if (msg === handoffMessage) return null;
             const isInternal = msg.visibility === "INTERNAL";
             const isCustomer = msg.senderType === "CUSTOMER";
-            if (!canReply) {
-              return (
-                <div
-                  key={msg.id}
-                  className={`rounded-lg border p-3 ${isInternal ? "border-amber-300 bg-amber-50" : isCustomer ? "border-slate-200 bg-white" : "border-sky-200 bg-sky-50"}`}
-                >
-                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <Space size={6} wrap>
-                      <strong className="text-slate-900">
-                        {isCustomer && lastTurn
-                          ? lastTurn.customerName
-                          : msg.senderDisplayName}
-                      </strong>
-                      <Tag>{msg.senderType}</Tag>
-                      {isInternal ? (
-                        <Tag icon={<LockOutlined />} color="warning">
-                          Ghi chú nội bộ
-                        </Tag>
-                      ) : (
-                        <Tag color="blue">Công khai</Tag>
-                      )}
-                      {msg.isAutoAck && <Tag color="purple">Auto-ACK</Tag>}
-                      {msg.direction === "OUTBOUND" && (
-                        <Tag
-                          color={
-                            DELIVERY_STATUS_META[msg.deliveryStatus]?.color ??
-                            "default"
-                          }
-                        >
-                          {DELIVERY_STATUS_META[msg.deliveryStatus]?.label ??
-                            msg.deliveryStatus}
-                        </Tag>
-                      )}
-                    </Space>
-                    <span className="text-slate-500">
-                      {formatDateTime(msg.occurredAt)}
-                    </span>
-                  </div>
-
-                  <p className="mb-0 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
-                    {isCustomer && lastTurn && msg.body === ticket.description
-                      ? lastTurn.question
-                      : msg.body}
-                  </p>
-
-                  {messageActions(msg)}
-                </div>
-              );
-            }
             const mine =
+              (!canReply && msg.senderType === "AGENT") ||
               msg.senderUserId === user?.id ||
               (msg.senderUserId == null && msg.senderType === "AGENT");
             const name = isCustomer
               ? customerName
               : mine
-                ? "Bạn"
+                ? canReply
+                  ? "Bạn"
+                  : msg.senderDisplayName || "Nhân viên"
                 : msg.senderType === "AI_BOT"
                   ? "Trợ lý AI"
                   : msg.senderType === "SYSTEM"
@@ -420,35 +368,6 @@ export function ConversationPanel({
       )}
     </>
   );
-
-  if (!canReply)
-    return (
-      <div className="flex flex-col gap-4">
-        <Card
-          size="small"
-          title={
-            <div className="whitespace-normal py-2">
-              {ticket.ticketCode} · {ticket.subject}
-              <div>
-                <Tag color={TICKET_STATUS_META[ticket.status]?.color}>
-                  {TICKET_STATUS_META[ticket.status]?.label}
-                </Tag>
-                <Tag>v{ticket.version}</Tag>
-              </div>
-            </div>
-          }
-        >
-          <p className="mb-0 whitespace-pre-wrap text-sm text-slate-700">
-            {ticket.description}
-          </p>
-        </Card>
-        <Card size="small" title="Dòng hội thoại" extra={filter}>
-          <div className="flex max-h-[min(56vh,520px)] flex-col gap-3 overflow-y-auto">
-            {history}
-          </div>
-        </Card>
-      </div>
-    );
 
   const internal = composerVisibility === "INTERNAL";
   const hasDescription =
@@ -505,156 +424,163 @@ export function ConversationPanel({
         )}
         {history}
       </div>
-      <AttachmentUploadRecovery
-        failures={uploads.failures.filter(
-          (item) => item.ticketId === ticket.id,
-        )}
-        retryingMessageId={
-          uploads.retry.isPending
-            ? uploads.retry.variables?.messageId
-            : undefined
-        }
-        onRetry={(upload) => uploads.retry.mutate(upload)}
-      />
-
-      <div
-        className={`border-t px-3 py-3 sm:px-5 ${internal ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"}`}
-      >
-        {isTerminal ? (
-          <Alert
-            type="info"
-            showIcon
-            title={
-              ticket.status === "RESOLVED"
-                ? "Ticket đã hoàn thành. Chọn Tiếp tục xử lý để trả lời thêm."
-                : "Ticket đã đóng hoặc đã hủy, không thể gửi thêm tin nhắn mới."
+      {canReply && (
+        <>
+          <AttachmentUploadRecovery
+            failures={uploads.failures.filter(
+              (item) => item.ticketId === ticket.id,
+            )}
+            retryingMessageId={
+              uploads.retry.isPending
+                ? uploads.retry.variables?.messageId
+                : undefined
             }
+            onRetry={(upload) => uploads.retry.mutate(upload)}
           />
-        ) : (
-          <div className="flex flex-col items-stretch gap-2">
-            <Segmented
-              className="self-start"
-              aria-label="Chế độ soạn tin"
-              disabled={sending || generating}
-              value={composerVisibility}
-              onChange={onComposerVisibilityChange}
-              options={[
-                {
-                  value: "PUBLIC",
-                  label: "Trả lời khách",
-                  icon: <MessageOutlined />,
-                },
-                {
-                  value: "INTERNAL",
-                  label: "Ghi chú nội bộ",
-                  icon: <LockOutlined />,
-                },
-              ]}
-            />
-            {internal && (
-              <div className="text-xs text-amber-900">
-                Ghi chú nội bộ chỉ hiển thị cho nhân viên, khách hàng không nhận
-                được tin này.
-              </div>
-            )}
-            {!internal && citations && (
-              <DraftSources key={ticket.id} citations={citations} />
-            )}
-            <div className="rounded-xl border border-slate-300 bg-white px-2 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
-              <Input.TextArea
-                aria-label={
-                  composerVisibility === "INTERNAL"
-                    ? "Nội dung ghi chú nội bộ"
-                    : "Nội dung phản hồi công khai"
-                }
-                variant="borderless"
-                className="px-1! py-1!"
-                disabled={sending}
-                autoSize={{ minRows: 2, maxRows: 5 }}
-                maxLength={10000}
-                value={draftBody}
-                onChange={(e) => onDraftBodyChange(e.target.value)}
-                placeholder={
-                  composerVisibility === "INTERNAL"
-                    ? "Nhập ghi chú nội bộ cho đồng đội / Supervisor..."
-                    : "Nhập nội dung phản hồi gửi tới khách hàng..."
+
+          <div
+            className={`border-t px-3 py-3 sm:px-5 ${internal ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"}`}
+          >
+            {isTerminal ? (
+              <Alert
+                type="info"
+                showIcon
+                title={
+                  ticket.status === "RESOLVED"
+                    ? "Ticket đã hoàn thành. Chọn Tiếp tục xử lý để trả lời thêm."
+                    : "Ticket đã đóng hoặc đã hủy, không thể gửi thêm tin nhắn mới."
                 }
               />
-              <div className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-1.5">
-                <input
-                  key={contextKey}
-                  ref={fileInputRef}
-                  type="file"
-                  disabled={sending}
-                  aria-label="Đính kèm tệp"
-                  className="hidden"
-                  accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.xlsx"
-                  onChange={(e) => handleFileSelected(e.target.files)}
+            ) : (
+              <div className="flex flex-col items-stretch gap-2">
+                <Segmented
+                  className="self-start"
+                  aria-label="Chế độ soạn tin"
+                  disabled={sending || generating}
+                  value={composerVisibility}
+                  onChange={onComposerVisibilityChange}
+                  options={[
+                    {
+                      value: "PUBLIC",
+                      label: "Trả lời khách",
+                      icon: <MessageOutlined />,
+                    },
+                    {
+                      value: "INTERNAL",
+                      label: "Ghi chú nội bộ",
+                      icon: <LockOutlined />,
+                    },
+                  ]}
                 />
-                <Button
-                  type="text"
-                  aria-label="Đính kèm tệp"
-                  title="Đính kèm tệp"
-                  icon={<PaperClipOutlined />}
-                  disabled={sending}
-                  onClick={() => fileInputRef.current?.click()}
-                />
-                {pendingFile && (
-                  <Tag
-                    closable={!sending}
-                    onClose={() => {
-                      setPendingFile(null);
-                      if (fileInputRef.current) fileInputRef.current.value = "";
-                    }}
-                  >
-                    {pendingFile.name} ({formatFileSize(pendingFile.size)})
-                  </Tag>
+                {internal && (
+                  <div className="text-xs text-amber-900">
+                    Ghi chú nội bộ chỉ hiển thị cho nhân viên, khách hàng không
+                    nhận được tin này.
+                  </div>
                 )}
-                {fileError && (
-                  <span className="text-xs text-red-600">{fileError}</span>
+                {!internal && citations && (
+                  <DraftSources key={ticket.id} citations={citations} />
                 )}
-                <div className="ml-auto flex flex-wrap items-center gap-2">
-                  {!internal && (
-                    <AiDraftActions
-                      key={ticket.id}
-                      ticketId={ticket.id}
-                      draft={draftBody}
-                      disabled={sending}
-                      onChange={onSuggestion}
-                    />
-                  )}
-                  <Button
-                    type="primary"
+                <div className="rounded-xl border border-slate-300 bg-white px-2 py-1.5 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+                  <Input.TextArea
                     aria-label={
                       composerVisibility === "INTERNAL"
-                        ? "Lưu ghi chú nội bộ"
-                        : "Gửi phản hồi công khai"
+                        ? "Nội dung ghi chú nội bộ"
+                        : "Nội dung phản hồi công khai"
                     }
-                    icon={<SendOutlined />}
-                    disabled={
-                      !draftBody.trim() ||
-                      draftBody.length > 10000 ||
-                      generating
+                    variant="borderless"
+                    className="px-1! py-1!"
+                    disabled={sending}
+                    autoSize={{ minRows: 2, maxRows: 5 }}
+                    maxLength={10000}
+                    value={draftBody}
+                    onChange={(e) => onDraftBodyChange(e.target.value)}
+                    placeholder={
+                      composerVisibility === "INTERNAL"
+                        ? "Nhập ghi chú nội bộ cho đồng đội / Supervisor..."
+                        : "Nhập nội dung phản hồi gửi tới khách hàng..."
                     }
-                    loading={sending}
-                    onClick={() => {
-                      if (sending) return;
-                      sendMutation.mutate({
-                        ticketId: ticket.id,
-                        visibility: composerVisibility,
-                        body: draftBody,
-                        file: pendingFile,
-                      });
-                    }}
-                  >
-                    {composerVisibility === "INTERNAL" ? "Lưu ghi chú" : "Gửi"}
-                  </Button>
+                  />
+                  <div className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-1.5">
+                    <input
+                      key={contextKey}
+                      ref={fileInputRef}
+                      type="file"
+                      disabled={sending}
+                      aria-label="Đính kèm tệp"
+                      className="hidden"
+                      accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.xlsx"
+                      onChange={(e) => handleFileSelected(e.target.files)}
+                    />
+                    <Button
+                      type="text"
+                      aria-label="Đính kèm tệp"
+                      title="Đính kèm tệp"
+                      icon={<PaperClipOutlined />}
+                      disabled={sending}
+                      onClick={() => fileInputRef.current?.click()}
+                    />
+                    {pendingFile && (
+                      <Tag
+                        closable={!sending}
+                        onClose={() => {
+                          setPendingFile(null);
+                          if (fileInputRef.current)
+                            fileInputRef.current.value = "";
+                        }}
+                      >
+                        {pendingFile.name} ({formatFileSize(pendingFile.size)})
+                      </Tag>
+                    )}
+                    {fileError && (
+                      <span className="text-xs text-red-600">{fileError}</span>
+                    )}
+                    <div className="ml-auto flex flex-wrap items-center gap-2">
+                      {!internal && (
+                        <AiDraftActions
+                          key={ticket.id}
+                          ticketId={ticket.id}
+                          draft={draftBody}
+                          disabled={sending}
+                          onChange={onSuggestion}
+                        />
+                      )}
+                      <Button
+                        type="primary"
+                        aria-label={
+                          composerVisibility === "INTERNAL"
+                            ? "Lưu ghi chú nội bộ"
+                            : "Gửi phản hồi công khai"
+                        }
+                        icon={<SendOutlined />}
+                        disabled={
+                          !draftBody.trim() ||
+                          draftBody.length > 10000 ||
+                          generating
+                        }
+                        loading={sending}
+                        onClick={() => {
+                          if (sending) return;
+                          sendMutation.mutate({
+                            ticketId: ticket.id,
+                            visibility: composerVisibility,
+                            body: draftBody,
+                            file: pendingFile,
+                          });
+                        }}
+                      >
+                        {composerVisibility === "INTERNAL"
+                          ? "Lưu ghi chú"
+                          : "Gửi"}
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
-        )}
-      </div>
+        </>
+      )}
     </section>
   );
 }

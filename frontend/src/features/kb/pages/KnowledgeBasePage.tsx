@@ -540,8 +540,8 @@ function KnowledgeBaseContent() {
 export function KnowledgeBasePage() {
   const { user } = useAuth();
   return (
-    <RequireRole allowedRoles={["AGENT", "SUPERVISOR", "ADMIN"]}>
-      {user?.roles?.includes("ADMIN") ? (
+    <RequireRole allowedRoles={["AGENT", "SUPERVISOR"]}>
+      {user?.roles?.includes("SUPERVISOR") ? (
         <KnowledgeBaseContent />
       ) : (
         <DocumentLibrary />

@@ -1,4 +1,4 @@
-export const STAFF_ROLES = ["ADMIN", "SUPERVISOR", "AGENT"] as const;
+export const STAFF_ROLES = ["SUPERVISOR", "AGENT"] as const;
 
 export function isStaffRole(roles: readonly string[] = []): boolean {
   return roles.some((role) =>
@@ -17,14 +17,12 @@ export function isStaffPath(pathname: string): boolean {
 }
 
 export function staffQueue(roles: readonly string[] = []) {
-  return roles.includes("ADMIN")
-    ? "/admin/ai"
-    : roles.includes("SUPERVISOR")
-      ? "/supervisor/tickets"
+  return roles.includes("SUPERVISOR") ? "/supervisor/tickets"
       : "/agent/tickets";
 }
 
 export function roleHome(roles: readonly string[] = []) {
+  if (roles.includes("SUPERVISOR")) return "/supervisor/dashboard";
   return isStaffRole(roles) ? staffQueue(roles) : "/";
 }
 
@@ -44,8 +42,10 @@ export function safeReturnTo(
   const staff = isStaffRole(roles);
   if (staff) {
     const allowedStaff = staffLinks(roles).map(({ to }) => to);
+    if (roles.includes("SUPERVISOR") && /^\/supervisor\/dashboard\/[1-9]\d*$/.test(path))
+      return value;
     if (roles.includes("SUPERVISOR"))
-      allowedStaff.push("/reports", "/agent/tickets");
+      allowedStaff.push("/supervisor/dashboard", "/supervisor/ai", "/reports", "/agent/tickets");
     return allowedStaff.includes(path) ? value : null;
   }
 
@@ -63,19 +63,12 @@ export function safeReturnTo(
 }
 
 export function managementLinks(roles: readonly string[]) {
-  if (roles.includes("ADMIN"))
-    return [
-      { to: "/admin/ai", label: "Chất lượng AI" },
-      { to: "/admin/kb", label: "Duyệt tri thức" },
-      { to: "/admin/users-teams", label: "Tài khoản" },
-      { to: "/admin/settings", label: "Kênh tích hợp" },
-    ];
   if (roles.includes("SUPERVISOR"))
     return [
       { to: "/admin/reports", label: "Báo cáo" },
+      { to: "/admin/kb", label: "Duyệt tài liệu" },
       { to: "/admin/routing", label: "Phân công & Định tuyến" },
       { to: "/admin/sla", label: "Chính sách & SLA" },
-      { to: "/admin/users-teams", label: "Tài khoản & Nhóm" },
       { to: "/admin/settings", label: "Loại ticket & Kênh" },
     ];
   return [];
@@ -83,9 +76,7 @@ export function managementLinks(roles: readonly string[]) {
 
 export function staffLinks(roles: readonly string[]) {
   return [
-    ...(roles.includes("ADMIN")
-      ? []
-      : [{ to: staffQueue(roles), label: "Hàng đợi Ticket" }]),
+    { to: staffQueue(roles), label: "Hàng đợi Ticket" },
     { to: "/kb", label: "Kho tri thức" },
     ...managementLinks(roles),
   ];

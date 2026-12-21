@@ -347,6 +347,7 @@ html {
   }
 }
 @media (max-width: 1024px) {
+  .ops-management-button,
   .ops-nav,
   .ops-user-chip {
     display: none;
@@ -371,6 +372,14 @@ html {
   .site-header--ops .header-logout-btn.ant-btn {
     padding-inline: 10px;
     font-size: 13px;
+  }
+}
+@media (max-width: 375px) {
+  .site-header--ops .brand {
+    font-size: 16px;
+  }
+  .ops-header-right {
+    gap: 4px;
   }
 }
 .header-inner {

@@ -38,7 +38,7 @@ CREATE TABLE role (
     code        VARCHAR(30) NOT NULL,
     name        VARCHAR(100) NOT NULL,
     UNIQUE KEY uq_role_code (code),
-    CONSTRAINT chk_role_code CHECK (code IN ('CUSTOMER', 'AGENT', 'SUPERVISOR', 'ADMIN'))
+    CONSTRAINT chk_role_code CHECK (code IN ('CUSTOMER', 'AGENT', 'SUPERVISOR'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE user_role (

@@ -277,7 +277,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
     void kbRevocationRagAndReportingViewE2E() {
         String supervisorToken = login("supervisor@helpdesk.local", "Password123!");
         String agentToken = login("agent.an@helpdesk.local", "Password123!");
-        String adminToken = login("admin@helpdesk.local", "Password123!");
+        String adminToken = login("supervisor@helpdesk.local", "Password123!");
 
         // Tạo 1 ticket qua Web Form để chạy RAG
         HttpHeaders webHeaders = new HttpHeaders();

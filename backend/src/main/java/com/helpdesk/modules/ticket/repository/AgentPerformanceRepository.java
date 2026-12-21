@@ -1,5 +1,6 @@
 package com.helpdesk.modules.ticket.repository;
 
+import com.helpdesk.modules.ticket.dto.Performance.*;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -16,12 +17,6 @@ public class AgentPerformanceRepository {
     public AgentPerformanceRepository(NamedParameterJdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
-
-    public record DailyResolutions(int day, long count) {}
-
-    public record AgentPerformance(long resolvedToday, long resolvedMonth, long onTime,
-                                   long withDeadline, long ratingCount, Double averageRating,
-                                   List<DailyResolutions> daily) {}
 
     public AgentPerformance load(long agentId, Instant dayStart, Instant dayEnd,
                                  Instant monthStart, Instant monthEnd) {

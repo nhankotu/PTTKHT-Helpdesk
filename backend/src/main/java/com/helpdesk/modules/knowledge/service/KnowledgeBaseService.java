@@ -156,7 +156,7 @@ public class KnowledgeBaseService {
     }
 
     private void enforceDraftOwnership(HelpdeskUserPrincipal principal, KbVersion version) {
-        if (principal.hasRole("ADMIN")) {
+        if (principal.hasRole("SUPERVISOR")) {
             return;
         }
         if (version.getCreatedBy() == null || !principal.userId().equals(version.getCreatedBy())) {

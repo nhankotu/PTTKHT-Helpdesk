@@ -317,7 +317,7 @@ public class RoutingService {
     @Transactional(readOnly = true)
     public PageResponse<ReviewQueueItemDto> listReviewQueue(HelpdeskUserPrincipal principal, Pageable pageable) {
         PageResponse<TicketSnapshot> tickets = ticketRoutingPort.listUnassignedNewTickets(
-                identityDirectoryService.findSupervisedTeamIds(principal.userId()), pageable);
+                identityDirectoryService.activeTeamIds(), pageable);
         List<ReviewQueueItemDto> items = tickets.items().stream()
                 .map(t -> {
                     ClassificationResultDto latest = classificationResultRepository
@@ -358,18 +358,15 @@ public class RoutingService {
     }
 
     private void enforceSupervisorOrTicketScope(HelpdeskUserPrincipal principal, TicketSnapshot ticket, Long targetTeamId) {
-        List<Long> supervisedTeams = identityDirectoryService.findSupervisedTeamIds(principal.userId());
-        if (ticket.teamId() != null && !supervisedTeams.contains(ticket.teamId())) {
-            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Ticket nằm ngoài phạm vi nhóm bạn quản lý.");
+        if (!principal.hasRole("SUPERVISOR")) {
+            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Chỉ quản lý được phân công ticket.");
         }
-        if (targetTeamId != null && !supervisedTeams.contains(targetTeamId)) {
-            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Bạn không có quyền phân công vào nhóm đích teamId=" + targetTeamId);
-        }
+        if (targetTeamId != null) requireManagedTeam(principal, targetTeamId);
     }
 
     private void requireManagedTeam(HelpdeskUserPrincipal principal, Long teamId) {
         if (!principal.hasRole("SUPERVISOR") ||
-                !identityDirectoryService.findSupervisedTeamIds(principal.userId()).contains(teamId)) {
+                !identityDirectoryService.activeTeamIds().contains(teamId)) {
             throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Nhóm ngoài phạm vi quản lý.");
         }
     }

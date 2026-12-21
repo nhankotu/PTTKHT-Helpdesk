@@ -1,3 +1,4 @@
+import { useStaffDirectory } from "../api/useStaffDirectory";
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -48,7 +49,7 @@ const agentTabs = [
   { key: "completed", label: "Hoàn thành" },
 ];
 const supervisorTabs = [
-  { key: "all", label: "Tất cả trong phạm vi" },
+  { key: "all", label: "Tất cả" },
   { key: "unassigned", label: "Chưa tiếp nhận" },
   { key: "in_progress", label: "Đang xử lý" },
   { key: "completed", label: "Hoàn thành" },
@@ -58,9 +59,16 @@ function AgentTicketsContent() {
   const { message } = App.useApp();
   const { user } = useAuth();
 
-  const agent = user?.roles?.includes("AGENT") === true;
+  const agent = !user?.roles?.includes("SUPERVISOR");
+  const directory = useStaffDirectory();
+  const agents = useMemo(
+    () => new Map(directory.data?.map((u) => [u.id, u.fullName])),
+    [directory.data],
+  );
+  const owner = (id?: number | null) =>
+    id ? (agents.get(id) ?? "Nhân viên #" + id) : "—";
   const screens = Grid.useBreakpoint();
-  const compact = agent && !screens.md;
+  const compact = !screens.md;
   const navigate = useNavigate();
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -71,9 +79,7 @@ function AgentTicketsContent() {
   const preset = tabs.find((tab) => tab.key === tabKey)?.key ?? tabs[0].key;
   const slaParam = params.get("sla");
   const slaFilter =
-    agent &&
-    preset !== "completed" &&
-    (slaParam === "WARNING" || slaParam === "OVERDUE")
+    preset !== "completed" && (slaParam === "WARNING" || slaParam === "OVERDUE")
       ? slaParam
       : undefined;
   const keyword = params.get("q") ?? "";
@@ -99,6 +105,8 @@ function AgentTicketsContent() {
     return Number.isSafeInteger(n) && n > 0 ? n : undefined;
   };
   const categoryFilter = positive("categoryId");
+  const assignedFilter =
+    !agent && preset !== "unassigned" ? positive("assignedAgentId") : undefined;
   const teamFilter = positive("teamId");
   const page = positive("page") ?? 0;
   function updateFilters(values: Record<string, string | number | undefined>) {
@@ -138,7 +146,12 @@ function AgentTicketsContent() {
       priority: priorityFilter,
       categoryId: categoryFilter,
       teamId: teamFilter,
-      assignedAgentId: agent && key === "in_progress" ? user?.id : undefined,
+      assignedAgentId:
+        agent && key === "in_progress"
+          ? user?.id
+          : key === "unassigned"
+            ? undefined
+            : assignedFilter,
       unassignedOnly: key === "unassigned",
       includePool: agent && key === "all",
       completed: key === "completed",
@@ -150,21 +163,18 @@ function AgentTicketsContent() {
   }
 
   const results = useQueries({
-    queries: (agent ? tabs : tabs.filter(({ key }) => key === preset)).map(
-      ({ key }) => {
-        const filters = searchParams(key);
-        return {
-          queryKey: ["agent", "tickets", key, user?.id, filters],
-          queryFn: ({ signal }: { signal: AbortSignal }) =>
-            agentApi.searchTickets(filters, signal),
-          refetchInterval: agent ? 30_000 : (false as const),
-          staleTime: 10_000,
-        };
-      },
-    ),
+    queries: tabs.map(({ key }) => {
+      const filters = searchParams(key);
+      return {
+        queryKey: ["agent", "tickets", key, user?.id, filters],
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          agentApi.searchTickets(filters, signal),
+        refetchInterval: 30_000,
+        staleTime: 10_000,
+      };
+    }),
   });
-  const ticketsQuery =
-    results[agent ? tabs.findIndex(({ key }) => key === preset) : 0];
+  const ticketsQuery = results[tabs.findIndex(({ key }) => key === preset)];
 
   const categoryMap = useMemo(() => {
     const map = new Map<number, string>();
@@ -221,6 +231,11 @@ function AgentTicketsContent() {
               {code}
             </ContextLink>
           )}
+          {!agent && (
+            <div className="mt-1 break-words text-sm text-slate-600">
+              {record.customerName?.trim() || "Khách vãng lai"}
+            </div>
+          )}
           {agent && (
             <div className="text-xs text-slate-500">
               {formatDateTime(record.updatedAt)}
@@ -233,7 +248,7 @@ function AgentTicketsContent() {
       title: "Tiêu đề",
       dataIndex: "subject",
       key: "subject",
-      width: agent ? 258 : 318,
+      width: agent ? 258 : 270,
       render: (subject: string, record) =>
         poolTicket(record) ? (
           subject
@@ -285,21 +300,6 @@ function AgentTicketsContent() {
           )}
         </>
       ),
-    },
-    {
-      title: "Nhóm phụ trách",
-      dataIndex: "teamId",
-      key: "teamId",
-      width: 150,
-      render: (id: number | null) =>
-        id ? (teamMap.get(id) ?? `Nhóm #${id}`) : "Chưa gán nhóm",
-    },
-    {
-      title: "Cập nhật lúc",
-      dataIndex: "updatedAt",
-      key: "updatedAt",
-      width: 150,
-      render: (val: string) => formatDateTime(val),
     },
     {
       title: "Thao tác",
@@ -361,7 +361,7 @@ function AgentTicketsContent() {
                   : "min-w-22"
               }
             >
-              {viewOnly ? "Xem" : "Xử lý"}
+              {!agent || viewOnly ? "Xem" : "Xử lý"}
             </Button>
           </ContextLink>
         );
@@ -369,11 +369,32 @@ function AgentTicketsContent() {
     },
   ];
 
-  const queueColumns = agent
-    ? columns.filter(
-        (column) => column.key !== "teamId" && column.key !== "updatedAt",
-      )
-    : columns;
+  const queueColumns = [...columns];
+  if (!agent) {
+    queueColumns.splice(2, 0, {
+      title: "Nhân viên phụ trách",
+      width: 190,
+      key: "assignee",
+      render: (_, r) => (
+        <div className="break-words">
+          <span
+            className={
+              r.assignedAgentId
+                ? "font-semibold text-slate-900"
+                : "text-slate-500"
+            }
+          >
+            {owner(r.assignedAgentId)}
+          </span>
+          <div className="text-xs text-slate-500">
+            {r.teamId
+              ? (teamMap.get(r.teamId) ?? "Nhóm #" + r.teamId)
+              : "Chưa gán nhóm"}
+          </div>
+        </div>
+      ),
+    });
+  }
   if (agent) {
     queueColumns.splice(1, 0, {
       title: "Khách hàng",
@@ -385,15 +406,15 @@ function AgentTicketsContent() {
         </span>
       ),
     });
-    queueColumns.splice(4, 0, {
-      title: "Thời hạn xử lý",
-      key: "sla",
-      width: 182,
-      render: (_, ticket) => (
-        <QueueDeadline sla={ticket.sla} now={ticketsQuery.dataUpdatedAt} />
-      ),
-    });
   }
+  queueColumns.splice(4, 0, {
+    title: "Thời hạn xử lý",
+    key: "sla",
+    width: 182,
+    render: (_, ticket) => (
+      <QueueDeadline sla={ticket.sla} now={ticketsQuery.dataUpdatedAt} />
+    ),
+  });
 
   const mobileColumns: ColumnsType<StaffTicketDetailDto> = [
     {
@@ -408,6 +429,11 @@ function AgentTicketsContent() {
             {record.customerName?.trim() || "Khách vãng lai"}
           </span>
           <strong className="block text-sm">{record.subject}</strong>
+          {!agent && record.assignedAgentId != null && (
+            <div className="text-sm text-blue-800">
+              Phụ trách · {owner(record.assignedAgentId)}
+            </div>
+          )}
           <Tag color={TICKET_STATUS_META[record.status]?.color}>
             {TICKET_STATUS_META[record.status]?.label}
           </Tag>
@@ -424,16 +450,14 @@ function AgentTicketsContent() {
   return (
     <PageShell
       title={
-        user?.roles?.includes("ADMIN")
-          ? "Quản trị · Hàng đợi Ticket"
-          : user?.roles?.includes("SUPERVISOR")
-            ? "Giám sát · Hàng đợi của nhóm"
-            : "Không gian xử lý Ticket"
+        user?.roles?.includes("SUPERVISOR")
+          ? "Danh sách ticket"
+          : "Không gian xử lý Ticket"
       }
       subtitle={
         agent
           ? "Nhận yêu cầu, phản hồi khách hàng và theo dõi tiến độ giải quyết."
-          : "Quản lý hàng đợi yêu cầu, phân loại ưu tiên và phối hợp xử lý SLA."
+          : "Theo dõi nhân viên phụ trách và tiến độ xử lý trên toàn hệ thống."
       }
       extra={
         <Button
@@ -451,29 +475,31 @@ function AgentTicketsContent() {
         <Tabs
           activeKey={preset}
           onChange={(key) => {
-            updateFilters({ preset: key, status: undefined, sla: undefined });
+            updateFilters({
+              preset: key,
+              status: undefined,
+              sla: undefined,
+              assignedAgentId:
+                key === "unassigned" ? undefined : assignedFilter,
+            });
           }}
-          items={
-            agent
-              ? tabs.map(({ key, label }, index) => ({
-                  key,
-                  label: (
-                    <span className="inline-flex items-center gap-2">
-                      {label}
-                      <span
-                        className={`rounded-full px-2 text-xs leading-5 font-semibold tabular-nums ${key === preset ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-600"}`}
-                      >
-                        {results[index].data?.totalElements ??
-                          (results[index].isError ? "—" : "…")}
-                      </span>
-                    </span>
-                  ),
-                }))
-              : tabs
-          }
+          items={tabs.map(({ key, label }, index) => ({
+            key,
+            label: (
+              <span className="inline-flex items-center gap-2">
+                {label}
+                <span
+                  className={`rounded-full px-2 text-xs leading-5 font-semibold tabular-nums ${key === preset ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-600"}`}
+                >
+                  {results[index].data?.totalElements ??
+                    (results[index].isError ? "—" : "…")}
+                </span>
+              </span>
+            ),
+          }))}
         />
 
-        {agent && preset !== "completed" && (
+        {preset !== "completed" && (
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className="text-sm font-medium text-slate-700">
               Thời hạn xử lý
@@ -493,7 +519,9 @@ function AgentTicketsContent() {
             />
           </div>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div
+          className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${agent ? "lg:grid-cols-6" : "lg:grid-cols-7"}`}
+        >
           <div className="lg:col-span-2">
             <Input.Search
               allowClear
@@ -566,6 +594,22 @@ function AgentTicketsContent() {
               label: t.name,
             }))}
           />
+          {!agent && (
+            <Select
+              allowClear
+              showSearch={{ optionFilterProp: "label" }}
+              placeholder="Nhân viên phụ trách"
+              aria-label="Nhân viên phụ trách"
+              value={assignedFilter}
+              loading={directory.isFetching}
+              disabled={preset === "unassigned"}
+              onChange={(v) => updateFilters({ assignedAgentId: v })}
+              options={(directory.data ?? []).map((u) => ({
+                value: u.id,
+                label: u.fullName,
+              }))}
+            />
+          )}
         </div>
       </Card>
 
@@ -578,14 +622,33 @@ function AgentTicketsContent() {
         />
       )}
 
-      <Card size={compact ? "small" : "default"}>
+      <Card size={compact ? "small" : "medium"}>
         <Table<StaffTicketDetailDto>
           rowKey="id"
+          onRow={
+            agent
+              ? undefined
+              : (record) => ({
+                  className: "cursor-pointer",
+                  onClick: (e) => {
+                    if (
+                      (e.target as HTMLElement).closest("a,button,input,select")
+                    )
+                      return;
+                    navigate(
+                      "/supervisor/tickets/" +
+                        record.id +
+                        "?returnTo=" +
+                        encodeURIComponent(location.pathname + location.search),
+                    );
+                  },
+                })
+          }
           columns={compact ? mobileColumns : queueColumns}
           dataSource={ticketsQuery.data?.items ?? []}
           loading={ticketsQuery.isPending}
           size={compact ? "small" : "middle"}
-          scroll={compact ? undefined : { x: agent ? 1321 : 1400 }}
+          scroll={compact ? undefined : { x: agent ? 1321 : 1328 }}
           locale={{ emptyText: "Không có ticket nào khớp bộ lọc." }}
           pagination={{
             current: page + 1,

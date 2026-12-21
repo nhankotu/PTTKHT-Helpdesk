@@ -120,7 +120,7 @@ export const router = createBrowserRouter([
           ).AgentTicketDetailPage,
         }),
       },
-      ...["/admin/tickets", "/supervisor/tickets"].flatMap((path) => [
+      ...["/supervisor/tickets"].flatMap((path) => [
         {
           path,
           lazy: async () => ({
@@ -152,9 +152,19 @@ export const router = createBrowserRouter([
         }),
       },
       {
-        path: "/admin/ai",
+        path: "/supervisor/ai",
+        lazy: async () => ({Component:(await import("../features/reports/pages/AiUsagePage")).AiUsagePage}),
+      },
+      {
+        path: "/supervisor/dashboard/:employeeId",
         lazy: async () => ({
-          Component: (await import("../features/admin/pages/AiQualityPage")).AiQualityPage,
+          Component: (await import("../features/reports/pages/OperationsPage")).EmployeeDashboardPage,
+        }),
+      },
+      {
+        path: "/supervisor/dashboard",
+        lazy: async () => ({
+          Component: (await import("../features/reports/pages/OperationsPage")).OperationsPage,
         }),
       },
       {
@@ -176,14 +186,6 @@ export const router = createBrowserRouter([
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminSlaPage"))
             .AdminSlaPage,
-        }),
-      },
-      {
-        path: "/admin/users-teams",
-        lazy: async () => ({
-          Component: (
-            await import("../features/admin/pages/AdminUsersTeamsPage")
-          ).AdminUsersTeamsPage,
         }),
       },
       {

@@ -3,14 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 const MANAGER_CONSOLE_RE =
-  /^\/(admin\/(ai|reports|routing|sla|kb|users-teams|settings)|reports)(?:\/|$)/;
+  /^\/(admin\/(reports|routing|sla|kb|settings)|reports)(?:\/|$)/;
 
 export function StaffNavigation() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const roles = user?.roles ?? [];
-  const isAdmin = roles.includes("ADMIN");
-  const isManager = isAdmin || roles.includes("SUPERVISOR");
+  const isManager = roles.includes("SUPERVISOR");
 
   if (!isManager || !MANAGER_CONSOLE_RE.test(pathname)) {
     return null;
@@ -26,7 +25,7 @@ export function StaffNavigation() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         <nav
           className="-mb-px flex gap-5 overflow-x-auto"
-          aria-label="Điều hướng phân hệ quản trị"
+          aria-label="Điều hướng phân hệ điều hành"
         >
           {tabs.map(({ to, label }) => {
             const active =

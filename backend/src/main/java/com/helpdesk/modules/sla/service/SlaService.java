@@ -531,7 +531,7 @@ public class SlaService {
             Pageable pageable
     ) {
         Page<SlaEvent> page;
-        if (principal.hasRole("ADMIN")) {
+        if (principal.hasRole("SUPERVISOR")) {
             page = (eventType != null)
                     ? slaEventRepository.findByEventTypeOrderByCreatedAtDesc(eventType, pageable)
                     : slaEventRepository.findAllByOrderByCreatedAtDesc(pageable);

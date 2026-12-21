@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 class RagMockPolicyTest {
     @Test void mockCanQuoteEveryReviewedSectionWithoutViolatingItsOwnOutputContract() throws Exception {
         var registry = new PolicyRegistry(json);
-        var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of()), new AiProperties("mock", null, null, null, null), registry, "", "", "", "");
+        var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of()), new AiProperties("mock", null, null, null, null), registry, mock(AiQuality.class), "", "", "", "");
         var input = new Input(1L, 2L, "Chính sách tham khảo", List.of(new Source("question", "Chính sách tham khảo")));
         var plan = new Plan(Decision.READY, input.question(), List.of(new Intent("i1", IntentCode.OTHER_POLICY, input.question(), List.of())), List.of(), List.of(), List.of(), BigDecimal.ONE);
         for (Evidence section : pool()) {
@@ -37,7 +37,7 @@ class RagMockPolicyTest {
     }
     @Test void mockAnswersReviewedCancellationWithoutCopyingSourceUrlIntoText() throws Exception {
         var registry = new PolicyRegistry(json);
-        var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of()), new AiProperties("mock", null, null, null, null), registry, "", "", "", "");
+        var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of()), new AiProperties("mock", null, null, null, null), registry, mock(AiQuality.class), "", "", "", "");
         var input = new Input(1L, 2L, "Mình chưa nhận hàng, giờ hủy được không?", List.of(new Source("question", "Mình chưa nhận hàng, giờ hủy được không?")));
         var guards = new RagGuards(); var plan = guards.plan(input, adapters.queryPreprocessor().prepare(input));
         var required = registry.required(plan, pool());
@@ -46,7 +46,7 @@ class RagMockPolicyTest {
         assertThat(draft.text()).doesNotContain("https://");
     }
     @Test void multiIntentNeedsThreePolicySectionsAndChangedSourceInvalidatesRule() throws Exception {
-        var registry = new PolicyRegistry(json); var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of()), new AiProperties("mock", null, null, null, null), registry, "", "", "", "");
+        var registry = new PolicyRegistry(json); var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of()), new AiProperties("mock", null, null, null, null), registry, mock(AiQuality.class), "", "", "", "");
         String question = "Máy mua online cần đổi trả: giữ hộp và phí vận chuyển thế nào?";
         var input = new Input(1L, 2L, question, List.of(new Source("question", question)));
         Plan plan = new RagGuards().plan(input, adapters.queryPreprocessor().prepare(input));
@@ -60,13 +60,16 @@ class RagMockPolicyTest {
         var registry = new PolicyRegistry(json);
         StructuredModelAdapter fake = mock(StructuredModelAdapter.class); when(fake.provider()).thenReturn("openai-compatible");
         when(fake.generate(any())).thenReturn(new StructuredModelAdapter.Reply(json.readTree("{\"decision\":\"FALLBACK\",\"answerParts\":[],\"missingFields\":[],\"reasonCode\":\"NO_SOURCE\",\"confidence\":0}"), 40L, 10L));
-        var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of(fake)), new AiProperties("mock", null, null, null, null), registry,
+        var limits = mock(AiQuality.class);
+        when(limits.reserve(org.mockito.ArgumentMatchers.eq("model2"), any(), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(new AiQuality.Reservation("2026-12","model2","test",4000,3456));
+        var adapters = new RagModelAdapters(json, new ModelAdapterRegistry(List.of(fake)), new AiProperties("mock", null, null, null, null), registry, limits,
                 "", "test-model", "mock", "openai-compatible");
         String question = "Mình muốn hủy đơn"; var input = new Input(1L, 2L, question, List.of(new Source("question", question)));
         Plan plan = new RagGuards().plan(input, adapters.queryPreprocessor().prepare(input));
         verify(fake, never()).generate(any());
         new RagGuards().draft(input, plan, registry.required(plan, pool()), adapters.groundedAnswerer().answer(input, plan, registry.required(plan, pool())));
-        verify(fake, times(1)).generate(any());
+        verify(fake, times(1)).generate(org.mockito.ArgumentMatchers.argThat(request -> request.maxOutputTokens() == 3456));
         assertThat(input.trace().snapshot().get("model2").inputTokens()).isEqualTo(40L);
     }
     @Test void askForMissingInputsOnlyWhenTheyAffectThePolicyLookup() throws Exception {
@@ -131,7 +134,7 @@ class RagMockPolicyTest {
     }
     @Test void evidenceCannotBeSwappedBetweenIntents() throws Exception {
         var registry=new PolicyRegistry(json);
-        var adapters=new RagModelAdapters(json,new ModelAdapterRegistry(List.of()),new AiProperties("mock",null,null,null,null),registry,"","","","");
+        var adapters=new RagModelAdapters(json,new ModelAdapterRegistry(List.of()),new AiProperties("mock",null,null,null,null),registry,mock(AiQuality.class),"","","","");
         String question="Máy mua online cần đổi trả: giữ hộp và phí vận chuyển thế nào?";
         var input=new Input(1L,2L,question,List.of(new Source("question",question)));
         Plan plan=new RagGuards().plan(input,adapters.queryPreprocessor().prepare(input));

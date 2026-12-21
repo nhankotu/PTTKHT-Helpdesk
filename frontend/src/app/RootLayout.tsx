@@ -55,21 +55,22 @@ export function RootLayout() {
       document.title = "Thống kê cá nhân | CellphoneHUST";
     if (pathname.startsWith("/kb"))
       document.title = "Kho tri thức | CellphoneHUST";
+    if (pathname === "/supervisor/ai") document.title = "Sử dụng AI | CellphoneHUST";
+    if (pathname === "/supervisor/dashboard") document.title = "Danh sách nhân viên | CellphoneHUST";
+    if (pathname.startsWith("/supervisor/dashboard/")) document.title = "Hiệu suất nhân viên | CellphoneHUST";
     if (pathname.startsWith("/admin/kb"))
       document.title = "Duyệt kho tri thức | CellphoneHUST";
     if (pathname.startsWith("/admin/routing"))
       document.title = "Phân công & Luật định tuyến | CellphoneHUST";
     if (pathname.startsWith("/admin/sla"))
       document.title = "Chính sách & Cảnh báo SLA | CellphoneHUST";
-    if (pathname.startsWith("/admin/users-teams"))
-      document.title = "Tài khoản & Nhóm hỗ trợ | CellphoneHUST";
     if (pathname.startsWith("/admin/settings"))
       document.title = "Cấu hình danh mục & Kênh | CellphoneHUST";
     if (
       pathname.startsWith("/admin/reports") ||
       pathname.startsWith("/reports")
     )
-      document.title = "Báo cáo quản trị (UC08) | CellphoneHUST";
+      document.title = "Báo cáo vận hành | CellphoneHUST";
     if (hash)
       requestAnimationFrame(() =>
         document.getElementById(hash.slice(1))?.scrollIntoView(),

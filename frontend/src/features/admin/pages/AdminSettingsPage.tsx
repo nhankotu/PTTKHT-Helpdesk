@@ -50,7 +50,6 @@ function AdminSettingsContent() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const isSupervisor = user?.roles?.includes("SUPERVISOR");
-  const isAdmin = user?.roles?.includes("ADMIN");
 
   const [catModal, setCatModal] = useState<
     { type: "create" } | { type: "edit"; cat: CategoryDto } | null
@@ -305,7 +304,7 @@ function AdminSettingsContent() {
               label: "Kênh tiếp nhận",
               children: (
                 <div className="space-y-4">
-                  {isAdmin && (
+                  {isSupervisor && (
                     <div className="flex justify-end">
                       <Button
                         type="primary"
@@ -367,7 +366,7 @@ function AdminSettingsContent() {
                                 <Tag color={acc.active ? "green" : "red"}>
                                   {acc.active ? "Đang bật" : "Đã tắt"}
                                 </Tag>
-                                {isAdmin && (
+                                {isSupervisor && (
                                   <Button
                                     size="small"
                                     onClick={() => {
@@ -552,7 +551,7 @@ function AdminSettingsContent() {
 
 export function AdminSettingsPage() {
   return (
-    <RequireRole allowedRoles={["SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["SUPERVISOR"]}>
       <AdminSettingsContent />
     </RequireRole>
   );

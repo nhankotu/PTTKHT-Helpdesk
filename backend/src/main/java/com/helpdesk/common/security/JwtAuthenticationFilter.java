@@ -85,7 +85,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (principalScopeRefresher == null) {
             return principal;
         }
-        if (!principal.hasRole("AGENT") && !principal.hasRole("SUPERVISOR") && !principal.hasRole("ADMIN")) {
+        if (!principal.hasRole("AGENT") && !principal.hasRole("SUPERVISOR")) {
             return principal;
         }
         Set<Long> liveTeamIds = principalScopeRefresher.findActiveTeamIds(principal.userId(), principal.hasRole("SUPERVISOR"));

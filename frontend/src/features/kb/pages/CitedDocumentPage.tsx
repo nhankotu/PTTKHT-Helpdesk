@@ -15,7 +15,7 @@ export function CitedDocumentPage() {
     window.opener = null;
   }, []);
   return (
-    <RequireRole allowedRoles={["AGENT", "SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["AGENT", "SUPERVISOR"]}>
       <PageShell>
         <div className="mx-auto max-w-4xl">
           <Link to="/kb" className="text-sm font-medium">

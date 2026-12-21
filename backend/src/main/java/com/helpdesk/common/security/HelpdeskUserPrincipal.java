@@ -43,7 +43,7 @@ public record HelpdeskUserPrincipal(
 
     public boolean canReadTicket(Long teamId, Long agentId) {
         if (hasRole("SUPERVISOR")) {
-            return isInTeam(teamId) || (teamId == null && agentId == null);
+            return true;
         }
         return hasRole("AGENT") && userId.equals(agentId) && isInTeam(teamId);
     }

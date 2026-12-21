@@ -1,5 +1,5 @@
+import { ContextLink } from "../../shared/components/ContextLink";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Badge, Button, Pagination, Popover, Spin, message } from "antd";
 import { BellOutlined } from "@ant-design/icons";
@@ -102,7 +102,7 @@ export function NotificationBell({
               if (!item.readAt) mark.mutate(item.id);
             };
             return canOpenTicket ? (
-              <Link
+              <ContextLink
                 className="block"
                 key={item.id}
                 to={`/agent/tickets/${item.ticketId}`}
@@ -113,7 +113,7 @@ export function NotificationBell({
                 }}
               >
                 {body}
-              </Link>
+              </ContextLink>
             ) : (
               <button className="block w-full" key={item.id} onClick={read}>
                 {body}

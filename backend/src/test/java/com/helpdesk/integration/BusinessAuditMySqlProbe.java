@@ -102,7 +102,7 @@ class BusinessAuditMySqlProbe extends AbstractMySqlIntegrationTest {
         when(outbound.deliver(any(), any())).thenReturn(MessageDeliveryStatus.FAILED);
         var response = http.postForEntity("/api/v1/tickets/" + id + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(MessageVisibility.PUBLIC,
-                        "AUDIT_UNDELIVERED_SECRET"), login("admin@helpdesk.local")), String.class);
+                        "AUDIT_UNDELIVERED_SECRET"), login("supervisor@helpdesk.local")), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         var history = http.exchange("/api/v1/customer/tickets/" + id + "/messages", HttpMethod.GET,
                 new HttpEntity<>(owner), String.class);

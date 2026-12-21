@@ -48,7 +48,7 @@ class BusinessAuditRegressionProbe {
     private final OutboundChannelAdapter outbound = mock(OutboundChannelAdapter.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final IdentityDirectoryService identity = mock(IdentityDirectoryService.class);
-    private final HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@test.local", Set.of("ADMIN"), Set.of(), null);
+    private final HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@test.local", Set.of("SUPERVISOR"), Set.of(), null);
 
     private TicketService ticketService(Clock clock) {
         return new TicketService(tickets, messages, mock(TicketEventRepository.class),

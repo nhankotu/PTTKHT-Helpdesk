@@ -87,7 +87,7 @@ class KnowledgeBaseOwnershipTest {
         );
         assertThat(edited.title()).isEqualTo("Tiêu đề mới");
 
-        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(9L, "sup@ex.com", Set.of("ADMIN"), Set.of(1L), null);
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(9L, "sup@ex.com", Set.of("SUPERVISOR"), Set.of(1L), null);
         KbVersionDto submitted = knowledgeBaseService.submitForReview(admin, 72L);
         assertThat(submitted.status()).isEqualTo(KbVersionStatus.IN_REVIEW);
     }

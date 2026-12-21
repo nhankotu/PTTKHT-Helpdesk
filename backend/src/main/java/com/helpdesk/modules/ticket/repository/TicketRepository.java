@@ -1,5 +1,6 @@
 package com.helpdesk.modules.ticket.repository;
 
+import com.helpdesk.modules.ticket.dto.HandoffTurn;
 import com.helpdesk.modules.ticket.entity.QueueSla;
 import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketPriority;
@@ -26,15 +27,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("SELECT t FROM Ticket t WHERE t.id = :id AND " + CLAIMABLE)
     Optional<Ticket> findClaimable(@Param("id") Long id, @Param("allowedTeamIds") Collection<Long> teams);
 
-    interface HandoffTurn {
-        Long getId();
-        String getCustomerName();
-        String getQuestion();
-        String getAnswer();
-        String getProductId();
-        Long getSentMs();
-    }
-
     @Query(value = """
             SELECT c.id, cu.full_name AS customerName, c.question, c.answer,
                    c.product_id AS productId, c.sent_ms AS sentMs
@@ -44,11 +36,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             JOIN store_chat_turn c ON c.owner_key = h.owner_key AND c.conversation_id = h.conversation_id
                                     AND c.id <= h.id
             WHERE h.ticket_id = :ticketId AND h.outcome = 'HANDOFF'
-              AND t.assigned_agent_id = :agent AND t.team_id IN (:teams)
             ORDER BY c.id
             """, nativeQuery = true)
-    java.util.List<HandoffTurn> handoffTurns(@Param("ticketId") Long ticketId, @Param("agent") Long agent,
-                                            @Param("teams") Collection<Long> teams);
+    java.util.List<HandoffTurn> handoffTurns(@Param("ticketId") Long ticketId);
 
     Optional<Ticket> findByTicketCode(String ticketCode);
 
@@ -84,7 +74,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             FROM Ticket t
             LEFT JOIN Customer c ON c.id = t.customerId
             LEFT JOIN AppUser u ON u.id = c.userId
-            LEFT JOIN QueueSla s ON :supervisor = false AND s.ticketId = t.id AND t.status <> 'CANCELLED'
+            LEFT JOIN QueueSla s ON s.ticketId = t.id AND t.status <> 'CANCELLED'
             WHERE (:urgency IS NULL OR s.urgency = :urgency)
               AND ((:completed = true AND t.status IN ('RESOLVED','CLOSED'))
                 OR (:completed = false AND (:status IS NULL OR t.status = :status)))
@@ -95,8 +85,7 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
               AND (:unassignedOnly = false OR t.assignedAgentId IS NULL)
               AND (:keyword IS NULL OR LOWER(t.subject) LIKE LOWER(CONCAT('%', :keyword, '%'))
                    OR LOWER(t.ticketCode) LIKE LOWER(CONCAT('%', :keyword, '%')))
-              AND ((:supervisor = true AND (t.teamId IN :allowedTeamIds
-                        OR (t.teamId IS NULL AND t.assignedAgentId IS NULL)))
+              AND (:supervisor = true
                    OR (:supervisor = false AND t.assignedAgentId = :currentUserId AND t.teamId IN :allowedTeamIds)
                    OR (:includePool = true AND (
             """ + CLAIMABLE + """
