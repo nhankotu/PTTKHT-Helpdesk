@@ -1,23 +1,17 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { NotificationBell } from "../../features/notifications/NotificationBell";
-import { Button, Drawer, Dropdown } from "antd";
-import type { MenuProps } from "antd";
+import { Button, Drawer } from "antd";
 import {
   BarChartOutlined,
   LockOutlined,
   MenuOutlined,
-  SettingOutlined,
+  ControlOutlined,
 } from "@ant-design/icons";
 import { HeaderAccount } from "./HeaderAccount";
 import { Brand } from "./Brand";
 import { useAuth } from "../../features/auth/hooks/useAuth";
-import {
-  isStaffRole,
-  roleHome,
-  staffQueue,
-  managementLinks,
-} from "../utils/navigation";
+import { isStaffRole, roleHome, staffQueue } from "../utils/navigation";
 
 function WorkspaceIcon({ kind }: { kind: "team" | "ai" | "book" | "ticket" }) {
   return (
@@ -105,21 +99,15 @@ function WorkspaceHeader() {
   const roles = user?.roles ?? [];
   const isManager = roles.includes("SUPERVISOR");
 
-  const tools = [
-    { to: "/kb", label: "Kho tri thức" },
-    ...managementLinks(roles),
-  ];
-  const adminMenuItems: MenuProps["items"] = tools.map(({ to, label }) => ({
-    key: to,
-    label: (
-      <Link to={to} onClick={() => setOpen(false)}>
-        {label}
-      </Link>
-    ),
-  }));
-
   const mainLinks = isManager ? (
     <>
+      <NavLink to="/admin/reports" onClick={() => setOpen(false)}>
+        <BarChartOutlined
+          style={{ color: "#5eead4", fontSize: 20 }}
+          aria-hidden="true"
+        />{" "}
+        Tổng quan
+      </NavLink>
       <NavLink to="/supervisor/tickets" onClick={() => setOpen(false)}>
         <WorkspaceIcon kind="ticket" />
         Ticket
@@ -131,6 +119,13 @@ function WorkspaceHeader() {
       <NavLink to="/supervisor/ai" onClick={() => setOpen(false)}>
         <WorkspaceIcon kind="ai" />
         AI
+      </NavLink>
+      <NavLink to="/supervisor/config" onClick={() => setOpen(false)}>
+        <ControlOutlined
+          style={{ color: "#c4b5fd", fontSize: 20 }}
+          aria-hidden="true"
+        />{" "}
+        Cấu hình
       </NavLink>
     </>
   ) : (
@@ -169,22 +164,6 @@ function WorkspaceHeader() {
         </div>
 
         <div className="ops-header-right">
-          {isManager && (
-            <Dropdown
-              menu={{ items: adminMenuItems }}
-              trigger={["click"]}
-              placement="bottomRight"
-            >
-              <button
-                type="button"
-                aria-label="Điều hành"
-                title="Điều hành"
-                className="ops-management-button flex size-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-white hover:bg-white/10"
-              >
-                <SettingOutlined style={{ fontSize: 20 }} />
-              </button>
-            </Dropdown>
-          )}
           <NotificationBell
             userId={user?.id}
             canOpenTicket={
@@ -211,18 +190,6 @@ function WorkspaceHeader() {
         <nav className="mobile-nav" aria-label="Điều hướng nội bộ trên di động">
           {mainLinks}
           {statisticsLink}
-          {isManager && (
-            <>
-              <h3 className="mt-3 mb-0 border-t border-slate-200 pt-4 text-sm text-slate-600">
-                Điều hành
-              </h3>
-              {tools.map(({ to, label }) => (
-                <NavLink key={to} to={to} onClick={() => setOpen(false)}>
-                  {label}
-                </NavLink>
-              ))}
-            </>
-          )}
         </nav>
       </Drawer>
     </header>

@@ -168,28 +168,31 @@ export const router = createBrowserRouter([
         }),
       },
       {
-        path: "/admin/kb",
+        path: "/supervisor/config",
+        element: <Navigate replace to="/supervisor/config/documents" />,
+      },
+      {
+        path: "/supervisor/config/documents",
         lazy: async () => ({
-          Component: (await import("../features/kb/pages/KbReviewPage"))
-            .KbReviewPage,
+          Component: (await import("../features/kb/pages/KnowledgeBasePage")).SupervisorDocumentsPage,
         }),
       },
       {
-        path: "/admin/routing",
+        path: "/supervisor/config/routing",
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminRoutingPage"))
             .AdminRoutingPage,
         }),
       },
       {
-        path: "/admin/sla",
+        path: "/supervisor/config/sla",
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminSlaPage"))
             .AdminSlaPage,
         }),
       },
       {
-        path: "/admin/settings",
+        path: "/supervisor/config/settings",
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminSettingsPage"))
             .AdminSettingsPage,
@@ -205,11 +208,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/reports",
-        lazy: async () => ({
-          Component: (
-            await import("../features/reports/pages/ReportsOverviewPage")
-          ).ReportsOverviewPage,
-        }),
+        element: <Navigate replace to="/admin/reports" />,
       },
       {
         path: "/staff/login",

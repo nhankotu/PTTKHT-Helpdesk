@@ -1,3 +1,4 @@
+import { InfoCircleOutlined } from "@ant-design/icons";
 import { useListSearch } from "../../../shared/utils/useListSearch";
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { useState } from "react";
@@ -242,8 +243,8 @@ function AdminSettingsContent() {
 
   return (
     <PageShell
-      title="Cấu hình Danh mục, Kênh & Inbound Events"
-      subtitle="Quản trị danh mục hỗ trợ, kết nối đa kênh và giám sát nhật ký tiếp nhận webhook."
+      title="Loại ticket và kênh tiếp nhận"
+      subtitle="Quản lý loại yêu cầu, kênh hỗ trợ và nhật ký tiếp nhận."
       extra={
         <Button
           icon={<ReloadOutlined />}
@@ -258,7 +259,17 @@ function AdminSettingsContent() {
         </Button>
       }
     >
-      <Card>
+      <div className="mb-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm leading-6 text-blue-950">
+        <InfoCircleOutlined className="mt-1 text-base text-blue-700!" />
+        <span>
+          Loại ticket được dùng trong luật định tuyến. Chọn Kênh tiếp nhận để
+          kiểm tra trạng thái kết nối, hoặc xem nhật ký nếu có yêu cầu bị lỗi.
+        </span>
+      </div>
+      <Card
+        className="rounded-2xl! border-slate-200!"
+        styles={{ body: { padding: "4px 16px 16px" } }}
+      >
         <Tabs
           activeKey={search.choice(
             "tab",
@@ -269,7 +280,7 @@ function AdminSettingsContent() {
           items={[
             {
               key: "categories",
-              label: "Danh mục yêu cầu",
+              label: "Loại ticket",
               children: (
                 <>
                   {isSupervisor && (
@@ -395,7 +406,7 @@ function AdminSettingsContent() {
             },
             {
               key: "inbound",
-              label: "Nhật ký Inbound Events",
+              label: "Nhật ký tiếp nhận",
               children: (
                 <>
                   <div className="mb-3 overflow-x-auto">

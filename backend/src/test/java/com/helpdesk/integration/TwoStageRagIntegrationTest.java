@@ -18,6 +18,28 @@ import java.util.concurrent.*;
 import static org.assertj.core.api.Assertions.*;
 
 class TwoStageRagIntegrationTest extends AbstractMySqlIntegrationTest {
+    @Test void supervisorDeletesDocumentWithoutBreakingCitationHistory() {
+        var manager = login("supervisor@helpdesk.local");
+        var headers = new HttpEntity<>(manager);
+        String code = "REMOVE-" + UUID.randomUUID().toString().substring(0, 8);
+        var article = http.postForEntity("/api/v1/kb/articles", new HttpEntity<>(new KbArticleCreateRequest(
+                code, null, KbAccessScope.PUBLIC, true, "Test article", "Summary", "Test content"), manager),
+                KbArticleDetailDto.class).getBody();
+        long version = article.versions().get(0).id();
+        String url = "/api/v1/kb/articles/" + article.id();
+        String search = "/api/v1/kb/articles?scope=PUBLIC&status=PUBLISHED&q=" + code;
+        String actions = "/api/v1/kb/versions/" + version;
+        http.postForEntity(actions + "/submit", headers, KbVersionDto.class);
+        http.postForEntity(actions + "/publish", headers, KbVersionDto.class);
+        assertThat(http.exchange(search, HttpMethod.GET, headers, JsonNode.class).getBody().path("totalElements").asInt()).isOne();
+        assertThat(http.exchange(url, HttpMethod.DELETE, new HttpEntity<>(agent()), Void.class).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(http.exchange(url, HttpMethod.DELETE, headers, Void.class).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(http.exchange(search, HttpMethod.GET, headers, JsonNode.class).getBody().path("totalElements").asInt()).isZero();
+        assertThat(http.exchange(url, HttpMethod.GET, headers, JsonNode.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(jdbc.queryForObject("SELECT is_active FROM kb_chunk WHERE version_id=?", Boolean.class, version)).isFalse();
+        assertThat(http.postForEntity(actions + "/publish", headers, Void.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
     @Test void runtimeConfigReportsBothStagesWithoutCallingProvidersOrExposingSecrets() {
         var response = http.exchange("/api/v1/ai/rag/config", HttpMethod.GET, new HttpEntity<>(agent()), JsonNode.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);

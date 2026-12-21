@@ -1,4 +1,3 @@
-import { StaffNavigation } from "../../../shared/components/StaffNavigation";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -22,7 +21,7 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
-  BarChartOutlined,
+  InboxOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   ExclamationCircleOutlined,
@@ -30,6 +29,7 @@ import {
   StarFilled,
   WarningOutlined,
 } from "@ant-design/icons";
+import { ContextLink } from "../../../shared/components/ContextLink";
 import { SiteHeader } from "../../../shared/components/SiteHeader";
 import { apiErrorMessage } from "../../../shared/api/client";
 import { useAuth } from "../../auth/hooks/useAuth";
@@ -127,7 +127,7 @@ export function ReportsOverviewPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <SiteHeader />
-        <StaffNavigation />
+
         <main id="main-content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           <Skeleton active paragraph={{ rows: 8 }} />
         </main>
@@ -139,12 +139,12 @@ export function ReportsOverviewPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <SiteHeader />
-        <StaffNavigation />
+
         <main id="main-content" className="mx-auto max-w-3xl px-4 py-12">
           <Result
             status="403"
             title="Cần đăng nhập để xem báo cáo quản trị"
-            subTitle="Trang tổng quan Ticket, SLA và CSAT (UC08) chỉ dành cho Giám sát viên (Supervisor) và Quản trị viên (Admin)."
+            subTitle="Đăng nhập bằng tài khoản quản lý để xem số liệu vận hành."
             extra={
               <Link
                 to="/staff/login"
@@ -164,7 +164,7 @@ export function ReportsOverviewPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <SiteHeader />
-        <StaffNavigation />
+
         <main id="main-content" className="mx-auto max-w-3xl px-4 py-12">
           <Result
             status="403"
@@ -288,108 +288,97 @@ export function ReportsOverviewPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-slate-50">
       <SiteHeader />
-      <StaffNavigation />
+
       <main
         id="main-content"
         className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8"
       >
-        {/* Header & Bộ lọc kỳ báo cáo + phạm vi nhóm */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <section aria-label="Bộ lọc tổng quan">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <BarChartOutlined className="text-xl text-blue-600" />
-                <Title level={3} className="!mb-0">
-                  Báo cáo Tổng quan Quản trị (UC08)
-                </Title>
-                <Tag color="geekblue">Quản lý </Tag>
-              </div>
-              <Text type="secondary" className="mt-1 block text-sm">
-                Theo dõi nhất quán 3 khối KPI Ticket, SLA (
-                <code>v_ticket_sla_summary</code>) và CSAT trên cùng một mốc
-                thời gian.
-              </Text>
+              <h1 className="m-0 text-2xl font-bold tracking-tight text-slate-900">
+                Tổng quan
+              </h1>
+              <p className="mt-1 mb-0 text-sm text-slate-600">
+                Theo dõi tình hình tiếp nhận, thời hạn xử lý và đánh giá của
+                khách hàng.
+              </p>
+            </div>
+            <Link
+              to="/supervisor/tickets"
+              className="inline-flex items-center gap-2 rounded-lg bg-slate-900! px-4 py-2 text-sm font-medium text-white! hover:bg-slate-700!"
+            >
+              <InboxOutlined aria-hidden /> Xem ticket
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:px-4">
+            <Segmented
+              aria-label="Chọn nhanh kỳ báo cáo"
+              options={PRESET_DAYS}
+              value={
+                PRESET_DAYS.some((p) => p.value === days) ? days : undefined
+              }
+              onChange={(val) => applyDays(Number(val))}
+            />
+            <div className="flex items-center gap-2">
+              <Text className="text-xs text-slate-600">Số ngày</Text>
+              <InputNumber
+                aria-label="Số ngày báo cáo tùy chỉnh"
+                min={1}
+                max={365}
+                value={customDaysInput}
+                onChange={(val) =>
+                  applyDays(typeof val === "number" ? val : null)
+                }
+
+                className="w-32"
+              />
             </div>
 
-            <Space wrap size="middle" align="center">
-              <Segmented
-                aria-label="Chọn nhanh kỳ báo cáo"
-                options={PRESET_DAYS}
-                value={
-                  PRESET_DAYS.some((p) => p.value === days) ? days : undefined
-                }
-                onChange={(val) => applyDays(Number(val))}
-              />
-              <div className="flex items-center gap-2">
-                <Text className="text-xs text-slate-600">Tùy chỉnh:</Text>
-                <InputNumber
-                  aria-label="Số ngày báo cáo tùy chỉnh"
-                  min={1}
-                  max={365}
-                  value={customDaysInput}
-                  onChange={(val) =>
-                    applyDays(typeof val === "number" ? val : null)
-                  }
-                  addonAfter="ngày"
-                  className="w-32"
-                />
-              </div>
-
-              <Select
-                aria-label="Lọc theo nhóm hỗ trợ"
-                className="min-w-48"
-                allowClear
-                placeholder="Toàn hệ thống"
-                loading={teamsQuery.isPending}
-                value={selectedTeamId ?? undefined}
-                onChange={(val) =>
-                  setSelectedTeamId(typeof val === "number" ? val : null)
-                }
-                options={(teamsQuery.data ?? []).map((team) => ({
-                  label: `${team.name} (${team.code})`,
-                  value: team.id,
-                }))}
-              />
-              <Button
-                icon={<ReloadOutlined />}
-                loading={overviewQuery.isFetching}
-                onClick={() => void overviewQuery.refetch()}
-              >
-                Làm mới
-              </Button>
-            </Space>
+            <Select
+              aria-label="Lọc theo nhóm hỗ trợ"
+              className="min-w-48 sm:ml-auto"
+              allowClear
+              placeholder="Toàn hệ thống"
+              loading={teamsQuery.isPending}
+              value={selectedTeamId ?? undefined}
+              onChange={(val) =>
+                setSelectedTeamId(typeof val === "number" ? val : null)
+              }
+              options={(teamsQuery.data ?? []).map((team) => ({
+                label: `${team.name} (${team.code})`,
+                value: team.id,
+              }))}
+            />
+            <Button
+              icon={<ReloadOutlined />}
+              loading={overviewQuery.isFetching}
+              onClick={() => void overviewQuery.refetch()}
+            >
+              Làm mới
+            </Button>
           </div>
-
           {daysError && (
-            <Alert type="warning" showIcon className="mt-4" title={daysError} />
+            <Alert type="warning" showIcon className="mt-3" title={daysError} />
           )}
-
           {data && (
-            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <div className="mt-3 flex flex-wrap justify-between gap-1 text-xs text-slate-500">
+              <strong className="text-slate-700">{data.scope.teamName}</strong>
               <span>
-                <strong className="text-slate-700">Phạm vi:</strong>{" "}
-                {data.scope.teamName}
-              </span>
-              <span>
-                <strong className="text-slate-700">Kỳ báo cáo:</strong>{" "}
                 {formatVietnamDateTime(
                   data.period.from,
                   data.period.displayTimezone,
                 )}{" "}
-                →{" "}
+                –{" "}
                 {formatVietnamDateTime(
                   data.period.asOf,
                   data.period.displayTimezone,
-                )}
-              </span>
-              <span>
-                <strong className="text-slate-700">Múi giờ hiển thị:</strong>{" "}
-                {data.period.displayTimezone}
+                )}{" "}
+                · {data.period.displayTimezone}
               </span>
             </div>
           )}
         </section>
-
         {/* UC08-E3: Lỗi kết nối / đọc DB -> giữ nguyên bộ lọc + nút Thử lại */}
         {overviewQuery.isError && (
           <Alert
@@ -446,51 +435,66 @@ export function ReportsOverviewPage() {
                 aria-labelledby="uc08-ticket-heading"
                 className="space-y-4"
               >
-                <div className="flex items-center justify-between">
-                  <Title level={4} id="uc08-ticket-heading" className="!mb-0">
-                    1. Thống kê Ticket
-                  </Title>
-                  <Text type="secondary" className="text-xs">
-                    Ticket đang mở không bao gồm trạng thái Đã giải quyết, Đã
-                    đóng và Đã hủy
-                  </Text>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <Card className="shadow-xs">
-                    <Statistic
-                      className="tabular-nums-ui"
-                      title="Tổng số Ticket trong kỳ"
-                      value={data.ticketMetrics.totalTickets}
-                    />
-                  </Card>
-                  <Card className="shadow-xs">
-                    <Statistic
-                      className="tabular-nums-ui"
-                      title="Ticket đang mở"
-                      value={data.ticketMetrics.openTickets}
-                      styles={{ content: { color: "#d97706" } }}
-                    />
-                  </Card>
-                  <Card className="shadow-xs">
-                    <Statistic
-                      className="tabular-nums-ui"
-                      title="Ticket đã kết thúc / hủy"
-                      value={Math.max(
+                <h2 id="uc08-ticket-heading" className="sr-only">
+                  Tình hình ticket
+                </h2>
+                <dl className="m-0 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  {[
+                    {
+                      title: "Tổng ticket",
+                      value: data.ticketMetrics.totalTickets,
+                      icon: <InboxOutlined />,
+                      color: "bg-blue-50 text-blue-700",
+                    },
+                    {
+                      title: "Đang mở",
+                      value: data.ticketMetrics.openTickets,
+                      icon: <ClockCircleOutlined />,
+                      color: "bg-amber-50 text-amber-700",
+                    },
+                    {
+                      title: "Kết thúc hoặc hủy",
+                      value: Math.max(
                         0,
                         data.ticketMetrics.totalTickets -
                           data.ticketMetrics.openTickets,
-                      )}
-                      styles={{ content: { color: "#15803d" } }}
-                    />
-                  </Card>
-                </div>
-
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                      ),
+                      icon: <CheckCircleOutlined />,
+                      color: "bg-teal-50 text-teal-700",
+                    },
+                    {
+                      title: "Đang quá hạn",
+                      value: data.slaMetrics.overdueTicketCount,
+                      icon: <WarningOutlined />,
+                      color: "bg-rose-50 text-rose-700",
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.title}
+                      className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5"
+                    >
+                      <dt className="flex items-center gap-2 text-xs font-medium text-slate-600 sm:text-sm">
+                        <span
+                          className={
+                            "inline-grid size-8 shrink-0 place-items-center rounded-lg text-lg " +
+                            item.color
+                          }
+                        >
+                          {item.icon}
+                        </span>
+                        {item.title}
+                      </dt>
+                      <dd className="m-0 mt-3 text-3xl font-bold tabular-nums text-slate-900">
+                        {item.value.toLocaleString("vi-VN")}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
                   <Card
-                    title="Phân bố theo 7 trạng thái"
+                    title="Ticket theo trạng thái"
                     size="small"
-                    className="shadow-xs"
+                    className="rounded-xl! border-slate-200! shadow-none!"
                   >
                     <div className="space-y-3">
                       {data.ticketMetrics.byStatus.map((item) => {
@@ -499,13 +503,9 @@ export function ReportsOverviewPage() {
                           color: "default",
                           barClass: "bg-slate-400",
                         };
-                        const percent =
-                          data.ticketMetrics.totalTickets > 0
-                            ? Math.round(
-                                (item.count * 100) /
-                                  data.ticketMetrics.totalTickets,
-                              )
-                            : 0;
+                        const percent = data.ticketMetrics.totalTickets
+                          ? (100 * item.count) / data.ticketMetrics.totalTickets
+                          : 0;
                         return (
                           <div key={item.status} className="space-y-1">
                             <div className="flex items-center justify-between text-sm">
@@ -513,7 +513,11 @@ export function ReportsOverviewPage() {
                               <span className="font-medium text-slate-700">
                                 {item.count}{" "}
                                 <span className="text-xs text-slate-400">
-                                  ({percent}%)
+                                  (
+                                  {percent.toLocaleString("vi-VN", {
+                                    maximumFractionDigits: 1,
+                                  })}
+                                  %)
                                 </span>
                               </span>
                             </div>
@@ -530,9 +534,9 @@ export function ReportsOverviewPage() {
                   </Card>
 
                   <Card
-                    title="Phân bố theo Danh mục yêu cầu"
+                    title="Ticket theo loại yêu cầu"
                     size="small"
-                    className="shadow-xs"
+                    className="rounded-xl! border-slate-200! shadow-none!"
                   >
                     {data.ticketMetrics.byCategory.length === 0 ? (
                       <div className="py-10 text-center text-sm text-slate-400">
@@ -574,9 +578,9 @@ export function ReportsOverviewPage() {
 
               {/* KHỐI 2: SLA (UC08.2) */}
               <section aria-labelledby="uc08-sla-heading" className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <Title level={4} id="uc08-sla-heading" className="!mb-0">
-                    2. Hiệu suất & Cảnh báo SLA
+                    Thời hạn xử lý và cảnh báo SLA
                   </Title>
                   <Text type="secondary" className="text-xs">
                     Thời gian xử lý không tính khoảng từ khi giải quyết đến khi
@@ -584,19 +588,19 @@ export function ReportsOverviewPage() {
                   </Text>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <Card className="shadow-xs">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <Card className="rounded-xl! border-slate-200! shadow-none!">
                     <Statistic
-                      title="Phản hồi đầu tiên TB"
+                      title="Thời gian phản hồi trung bình"
                       prefix={<ClockCircleOutlined className="text-blue-500" />}
                       value={formatDuration(
                         data.slaMetrics.avgFirstResponseSeconds,
                       )}
                     />
                   </Card>
-                  <Card className="shadow-xs">
+                  <Card className="rounded-xl! border-slate-200! shadow-none!">
                     <Statistic
-                      title="Giải quyết ròng TB"
+                      title="Thời gian giải quyết trung bình"
                       prefix={
                         <ClockCircleOutlined className="text-indigo-500" />
                       }
@@ -605,7 +609,7 @@ export function ReportsOverviewPage() {
                       )}
                     />
                   </Card>
-                  <Card className="shadow-xs">
+                  <Card className="rounded-xl! border-slate-200! shadow-none!">
                     <Statistic
                       className="tabular-nums-ui"
                       title="Tỷ lệ tuân thủ SLA"
@@ -628,32 +632,17 @@ export function ReportsOverviewPage() {
                       {data.slaMetrics.eligibleSlaCount} mốc đủ điều kiện
                     </Text>
                   </Card>
-                  <Card className="shadow-xs">
-                    <Statistic
-                      className="tabular-nums-ui"
-                      title="Ticket đang quá hạn"
-                      value={data.slaMetrics.overdueTicketCount}
-                      styles={{
-                        content: {
-                          color:
-                            data.slaMetrics.overdueTicketCount > 0
-                              ? "#dc2626"
-                              : "#15803d",
-                        },
-                      }}
-                    />
-                  </Card>
                 </div>
 
                 <Card
                   title={`Cảnh báo & Vi phạm SLA gần nhất (${data.slaMetrics.recentAlerts.length}/30)`}
                   extra={
                     <Text type="secondary" className="text-xs">
-                      Bấm vào mã ticket để xem chi tiết (UC08.4)
+                      Chọn mã ticket để xem chi tiết
                     </Text>
                   }
                   size="small"
-                  className="shadow-xs"
+                  className="rounded-xl! border-slate-200! shadow-none!"
                 >
                   <Table
                     rowKey="slaEventId"
@@ -676,7 +665,7 @@ export function ReportsOverviewPage() {
                 className="space-y-4"
               >
                 <Title level={4} id="uc08-csat-heading" className="!mb-0">
-                  3. Mức độ hài lòng Khách hàng (CSAT)
+                  Đánh giá của khách hàng
                 </Title>
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -806,11 +795,9 @@ export function ReportsOverviewPage() {
                 Cập nhật: {formatVietnamDateTime(previewTicket.updatedAt)}
               </div>
             </div>
-            <Link to={`/agent/tickets/${previewTicket.id}`} className="block">
-              <Button type="primary" block>
-                Mở trang xử lý chi tiết
-              </Button>
-            </Link>
+            <ContextLink to={`/supervisor/tickets/${previewTicket.id}`} className="block rounded-lg bg-[#bd1235]! px-4 py-2 text-center font-medium text-white! hover:bg-[#9b102e]!">
+                Xem chi tiết ticket
+            </ContextLink>
           </div>
         )}
       </Drawer>

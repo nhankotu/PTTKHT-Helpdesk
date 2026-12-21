@@ -22,7 +22,7 @@ export function staffQueue(roles: readonly string[] = []) {
 }
 
 export function roleHome(roles: readonly string[] = []) {
-  if (roles.includes("SUPERVISOR")) return "/supervisor/dashboard";
+  if (roles.includes("SUPERVISOR")) return "/admin/reports";
   return isStaffRole(roles) ? staffQueue(roles) : "/";
 }
 
@@ -65,11 +65,11 @@ export function safeReturnTo(
 export function managementLinks(roles: readonly string[]) {
   if (roles.includes("SUPERVISOR"))
     return [
-      { to: "/admin/reports", label: "Báo cáo" },
-      { to: "/admin/kb", label: "Duyệt tài liệu" },
-      { to: "/admin/routing", label: "Phân công & Định tuyến" },
-      { to: "/admin/sla", label: "Chính sách & SLA" },
-      { to: "/admin/settings", label: "Loại ticket & Kênh" },
+      { to: "/admin/reports", label:"Tổng quan" },
+      { to: "/supervisor/config/documents", label: "Văn bản" },
+      { to: "/supervisor/config/routing", label:"Luật định tuyến" },
+      { to: "/supervisor/config/sla", label:"Chính sách SLA" },
+      { to: "/supervisor/config/settings", label:"Loại ticket và kênh tiếp nhận" },
     ];
   return [];
 }

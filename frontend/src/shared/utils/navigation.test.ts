@@ -28,8 +28,8 @@ describe("navigation destinations", () => {
   it("chooses the highest staff role and preserves customer entry", () => {
     expect(roleHome(["CUSTOMER"])).toBe("/");
     expect(roleHome(["AGENT"])).toBe("/agent/tickets");
-    expect(roleHome(["SUPERVISOR", "AGENT"])).toBe("/supervisor/dashboard");
-    expect(roleHome(["SUPERVISOR"])).toBe("/supervisor/dashboard");
+    expect(roleHome(["SUPERVISOR", "AGENT"])).toBe("/admin/reports");
+    expect(roleHome(["SUPERVISOR"])).toBe("/admin/reports");
   });
 
   it("retains list filters but rejects external, malformed and unauthorized targets", () => {

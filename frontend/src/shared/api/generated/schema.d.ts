@@ -1262,7 +1262,8 @@ export interface paths {
     get: operations["getArticleDetail"];
     put?: never;
     post?: never;
-    delete?: never;
+    /** Xóa mềm văn bản và ngừng sử dụng các phiên bản đang xuất bản */
+    delete: operations["deleteArticle"];
     options?: never;
     head?: never;
     patch?: never;
@@ -3314,6 +3315,9 @@ export interface operations {
   listAllArticles: {
     parameters: {
       query: {
+        scope?: "PUBLIC" | "INTERNAL_AGENT";
+        status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "ARCHIVED";
+        q?: string;
         pageable: components["schemas"]["Pageable"];
       };
       header?: never;
@@ -4734,6 +4738,26 @@ export interface operations {
         content: {
           "*/*": components["schemas"]["KbArticleDetailDto"];
         };
+      };
+    };
+  };
+  deleteArticle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        articleId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

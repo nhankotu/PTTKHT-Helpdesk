@@ -970,6 +970,30 @@
         "summary" : "Danh sách tất cả bài viết KB kèm lịch sử phiên bản",
         "operationId" : "listAllArticles",
         "parameters" : [ {
+          "name" : "scope",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "INTERNAL_AGENT" ]
+          }
+        }, {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "REJECTED", "ARCHIVED" ]
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        }, {
           "name" : "pageable",
           "in" : "query",
           "required" : true,
@@ -2848,6 +2872,25 @@
                 }
               }
             }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "6A. Knowledge Base (UC06)" ],
+        "summary" : "Xóa mềm văn bản và ngừng sử dụng các phiên bản đang xuất bản",
+        "operationId" : "deleteArticle",
+        "parameters" : [ {
+          "name" : "articleId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
           }
         }
       }

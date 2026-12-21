@@ -73,8 +73,8 @@ public class KnowledgeBaseService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<KbArticleDetailDto> listAllArticles(Pageable pageable) {
-        return PageResponse.from(kbArticleRepository.findAllByOrderByUpdatedAtDesc(pageable)
+    public PageResponse<KbArticleDetailDto> listAllArticles(KbAccessScope scope, KbVersionStatus status, String q, Pageable pageable) {
+        return PageResponse.from(kbArticleRepository.searchArticles(scope, q.trim(), status, pageable)
                 .map(article -> toArticleDto(
                         article,
                         kbVersionRepository.findByArticleIdOrderByVersionNumberDesc(article.getId())
@@ -84,7 +84,7 @@ public class KnowledgeBaseService {
 
     @Transactional(readOnly = true)
     public KbArticleDetailDto getArticleDetail(Long articleId) {
-        KbArticle article = kbArticleRepository.findById(articleId)
+        KbArticle article = kbArticleRepository.findByIdAndDeletedAtIsNull(articleId)
                 .orElseThrow(() -> BusinessException.notFound("KbArticle", articleId));
         List<KbVersionDto> versions = kbVersionRepository.findByArticleIdOrderByVersionNumberDesc(articleId)
                 .stream().map(this::toVersionDto).toList();
@@ -112,9 +112,7 @@ public class KnowledgeBaseService {
 
     @Transactional
     public KbVersionDto createNewVersion(Long articleId, Long creatorId, KbVersionCreateOrUpdateRequest request) {
-        if (!kbArticleRepository.existsById(articleId)) {
-            throw BusinessException.notFound("KbArticle", articleId);
-        }
+        lockArticle(articleId);
         int nextNumber = kbVersionRepository.findFirstByArticleIdOrderByVersionNumberDesc(articleId)
                 .map(v -> v.getVersionNumber() + 1)
                 .orElse(1);
@@ -177,8 +175,7 @@ public class KnowledgeBaseService {
             );
         }
         Instant now = Instant.now(clock);
-        KbArticle article = kbArticleRepository.findById(version.getArticleId())
-                .orElseThrow(() -> BusinessException.notFound("KbArticle", version.getArticleId()));
+        KbArticle article = lockArticle(version.getArticleId());
 
         kbVersionRepository.findByArticleIdAndStatus(article.getId(), KbVersionStatus.PUBLISHED).ifPresent(previous -> {
             previous.setStatus(KbVersionStatus.ARCHIVED);
@@ -272,9 +269,26 @@ public class KnowledgeBaseService {
         kbChunkRepository.saveAll(chunks);
     }
 
+    private KbArticle lockArticle(Long articleId) {
+        return kbArticleRepository.lockForUpdate(articleId)
+                .orElseThrow(() -> BusinessException.notFound("KbArticle", articleId));
+    }
+
+    @Transactional
+    public void deleteArticle(Long articleId, Long actor) {
+        KbArticle article = lockArticle(articleId);
+        kbVersionRepository.findByArticleIdAndStatus(articleId, KbVersionStatus.PUBLISHED)
+                .ifPresent(v -> revokeVersion(v.getId(), actor, "Xóa văn bản"));
+        article.markDeleted(actor, clock.instant());
+    }
+
     private KbVersion requireVersion(Long versionId) {
-        return kbVersionRepository.findById(versionId)
+        KbVersion version = kbVersionRepository.findById(versionId)
                 .orElseThrow(() -> BusinessException.notFound("KbVersion", versionId));
+        if (kbArticleRepository.existsByIdAndDeletedAtIsNotNull(version.getArticleId())) {
+            throw BusinessException.notFound("KbArticle", version.getArticleId());
+        }
+        return version;
     }
 
     private KbArticleDetailDto toArticleDto(KbArticle a, List<KbVersionDto> versions) {

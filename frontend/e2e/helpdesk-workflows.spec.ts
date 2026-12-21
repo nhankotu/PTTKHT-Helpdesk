@@ -931,7 +931,7 @@ test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /store KB Q
   // RBAC check: CUSTOMER blocked from /agent/tickets and /admin/routing
   await page.goto("/agent/tickets");
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
-  await page.goto("/admin/routing");
+  await page.goto("/supervisor/config/routing");
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
 
   expect(errors).toEqual([]);
@@ -1069,14 +1069,14 @@ for (const role of ["SUPERVISOR"] as const) test(`Responsive consoles for ${role
 
   const routes = [
     {path:"/supervisor/dashboard", heading:"Danh sách nhân viên"},
-    { path: "/admin/kb", heading: "Phê duyệt & Kiểm soát Kho tri thức" },
-    { path: "/admin/routing", heading: "Phân công & Luật định tuyến (UC04)" },
-    { path: "/admin/sla", heading: "Chính sách & Cảnh báo SLA (UC05)" },
+    { path: "/supervisor/config/documents", heading: "Văn bản" },
+    { path: "/supervisor/config/routing", heading: "Luật định tuyến" },
+    { path: "/supervisor/config/sla", heading: "Chính sách SLA" },
     {
-      path: "/admin/settings",
-      heading: "Cấu hình Danh mục, Kênh & Inbound Events",
+      path: "/supervisor/config/settings",
+      heading: "Loại ticket và kênh tiếp nhận",
     },
-    { path: "/admin/reports", heading: "Báo cáo Tổng quan Quản trị (UC08)" },
+    { path: "/admin/reports", heading: "Tổng quan" },
   ];
 
   for (const r of routes) {
@@ -1101,7 +1101,7 @@ for (const role of ["SUPERVISOR"] as const) test(`Responsive consoles for ${role
 });
 
 for (const [role, destination] of [
-  ["SUPERVISOR", "/supervisor/dashboard"],
+  ["SUPERVISOR", "/admin/reports"],
   ["AGENT", "/agent/tickets"],
   ["CUSTOMER", "/"],
 ] as const) {
@@ -1135,7 +1135,7 @@ for (const [role, destination] of [
     await expect(page).toHaveURL(destination);
     if (role !== "CUSTOMER")
       await expect(
-        page.locator("header").getByRole("link", { name: role === "SUPERVISOR" ? "Nhân viên" : "Hàng đợi Ticket", exact: true }),
+        page.locator("header").getByRole("link", { name: role === "SUPERVISOR" ? "Tổng quan" : "Hàng đợi Ticket", exact: true }),
       ).toHaveAttribute("aria-current", "page");
   });
 }
@@ -1225,14 +1225,14 @@ test("supervisor returns from a ticket to the original routing page and paginati
       },
     }),
   );
-  await page.goto("/admin/routing?tab=queue&page=1");
+  await page.goto("/supervisor/config/routing?tab=queue&page=1");
   await page.getByRole("link", { name: "HD-2026-0101", exact: true }).click();
   await expect(page).toHaveURL(/\/supervisor\/tickets\/101\?returnTo=/);
   await page.reload();
   await page.getByRole("link", { name: "Quay lại", exact: true }).click();
-  await expect(page).toHaveURL("/admin/routing?tab=queue&page=1");
+  await expect(page).toHaveURL("/supervisor/config/routing?tab=queue&page=1");
   await expect(
-    page.getByRole("link", { name: "Phân công & Định tuyến", exact: true }),
+    page.getByRole("link", { name: "Luật định tuyến", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".ant-pagination-item-active")).toHaveText("2");
 });
@@ -1709,7 +1709,7 @@ test("Strict token-layer isolation: SUPERVISOR and AGENT cannot enter Storefront
 
   for (const blockedRetailPath of ["/", "/store", "/gio-hang", "/ho-tro"]) {
     await page.goto(blockedRetailPath);
-    await expect(page).toHaveURL("/supervisor/dashboard");
+    await expect(page).toHaveURL("/admin/reports");
   }
   await expect(
     page.locator(
@@ -1722,7 +1722,7 @@ test("Strict token-layer isolation: SUPERVISOR and AGENT cannot enter Storefront
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /Về khu vực của tôi/ }),
-  ).toHaveAttribute("href", "/supervisor/dashboard");
+  ).toHaveAttribute("href", "/admin/reports");
 
   // 2. AGENT session stays strictly in Agent layer (blocked from Storefront & Admin consoles)
   await seedSession(page, "AGENT");
@@ -1740,7 +1740,7 @@ test("Strict token-layer isolation: SUPERVISOR and AGENT cannot enter Storefront
 
   await page.goto("/admin/reports");
   await expect(page.getByText(/403 — Không có quyền truy cập/)).toBeVisible();
-  await page.goto("/admin/settings");
+  await page.goto("/supervisor/config/settings");
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
 
   // 3. CUSTOMER session stays in Customer/Storefront layer (blocked from Staff/Admin & /staff/login)
@@ -1905,6 +1905,43 @@ test("Manager controls both AI budgets and sees guardrail without editing it", a
   await expect(page.getByRole("heading",{name:"Danh sách nhân viên"})).toBeVisible();
 });
 
+test("Supervisor manages document approval, deactivation and deletion in configuration", async ({page})=>{
+  await seedSession(page,"SUPERVISOR");
+  await installApiMocks(page,"SUPERVISOR");
+  const version={id:71,articleId:30,versionNumber:1,title:"Bảo hành",content:"Điều kiện bảo hành",status:"IN_REVIEW",createdAt:"2026-11-20T08:00:00Z"};
+  const article={id:30,articleCode:"KB-TEST",accessScope:"PUBLIC",versions:[version],updatedAt:version.createdAt};
+  let deleted=false;
+  await page.route("**/api/v1/kb/articles?*",route=>route.fulfill({json:{items:deleted?[]:[article],totalElements:deleted?0:1}}));
+  await page.route("**/api/v1/kb/articles/30",route=>{
+    if(route.request().method()==="DELETE"){deleted=true;return route.fulfill({status:204});}
+    return route.fulfill({json:article});
+  });
+  await page.route("**/api/v1/kb/versions/71/*",route=>{
+    const action=route.request().url().split("/").pop();
+    if(!["publish","revoke"].includes(action??"")) return route.abort();
+    version.status=action==="publish"?"PUBLISHED":"ARCHIVED";
+    return route.fulfill({json:version});
+  });
+  await page.goto("/admin/reports");
+  await page.getByRole("link",{name:"Cấu hình",exact:true}).click();
+  await expect(page).toHaveURL("/supervisor/config/documents");
+  await page.getByRole("button",{name:"Duyệt",exact:true}).click();
+  const detail=page.getByRole("dialog",{name:/Lịch sử phiên bản/});
+  await detail.getByRole("button",{name:"Duyệt và kích hoạt"}).click();
+  await page.getByRole("dialog",{name:"Duyệt và kích hoạt"}).getByRole("button",{name:"Duyệt và kích hoạt"}).click();
+  await expect(detail.getByText("Đã xuất bản")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"Ngừng dùng"}).click();
+  await page.getByRole("dialog",{name:"Ngừng sử dụng"}).getByRole("button",{name:"Ngừng sử dụng"}).click();
+  await expect(page.getByText("Đã lưu trữ",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Xóa KB-TEST"}).click();
+  await page.getByRole("dialog",{name:"Xóa văn bản"}).getByRole("button",{name:"Xóa văn bản"}).click();
+  await expect(page.getByText("Không tìm thấy văn bản")).toBeVisible();
+  expect(deleted).toBe(true);
+  await page.goto("/admin/kb");
+  await expect(page.locator(".nf-code")).toHaveText("404");
+});
+
 test("Supervisor sees individual completion and keeps the report period", async ({page}) => {
   await seedSession(page, "SUPERVISOR");
   await installApiMocks(page, "SUPERVISOR");
@@ -1936,7 +1973,7 @@ test("Supervisor opens the employee workload and reads ticket conversation", asy
  await installApiMocks(page,"SUPERVISOR");
  await page.route("**/api/v1/admin/users*",route=>route.fulfill({json:[{id:4,fullName:"Nhân viên mẫu",email:"agent@example.com",roles:["AGENT"],teamIds:[2],isActive:true},{id:12,fullName:"Nguyễn An",roles:["AGENT"],teamIds:[2],isActive:true}]}));
  await page.goto("/supervisor/dashboard");
- await expect(page.locator(".ops-header-left nav a")).toHaveText(["Ticket","Nhân viên","AI"]);
+ await expect(page.locator(".ops-header-left nav a")).toHaveText(["Tổng quan","Ticket","Nhân viên","AI","Cấu hình"]);
  const request=page.waitForRequest(req=>{
    const url=new URL(req.url());
    return url.pathname==="/api/v1/tickets" && url.searchParams.get("assignedAgentId")==="4" && url.searchParams.get("status")==="IN_PROGRESS";

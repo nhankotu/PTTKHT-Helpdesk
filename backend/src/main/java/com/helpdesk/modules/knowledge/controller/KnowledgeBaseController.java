@@ -23,6 +23,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import com.helpdesk.modules.knowledge.entity.KbVersionStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -63,9 +65,20 @@ public class KnowledgeBaseController {
     @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Danh sách tất cả bài viết KB kèm lịch sử phiên bản")
     public ResponseEntity<PageResponse<KbArticleDetailDto>> listAllArticles(
+            @RequestParam(required = false) KbAccessScope scope,
+            @RequestParam(required = false) KbVersionStatus status,
+            @RequestParam(defaultValue = "") String q,
             @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(knowledgeBaseService.listAllArticles(pageable));
+        return ResponseEntity.ok(knowledgeBaseService.listAllArticles(scope, status, q, pageable));
+    }
+
+    @DeleteMapping("/kb/articles/{articleId}")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    @Operation(summary = "Xóa mềm văn bản và ngừng sử dụng các phiên bản đang xuất bản")
+    public ResponseEntity<Void> deleteArticle(@PathVariable Long articleId) {
+        knowledgeBaseService.deleteArticle(articleId, SecurityUtils.requireCurrentPrincipal().userId());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/kb/articles/{articleId}")

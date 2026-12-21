@@ -123,12 +123,13 @@
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
 | `GET` | `/api/v1/customer/kb/articles` | Public / `CUSTOMER` | Tra cứu bài KB công khai đang `PUBLISHED` |
-| `GET` | `/api/v1/kb/articles` | `AGENT`, `SUPERVISOR` | Danh sách toàn bộ bài viết KB |
+| `GET` | `/api/v1/kb/articles` | `AGENT`, `SUPERVISOR` | Lọc văn bản chưa xóa theo mã hoặc nội dung tóm tắt (`q`), phạm vi (`scope`) và trạng thái phiên bản (`status`) |
+| `DELETE` | `/api/v1/kb/articles/{articleId}` | `SUPERVISOR` | Xóa mềm văn bản, thu hồi bản đang xuất bản và ngừng dùng các đoạn trích cho câu trả lời mới. Mã văn bản và lịch sử trích dẫn được giữ lại. |
 | `GET` | `/api/v1/kb/articles/{articleId}` | `AGENT`, `SUPERVISOR` | Chi tiết bài KB kèm toàn bộ phiên bản |
-| `POST` | `/api/v1/kb/articles` | `AGENT`, `SUPERVISOR` | Tạo bài KB + phiên bản v1 (`DRAFT`) |
-| `POST` | `/api/v1/kb/articles/{articleId}/versions` | `AGENT`, `SUPERVISOR` | Tạo phiên bản `DRAFT` mới |
-| `PUT` | `/api/v1/kb/versions/{versionId}` | `AGENT`, `SUPERVISOR` | Sửa phiên bản ở trạng thái `DRAFT` / `REJECTED` |
-| `POST` | `/api/v1/kb/versions/{versionId}/submit` | `AGENT`, `SUPERVISOR` | Gửi duyệt (`DRAFT/REJECTED → IN_REVIEW`) |
+| `POST` | `/api/v1/kb/articles` | `SUPERVISOR` | Tạo bài KB + phiên bản v1 (`DRAFT`) |
+| `POST` | `/api/v1/kb/articles/{articleId}/versions` | `SUPERVISOR` | Tạo phiên bản `DRAFT` mới |
+| `PUT` | `/api/v1/kb/versions/{versionId}` | `SUPERVISOR` | Sửa phiên bản ở trạng thái `DRAFT` / `REJECTED` |
+| `POST` | `/api/v1/kb/versions/{versionId}/submit` | `SUPERVISOR` | Gửi duyệt (`DRAFT/REJECTED → IN_REVIEW`) |
 | `POST` | `/api/v1/kb/versions/{versionId}/publish` | `SUPERVISOR` | Xuất bản (`IN_REVIEW → PUBLISHED`), tự tách `kb_chunk` |
 | `POST` | `/api/v1/kb/versions/{versionId}/reject` | `SUPERVISOR` | Từ chối duyệt (`IN_REVIEW → REJECTED`) |
 | `POST` | `/api/v1/kb/versions/{versionId}/revoke` | `SUPERVISOR` | Thu hồi (`PUBLISHED → ARCHIVED`), vô hiệu hóa `kb_chunk` ngay lập tức |
