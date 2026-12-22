@@ -200,13 +200,14 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         );
         assertThat(intakeRes.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         Long ticketId = intakeRes.getBody().ticketId();
+        assignToAn(ticketId);
 
         // Agent gửi 1 tin PUBLIC và 1 tin INTERNAL
         HttpHeaders agentHeaders = bearer(agentToken);
         ResponseEntity<String> pubReply = restTemplate.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.PUBLIC, "Chào bạn, đội kỹ thuật đang kiểm tra tài khoản của bạn.", null, null, null
+                        MessageVisibility.PUBLIC, "Chào bạn, đội kỹ thuật đang kiểm tra tài khoản của bạn."
                 ), agentHeaders),
                 String.class
         );
@@ -215,7 +216,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         ResponseEntity<String> internalNote = restTemplate.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.INTERNAL, "SECRET_INTERNAL_NOTE_DO_NOT_LEAK", null, null, null
+                        MessageVisibility.INTERNAL, "SECRET_INTERNAL_NOTE_DO_NOT_LEAK"
                 ), agentHeaders),
                 String.class
         );
@@ -276,7 +277,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
     void kbRevocationRagAndReportingViewE2E() {
         String supervisorToken = login("supervisor@helpdesk.local", "Password123!");
         String agentToken = login("agent.an@helpdesk.local", "Password123!");
-        String adminToken = login("admin@helpdesk.local", "Password123!");
+        String adminToken = login("supervisor@helpdesk.local", "Password123!");
 
         // Tạo 1 ticket qua Web Form để chạy RAG
         HttpHeaders webHeaders = new HttpHeaders();
@@ -294,9 +295,10 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         );
         assertThat(intakeRes.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         Long ticketId = intakeRes.getBody().ticketId();
+        assignToAn(ticketId);
 
         // Supervisor tạo bài KB -> Submit -> Publish
-        HttpHeaders supHeaders = bearer(supervisorToken);
+        HttpHeaders kbHeaders = bearer(adminToken);
         ResponseEntity<KbArticleDetailDto> createdKb = restTemplate.postForEntity(
                 "/api/v1/kb/articles",
                 new HttpEntity<>(new KbArticleCreateRequest(
@@ -307,21 +309,28 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
                         "Chính sách bảo hành thiết bị điện tử",
                         "Quy định đổi mới trong 30 ngày",
                         "## 1. Thời gian bảo hành\nMọi thiết bị điện tử chính hãng đều được bảo hành đổi mới trong vòng 30 ngày kể từ ngày mua."
-                ), supHeaders),
+                ), kbHeaders),
                 KbArticleDetailDto.class
         );
         assertThat(createdKb.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Long versionId = createdKb.getBody().versions().get(0).id();
 
+        String documents = "/api/v1/kb/documents?q=KB-WARRANTY-E2E";
+        assertThat(restTemplate.exchange(documents, HttpMethod.GET, new HttpEntity<>(kbHeaders), String.class)
+                .getBody()).doesNotContain("KB-WARRANTY-E2E");
+
         ResponseEntity<KbVersionDto> submitted = restTemplate.postForEntity(
-                "/api/v1/kb/versions/" + versionId + "/submit", new HttpEntity<>(supHeaders), KbVersionDto.class
+                "/api/v1/kb/versions/" + versionId + "/submit", new HttpEntity<>(kbHeaders), KbVersionDto.class
         );
         assertThat(submitted.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(submitted.getBody().status()).isEqualTo(KbVersionStatus.IN_REVIEW);
 
         ResponseEntity<KbVersionDto> published = restTemplate.postForEntity(
-                "/api/v1/kb/versions/" + versionId + "/publish", new HttpEntity<>(supHeaders), KbVersionDto.class
+                "/api/v1/kb/versions/" + versionId + "/publish", new HttpEntity<>(kbHeaders), KbVersionDto.class
         );
+        assertThat(restTemplate.exchange(documents, HttpMethod.GET, new HttpEntity<>(kbHeaders), String.class)
+                .getBody()).contains("KB-WARRANTY-E2E", "publiclyAvailable", "versionNumber")
+                .doesNotContain("currentPublishedVersionId", "status", "versions");
         assertThat(published.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(published.getBody().status()).isEqualTo(KbVersionStatus.PUBLISHED);
 
@@ -341,7 +350,7 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         // Ca #7: Supervisor thu hồi bài KB -> chunk bị deactivate ngay trong MySQL
         ResponseEntity<KbRevokeResponse> revoked = restTemplate.postForEntity(
                 "/api/v1/kb/versions/" + versionId + "/revoke",
-                new HttpEntity<>(new KbRevokeRequest("Ngưng áp dụng chính sách cũ"), supHeaders),
+                new HttpEntity<>(new KbRevokeRequest("Ngưng áp dụng chính sách cũ"), kbHeaders),
                 KbRevokeResponse.class
         );
         assertThat(revoked.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -349,6 +358,8 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         assertThat(revoked.getBody().deactivatedChunks()).isGreaterThanOrEqualTo(1);
 
         // Agent chạy lại RAG -> không còn nguồn PUBLISHED -> FALLBACK_TO_AGENT (NO_RELEVANT_KB)
+        assertThat(restTemplate.exchange(documents, HttpMethod.GET, new HttpEntity<>(agentHeaders), String.class)
+                .getBody()).contains("totalElements").doesNotContain("KB-WARRANTY-E2E");
         agentHeaders.set("Idempotency-Key", "rag-revoked-"+java.util.UUID.randomUUID());
         ResponseEntity<AiRunDto> ragAfterRevoke = restTemplate.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/ai/suggestions",
@@ -375,13 +386,15 @@ class HelpdeskE2EMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         ResponseEntity<ReportOverviewDto> reportRes = restTemplate.exchange(
                 "/api/v1/reports/overview?days=30",
                 HttpMethod.GET,
-                new HttpEntity<>(bearer(adminToken)),
+                new HttpEntity<>(bearer(supervisorToken)),
                 ReportOverviewDto.class
         );
         assertThat(reportRes.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(reportRes.getBody()).isNotNull();
         assertThat(reportRes.getBody().ticketMetrics().totalTickets()).isGreaterThanOrEqualTo(1L);
-        assertThat(reportRes.getBody().ticketMetrics().byStatus()).hasSize(7);
+        assertThat(reportRes.getBody().ticketMetrics().byStatus())
+                .extracting(row -> row.status().toString())
+                .containsExactlyInAnyOrder("NEW", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED");
         assertThat(reportRes.getBody().csatMetrics().distribution()).hasSize(5);
     }
 

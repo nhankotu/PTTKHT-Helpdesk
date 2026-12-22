@@ -29,6 +29,7 @@ export function RootLayout() {
   useEffect(() => {
     document.title =
       "CellphoneHUST | Cửa hàng điện thoại, laptop & phụ kiện";
+    if (pathname === "/tai-khoan") document.title = "Đơn hàng đã mua | CellphoneHUST";
     if (pathname === "/login")
       document.title = "Đăng nhập thành viên | CellphoneHUST";
     if (pathname === "/register")
@@ -50,25 +51,26 @@ export function RootLayout() {
       )
     )
       document.title = "Không gian xử lý Ticket | CellphoneHUST";
-    if (pathname.startsWith("/notifications"))
-      document.title = "Thông báo SLA | CellphoneHUST";
+    if (pathname === "/agent/statistics")
+      document.title = "Thống kê cá nhân | CellphoneHUST";
     if (pathname.startsWith("/kb"))
       document.title = "Kho tri thức | CellphoneHUST";
-    if (pathname.startsWith("/admin/kb"))
-      document.title = "Duyệt kho tri thức | CellphoneHUST";
-    if (pathname.startsWith("/admin/routing"))
+    if (pathname === "/supervisor/ai") document.title = "Sử dụng AI | CellphoneHUST";
+    if (pathname === "/supervisor/dashboard") document.title = "Danh sách nhân viên | CellphoneHUST";
+    if (pathname.startsWith("/supervisor/dashboard/")) document.title = "Hiệu suất nhân viên | CellphoneHUST";
+    if (pathname.startsWith("/supervisor/config/documents"))
+      document.title = "Văn bản | CellphoneHUST";
+    if (pathname.startsWith("/supervisor/config/routing"))
       document.title = "Phân công & Luật định tuyến | CellphoneHUST";
-    if (pathname.startsWith("/admin/sla"))
+    if (pathname.startsWith("/supervisor/config/sla"))
       document.title = "Chính sách & Cảnh báo SLA | CellphoneHUST";
-    if (pathname.startsWith("/admin/users-teams"))
-      document.title = "Tài khoản & Nhóm hỗ trợ | CellphoneHUST";
-    if (pathname.startsWith("/admin/settings"))
+    if (pathname.startsWith("/supervisor/config/settings"))
       document.title = "Cấu hình danh mục & Kênh | CellphoneHUST";
     if (
       pathname.startsWith("/admin/reports") ||
       pathname.startsWith("/reports")
     )
-      document.title = "Báo cáo quản trị (UC08) | CellphoneHUST";
+      document.title = "Tổng quan | CellphoneHUST";
     if (hash)
       requestAnimationFrame(() =>
         document.getElementById(hash.slice(1))?.scrollIntoView(),

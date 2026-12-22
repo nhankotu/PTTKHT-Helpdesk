@@ -39,7 +39,8 @@ public class StoreChatService {
             """, (rs, i) -> new ChatTurn(rs.getLong("id"), rs.getString("conversation_id"),
                 rs.getString("question"), rs.getString("answer"), rs.getString("product_id"),
                 rs.getString("outcome"), rs.getString("citations"), rs.getObject("ticket_id", Long.class),
-                rs.getString("ticket_status"), rs.getLong("sent_ms")), owner, before == null ? Long.MAX_VALUE : before);
+                rs.getString("ticket_status"), rs.getLong("sent_ms"),
+                rs.getObject("ended_ms", Long.class), rs.getObject("ai_rating", Integer.class)), owner, before == null ? Long.MAX_VALUE : before);
         boolean more = rows.size() > 40;
         if (more) rows.remove(40);
         Collections.reverse(rows);
@@ -72,22 +73,38 @@ public class StoreChatService {
         return history.turns().isEmpty() ? null : history.turns().get(history.turns().size()-1);
     }
 
+    public ChatHistory finish(String owner, FinishChat body) {
+        return transactions.execute(status -> {
+            lock(owner);
+            var current = last(history(owner, null));
+            if (current == null || current.id() != body.lastId() || waiting(current)
+                    || !current.conversationId().equals(body.conversationId().toString())) throw conflict();
+            if (current.aiRating() != null && !current.aiRating().equals(body.rating())) throw conflict();
+            db.update("""
+                    UPDATE store_chat_turn SET ended_ms=COALESCE(ended_ms, ?), ai_rating=?
+                    WHERE owner_key=? AND id=?
+                    """, clock.millis(), body.rating(), owner, current.id());
+            return history(owner, null);
+        });
+    }
+
     public ChatHistory send(String owner, HelpdeskUserPrincipal principal, ChatQuestion body) {
         var history = history(owner, null);
         if (replay(owner, body)) return history(owner, null);
         var last = last(history);
         if (body.lastId() != (last == null ? 0 : last.id()) || waiting(last)) throw conflict();
-        long age = last == null || last.ticketId() != null ? Long.MAX_VALUE : history.nowMs() - last.sentMs();
+        long age = last == null || last.endedMs() != null || last.ticketId() != null ? Long.MAX_VALUE : history.nowMs() - last.sentMs();
         String conversation = age >= ChatContext.END ? UUID.randomUUID().toString() : last.conversationId();
         var recent = history.turns().stream().filter(t -> conversation.equals(t.conversationId())).toList();
 
         // No transaction spans an AI call. Check the stream head again before writing or creating a ticket.
-        var answer = answers.answer(principal, owner, body, last, age, recent);
+        var answer = answers.answer(principal, owner, body, age >= ChatContext.END ? null : last, age, recent);
         return transactions.execute(status -> {
             lock(owner);
             if (replay(owner, body)) return history(owner, null);
             Long head = db.queryForObject("SELECT last_turn FROM store_chat_stream WHERE owner_key=?", Long.class, owner);
             if (head == null || head != body.lastId()) throw conflict();
+            if (last != null && last.endedMs() == null && last(history(owner, null)).endedMs() != null) throw conflict();
             Long ticket = null;
             String text = answer.text();
             if ("HANDOFF".equals(answer.kind()) && principal != null) {
@@ -124,7 +141,7 @@ public class StoreChatService {
             var anonymous = history(guest, null);
             var current = last(anonymous);
             var account = last(history(user, null));
-            if (current == null || !current.conversationId().equals(id.toString()) ||
+            if (current == null || current.endedMs() != null || !current.conversationId().equals(id.toString()) ||
                     waiting(account) || (account != null && account.id() > current.id())) throw conflict();
             db.update("UPDATE store_chat_turn SET owner_key=? WHERE owner_key=? AND conversation_id=?", user,guest,id.toString());
             db.update("UPDATE store_chat_stream SET last_turn=? WHERE owner_key=?", current.id(), user);

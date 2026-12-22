@@ -57,7 +57,7 @@ class ReportingServiceTest {
     @Test
     @DisplayName("UC08: Tham số days ngoài biên [1..365] trả 422 INVALID_REPORT_DAYS")
     void invalidDaysThrowsUnprocessable() {
-        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@helpdesk.local", Set.of("ADMIN"), Set.of(), null);
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "supervisor@helpdesk.local", Set.of("SUPERVISOR"), Set.of(), null);
 
         assertThatThrownBy(() -> reportingService.getOverview(admin, 0, null))
                 .isInstanceOf(BusinessException.class)
@@ -71,21 +71,19 @@ class ReportingServiceTest {
     }
 
     @Test
-    @DisplayName("UC08: Supervisor truyền teamId ngoài nhóm quản lý bị chặn 403 TEAM_SCOPE_DENIED")
-    void supervisorAccessingOtherTeamIsDenied() {
-        HelpdeskUserPrincipal supervisor = new HelpdeskUserPrincipal(2L, "sup@helpdesk.local", Set.of("SUPERVISOR"), Set.of(10L), null);
-        when(identityDirectoryService.findSupervisedTeamIds(2L)).thenReturn(List.of(10L));
-
-        assertThatThrownBy(() -> reportingService.getOverview(supervisor, 30, 99L))
+    @DisplayName("UC08: Nhân viên không được xem báo cáo toàn hệ thống")
+    void agentCannotAccessSystemReport() {
+        var agent = new HelpdeskUserPrincipal(2L, "agent@helpdesk.local", Set.of("AGENT"), Set.of(10L), null);
+        assertThatThrownBy(() -> reportingService.getOverview(agent, 30, null))
                 .isInstanceOf(BusinessException.class)
                 .extracting(ex -> ((BusinessException) ex).getErrorCode())
-                .isEqualTo(ErrorCode.TEAM_SCOPE_DENIED);
+                .isEqualTo(ErrorCode.FORBIDDEN);
     }
 
     @Test
     @DisplayName("UC08-E2: Kỳ báo cáo không có dữ liệu trả về 0 cho bộ đếm và null cho trung bình/tỷ lệ")
     void emptyPeriodReturnsZerosAndNullAverages() {
-        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@helpdesk.local", Set.of("ADMIN"), Set.of(), null);
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "supervisor@helpdesk.local", Set.of("SUPERVISOR"), Set.of(), null);
         when(reportingQueryRepository.countTicketsByStatus(any(), any(), isNull())).thenReturn(List.of());
         when(reportingQueryRepository.countTicketsByCategory(any(), any(), isNull())).thenReturn(List.of());
         when(reportingQueryRepository.aggregateSlaMetrics(any(), any(), isNull()))
@@ -100,7 +98,7 @@ class ReportingServiceTest {
         assertThat(result.period().days()).isEqualTo(7);
         assertThat(result.scope().teamName()).isEqualTo("Toàn hệ thống");
         assertThat(result.ticketMetrics().totalTickets()).isZero();
-        assertThat(result.ticketMetrics().byStatus()).hasSize(7);
+        assertThat(result.ticketMetrics().byStatus()).hasSize(5);
         assertThat(result.slaMetrics().avgFirstResponseSeconds()).isNull();
         assertThat(result.slaMetrics().avgNetResolutionSeconds()).isNull();
         assertThat(result.slaMetrics().complianceRatePercent()).isNull();
@@ -112,12 +110,11 @@ class ReportingServiceTest {
     @Test
     @DisplayName("UC08: Tổng hợp đúng KPI Ticket, SLA compliance rate và CSAT cho Supervisor trong phạm vi nhóm")
     void supervisorOverviewComputesKpisCorrectly() {
-        HelpdeskUserPrincipal supervisor = new HelpdeskUserPrincipal(2L, "sup@helpdesk.local", Set.of("SUPERVISOR"), Set.of(10L), null);
+        HelpdeskUserPrincipal supervisor = new HelpdeskUserPrincipal(2L, "sup@helpdesk.local", Set.of("SUPERVISOR"), Set.of(99L), null);
         SupportTeam team = mock(SupportTeam.class);
         when(team.getId()).thenReturn(10L);
         when(team.getName()).thenReturn("Nhóm Thanh toán");
 
-        when(identityDirectoryService.findSupervisedTeamIds(2L)).thenReturn(List.of(10L));
         when(identityDirectoryService.requireTeamById(10L)).thenReturn(team);
 
         List<Long> teamScope = List.of(10L);
@@ -139,7 +136,7 @@ class ReportingServiceTest {
                 new ScoreCountDto(4, 4)
         ));
 
-        ReportOverviewDto result = reportingService.getOverview(supervisor, 30, null);
+        ReportOverviewDto result = reportingService.getOverview(supervisor, 30, 10L);
 
         assertThat(result.scope().teamId()).isEqualTo(10L);
         assertThat(result.scope().teamName()).isEqualTo("Nhóm Thanh toán");

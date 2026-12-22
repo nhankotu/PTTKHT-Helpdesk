@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Strategy Pattern (UC04): Tách thuật toán chọn Agent khả dụng trong nhóm hỗ trợ.
+ * Strategy Pattern (UC04): Tách thuật toán chọn Agent đang hoạt động trong nhóm hỗ trợ.
  */
 public interface AgentAssignmentStrategy {
 

@@ -93,7 +93,7 @@ class SlaServiceAlertDeduplicationTest {
             return e;
         });
         when(ticketRoutingPort.requireTicketSnapshot(10L)).thenReturn(new TicketSnapshot(
-                10L, "HD-1", "Test", "Body", TicketStatus.ASSIGNED, TicketPriority.HIGH, 1L, 2L, 12L, start, 1
+                10L, "HD-1", "Test", "Body", TicketStatus.IN_PROGRESS, TicketPriority.HIGH, 1L, 2L, 12L, start, 1
         ));
         when(identityDirectoryService.findSupervisorIdOfTeam(2L)).thenReturn(Optional.of(5L));
 
@@ -107,24 +107,13 @@ class SlaServiceAlertDeduplicationTest {
     }
 
     @Test
-    @DisplayName("Chuyển WAITING_CUSTOMER -> IN_PROGRESS đóng sla_pause và cộng bù thời gian vào deadline_at")
-    void pauseAndResumeExtendsResolutionDeadline() {
-        TicketSla resSla = new TicketSla(
-                10L, 2L, SlaMetric.RESOLUTION, 14400, new BigDecimal("0.8000"),
-                start, start.plusSeconds(14400)
-        );
-        ReflectionTestUtils.setField(resSla, "id", 200L);
-        resSla.setTrackingStatus(SlaTrackingStatus.PAUSED);
-
-        SlaPause openPause = new SlaPause(200L, start.plusSeconds(1000), null, SlaPauseReason.WAITING_CUSTOMER);
-        when(ticketSlaRepository.findByTicketIdAndMetric(10L, SlaMetric.RESOLUTION)).thenReturn(Optional.of(resSla));
-        when(slaPauseRepository.findByTicketSlaIdAndResumedAtIsNull(200L)).thenReturn(Optional.of(openPause));
-
-        Instant resumeAt = start.plusSeconds(1600); // pause 600 giây
-        slaService.onTicketStatusChanged(new TicketStatusChangedEvent(10L, TicketStatus.WAITING_CUSTOMER, TicketStatus.IN_PROGRESS, resumeAt));
-
-        assertThat(resSla.getTrackingStatus()).isEqualTo(SlaTrackingStatus.RUNNING);
-        assertThat(resSla.getDeadlineAt()).isEqualTo(start.plusSeconds(14400 + 600));
-        assertThat(openPause.getResumedAt()).isEqualTo(resumeAt);
+    @DisplayName("Tiếp nhận ticket không thay đổi hạn giải quyết")
+    void assignmentKeepsResolutionDeadline() {
+        TicketSla sla = new TicketSla(10L, 2L, SlaMetric.RESOLUTION, 14400, new BigDecimal("0.8000"),
+                start, start.plusSeconds(14400));
+        when(ticketSlaRepository.findByTicketIdAndMetric(10L, SlaMetric.RESOLUTION)).thenReturn(Optional.of(sla));
+        slaService.onTicketStatusChanged(new TicketStatusChangedEvent(10L, TicketStatus.NEW, TicketStatus.IN_PROGRESS, start.plusSeconds(600)));
+        assertThat(sla.getTrackingStatus()).isEqualTo(SlaTrackingStatus.RUNNING);
+        assertThat(sla.getDeadlineAt()).isEqualTo(start.plusSeconds(14400));
     }
 }

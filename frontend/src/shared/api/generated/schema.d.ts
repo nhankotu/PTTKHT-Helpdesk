@@ -71,6 +71,38 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/ai/guardrail": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["guardrail"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/ai/token-limits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["limits"];
+    put: operations["updateLimits"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/webhooks/{channelCode}": {
     parameters: {
       query?: never;
@@ -115,7 +147,7 @@ export interface paths {
     /** Lịch sử hội thoại đầy đủ (PUBLIC & INTERNAL) */
     get: operations["listMessages"];
     put?: never;
-    /** Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL (hỗ trợ đổi trạng thái nguyên tử) */
+    /** Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL */
     post: operations["postMessage"];
     delete?: never;
     options?: never;
@@ -201,7 +233,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Supervisor phân công thủ công (NEW -> ASSIGNED, bắt buộc version) */
+    /** Supervisor phân công thủ công (NEW -> IN_PROGRESS, bắt buộc version) */
     post: operations["assignManually"];
     delete?: never;
     options?: never;
@@ -310,6 +342,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/kb/documents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Tài liệu sử dụng đã được duyệt */
+    get: operations["listDocuments"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/kb/articles": {
     parameters: {
       query?: never;
@@ -372,6 +421,22 @@ export interface paths {
     get: operations["guestHistory"];
     put?: never;
     post: operations["guestSend"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/guest/chat/finish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["finishGuest"];
     delete?: never;
     options?: never;
     head?: never;
@@ -457,6 +522,22 @@ export interface paths {
     get: operations["history"];
     put?: never;
     post: operations["send"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/customer/chat/finish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["finish"];
     delete?: never;
     options?: never;
     head?: never;
@@ -604,10 +685,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Danh sách tài khoản (lọc theo role, teamId, isActive, isAvailable) */
+    /** Danh sách tài khoản (lọc theo role, teamId, isActive) */
     get: operations["listUsers"];
     put?: never;
-    /** Tạo tài khoản nhân viên hoặc người dùng mới */
+    /** Tạo tài khoản nhân viên AGENT */
     post: operations["createUser"];
     delete?: never;
     options?: never;
@@ -751,7 +832,7 @@ export interface paths {
     patch: operations["markRead"];
     trace?: never;
   };
-  "/api/v1/auth/me/availability": {
+  "/api/v1/auth/me/phone": {
     parameters: {
       query?: never;
       header?: never;
@@ -764,8 +845,56 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    /** Cập nhật trạng thái sẵn sàng nhận ticket tự động (UC04) */
-    patch: operations["updateAvailability"];
+    /** Nhân viên cập nhật số điện thoại của mình */
+    patch: operations["updateOwnPhone"];
+    trace?: never;
+  };
+  "/api/v1/auth/me/password": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations["changePassword"];
+    trace?: never;
+  };
+  "/api/v1/customer/shipping-address": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["getShippingAddress"];
+    put: operations["saveShippingAddress"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/customer/purchases": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["purchases"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/admin/users/{userId}": {
@@ -851,6 +980,22 @@ export interface paths {
     head?: never;
     /** Cập nhật tên hoặc trạng thái danh mục */
     patch: operations["updateCategory"];
+    trace?: never;
+  };
+  "/api/v1/tickets/me/performance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["myPerformance"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/tickets": {
@@ -1023,6 +1168,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/reports/operations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["operations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/reports/overview": {
     parameters: {
       query?: never;
@@ -1101,7 +1262,8 @@ export interface paths {
     get: operations["getArticleDetail"];
     put?: never;
     post?: never;
-    delete?: never;
+    /** Xóa mềm văn bản và ngừng sử dụng các phiên bản đang xuất bản */
+    delete: operations["deleteArticle"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1277,10 +1439,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/ai/quality": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["report"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    Limits: {
+      /** Format: int32 */
+      model1?: number;
+      /** Format: int32 */
+      model2?: number;
+      /** Format: int64 */
+      monthly1?: number;
+      /** Format: int64 */
+      monthly2?: number;
+    };
+    Operations: {
+      current?: components["schemas"]["Workload"];
+      days?: components["schemas"]["Volume"][];
+      employees?: components["schemas"]["Employee"][];
+    };
+    Employee: {
+      /** Format: int64 */
+      id?: number;
+      name?: string;
+      /** Format: int64 */
+      working?: number;
+      /** Format: int64 */
+      resolved?: number;
+      /** Format: int64 */
+      onTime?: number;
+      /** Format: int64 */
+      withDeadline?: number;
+      /** Format: double */
+      rating?: number;
+      /** Format: int64 */
+      reviews?: number;
+    };
+    Workload: {
+      /** Format: int64 */
+      waiting?: number;
+      /** Format: int64 */
+      working?: number;
+      /** Format: int64 */
+      late?: number;
+    };
+    Volume: {
+      /** Format: date */
+      day?: string;
+      /** Format: int64 */
+      incoming?: number;
+      /** Format: int64 */
+      resolved?: number;
+    };
     KbVersionCreateOrUpdateRequest: {
       title: string;
       summary?: string;
@@ -1332,6 +1558,9 @@ export interface components {
       memberCount?: number;
       isActive?: boolean;
     };
+    Guardrail: {
+      minConfidence: number;
+    };
     WebhookInboundResponse: {
       /** Format: int64 */
       inboundEventId?: number;
@@ -1356,6 +1585,7 @@ export interface components {
       reason: string;
     };
     StaffTicketDetailDto: {
+      customerName?: string;
       /** Format: int64 */
       id?: number;
       ticketCode?: string;
@@ -1366,14 +1596,7 @@ export interface components {
       subject?: string;
       description?: string;
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** @enum {string} */
       priority?: "URGENT" | "HIGH" | "NORMAL" | "LOW";
       resolutionCode?: string;
@@ -1404,18 +1627,6 @@ export interface components {
       /** @enum {string} */
       visibility: "PUBLIC" | "INTERNAL";
       body: string;
-      /** @enum {string} */
-      targetStatus?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
-      resolutionCode?: string;
-      /** Format: int32 */
-      version?: number;
     };
     AttachmentSummaryDto: {
       /** Format: int64 */
@@ -1427,17 +1638,6 @@ export interface components {
     };
     StaffMessageCreateResponse: {
       message?: components["schemas"]["StaffMessageDto"];
-      /** @enum {string} */
-      ticketStatus?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
-      /** Format: int32 */
-      ticketVersion?: number;
     };
     StaffMessageDto: {
       /** Format: int64 */
@@ -1587,14 +1787,7 @@ export interface components {
       /** Format: int64 */
       ticketId?: number;
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** Format: int64 */
       categoryId?: number;
       /** Format: int64 */
@@ -1646,6 +1839,30 @@ export interface components {
       summary?: string;
       content: string;
     };
+    KbDocumentDto: {
+      /** Format: int64 */
+      id: number;
+      articleCode: string;
+      title: string;
+      summary: string | null;
+      content: string;
+      /** Format: int32 */
+      versionNumber: number;
+      publiclyAvailable: boolean;
+    };
+    PageResponseKbDocumentDto: {
+      items?: components["schemas"]["KbDocumentDto"][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      first?: boolean;
+      last?: boolean;
+    };
     KbArticleDetailDto: {
       /** Format: int64 */
       id?: number;
@@ -1655,8 +1872,6 @@ export interface components {
       /** @enum {string} */
       accessScope?: "PUBLIC" | "INTERNAL_AGENT";
       allowAutoReply?: boolean;
-      /** Format: int64 */
-      currentPublishedVersionId?: number;
       /** Format: date-time */
       createdAt?: string;
       /** Format: date-time */
@@ -1718,6 +1933,18 @@ export interface components {
       ticketStatus?: string;
       /** Format: int64 */
       sentMs?: number;
+      /** Format: int64 */
+      endedMs?: number;
+      /** Format: int32 */
+      aiRating?: number;
+    };
+    FinishChat: {
+      /** Format: uuid */
+      conversationId: string;
+      /** Format: int64 */
+      lastId?: number;
+      /** Format: int32 */
+      rating?: number;
     };
     CustomerReopenRequest: {
       /** Format: int32 */
@@ -1740,14 +1967,7 @@ export interface components {
       subject?: string;
       description?: string;
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** Format: int64 */
       channelId?: number;
       /** Format: int64 */
@@ -1837,7 +2057,6 @@ export interface components {
       /** Format: int64 */
       customerId?: number;
       isActive?: boolean;
-      isAvailable?: boolean;
     };
     RefreshTokenRequest: {
       refreshToken: string;
@@ -1868,8 +2087,7 @@ export interface components {
       email: string;
       password: string;
       phone?: string;
-      roles: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN")[];
-      available?: boolean;
+      roles: ("CUSTOMER" | "AGENT" | "SUPERVISOR")[];
     };
     AdminTeamCreateRequest: {
       code: string;
@@ -1968,14 +2186,7 @@ export interface components {
       /** Format: int32 */
       version: number;
       /** @enum {string} */
-      targetStatus:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      targetStatus: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       resolutionCode?: string;
       cancelReason?: string;
     };
@@ -1988,6 +2199,10 @@ export interface components {
       categoryId?: number;
     };
     NotificationDto: {
+      /** Format: int64 */
+      customerMessageId?: number;
+      ticketCode?: string;
+      customerName?: string;
       /** Format: int64 */
       id?: number;
       /** Format: int64 */
@@ -2007,22 +2222,67 @@ export interface components {
       /** Format: date-time */
       readAt?: string;
     };
-    AvailabilityRequest: {
-      isAvailable: boolean;
+    ShippingAddress: {
+      recipient: string;
+      phone: string;
+      province: string;
+      ward: string;
+      street: string;
     };
-    AvailabilityResponse: {
+    AgentPerformance: {
       /** Format: int64 */
-      userId?: number;
-      isAvailable?: boolean;
+      resolvedToday: number;
+      /** Format: int64 */
+      resolvedMonth: number;
+      /** Format: int64 */
+      onTime: number;
+      /** Format: int64 */
+      withDeadline: number;
+      /** Format: int64 */
+      ratingCount: number;
+      /** Format: double */
+      averageRating: number | null;
+      daily: components["schemas"]["DailyResolutions"][];
+    };
+    DailyResolutions: {
+      /** Format: int32 */
+      day: number;
+      /** Format: int64 */
+      count: number;
+    };
+    UpdatePhoneRequest: {
+      phone: string;
+    };
+    ChangePasswordRequest: {
+      currentPassword: string;
+      newPassword: string;
+    };
+    PurchaseDto: {
+      orderCode: string;
       /** Format: date-time */
-      updatedAt?: string;
+      purchasedAt: string;
+      productSummary: string;
+      /** Format: int64 */
+      totalVnd: number;
+    };
+    PageResponsePurchaseDto: {
+      items?: components["schemas"]["PurchaseDto"][];
+      /** Format: int32 */
+      page?: number;
+      /** Format: int32 */
+      size?: number;
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+      first?: boolean;
+      last?: boolean;
     };
     AdminUserUpdateRequest: {
       fullName?: string;
       phone?: string;
       active?: boolean;
-      available?: boolean;
-      roles?: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN")[];
+      roles?: ("CUSTOMER" | "AGENT" | "SUPERVISOR")[];
     };
     AdminTeamUpdateRequest: {
       name?: string;
@@ -2089,7 +2349,7 @@ export interface components {
       /** Format: date-time */
       resumedAt?: string;
       /** @enum {string} */
-      reason?: "WAITING_CUSTOMER" | "RESOLVED_UNTIL_REOPEN";
+      reason?: "RESOLVED_UNTIL_REOPEN";
     };
     TicketSlaDetailDto: {
       /** Format: int64 */
@@ -2108,7 +2368,7 @@ export interface components {
       /** Format: date-time */
       completedAt?: string;
       /** @enum {string} */
-      trackingStatus?: "RUNNING" | "PAUSED" | "COMPLETED" | "CANCELLED";
+      trackingStatus?: "RUNNING" | "COMPLETED" | "CANCELLED";
       /** Format: date-time */
       breachedAt?: string;
       pauses?: components["schemas"]["SlaPauseDto"][];
@@ -2171,14 +2431,7 @@ export interface components {
       /** @enum {string} */
       priority?: "URGENT" | "HIGH" | "NORMAL" | "LOW";
       /** @enum {string} */
-      status?:
-        | "NEW"
-        | "ASSIGNED"
-        | "IN_PROGRESS"
-        | "WAITING_CUSTOMER"
-        | "RESOLVED"
-        | "CLOSED"
-        | "CANCELLED";
+      status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
       /** Format: int32 */
       version?: number;
       /** Format: date-time */
@@ -2549,6 +2802,70 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["TeamDto"];
+        };
+      };
+    };
+  };
+  guardrail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Guardrail"];
+        };
+      };
+    };
+  };
+  limits: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Limits"];
+        };
+      };
+    };
+  };
+  updateLimits: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["Limits"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Limits"];
         };
       };
     };
@@ -2971,9 +3288,36 @@ export interface operations {
       };
     };
   };
+  listDocuments: {
+    parameters: {
+      query: {
+        scope?: "PUBLIC" | "INTERNAL_AGENT";
+        q?: string;
+        pageable: components["schemas"]["Pageable"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["PageResponseKbDocumentDto"];
+        };
+      };
+    };
+  };
   listAllArticles: {
     parameters: {
       query: {
+        scope?: "PUBLIC" | "INTERNAL_AGENT";
+        status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "ARCHIVED";
+        q?: string;
         pageable: components["schemas"]["Pageable"];
       };
       header?: never;
@@ -3101,6 +3445,30 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["ChatQuestion"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ChatHistory"];
+        };
+      };
+    };
+  };
+  finishGuest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinishChat"];
       };
     };
     responses: {
@@ -3273,6 +3641,30 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["ChatQuestion"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ChatHistory"];
+        };
+      };
+    };
+  };
+  finish: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinishChat"];
       };
     };
     responses: {
@@ -3487,10 +3879,9 @@ export interface operations {
   listUsers: {
     parameters: {
       query?: {
-        role?: "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
+        role?: "CUSTOMER" | "AGENT" | "SUPERVISOR";
         teamId?: number;
         isActive?: boolean;
-        isAvailable?: boolean;
       };
       header?: never;
       path?: never;
@@ -3727,7 +4118,7 @@ export interface operations {
       };
     };
   };
-  updateAvailability: {
+  updateOwnPhone: {
     parameters: {
       query?: never;
       header?: never;
@@ -3736,7 +4127,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["AvailabilityRequest"];
+        "application/json": components["schemas"]["UpdatePhoneRequest"];
       };
     };
     responses: {
@@ -3746,7 +4137,100 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "*/*": components["schemas"]["AvailabilityResponse"];
+          "*/*": components["schemas"]["UserProfileDto"];
+        };
+      };
+    };
+  };
+  changePassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangePasswordRequest"];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getShippingAddress: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShippingAddress"];
+        };
+      };
+      /** @description No saved address */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  saveShippingAddress: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShippingAddress"];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  purchases: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PageResponsePurchaseDto"];
         };
       };
     };
@@ -3881,17 +4365,32 @@ export interface operations {
       };
     };
   };
+  myPerformance: {
+    parameters: {
+      query?: {
+        month?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["AgentPerformance"];
+        };
+      };
+    };
+  };
   searchTickets: {
     parameters: {
       query: {
-        status?:
-          | "NEW"
-          | "ASSIGNED"
-          | "IN_PROGRESS"
-          | "WAITING_CUSTOMER"
-          | "RESOLVED"
-          | "CLOSED"
-          | "CANCELLED";
+        status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
         priority?: "URGENT" | "HIGH" | "NORMAL" | "LOW";
         categoryId?: number;
         teamId?: number;
@@ -4110,6 +4609,28 @@ export interface operations {
       };
     };
   };
+  operations: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Operations"];
+        };
+      };
+    };
+  };
   getOverview: {
     parameters: {
       query?: {
@@ -4220,6 +4741,26 @@ export interface operations {
       };
     };
   };
+  deleteArticle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        articleId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   getWebRequestStatus: {
     parameters: {
       query?: never;
@@ -4245,14 +4786,7 @@ export interface operations {
   listMyTickets: {
     parameters: {
       query: {
-        status?:
-          | "NEW"
-          | "ASSIGNED"
-          | "IN_PROGRESS"
-          | "WAITING_CUSTOMER"
-          | "RESOLVED"
-          | "CLOSED"
-          | "CANCELLED";
+        status?: "NEW" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "CANCELLED";
         pageable: components["schemas"]["Pageable"];
       };
       header?: never;
@@ -4441,6 +4975,30 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ChannelWithAccountsDto"][];
+        };
+      };
+    };
+  };
+  report: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": {
+            [key: string]: Record<string, never>;
+          };
         };
       };
     };

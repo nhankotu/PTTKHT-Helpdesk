@@ -129,7 +129,6 @@ export const adminApi = {
       role?: RoleCode;
       teamId?: number;
       isActive?: boolean;
-      isAvailable?: boolean;
     },
     signal?: AbortSignal,
   ): Promise<UserProfile[]> =>
@@ -139,7 +138,6 @@ export const adminApi = {
           role: params?.role || undefined,
           teamId: params?.teamId || undefined,
           isActive: params?.isActive,
-          isAvailable: params?.isAvailable,
         },
         signal,
       })
@@ -151,7 +149,6 @@ export const adminApi = {
     password: string;
     phone?: string;
     roles: RoleCode[];
-    available?: boolean;
   }): Promise<UserProfile> =>
     (await api.post<UserProfile>("/admin/users", payload)).data,
 
@@ -161,7 +158,6 @@ export const adminApi = {
       fullName?: string;
       phone?: string;
       active?: boolean;
-      available?: boolean;
       roles?: RoleCode[];
     },
   ): Promise<UserProfile> =>

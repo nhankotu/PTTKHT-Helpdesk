@@ -24,7 +24,6 @@ test("an old login response cannot replace a newer registration session after na
       roles: ["CUSTOMER"],
       teamIds: [],
       isActive: true,
-      isAvailable: false,
     },
   });
   let releaseFirst!: () => void;

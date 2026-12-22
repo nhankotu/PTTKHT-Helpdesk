@@ -210,7 +210,10 @@ public class AttachmentService {
 
     private void enforceUploadAccess(HelpdeskUserPrincipal principal, Ticket ticket, TicketMessage message) {
         enforceDownloadAccess(principal, ticket, message);
-        if (!principal.hasRole("ADMIN") && !principal.hasRole("SUPERVISOR") && !principal.hasRole("AGENT")) {
+        if (principal.hasRole("SUPERVISOR")) {
+            throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Supervisor chỉ được xem tệp.");
+        }
+        if (!principal.hasRole("SUPERVISOR") && !principal.hasRole("AGENT")) {
             if (message.getSenderUserId() == null || !principal.userId().equals(message.getSenderUserId())) {
                 throw BusinessException.forbidden(
                         ErrorCode.TICKET_ACCESS_DENIED,
@@ -221,14 +224,8 @@ public class AttachmentService {
     }
 
     private void enforceDownloadAccess(HelpdeskUserPrincipal principal, Ticket ticket, TicketMessage message) {
-        if (principal.hasRole("ADMIN")) {
-            return;
-        }
         if (principal.hasRole("SUPERVISOR") || principal.hasRole("AGENT")) {
-            boolean isAssigned = principal.userId().equals(ticket.getAssignedAgentId());
-            boolean inTeam = ticket.getTeamId() != null && principal.isInTeam(ticket.getTeamId());
-            boolean unassigned = ticket.getTeamId() == null && ticket.getAssignedAgentId() == null;
-            if (!isAssigned && !inTeam && !unassigned) {
+            if (!principal.canReadTicket(ticket.getTeamId(), ticket.getAssignedAgentId())) {
                 throw BusinessException.forbidden(
                         ErrorCode.TICKET_ACCESS_DENIED,
                         "Tệp đính kèm nằm ngoài phạm vi nhóm bạn được phân quyền."

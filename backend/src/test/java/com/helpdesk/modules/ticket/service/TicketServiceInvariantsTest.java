@@ -7,6 +7,8 @@ import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
 import com.helpdesk.modules.ticket.adapter.OutboundChannelAdapter;
 import com.helpdesk.modules.ticket.dto.CustomerTicketDtos.CustomerMessageDto;
+import com.helpdesk.modules.ticket.dto.CustomerTicketDtos.CustomerReplyRequest;
+import com.helpdesk.modules.ticket.event.CustomerRepliedEvent;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StaffMessageCreateRequest;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StaffMessageCreateResponse;
 import com.helpdesk.modules.ticket.dto.StaffTicketDtos.StaffMessageDto;
@@ -85,6 +87,20 @@ class TicketServiceInvariantsTest {
     }
 
     @Test
+    void customerReplyNotifiesAssignedAgentWithSavedMessage() {
+        Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
+        when(ticketMessageRepository.save(any(TicketMessage.class))).thenAnswer(invocation -> {
+            TicketMessage saved = invocation.getArgument(0);
+            ReflectionTestUtils.setField(saved, "id", 42L);
+            return saved;
+        });
+        var owner = new HelpdeskUserPrincipal(5L, "owner@ex.com", Set.of("CUSTOMER"), Set.of(), 100L);
+        ticketService.addCustomerReply(owner, 10L, new CustomerReplyRequest("Cảm ơn"));
+        verify(eventPublisher).publishEvent(new CustomerRepliedEvent(10L, 12L, 42L));
+    }
+
+    @Test
     @DisplayName("Cách ly INTERNAL: Customer chỉ gọi truy vấn PUBLIC và bị chặn 403 nếu xem ticket người khác")
     void customerOnlySeesPublicMessagesAndOwnTickets() {
         Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
@@ -105,13 +121,26 @@ class TicketServiceInvariantsTest {
     }
 
     @Test
+    void supervisorMayReadHandoffAcrossTeamsButOtherAgentsCannot() {
+        var ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
+        var other = new HelpdeskUserPrincipal(13L, "agent@ex.com", Set.of("AGENT"), Set.of(2L), null);
+        assertThatThrownBy(() -> ticketService.handoffTurns(other, 10L))
+                .isInstanceOf(BusinessException.class);
+        verify(ticketRepository, never()).handoffTurns(10L);
+        var manager = new HelpdeskUserPrincipal(9L, "sup@ex.com", Set.of("SUPERVISOR"), Set.of(), null);
+        ticketService.handoffTurns(manager, 10L);
+        verify(ticketRepository).handoffTurns(10L);
+    }
+
+    @Test
     @DisplayName("Optimistic Locking: Cập nhật trạng thái với version cũ trả 409 OPTIMISTIC_LOCK_CONFLICT kèm currentVersion")
     void staleVersionThrows409Conflict() {
         Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 3);
         when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
 
         HelpdeskUserPrincipal agent = new HelpdeskUserPrincipal(12L, "agent@ex.com", Set.of("AGENT"), Set.of(2L), null);
-        StatusUpdateRequest staleReq = new StatusUpdateRequest(2, TicketStatus.WAITING_CUSTOMER, null, null);
+        StatusUpdateRequest staleReq = new StatusUpdateRequest(2, TicketStatus.RESOLVED, "FIXED", null);
 
         assertThatThrownBy(() -> ticketService.updateStatus(agent, 10L, staleReq))
                 .isInstanceOf(OptimisticLockConflictException.class)
@@ -132,48 +161,42 @@ class TicketServiceInvariantsTest {
 
         HelpdeskUserPrincipal agent = new HelpdeskUserPrincipal(12L, "agent@ex.com", Set.of("AGENT"), Set.of(2L), null);
         StaffMessageCreateRequest req = new StaffMessageCreateRequest(
-                MessageVisibility.PUBLIC, "Phản hồi lỗi mạng", TicketStatus.WAITING_CUSTOMER, null, 1
+                MessageVisibility.PUBLIC, "Phản hồi lỗi mạng"
         );
 
         StaffMessageCreateResponse res = ticketService.postStaffMessage(agent, 10L, req);
 
         assertThat(res.message().deliveryStatus()).isEqualTo(MessageDeliveryStatus.FAILED);
-        assertThat(res.ticketStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
         verify(eventPublisher, never()).publishEvent(any(TicketPublicReplySentEvent.class));
     }
 
     @Test
-    @DisplayName("ISS-14: Ghi chú INTERNAL kèm targetStatus bị chặn 422 VALIDATION_ERROR")
-    void internalNoteWithTargetStatusThrows422() {
+    void internalNoteDoesNotChangeTicketOrTriggerDelivery() {
+        Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
+        when(ticketMessageRepository.save(any(TicketMessage.class))).thenAnswer(inv -> inv.getArgument(0));
         HelpdeskUserPrincipal agent = new HelpdeskUserPrincipal(12L, "agent@ex.com", Set.of("AGENT"), Set.of(2L), null);
-        StaffMessageCreateRequest req = new StaffMessageCreateRequest(
-                MessageVisibility.INTERNAL, "Ghi chú nội bộ", TicketStatus.RESOLVED, "FIXED", 1
-        );
-
-        assertThatThrownBy(() -> ticketService.postStaffMessage(agent, 10L, req))
-                .isInstanceOf(BusinessException.class)
-                .extracting(e -> ((BusinessException) e).getErrorCode())
-                .isEqualTo(ErrorCode.VALIDATION_ERROR);
+        var result = ticketService.postStaffMessage(agent, 10L,
+                new StaffMessageCreateRequest(MessageVisibility.INTERNAL, "Ghi chú nội bộ"));
+        assertThat(result.message().visibility()).isEqualTo(MessageVisibility.INTERNAL);
+        assertThat(ticket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+        verify(outboundChannelAdapter, never()).deliver(any(), any());
+        verify(eventPublisher, never()).publishEvent(any(TicketPublicReplySentEvent.class));
     }
 
     @Test
-    @DisplayName("ISS-21: ADMIN gửi tin nhắn được map senderType sang SUPERVISOR khớp ràng buộc DB")
-    void adminPostingMessageMapsSenderTypeToSupervisor() {
+    @DisplayName("Admin không được gửi tin nhắn thay Agent")
+    void adminCannotPostMessage() {
         Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
         when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
-        when(ticketMessageRepository.save(any(TicketMessage.class))).thenAnswer(inv -> {
-            TicketMessage msg = inv.getArgument(0);
-            ReflectionTestUtils.setField(msg, "id", 66L);
-            return msg;
-        });
-
-        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@ex.com", Set.of("ADMIN"), Set.of(), null);
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@ex.com", Set.of("SUPERVISOR"), Set.of(), null);
         StaffMessageCreateRequest req = new StaffMessageCreateRequest(
-                MessageVisibility.INTERNAL, "Admin kiểm tra xử lý", null, null, 1
+                MessageVisibility.INTERNAL, "Admin kiểm tra xử lý"
         );
 
-        StaffMessageCreateResponse res = ticketService.postStaffMessage(admin, 10L, req);
-        assertThat(res.message().senderType()).isEqualTo(MessageSenderType.SUPERVISOR);
+        assertThatThrownBy(() -> ticketService.postStaffMessage(admin, 10L, req))
+                .isInstanceOf(BusinessException.class);
     }
 
     @Test

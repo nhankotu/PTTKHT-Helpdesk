@@ -119,11 +119,11 @@ public class IdentityDirectoryService {
         return categoryRepository.findByCode(code.trim().toUpperCase());
     }
 
-    public java.util.List<Long> findAvailableActiveAgentIdsInTeam(Long teamId) {
+    public java.util.List<Long> findActiveAgentIdsInTeam(Long teamId) {
         if (teamId == null) {
             return java.util.List.of();
         }
-        return supportTeamRepository.findAvailableActiveMemberIds(teamId);
+        return supportTeamRepository.findActiveMemberIds(teamId);
     }
 
     public Optional<Long> findSupervisorIdOfTeam(Long teamId) {
@@ -131,6 +131,11 @@ public class IdentityDirectoryService {
             return Optional.empty();
         }
         return supportTeamRepository.findById(teamId).map(t -> t.getSupervisor().getId());
+    }
+
+    public java.util.List<Long> activeTeamIds() {
+        return supportTeamRepository.findAllByOrderByNameAsc().stream()
+                .filter(SupportTeam::isActive).map(SupportTeam::getId).toList();
     }
 
     public java.util.List<Long> findSupervisedTeamIds(Long supervisorId) {

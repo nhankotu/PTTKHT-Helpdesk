@@ -151,7 +151,7 @@ function findKbCitations(
   for (const art of articles) {
     const pub =
       art.versions.find(
-        (v) => v.id === art.currentPublishedVersionId || v.status === "PUBLISHED",
+        (v) => v.status === "PUBLISHED",
       ) ?? null;
     if (!pub) continue;
     const hay = normalize(`${pub.title} ${pub.summary ?? ""} ${pub.content}`);

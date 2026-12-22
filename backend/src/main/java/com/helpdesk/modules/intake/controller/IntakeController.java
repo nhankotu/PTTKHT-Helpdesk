@@ -71,7 +71,7 @@ public class IntakeController {
     }
 
     @GetMapping("/admin/inbound-events")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Giám sát nhật ký inbound_event (Admin/Supervisor)")
     public ResponseEntity<PageResponse<InboundEventSummaryDto>> listInboundEvents(
             @RequestParam(required = false) InboundProcessStatus processStatus,

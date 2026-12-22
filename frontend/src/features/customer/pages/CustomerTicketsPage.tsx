@@ -160,9 +160,8 @@ function CustomerTicketsContent() {
             }}
             options={[
               { label: "Tất cả", value: "ALL" },
-              { label: "Mới tạo", value: "NEW" },
+              { label: "Chưa tiếp nhận", value: "NEW" },
               { label: "Đang xử lý", value: "IN_PROGRESS" },
-              { label: "Chờ phản hồi", value: "WAITING_CUSTOMER" },
               { label: "Đã giải quyết", value: "RESOLVED" },
               { label: "Đã đóng", value: "CLOSED" },
             ]}

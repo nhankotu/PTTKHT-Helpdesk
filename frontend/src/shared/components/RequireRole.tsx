@@ -52,11 +52,7 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
   }
 
   const userRoles = user.roles ?? [];
-  const routePermitted = pathname.startsWith("/supervisor/tickets")
-    ? userRoles.some((r) => r === "SUPERVISOR" || r === "ADMIN")
-    : pathname.startsWith("/admin/tickets")
-      ? userRoles.includes("ADMIN")
-      : true;
+  const routePermitted = !pathname.startsWith("/supervisor/") || userRoles.includes("SUPERVISOR");
   const permitted =
     routePermitted && allowedRoles.some((r) => userRoles.includes(r));
 

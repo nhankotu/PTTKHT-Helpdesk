@@ -40,14 +40,14 @@ public class AiRagController {
     }
 
     @GetMapping("/ai/rag/config")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Tên provider/model của hai bước RAG, không chứa secret và không gọi provider")
     public ResponseEntity<java.util.Map<String, String>> runtimeConfig() {
         return ResponseEntity.ok(java.util.Map.of("preprocessModel", preprocessor.modelName(), "answerModel", answerer.modelName()));
     }
 
     @PostMapping("/tickets/{ticketId}/ai/suggestions")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('AGENT')")
     @Operation(summary = "Chạy AI RAG sinh gợi ý nháp có dẫn nguồn cho ticket (chỉ đọc tin PUBLIC & KB PUBLISHED)")
     public ResponseEntity<AiRunDto> generateSuggestion(
             @PathVariable Long ticketId,
@@ -62,14 +62,14 @@ public class AiRagController {
     }
 
     @GetMapping("/tickets/{ticketId}/ai/suggestions")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Danh sách các lần chạy AI RAG kèm trích dẫn và phản hồi của ticket")
     public ResponseEntity<List<AiRunDto>> listSuggestions(@PathVariable Long ticketId) {
         return ResponseEntity.ok(aiHelpdeskFacade.listSuggestionsForTicket(ticketId));
     }
 
     @PostMapping("/ai/runs/{aiRunId}/feedback")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('AGENT')")
     @Operation(summary = "Ghi nhận quyết định đánh giá của Agent đối với gợi ý AI")
     public ResponseEntity<AiFeedbackDto> submitFeedback(
             @PathVariable Long aiRunId,

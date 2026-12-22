@@ -1,3 +1,4 @@
+import { InfoCircleOutlined } from "@ant-design/icons";
 import { useListSearch } from "../../../shared/utils/useListSearch";
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { useMemo, useState } from "react";
@@ -44,7 +45,7 @@ function AdminRoutingContent() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const isAdmin = user?.roles?.includes("ADMIN");
+  const isSupervisor = user?.roles?.includes("SUPERVISOR");
 
   const search = useListSearch();
   const queuePage = search.page();
@@ -171,8 +172,7 @@ function AdminRoutingContent() {
     (u) =>
       u.isActive &&
       (!assignTeamId || (u.teamIds ?? []).includes(assignTeamId)) &&
-      ((u.roles ?? []).includes("AGENT") ||
-        (u.roles ?? []).includes("SUPERVISOR")),
+      (u.roles ?? []).includes("AGENT"),
   );
 
   const queueColumns: ColumnsType<ReviewQueueItemDto> = [
@@ -289,7 +289,7 @@ function AdminRoutingContent() {
       render: (val: number) => `${(Number(val) * 100).toFixed(0)}%`,
     },
     {
-      title: "Tự động giao Agent",
+      title: "Tự động phân công",
       dataIndex: "autoAssignEnabled",
       key: "autoAssignEnabled",
       render: (v: boolean) =>
@@ -306,7 +306,7 @@ function AdminRoutingContent() {
           <Tag color="red">Khóa</Tag>
         ),
     },
-    ...(isAdmin
+    ...(isSupervisor
       ? [
           {
             title: "Thao tác",
@@ -334,8 +334,8 @@ function AdminRoutingContent() {
 
   return (
     <PageShell
-      title="Phân công & Luật định tuyến (UC04)"
-      subtitle="Xử lý hàng đợi Fallback thủ công và cấu hình luật định tuyến tự động."
+      title="Luật định tuyến"
+      subtitle="Chọn nhóm tiếp nhận theo loại ticket và độ tin cậy của AI."
       extra={
         <Space wrap>
           <Button
@@ -345,7 +345,7 @@ function AdminRoutingContent() {
           >
             Làm mới
           </Button>
-          {isAdmin && (
+          {isSupervisor && (
             <Button
               type="primary"
               icon={<PlusOutlined />}
@@ -358,20 +358,30 @@ function AdminRoutingContent() {
                 setRuleModal({ type: "create" });
               }}
             >
-              Thêm luật định tuyến
+              Thêm luật
             </Button>
           )}
         </Space>
       }
     >
-      <Card>
+      <div className="mb-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm leading-6 text-blue-950">
+        <InfoCircleOutlined className="mt-1 text-base text-blue-700!" />
+        <span>
+          Ngưỡng 0,75 tương ứng 75%. Nếu độ tin cậy thấp hơn ngưỡng, ticket cần
+          được phân công thủ công.
+        </span>
+      </div>
+      <Card
+        className="rounded-2xl! border-slate-200!"
+        styles={{ body: { padding: "4px 16px 16px" } }}
+      >
         <Tabs
-          activeKey={search.choice("tab", ["queue", "rules"], "queue")}
+          activeKey={search.choice("tab", ["queue", "rules"], "rules")}
           onChange={(tab) => search.update({ tab })}
           items={[
             {
               key: "queue",
-              label: `Hàng đợi chờ phân công (${queueQuery.data?.totalElements ?? 0})`,
+              label: `Chờ phân công (${queueQuery.data?.totalElements ?? 0})`,
               children: (
                 <>
                   {queueQuery.error && (
@@ -473,10 +483,12 @@ function AdminRoutingContent() {
                 setAssignTeamId(val);
                 setAssignAgentId(undefined);
               }}
-              options={(teamsQuery.data ?? []).map((t) => ({
-                value: t.id,
-                label: t.name,
-              }))}
+              options={(teamsQuery.data ?? [])
+                .filter((t) => t.isActive)
+                .map((t) => ({
+                  value: t.id,
+                  label: t.name,
+                }))}
             />
           </div>
           <div>
@@ -489,7 +501,7 @@ function AdminRoutingContent() {
               onChange={setAssignAgentId}
               options={teamAgents.map((u) => ({
                 value: u.id,
-                label: `${u.fullName} (${u.isAvailable ? "Sẵn sàng" : "Bận"})`,
+                label: u.fullName,
               }))}
             />
           </div>
@@ -509,7 +521,7 @@ function AdminRoutingContent() {
       <Modal
         title={
           ruleModal?.type === "create"
-            ? "Thêm luật định tuyến mới"
+            ? "Thêm luật mới"
             : "Cập nhật luật định tuyến"
         }
         open={ruleModal !== null}
@@ -546,10 +558,12 @@ function AdminRoutingContent() {
               className="w-full"
               value={ruleTeamId}
               onChange={setRuleTeamId}
-              options={(teamsQuery.data ?? []).map((t) => ({
-                value: t.id,
-                label: t.name,
-              }))}
+              options={(teamsQuery.data ?? [])
+                .filter((t) => t.isActive)
+                .map((t) => ({
+                  value: t.id,
+                  label: t.name,
+                }))}
             />
           </div>
           <div>
@@ -566,7 +580,7 @@ function AdminRoutingContent() {
             />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-700">Tự động giao Agent:</span>
+            <span className="text-xs text-slate-700">Tự động phân công:</span>
             <Switch checked={ruleAutoAssign} onChange={setRuleAutoAssign} />
           </div>
           <div className="flex items-center justify-between">
@@ -581,7 +595,7 @@ function AdminRoutingContent() {
 
 export function AdminRoutingPage() {
   return (
-    <RequireRole allowedRoles={["SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["SUPERVISOR"]}>
       <AdminRoutingContent />
     </RequireRole>
   );

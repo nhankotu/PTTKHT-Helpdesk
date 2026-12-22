@@ -1,5 +1,7 @@
 package com.helpdesk.modules.ticket.entity;
 
+import com.helpdesk.common.exception.BusinessException;
+import com.helpdesk.common.exception.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -137,7 +139,17 @@ public class Ticket {
     public Long getTeamId() { return teamId; }
     public void setTeamId(Long teamId) { this.teamId = teamId; }
     public Long getAssignedAgentId() { return assignedAgentId; }
-    public void setAssignedAgentId(Long assignedAgentId) { this.assignedAgentId = assignedAgentId; }
+    public void setAssignedAgentId(Long assignedAgentId) {
+        if (this.assignedAgentId != null && assignedAgentId != null
+                && !this.assignedAgentId.equals(assignedAgentId)) {
+            throw BusinessException.unprocessable(ErrorCode.INVALID_STATE_TRANSITION,
+                    "Hãy bỏ phân công hiện tại trước khi giao ticket cho nhân viên khác.");
+        }
+        this.assignedAgentId = assignedAgentId;
+        if (status.isOpen()) {
+            status = assignedAgentId == null ? TicketStatus.NEW : TicketStatus.IN_PROGRESS;
+        }
+    }
     public String getSubject() { return subject; }
     public String getDescription() { return description; }
     public TicketStatus getStatus() { return status; }

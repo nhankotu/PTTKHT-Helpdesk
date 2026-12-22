@@ -10,7 +10,6 @@ public record UserProfileDto(
         Set<String> roles,
         Set<Long> teamIds,
         Long customerId,
-        boolean isActive,
-        boolean isAvailable
+        boolean isActive
 ) {
 }

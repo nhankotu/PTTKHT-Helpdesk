@@ -1,5 +1,6 @@
 package com.helpdesk.modules.ticket.dto;
 
+import com.helpdesk.modules.ticket.entity.QueueSla;
 import com.helpdesk.modules.ticket.entity.MessageDeliveryStatus;
 import com.helpdesk.modules.ticket.entity.MessageDirection;
 import com.helpdesk.modules.ticket.entity.MessageSenderType;
@@ -15,7 +16,7 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Bộ DTO dành cho Không gian Nhân viên (AGENT, SUPERVISOR, ADMIN).
+ * Bộ DTO dành cho Không gian Nhân viên (AGENT, SUPERVISOR).
  */
 public final class StaffTicketDtos {
 
@@ -43,7 +44,9 @@ public final class StaffTicketDtos {
             Instant closedAt,
             Instant createdAt,
             Instant updatedAt,
-            int version
+            int version,
+            QueueSla.Summary sla,
+            String customerName
     ) {
     }
 
@@ -69,19 +72,11 @@ public final class StaffTicketDtos {
 
             @NotBlank(message = "Nội dung không được để trống")
             @Size(max = 10000, message = "Nội dung tối đa 10000 ký tự")
-            String body,
-
-            TicketStatus targetStatus,
-            String resolutionCode,
-            Integer version
+            String body
     ) {
     }
 
-    public record StaffMessageCreateResponse(
-            StaffMessageDto message,
-            TicketStatus ticketStatus,
-            int ticketVersion
-    ) {
+    public record StaffMessageCreateResponse(StaffMessageDto message) {
     }
 
     public record StatusUpdateRequest(
