@@ -63,9 +63,12 @@ export function ProductGallery({
             <span className="pd-play-badge">▶</span>
             <small>Video</small>
           </button>
-          <a href="#tong-quan" className="pd-thumb-tile pd-thumb-special">
+          <a
+            href="#tong-quan"
+            className="pd-thumb-tile pd-thumb-special text-center"
+          >
             <StarFilled />
-            <small>Tính năng nổi bật</small>
+            <small className="px-2">Tính năng nổi bật</small>
           </a>
           {thumbs.map((src, idx) => (
             <button

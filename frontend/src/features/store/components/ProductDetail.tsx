@@ -261,8 +261,11 @@ export function ProductDetail({
   ];
 
   return (
-    <div className="pd-page pd-cps-page">
-      <nav aria-label="Đường dẫn sản phẩm" className="pd-crumb pd-cps-crumb">
+    <div className="">
+      <nav
+        aria-label="Đường dẫn sản phẩm"
+        className="pd-crumb pd-cps-crumb -mt-4 text-xs"
+      >
         <Link to="/">
           <HomeOutlined /> Trang chủ
         </Link>
@@ -285,109 +288,113 @@ export function ProductDetail({
         </Link> */}
       </nav>
 
-      <header className="pd-cps-header">
-        <h1>{product.name}</h1>
-        <div className="pd-cps-meta-row">
-          <div className="pd-cps-rating">
-            <StarFilled className="pd-star" />
-            <strong>{(ext.rating ?? 5).toFixed(1).replace(".0", "")}</strong>
-            <span>({ext.reviewCount ?? 6} đánh giá)</span>
+      <div className="pd-cps-page">
+        {" "}
+        <header className="pd-cps-header">
+          <h1>{product.name}</h1>
+          <div className="pd-cps-meta-row">
+            <div className="pd-cps-rating">
+              <StarFilled className="pd-star" />
+              <strong>{(ext.rating ?? 5).toFixed(1).replace(".0", "")}</strong>
+              <span>({ext.reviewCount ?? 6} đánh giá)</span>
+            </div>
+            <div className="pd-cps-quick-actions">
+              <a href="#tong-quan">
+                <InfoCircleOutlined /> Mô tả
+              </a>
+              <a href="#thong-so">
+                <FileTextOutlined /> Thông số
+              </a>
+              <Link to={storeRoot}>
+                <SwapOutlined /> So sánh
+              </Link>
+              <a href="#bao-hanh-goi">
+                <SafetyCertificateOutlined /> Bảo hành
+              </a>
+              <button
+                type="button"
+                className={liked ? "is-active" : ""}
+                onClick={() => setLiked((prev) => !prev)}
+              >
+                {liked ? <HeartFilled /> : <HeartOutlined />} Yêu thích
+              </button>
+            </div>
           </div>
-          <div className="pd-cps-quick-actions">
-            <a href="#tong-quan">
-              <InfoCircleOutlined /> Mô tả
-            </a>
-            <a href="#thong-so">
-              <FileTextOutlined /> Thông số
-            </a>
-            <Link to={storeRoot}>
-              <SwapOutlined /> So sánh
-            </Link>
-            <a href="#bao-hanh-goi">
-              <SafetyCertificateOutlined /> Bảo hành
-            </a>
-            <button
-              type="button"
-              className={liked ? "is-active" : ""}
-              onClick={() => setLiked((prev) => !prev)}
-            >
-              {liked ? <HeartFilled /> : <HeartOutlined />} Yêu thích
-            </button>
+        </header>
+        <div className="pd-cps-layout">
+          <div className="pd-cps-left">
+            <ProductGallery
+              name={product.name}
+              thumbs={thumbs}
+              activeThumbIdx={activeThumbIdx}
+              fallbackImage={product.fallbackImage}
+              onSelectThumb={setActiveThumbIdx}
+            />
+            <ProductCommitments box={product.box} />
+            <ProductSpecsTable
+              specs={product.specs}
+              showAll={showAllSpecs}
+              storeRoot={storeRoot}
+              onToggleAll={() => setShowAllSpecs((v) => !v)}
+            />
           </div>
-        </div>
-      </header>
 
-      <div className="pd-cps-layout">
-        <div className="pd-cps-left">
-          <ProductGallery
-            name={product.name}
-            thumbs={thumbs}
-            activeThumbIdx={activeThumbIdx}
+          <ProductPurchaseSidebar
+            productName={product.name}
             fallbackImage={product.fallbackImage}
-            onSelectThumb={setActiveThumbIdx}
-          />
-          <ProductCommitments box={product.box} />
-          <ProductSpecsTable
-            specs={product.specs}
-            showAll={showAllSpecs}
+            activeImage={activeImage}
+            activePrice={activePrice}
+            activeOriginalPrice={activeOriginalPrice}
+            monthlyInstallment={monthlyInstallment}
+            pct={pct}
+            tradeInPrice={
+              ext.tradeInPrice ?? Math.max(0, activePrice - 2000000)
+            }
+            tradeInBonus={ext.tradeInBonus ?? 2000000}
+            promotions={promotions}
+            variants={variants}
+            activeVariantId={activeVariant?.id}
+            onSelectVariant={setSelectedVariantId}
+            colors={colors}
+            activeColorId={activeColor?.id}
+            onSelectColor={setSelectedColorId}
+            selectedCity={selectedCity}
+            selectedDistrict={selectedDistrict}
+            onChangeCity={setSelectedCity}
+            onChangeDistrict={setSelectedDistrict}
+            branches={branches}
+            addOns={addOns}
+            accessories={accessories}
+            addedAccessories={addedAccessories}
+            onToggleAccessory={(id) =>
+              setAddedAccessories((prev) =>
+                prev.includes(id)
+                  ? prev.filter((item) => item !== id)
+                  : [...prev, id],
+              )
+            }
+            warranties={warranties}
+            selectedWarrantyIds={selectedWarrantyIds}
+            onToggleWarranty={(id) =>
+              setSelectedWarrantyIds((prev) =>
+                prev.includes(id)
+                  ? prev.filter((item) => item !== id)
+                  : [...prev, id],
+              )
+            }
+            atLimit={atLimit}
+            cartPath={cartPath}
+            supportPath={supportPath}
             storeRoot={storeRoot}
-            onToggleAll={() => setShowAllSpecs((v) => !v)}
+            onAdd={onAdd}
           />
         </div>
-
-        <ProductPurchaseSidebar
-          productName={product.name}
-          fallbackImage={product.fallbackImage}
-          activeImage={activeImage}
-          activePrice={activePrice}
-          activeOriginalPrice={activeOriginalPrice}
-          monthlyInstallment={monthlyInstallment}
-          pct={pct}
-          tradeInPrice={ext.tradeInPrice ?? Math.max(0, activePrice - 2000000)}
-          tradeInBonus={ext.tradeInBonus ?? 2000000}
-          promotions={promotions}
-          variants={variants}
-          activeVariantId={activeVariant?.id}
-          onSelectVariant={setSelectedVariantId}
-          colors={colors}
-          activeColorId={activeColor?.id}
-          onSelectColor={setSelectedColorId}
-          selectedCity={selectedCity}
-          selectedDistrict={selectedDistrict}
-          onChangeCity={setSelectedCity}
-          onChangeDistrict={setSelectedDistrict}
-          branches={branches}
-          addOns={addOns}
-          accessories={accessories}
-          addedAccessories={addedAccessories}
-          onToggleAccessory={(id) =>
-            setAddedAccessories((prev) =>
-              prev.includes(id)
-                ? prev.filter((item) => item !== id)
-                : [...prev, id],
-            )
-          }
-          warranties={warranties}
-          selectedWarrantyIds={selectedWarrantyIds}
-          onToggleWarranty={(id) =>
-            setSelectedWarrantyIds((prev) =>
-              prev.includes(id)
-                ? prev.filter((item) => item !== id)
-                : [...prev, id],
-            )
-          }
-          atLimit={atLimit}
-          cartPath={cartPath}
-          supportPath={supportPath}
-          storeRoot={storeRoot}
-          onAdd={onAdd}
-        />
+        <div className="space-y-4 my-4">
+          <ProductReviews productName={product.name} />
+          <ProductQA productName={product.name} />
+        </div>
       </div>
 
-      <div className="space-y-4 my-4">
-        <ProductReviews productName={product.name} />
-        <ProductQA productName={product.name} />
-      </div>
       {/* <div className="pd-cps-lower">
         <section id="tong-quan" className="pd-panel pd-overview pd-cps-section">
           <div className="pd-section-heading">

@@ -301,7 +301,7 @@ export function StorePage() {
       : 0;
 
   return (
-    <div className={productId ? "ts-store" : "ts-store ts-home"}>
+    <div className={productId ? "ts-store ts-home" : "ts-store ts-home"}>
       <StoreHeader
         storeRoot={storeRoot}
         summary={summary}
@@ -311,23 +311,25 @@ export function StorePage() {
         jumpToCategory={jumpToCategory}
         onGuide={() => setPanel("support")}
       />
-      <main id="main-content">
+      <main id="main-content" className="ts-main">
         {productId ? (
           selected ? (
-            <ProductDetail
-              key={selected.id}
-              related={getRelatedProducts(selected)}
-              product={selected}
-              storeRoot={storeRoot}
-              cartPath={cartPath}
-              supportPath={supportPath}
-              backTarget={backTarget}
-              atLimit={cart[selected.id] === 99}
-              onAdd={async () => {
-                if (!(await changeQuantity(selected.id, 1))) return;
-                setPanel("cart");
-              }}
-            />
+            <>
+              <ProductDetail
+                key={selected.id}
+                related={getRelatedProducts(selected)}
+                product={selected}
+                storeRoot={storeRoot}
+                cartPath={cartPath}
+                supportPath={supportPath}
+                backTarget={backTarget}
+                atLimit={cart[selected.id] === 99}
+                onAdd={async () => {
+                  if (!(await changeQuantity(selected.id, 1))) return;
+                  setPanel("cart");
+                }}
+              />
+            </>
           ) : (
             <section className="ts-missing">
               <h1>Không tìm thấy sản phẩm</h1>

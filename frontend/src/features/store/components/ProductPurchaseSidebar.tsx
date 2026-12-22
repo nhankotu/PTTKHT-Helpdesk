@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "antd";
+import { Button, Select } from "antd";
 import {
   AimOutlined,
   CheckCircleOutlined,
@@ -110,6 +110,136 @@ function chunkItems<T>(items: T[], size: number): T[][] {
   return pages.length ? pages : [[]];
 }
 
+const CITY_DISTRICTS: Record<string, string[]> = {
+  "Hồ Chí Minh": [
+    "Quận 1",
+    "Quận 3",
+    "Quận 4",
+    "Quận 5",
+    "Quận 6",
+    "Quận 7",
+    "Quận 8",
+    "Quận 10",
+    "Quận 11",
+    "Quận 12",
+    "Bình Thạnh",
+    "Gò Vấp",
+    "Phú Nhuận",
+    "Tân Bình",
+    "Tân Phú",
+    "Thủ Đức",
+    "Bình Chánh",
+    "Cần Giờ",
+    "Củ Chi",
+    "Hóc Môn",
+    "Nhà Bè",
+  ],
+  "Hà Nội": [
+    "Ba Đình",
+    "Hoàn Kiếm",
+    "Đống Đa",
+    "Cầu Giấy",
+    "Hai Bà Trưng",
+    "Hoàng Mai",
+    "Thanh Xuân",
+    "Tây Hồ",
+    "Long Biên",
+    "Hà Đông",
+    "Nam Từ Liêm",
+    "Bắc Từ Liêm",
+    "Ba Vì",
+    "Chương Mỹ",
+    "Đan Phượng",
+    "Đông Anh",
+    "Gia Lâm",
+    "Hoài Đức",
+    "Mê Linh",
+    "Mỹ Đức",
+    "Phú Xuyên",
+    "Phúc Thọ",
+    "Quốc Oai",
+    "Sóc Sơn",
+    "Thạch Thất",
+    "Thanh Oai",
+    "Thanh Trì",
+    "Thường Tín",
+    "Ứng Hòa",
+  ],
+  "Đà Nẵng": [
+    "Hải Châu",
+    "Thanh Khê",
+    "Sơn Trà",
+    "Ngũ Hành Sơn",
+    "Liên Chiểu",
+    "Cẩm Lệ",
+    "Hòa Vang",
+    "Hoàng Sa",
+  ],
+  "Hải Phòng": [
+    "Hồng Bàng",
+    "Ngô Quyền",
+    "Lê Chân",
+    "Hải An",
+    "Kiến An",
+    "Đồ Sơn",
+    "Dương Kinh",
+    "An Dương",
+    "An Lão",
+    "Bạch Long Vĩ",
+    "Cát Hải",
+    "Kiến Thụy",
+    "Thủy Nguyên",
+    "Tiên Lãng",
+    "Vĩnh Bảo",
+  ],
+  "Cần Thơ": [
+    "Ninh Kiều",
+    "Bình Thủy",
+    "Cái Răng",
+    "Ô Môn",
+    "Thốt Nốt",
+    "Cờ Đỏ",
+    "Phong Điền",
+    "Thới Lai",
+    "Vĩnh Thạnh",
+  ],
+  "Bình Dương": [
+    "Thủ Dầu Một",
+    "Dĩ An",
+    "Thuận An",
+    "Bến Cát",
+    "Tân Uyên",
+    "Bắc Tân Uyên",
+    "Bàu Bàng",
+    "Dầu Tiếng",
+    "Phú Giáo",
+  ],
+  "Đồng Nai": [
+    "Biên Hòa",
+    "Long Khánh",
+    "Cẩm Mỹ",
+    "Định Quán",
+    "Long Thành",
+    "Nhơn Trạch",
+    "Tân Phú",
+    "Thống Nhất",
+    "Trảng Bom",
+    "Vĩnh Cửu",
+    "Xuân Lộc",
+  ],
+  "Khánh Hòa": [
+    "Nha Trang",
+    "Cam Ranh",
+    "Ninh Hòa",
+    "Cam Lâm",
+    "Diên Khánh",
+    "Khánh Sơn",
+    "Khánh Vĩnh",
+    "Trường Sa",
+    "Vạn Ninh",
+  ],
+};
+
 export function ProductPurchaseSidebar({
   productName,
   fallbackImage,
@@ -192,6 +322,19 @@ export function ProductPurchaseSidebar({
     if (!el) return;
     el.scrollBy({ left: dir * 240, behavior: "smooth" });
   };
+
+  const cityOptions = Object.keys(CITY_DISTRICTS).map((city) => ({
+    label: city,
+    value: city,
+  }));
+
+  const districtOptions = useMemo(() => {
+    const districts = CITY_DISTRICTS[selectedCity] ?? [];
+    return districts.map((district) => ({
+      label: district,
+      value: district,
+    }));
+  }, [selectedCity]);
 
   return (
     <aside className="flex flex-col gap-4 text-slate-900">
@@ -545,28 +688,34 @@ export function ProductPurchaseSidebar({
             </a>
           </div>
 
-          <select
-            value={selectedCity}
-            onChange={(e) => onChangeCity(e.target.value)}
+          <Select
+            value={selectedCity || undefined}
+            onChange={(value) => {
+              onChangeCity(value);
+              onChangeDistrict("");
+            }}
+            options={cityOptions}
+            placeholder="Tỉnh/Thành phố"
             aria-label="Chọn tỉnh thành"
-            className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
-          >
-            <option value="Hồ Chí Minh">Hồ Chí Minh</option>
-            <option value="Hà Nội">Hà Nội</option>
-            <option value="Đà Nẵng">Đà Nẵng</option>
-          </select>
+            showSearch
+            optionFilterProp="label"
+            className="w-40"
+            size="middle"
+          />
 
-          <select
-            value={selectedDistrict}
-            onChange={(e) => onChangeDistrict(e.target.value)}
+          <Select
+            value={selectedDistrict || undefined}
+            onChange={(value) => onChangeDistrict(value ?? "")}
+            options={districtOptions}
+            placeholder="Quận/Huyện"
             aria-label="Chọn quận huyện"
-            className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
-          >
-            <option value="">Quận/Huyện</option>
-            <option value="Thủ Đức">Thủ Đức</option>
-            <option value="Quận 1">Quận 1</option>
-            <option value="Cầu Giấy">Cầu Giấy</option>
-          </select>
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            disabled={!districtOptions.length}
+            className="w-44"
+            size="middle"
+          />
 
           <Button
             type="link"
