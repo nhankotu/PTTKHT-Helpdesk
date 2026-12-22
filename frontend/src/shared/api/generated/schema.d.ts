@@ -79,7 +79,23 @@ export interface paths {
       cookie?: never;
     };
     get: operations["guardrail"];
-    put: operations["update"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/ai/token-limits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["limits"];
+    put: operations["updateLimits"];
     post?: never;
     delete?: never;
     options?: never;
@@ -1152,6 +1168,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/reports/operations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["operations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/reports/overview": {
     parameters: {
       query?: never;
@@ -1230,7 +1262,8 @@ export interface paths {
     get: operations["getArticleDetail"];
     put?: never;
     post?: never;
-    delete?: never;
+    /** Xóa mềm văn bản và ngừng sử dụng các phiên bản đang xuất bản */
+    delete: operations["deleteArticle"];
     options?: never;
     head?: never;
     patch?: never;
@@ -1426,6 +1459,54 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    Limits: {
+      /** Format: int32 */
+      model1?: number;
+      /** Format: int32 */
+      model2?: number;
+      /** Format: int64 */
+      monthly1?: number;
+      /** Format: int64 */
+      monthly2?: number;
+    };
+    Operations: {
+      current?: components["schemas"]["Workload"];
+      days?: components["schemas"]["Volume"][];
+      employees?: components["schemas"]["Employee"][];
+    };
+    Employee: {
+      /** Format: int64 */
+      id?: number;
+      name?: string;
+      /** Format: int64 */
+      working?: number;
+      /** Format: int64 */
+      resolved?: number;
+      /** Format: int64 */
+      onTime?: number;
+      /** Format: int64 */
+      withDeadline?: number;
+      /** Format: double */
+      rating?: number;
+      /** Format: int64 */
+      reviews?: number;
+    };
+    Workload: {
+      /** Format: int64 */
+      waiting?: number;
+      /** Format: int64 */
+      working?: number;
+      /** Format: int64 */
+      late?: number;
+    };
+    Volume: {
+      /** Format: date */
+      day?: string;
+      /** Format: int64 */
+      incoming?: number;
+      /** Format: int64 */
+      resolved?: number;
+    };
     KbVersionCreateOrUpdateRequest: {
       title: string;
       summary?: string;
@@ -2006,7 +2087,7 @@ export interface components {
       email: string;
       password: string;
       phone?: string;
-      roles: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN")[];
+      roles: ("CUSTOMER" | "AGENT" | "SUPERVISOR")[];
     };
     AdminTeamCreateRequest: {
       code: string;
@@ -2201,7 +2282,7 @@ export interface components {
       fullName?: string;
       phone?: string;
       active?: boolean;
-      roles?: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN")[];
+      roles?: ("CUSTOMER" | "AGENT" | "SUPERVISOR")[];
     };
     AdminTeamUpdateRequest: {
       name?: string;
@@ -2745,7 +2826,27 @@ export interface operations {
       };
     };
   };
-  update: {
+  limits: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Limits"];
+        };
+      };
+    };
+  };
+  updateLimits: {
     parameters: {
       query?: never;
       header?: never;
@@ -2754,7 +2855,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["Guardrail"];
+        "application/json": components["schemas"]["Limits"];
       };
     };
     responses: {
@@ -2764,7 +2865,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "*/*": components["schemas"]["Guardrail"];
+          "*/*": components["schemas"]["Limits"];
         };
       };
     };
@@ -3214,6 +3315,9 @@ export interface operations {
   listAllArticles: {
     parameters: {
       query: {
+        scope?: "PUBLIC" | "INTERNAL_AGENT";
+        status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "ARCHIVED";
+        q?: string;
         pageable: components["schemas"]["Pageable"];
       };
       header?: never;
@@ -3775,7 +3879,7 @@ export interface operations {
   listUsers: {
     parameters: {
       query?: {
-        role?: "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
+        role?: "CUSTOMER" | "AGENT" | "SUPERVISOR";
         teamId?: number;
         isActive?: boolean;
       };
@@ -4505,6 +4609,28 @@ export interface operations {
       };
     };
   };
+  operations: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["Operations"];
+        };
+      };
+    };
+  };
   getOverview: {
     parameters: {
       query?: {
@@ -4612,6 +4738,26 @@ export interface operations {
         content: {
           "*/*": components["schemas"]["KbArticleDetailDto"];
         };
+      };
+    };
+  };
+  deleteArticle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        articleId: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

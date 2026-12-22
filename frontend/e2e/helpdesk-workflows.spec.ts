@@ -2,7 +2,7 @@ import { mockGuestCart } from "./storeMocks";
 import { expect, test, type Page } from "@playwright/test";
 import { products as storeProducts } from "../src/features/store/catalog.fixture";
 
-type Role = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
+type Role = "CUSTOMER" | "AGENT" | "SUPERVISOR";
 
 test.beforeEach(async ({ page }) => {
   await mockGuestCart(page);
@@ -67,11 +67,13 @@ async function installApiMocks(page: Page, role: Role) {
     if (path === "/api/v1/customer/cart" && method === "GET") {
       return route.fulfill({ json: { version: 0, items: {} } });
     }
-    if (path === "/api/v1/admin/ai/quality") return route.fulfill({json:{
-      chat:{conversations:5,ratings:2,averageStars:4.5,lowRatings:0,handoffs:1,ticketsCreated:1,explicitlyEnded:2},
-      agentFeedback:{total:0,accepted:0,edited:0,rejected:0,escalated:0},ragOutcomes:[],modelUsage:[],
-    }});
-    if (path === "/api/v1/admin/ai/guardrail") return route.fulfill({json:{minConfidence:0.8}});
+    if (path === "/api/v1/reports/operations") {
+      return route.fulfill({json:{
+        current:{waiting:8,working:3,late:1},
+        days:[{day:"2026-12-01",incoming:5,resolved:3}],
+        employees:[{id:4,name:"Nhân viên mẫu",working:3,resolved:3,withDeadline:3,onTime:2,reviews:1,rating:4}]
+      }});
+    }
     if (path === "/api/v1/auth/me" && method === "GET") {
       return route.fulfill({ json: user });
     }
@@ -929,7 +931,7 @@ test("Customer flow: /ho-tro intake + KB, /yeu-cau-cua-toi/:id CSAT, /store KB Q
   // RBAC check: CUSTOMER blocked from /agent/tickets and /admin/routing
   await page.goto("/agent/tickets");
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
-  await page.goto("/admin/routing");
+  await page.goto("/supervisor/config/routing");
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
 
   expect(errors).toEqual([]);
@@ -1041,7 +1043,7 @@ test("Agent flow: editable AI draft, no auto-send, notifications, KB", async ({
   await expect(page.getByRole("columnheader", {name: "Khách hàng"})).toBeVisible();
   await page.getByRole("button", {name: /Thông báo/}).click();
   await page.getByRole("link", {name: /TK-101.*Trần Văn B đã trả lời/}).click();
-  await expect(page).toHaveURL(/agent\/tickets\/101$/);
+  await expect(page).toHaveURL("/agent/tickets/101?returnTo=%2Fagent%2Ftickets");
 
   await page.goto("/kb");
   await expect(page.getByRole("heading", { name: "Tài liệu sử dụng" })).toBeVisible();
@@ -1056,7 +1058,7 @@ test("Agent flow: editable AI draft, no auto-send, notifications, KB", async ({
   expect(errors).toEqual([]);
 });
 
-for (const role of ["ADMIN","SUPERVISOR"] as const) test(`Responsive consoles for ${role}`, async ({
+for (const role of ["SUPERVISOR"] as const) test(`Responsive consoles for ${role}`, async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -1065,18 +1067,16 @@ for (const role of ["ADMIN","SUPERVISOR"] as const) test(`Responsive consoles fo
   await seedSession(page, role);
   await installApiMocks(page, role);
 
-  const routes = role === "ADMIN" ? [
-    {path:"/admin/ai", heading:"Chất lượng trợ lý AI"},
-    { path: "/admin/kb", heading: "Phê duyệt & Kiểm soát Kho tri thức" },
-  ] : [
-    { path: "/admin/routing", heading: "Phân công & Luật định tuyến (UC04)" },
-    { path: "/admin/sla", heading: "Chính sách & Cảnh báo SLA (UC05)" },
-    { path: "/admin/users-teams", heading: "Quản lý Tài khoản & Nhóm hỗ trợ" },
+  const routes = [
+    {path:"/supervisor/dashboard", heading:"Danh sách nhân viên"},
+    { path: "/supervisor/config/documents", heading: "Văn bản" },
+    { path: "/supervisor/config/routing", heading: "Luật định tuyến" },
+    { path: "/supervisor/config/sla", heading: "Chính sách SLA" },
     {
-      path: "/admin/settings",
-      heading: "Cấu hình Danh mục, Kênh & Inbound Events",
+      path: "/supervisor/config/settings",
+      heading: "Loại ticket và kênh tiếp nhận",
     },
-    { path: "/admin/reports", heading: "Báo cáo Tổng quan Quản trị (UC08)" },
+    { path: "/admin/reports", heading: "Tổng quan" },
   ];
 
   for (const r of routes) {
@@ -1101,8 +1101,7 @@ for (const role of ["ADMIN","SUPERVISOR"] as const) test(`Responsive consoles fo
 });
 
 for (const [role, destination] of [
-  ["ADMIN", "/admin/ai"],
-  ["SUPERVISOR", "/supervisor/tickets"],
+  ["SUPERVISOR", "/admin/reports"],
   ["AGENT", "/agent/tickets"],
   ["CUSTOMER", "/"],
 ] as const) {
@@ -1136,7 +1135,7 @@ for (const [role, destination] of [
     await expect(page).toHaveURL(destination);
     if (role !== "CUSTOMER")
       await expect(
-        page.locator("header").getByRole("link", { name: role === "ADMIN" ? "Chất lượng AI" : "Hàng đợi Ticket", exact: true }),
+        page.locator("header").getByRole("link", { name: role === "SUPERVISOR" ? "Tổng quan" : "Hàng đợi Ticket", exact: true }),
       ).toHaveAttribute("aria-current", "page");
   });
 }
@@ -1155,20 +1154,20 @@ for (const [role, base] of [
     await page.getByRole("link", { name: "HD-2026-0101", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${base}/101\\?returnTo=`));
     await page.reload();
-    await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+    await page.getByRole("link", { name: "Quay lại", exact: true }).click();
     await expect(page).toHaveURL(source);
     await expect(
       page.getByPlaceholder("Tìm mã ticket, tiêu đề, nội dung..."),
     ).toHaveValue("HD");
     await expect(
-      page.getByRole("tab", { name: "Chưa phân công" }),
+      page.getByRole("tab", { name: /Chưa tiếp nhận/ }),
     ).toHaveAttribute("aria-selected", "true");
     await page.goto(`${base}/101`);
     await page.reload();
-    await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+    await page.getByRole("link", { name: "Quay lại", exact: true }).click();
     await expect(page).toHaveURL(base);
     await page.goto(`${base}/101?returnTo=https://example.com`);
-    await page.getByRole("button", { name: "Quay lại", exact: true }).click();
+    await page.getByRole("link", { name: "Quay lại", exact: true }).click();
     await expect(page).toHaveURL(base);
   });
 }
@@ -1191,7 +1190,7 @@ test("customer and agent cannot enter manager ticket routes", async ({
 }) => {
   await seedSession(page, "AGENT");
   await installApiMocks(page, "AGENT");
-  for (const path of ["/admin/tickets/101", "/supervisor/tickets"]) {
+  for (const path of ["/supervisor/dashboard", "/supervisor/tickets"]) {
     await page.goto(path);
     await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
   }
@@ -1226,14 +1225,14 @@ test("supervisor returns from a ticket to the original routing page and paginati
       },
     }),
   );
-  await page.goto("/admin/routing?tab=queue&page=1");
+  await page.goto("/supervisor/config/routing?tab=queue&page=1");
   await page.getByRole("link", { name: "HD-2026-0101", exact: true }).click();
   await expect(page).toHaveURL(/\/supervisor\/tickets\/101\?returnTo=/);
   await page.reload();
-  await page.getByRole("button", { name: "Quay lại", exact: true }).click();
-  await expect(page).toHaveURL("/admin/routing?tab=queue&page=1");
+  await page.getByRole("link", { name: "Quay lại", exact: true }).click();
+  await expect(page).toHaveURL("/supervisor/config/routing?tab=queue&page=1");
   await expect(
-    page.getByRole("link", { name: "Phân công & Định tuyến", exact: true }),
+    page.getByRole("link", { name: "Luật định tuyến", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".ant-pagination-item-active")).toHaveText("2");
 });
@@ -1701,16 +1700,16 @@ test("Storefront / backTarget keeps product flow working cleanly", async ({
   await expect(page).toHaveURL("/");
 });
 
-test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Customer routes and see zero retail links", async ({
+test("Strict token-layer isolation: SUPERVISOR and AGENT cannot enter Storefront/Customer routes and see zero retail links", async ({
   page,
 }) => {
-  // 1. ADMIN session stays strictly in Admin layer
-  await seedSession(page, "ADMIN");
-  await installApiMocks(page, "ADMIN");
+  // 1. SUPERVISOR session stays strictly in Admin layer
+  await seedSession(page, "SUPERVISOR");
+  await installApiMocks(page, "SUPERVISOR");
 
   for (const blockedRetailPath of ["/", "/store", "/gio-hang", "/ho-tro"]) {
     await page.goto(blockedRetailPath);
-    await expect(page).toHaveURL("/admin/ai");
+    await expect(page).toHaveURL("/admin/reports");
   }
   await expect(
     page.locator(
@@ -1723,7 +1722,7 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /Về khu vực của tôi/ }),
-  ).toHaveAttribute("href", "/admin/ai");
+  ).toHaveAttribute("href", "/admin/reports");
 
   // 2. AGENT session stays strictly in Agent layer (blocked from Storefront & Admin consoles)
   await seedSession(page, "AGENT");
@@ -1741,7 +1740,7 @@ test("Strict token-layer isolation: ADMIN and AGENT cannot enter Storefront/Cust
 
   await page.goto("/admin/reports");
   await expect(page.getByText(/403 — Không có quyền truy cập/)).toBeVisible();
-  await page.goto("/admin/users-teams");
+  await page.goto("/supervisor/config/settings");
   await expect(page.getByText("Không có quyền truy cập (403)")).toBeVisible();
 
   // 3. CUSTOMER session stays in Customer/Storefront layer (blocked from Staff/Admin & /staff/login)
@@ -1869,4 +1868,185 @@ test("Khách kết thúc và đánh giá AI", async ({page}) => {
   await page.getByRole("button",{name:"4 sao",exact:true}).press("Enter");
   await expect(page.getByText("Cảm ơn bạn đã đánh giá trợ lý AI 4/5 sao.")).toBeVisible();
   expect(calls).toBe(2);
+});
+
+test("Manager controls both AI budgets and sees guardrail without editing it", async ({page}) => {
+  await seedSession(page,"SUPERVISOR");
+  await installApiMocks(page,"SUPERVISOR");
+  let limits = {model1:2500, model2:4000, monthly1:null as number|null, monthly2:null as number|null};
+  await page.route("**/api/v1/admin/ai/**", route=>{
+    const request=route.request();
+    if(request.url().includes("token-limits")){
+      if(request.method()==="PUT") limits=request.postDataJSON();
+      return route.fulfill({json:limits});
+    }
+    if(request.url().includes("guardrail")) return route.fulfill({json:{minConfidence:0.8}});
+    return route.fulfill({json:{
+      period:"2026-12",models:{model1:"gemini:gemini-3.5-flash-lite",model2:"openai-compatible:openai/gpt-oss-120b"},
+      monthly:[{stage:"model1",model:"gemini:gemini-3.5-flash-lite",inputTokens:1000000,outputTokens:0,pendingTokens:0,missing:0}],
+      modelUsage:[],ragOutcomes:[],
+    }});
+  });
+  await page.goto("/supervisor/dashboard");
+  await page.getByRole("link",{name:"AI", exact:true}).click();
+  await expect(page.getByText("80%",{exact:true})).toBeVisible();
+  await expect(page.getByText("Chỉ xem",{exact:true})).toBeVisible();
+  await expect(page.getByText(/7\.856.*₫/).first()).toBeVisible();
+  await page.getByRole("button",{name:"Đặt giới hạn token"}).click();
+  await page.getByLabel("Giới hạn model 1").fill("2100");
+  await page.getByLabel("Ngân sách model 1").fill("2000000");
+  await page.getByLabel("Ngân sách model 2").fill("0");
+  await page.getByRole("button",{name:"Lưu giới hạn"}).click();
+  await expect(page.getByText("Tạm dừng",{exact:true})).toBeVisible();
+  expect(limits).toEqual({model1:2100,model2:4000,monthly1:2000000,monthly2:0});
+  await page.reload();
+  await expect(page.getByText("Tạm dừng",{exact:true})).toBeVisible();
+  await page.getByRole("link",{name:"Nhân viên",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Danh sách nhân viên"})).toBeVisible();
+});
+
+test("Supervisor manages document approval, deactivation and deletion in configuration", async ({page})=>{
+  await seedSession(page,"SUPERVISOR");
+  await installApiMocks(page,"SUPERVISOR");
+  const version={id:71,articleId:30,versionNumber:1,title:"Bảo hành",content:"Điều kiện bảo hành",status:"IN_REVIEW",createdAt:"2026-11-20T08:00:00Z"};
+  const article={id:30,articleCode:"KB-TEST",accessScope:"PUBLIC",versions:[version],updatedAt:version.createdAt};
+  let deleted=false;
+  await page.route("**/api/v1/kb/articles?*",route=>route.fulfill({json:{items:deleted?[]:[article],totalElements:deleted?0:1}}));
+  await page.route("**/api/v1/kb/articles/30",route=>{
+    if(route.request().method()==="DELETE"){deleted=true;return route.fulfill({status:204});}
+    return route.fulfill({json:article});
+  });
+  await page.route("**/api/v1/kb/versions/71/*",route=>{
+    const action=route.request().url().split("/").pop();
+    if(!["publish","revoke"].includes(action??"")) return route.abort();
+    version.status=action==="publish"?"PUBLISHED":"ARCHIVED";
+    return route.fulfill({json:version});
+  });
+  await page.goto("/admin/reports");
+  await page.getByRole("link",{name:"Cấu hình",exact:true}).click();
+  await expect(page).toHaveURL("/supervisor/config/documents");
+  await page.getByRole("button",{name:"Duyệt",exact:true}).click();
+  const detail=page.getByRole("dialog",{name:/Lịch sử phiên bản/});
+  await detail.getByRole("button",{name:"Duyệt và kích hoạt"}).click();
+  await page.getByRole("dialog",{name:"Duyệt và kích hoạt"}).getByRole("button",{name:"Duyệt và kích hoạt"}).click();
+  await expect(detail.getByText("Đã xuất bản")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"Ngừng dùng"}).click();
+  await page.getByRole("dialog",{name:"Ngừng sử dụng"}).getByRole("button",{name:"Ngừng sử dụng"}).click();
+  await expect(page.getByText("Đã lưu trữ",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Xóa KB-TEST"}).click();
+  await page.getByRole("dialog",{name:"Xóa văn bản"}).getByRole("button",{name:"Xóa văn bản"}).click();
+  await expect(page.getByText("Không tìm thấy văn bản")).toBeVisible();
+  expect(deleted).toBe(true);
+  await page.goto("/admin/kb");
+  await expect(page.locator(".nf-code")).toHaveText("404");
+});
+
+test("Supervisor sees individual completion and keeps the report period", async ({page}) => {
+  await seedSession(page, "SUPERVISOR");
+  await installApiMocks(page, "SUPERVISOR");
+  await page.route("**/api/v1/admin/users*", route => route.fulfill({json:[
+    {id:4,fullName:"Nhân viên mẫu",roles:["AGENT"],teamIds:[2],isActive:true},
+    {id:12,fullName:"Nhân viên mới",roles:["AGENT"],teamIds:[2],isActive:true},
+  ]}));
+  await page.route("**/api/v1/tickets?*", route => {
+    const params = new URL(route.request().url()).searchParams;
+    const totalElements = params.get("assignedAgentId") !== "4" ? 0 :
+      params.get("completed") === "true" ? 6 : params.get("status") === "IN_PROGRESS" ? 3 : 1;
+    return route.fulfill({json:{items:[],totalElements}});
+  });
+  await page.goto("/supervisor/dashboard");
+  await expect(page.getByText("Xem chi tiết", {exact:true})).toHaveCount(0);
+  await page.getByRole("row",{name:/Nhân viên mẫu/}).getByRole("cell").nth(2).click();
+  await expect(page).toHaveURL("/supervisor/dashboard/4?days=30");
+  await expect(page.getByText("60%",{exact:true})).toBeVisible();
+  await expect(page.getByText("66,7%",{exact:true})).toBeVisible();
+  await page.getByText("7 ngày",{exact:true}).click();
+  await page.getByRole("link",{name:"Danh sách nhân viên"}).click();
+  await expect(page).toHaveURL("/supervisor/dashboard?days=7");
+  await page.getByRole("link",{name:"Nhân viên mới",exact:true}).click();
+  await expect(page.getByText("Chưa có ticket để tính tỷ lệ")).toBeVisible();
+});
+
+test("Supervisor opens the employee workload and reads ticket conversation", async ({page}) => {
+ await seedSession(page,"SUPERVISOR");
+ await installApiMocks(page,"SUPERVISOR");
+ await page.route("**/api/v1/admin/users*",route=>route.fulfill({json:[{id:4,fullName:"Nhân viên mẫu",email:"agent@example.com",roles:["AGENT"],teamIds:[2],isActive:true},{id:12,fullName:"Nguyễn An",roles:["AGENT"],teamIds:[2],isActive:true}]}));
+ await page.goto("/supervisor/dashboard");
+ await expect(page.locator(".ops-header-left nav a")).toHaveText(["Tổng quan","Ticket","Nhân viên","AI","Cấu hình"]);
+ const request=page.waitForRequest(req=>{
+   const url=new URL(req.url());
+   return url.pathname==="/api/v1/tickets" && url.searchParams.get("assignedAgentId")==="4" && url.searchParams.get("status")==="IN_PROGRESS";
+ });
+ await page.getByTitle("Xem hiệu suất của Nhân viên mẫu").click();
+ await expect(page).toHaveURL("/supervisor/dashboard/4?days=30");
+ await request;
+ await page.locator("#employee-tickets").getByRole("link",{name:/HD-2026-0101/}).click();
+ await expect(page.getByRole("log")).toBeVisible();
+ await page.getByRole("link",{name:"Quay lại"}).click();
+ await expect(page).toHaveURL("/supervisor/dashboard/4?days=30");
+ await page.getByRole("link",{name:"Ticket",exact:true}).click();
+ await expect(page).toHaveURL("/supervisor/tickets");
+ await expect(page.locator(".ant-spin-spinning")).toHaveCount(0);
+ await expect(page.getByRole("link",{name:"HD-2026-0101",exact:true})).toHaveAttribute("href","/supervisor/tickets/101?returnTo=%2Fsupervisor%2Ftickets");
+ await page.locator("tr[data-row-key]").filter({hasText:"Nguyễn An"}).first().locator("td").nth(2).click();
+ await expect(page.getByRole("log")).toBeVisible();
+ await expect(page.getByRole("button",{name:"Đồng bộ"})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"Gửi",exact:true})).toHaveCount(0);
+ await page.getByRole("button",{name:"Bỏ phân công",exact:true}).click();
+ await expect(page.getByText("Bỏ phân công hiện tại")).toBeVisible();
+ await expect(page.getByRole("textbox",{name:"Tìm nhân viên"})).toHaveCount(0);
+});
+
+test("Supervisor searches departments and assigns an active member", async ({page}) => {
+  await seedSession(page,"SUPERVISOR");
+  await installApiMocks(page,"SUPERVISOR");
+  await page.route("**/api/v1/teams", route => route.fulfill({json:[
+    {id:2,name:"Kỹ thuật",isActive:true},{id:3,name:"Đổi trả",isActive:true}
+  ]}));
+  await page.route("**/api/v1/admin/users*", route => route.fulfill({json:[
+    {id:4,fullName:"Đỗ Bình",email:"binh@example.com",roles:["AGENT"],teamIds:[2,3],isActive:true},
+    {id:8,fullName:"Đã khóa",roles:["AGENT"],teamIds:[3],isActive:false},
+    {id:12,fullName:"Nguyễn An",roles:["AGENT"],teamIds:[2],isActive:true}
+  ]}));
+  let ticket = {
+    id:101, ticketCode:"HD-2026-0101", subject:"Kiểm tra bảo hành tai nghe",
+    status:"IN_PROGRESS", priority:"HIGH", allowedTransitions:[],
+    assignedAgentId:12, teamId:2, version:2
+  };
+  await page.route("**/api/v1/tickets/101", route=>route.fulfill({json:ticket}));
+  const transfers: unknown[]=[];
+  await page.route("**/api/v1/tickets/101/transfer", route=>{
+    const payload=route.request().postDataJSON();
+    transfers.push(payload);
+    ticket={...ticket,assignedAgentId:payload.assignedAgentId,teamId:payload.teamId,
+      version:ticket.version+1,status:payload.assignedAgentId?"IN_PROGRESS":"NEW"};
+    return route.fulfill({json:ticket});
+  });
+  await page.goto("/supervisor/tickets/101");
+  await page.getByRole("button",{name:"Bỏ phân công",exact:true}).click();
+  await expect(page.getByRole("textbox",{name:"Tìm nhân viên"})).toHaveCount(0);
+  const release=page.getByRole("button",{name:"Xác nhận bỏ phân công"});
+  await expect(release).toBeDisabled();
+  await page.getByRole("textbox",{name:"Lý do bỏ phân công"}).fill("Đổi ca trực");
+  await release.click();
+  await expect.poll(()=>transfers[0]).toEqual({teamId:2,assignedAgentId:null,reason:"Đổi ca trực",version:2});
+  await expect(page.getByText("Chưa tiếp nhận",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Phân công",exact:true}).click();
+  const search=page.getByRole("textbox",{name:"Tìm nhân viên"});
+  await search.fill("doi tra");
+  await expect(page.getByRole("radiogroup",{name:"Người nhận ticket"}).getByRole("radio")).toHaveCount(1);
+  await search.clear();
+  await page.getByRole("combobox",{name:"Phòng ban"}).fill("doi tra");
+  await page.locator(".ant-select-item-option").filter({hasText:"Đổi trả"}).click();
+  await expect(page.getByRole("radio",{name:/Giao chung/})).toBeVisible();
+  await search.fill("do binh");
+  await page.getByRole("radio",{name:/Đỗ Bình.*Đổi trả/}).check();
+  const submit=page.getByRole("button",{name:"Xác nhận phân công"});
+  await expect(submit).toBeDisabled();
+  await page.getByRole("textbox",{name:"Lý do phân công"}).fill("Kiểm tra đổi hàng");
+  await submit.click();
+  await expect.poll(()=>transfers[1]).toEqual({teamId:3,assignedAgentId:4,reason:"Kiểm tra đổi hàng",version:3});
+  await expect(page.getByRole("button",{name:"Bỏ phân công",exact:true})).toBeVisible();
+  expect(transfers).toHaveLength(2);
 });

@@ -34,7 +34,7 @@ public class ReferenceDataController {
     }
 
     @GetMapping("/teams")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Danh sách nhóm hỗ trợ (Staff only)")
     public ResponseEntity<List<TeamDto>> listTeams() {
         return ResponseEntity.ok(referenceDataService.listTeams());

@@ -1,3 +1,4 @@
+import { InfoCircleOutlined } from "@ant-design/icons";
 import { useListSearch } from "../../../shared/utils/useListSearch";
 import { ContextLink } from "../../../shared/components/ContextLink";
 import { useState } from "react";
@@ -243,7 +244,7 @@ function AdminSlaContent() {
         v ? <Tag color="green">Đang dùng</Tag> : <Tag>Đã cũ</Tag>,
     },
     {
-      title: "Chỉ tiêu (FRT / Giải quyết)",
+      title: "Thời hạn và mốc cảnh báo",
       key: "targets",
       render: (_, p) => (
         <div className="space-y-0.5 text-xs">
@@ -267,8 +268,8 @@ function AdminSlaContent() {
 
   return (
     <PageShell
-      title="Chính sách & Cảnh báo SLA (UC05)"
-      subtitle="Giám sát vi phạm SLA theo nhóm và cấu hình phiên bản chính sách thời hạn."
+      title="Chính sách SLA"
+      subtitle="Đặt thời hạn phản hồi đầu tiên và giải quyết theo mức ưu tiên."
       extra={
         <Space wrap>
           <Button
@@ -284,18 +285,28 @@ function AdminSlaContent() {
               icon={<PlusOutlined />}
               onClick={() => setPolicyOpen(true)}
             >
-              Tạo chính sách SLA mới
+              Tạo chính sách
             </Button>
           )}
         </Space>
       }
     >
-      <Card>
+      <div className="mb-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm leading-6 text-blue-950">
+        <InfoCircleOutlined className="mt-1 text-base text-blue-700!" />
+        <span>
+          Ví dụ, thời hạn 3.600 giây với tỷ lệ cảnh báo 0,8 sẽ cảnh báo sau 48
+          phút, còn 12 phút trước hạn.
+        </span>
+      </div>
+      <Card
+        className="rounded-2xl! border-slate-200!"
+        styles={{ body: { padding: "4px 16px 16px" } }}
+      >
         <Tabs
           activeKey={search.choice(
             "tab",
             ["escalations", "policies"],
-            "escalations",
+            "policies",
           )}
           onChange={(tab) => search.update({ tab })}
           items={[
@@ -448,7 +459,7 @@ function AdminSlaContent() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700">
-                Tỷ lệ cảnh báo FRT
+                Tỷ lệ cảnh báo phản hồi
               </label>
               <InputNumber
                 className="w-full"
@@ -472,7 +483,7 @@ function AdminSlaContent() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700">
-                Tỷ lệ cảnh báo Resolution
+                Tỷ lệ cảnh báo giải quyết
               </label>
               <InputNumber
                 className="w-full"

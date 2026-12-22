@@ -38,7 +38,7 @@ CREATE TABLE role (
     code        VARCHAR(30) NOT NULL,
     name        VARCHAR(100) NOT NULL,
     UNIQUE KEY uq_role_code (code),
-    CONSTRAINT chk_role_code CHECK (code IN ('CUSTOMER', 'AGENT', 'SUPERVISOR', 'ADMIN'))
+    CONSTRAINT chk_role_code CHECK (code IN ('CUSTOMER', 'AGENT', 'SUPERVISOR'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE user_role (
@@ -469,6 +469,9 @@ CREATE TABLE kb_article (
     created_by                   BIGINT NOT NULL,
     created_at                   DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at                   DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    deleted_at                   DATETIME(6) NULL,
+    deleted_by                   BIGINT NULL,
+    CONSTRAINT fk_kb_article_deleted_by FOREIGN KEY (deleted_by) REFERENCES app_user(id),
     UNIQUE KEY uq_kb_article_code (article_code),
     CONSTRAINT fk_kb_article_category FOREIGN KEY (category_id) REFERENCES category(id),
     CONSTRAINT fk_kb_article_creator FOREIGN KEY (created_by) REFERENCES app_user(id),

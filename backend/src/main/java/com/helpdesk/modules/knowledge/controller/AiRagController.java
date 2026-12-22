@@ -40,7 +40,7 @@ public class AiRagController {
     }
 
     @GetMapping("/ai/rag/config")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Tên provider/model của hai bước RAG, không chứa secret và không gọi provider")
     public ResponseEntity<java.util.Map<String, String>> runtimeConfig() {
         return ResponseEntity.ok(java.util.Map.of("preprocessModel", preprocessor.modelName(), "answerModel", answerer.modelName()));
@@ -62,7 +62,7 @@ public class AiRagController {
     }
 
     @GetMapping("/tickets/{ticketId}/ai/suggestions")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Danh sách các lần chạy AI RAG kèm trích dẫn và phản hồi của ticket")
     public ResponseEntity<List<AiRunDto>> listSuggestions(@PathVariable Long ticketId) {
         return ResponseEntity.ok(aiHelpdeskFacade.listSuggestionsForTicket(ticketId));

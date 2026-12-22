@@ -120,7 +120,7 @@ export const router = createBrowserRouter([
           ).AgentTicketDetailPage,
         }),
       },
-      ...["/admin/tickets", "/supervisor/tickets"].flatMap((path) => [
+      ...["/supervisor/tickets"].flatMap((path) => [
         {
           path,
           lazy: async () => ({
@@ -152,42 +152,47 @@ export const router = createBrowserRouter([
         }),
       },
       {
-        path: "/admin/ai",
+        path: "/supervisor/ai",
+        lazy: async () => ({Component:(await import("../features/reports/pages/AiUsagePage")).AiUsagePage}),
+      },
+      {
+        path: "/supervisor/dashboard/:employeeId",
         lazy: async () => ({
-          Component: (await import("../features/admin/pages/AiQualityPage")).AiQualityPage,
+          Component: (await import("../features/reports/pages/OperationsPage")).EmployeeDashboardPage,
         }),
       },
       {
-        path: "/admin/kb",
+        path: "/supervisor/dashboard",
         lazy: async () => ({
-          Component: (await import("../features/kb/pages/KbReviewPage"))
-            .KbReviewPage,
+          Component: (await import("../features/reports/pages/OperationsPage")).OperationsPage,
         }),
       },
       {
-        path: "/admin/routing",
+        path: "/supervisor/config",
+        element: <Navigate replace to="/supervisor/config/documents" />,
+      },
+      {
+        path: "/supervisor/config/documents",
+        lazy: async () => ({
+          Component: (await import("../features/kb/pages/KnowledgeBasePage")).SupervisorDocumentsPage,
+        }),
+      },
+      {
+        path: "/supervisor/config/routing",
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminRoutingPage"))
             .AdminRoutingPage,
         }),
       },
       {
-        path: "/admin/sla",
+        path: "/supervisor/config/sla",
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminSlaPage"))
             .AdminSlaPage,
         }),
       },
       {
-        path: "/admin/users-teams",
-        lazy: async () => ({
-          Component: (
-            await import("../features/admin/pages/AdminUsersTeamsPage")
-          ).AdminUsersTeamsPage,
-        }),
-      },
-      {
-        path: "/admin/settings",
+        path: "/supervisor/config/settings",
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminSettingsPage"))
             .AdminSettingsPage,
@@ -203,11 +208,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "/reports",
-        lazy: async () => ({
-          Component: (
-            await import("../features/reports/pages/ReportsOverviewPage")
-          ).ReportsOverviewPage,
-        }),
+        element: <Navigate replace to="/admin/reports" />,
       },
       {
         path: "/staff/login",

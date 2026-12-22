@@ -6,7 +6,7 @@ import com.helpdesk.common.exception.OptimisticLockConflictException;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.routing.entity.AssignmentHistory;
 import com.helpdesk.modules.routing.entity.AssignmentSource;
-import com.helpdesk.modules.routing.repository.AssignmentHistoryRepository;
+import com.helpdesk.modules.routing.service.AssignmentLog;
 import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketEvent;
 import com.helpdesk.modules.ticket.entity.TicketEventAction;
@@ -23,11 +23,11 @@ import java.util.Set;
 public class TicketClaimService {
     private final TicketRepository tickets;
     private final TicketEventRepository events;
-    private final AssignmentHistoryRepository history;
+    private final AssignmentLog history;
     private final Clock clock;
 
     public TicketClaimService(TicketRepository tickets, TicketEventRepository events,
-                              AssignmentHistoryRepository history, Clock clock) {
+                              AssignmentLog history, Clock clock) {
         this.tickets = tickets;
         this.events = events;
         this.history = history;
@@ -52,7 +52,7 @@ public class TicketClaimService {
         ticket.setAssignedAgentId(agent.userId());
         tickets.saveAndFlush(ticket); // @Version arbitrates concurrent claims and automatic routing.
         String reason = "Nhân viên tự tiếp nhận";
-        history.save(new AssignmentHistory(id, ticket.getCategoryId(), team, agent.userId(),
+        history.record(new AssignmentHistory(id, ticket.getCategoryId(), team, agent.userId(),
                 agent.userId(), AssignmentSource.MANUAL, reason, now));
         events.save(new TicketEvent(id, agent.userId(), TicketEventAction.ASSIGNMENT_CHANGE,
                 "assignment", null, "team=" + team + ",agent=" + agent.userId(), reason, now));

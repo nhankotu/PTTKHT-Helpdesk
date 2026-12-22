@@ -38,5 +38,23 @@ public interface KbArticleRepository extends JpaRepository<KbArticle, Long> {
             """)
     Page<KbDocumentDto> findDocuments(KbAccessScope scope, String keyword, Pageable pageable);
 
-    Page<KbArticle> findAllByOrderByUpdatedAtDesc(Pageable pageable);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select a from KbArticle a where a.id=:id and a.deletedAt is null")
+    Optional<KbArticle> lockForUpdate(Long id);
+
+    Optional<KbArticle> findByIdAndDeletedAtIsNull(Long id);
+    boolean existsByIdAndDeletedAtIsNotNull(Long id);
+
+    @Query("""
+            select a from KbArticle a where a.deletedAt is null
+              and (:scope is null or a.accessScope=:scope)
+              and (:keyword='' or locate(lower(:keyword),lower(a.articleCode))>0 or exists (
+                select v.id from KbVersion v where v.articleId=a.id and
+                 (locate(lower(:keyword),lower(v.title))>0 or locate(lower(:keyword),lower(v.summary))>0)))
+              and (:status is null or exists (
+                select v.id from KbVersion v where v.articleId=a.id and v.status=:status))
+            order by a.updatedAt desc, a.id desc
+            """)
+    Page<KbArticle> searchArticles(KbAccessScope scope, String keyword,
+            com.helpdesk.modules.knowledge.entity.KbVersionStatus status, Pageable pageable);
 }

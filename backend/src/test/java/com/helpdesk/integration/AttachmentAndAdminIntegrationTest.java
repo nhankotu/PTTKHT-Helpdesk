@@ -39,7 +39,7 @@ class AttachmentAndAdminIntegrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("Admin CRUD (Category, Channels) hoạt động và CUSTOMER bị chặn 403 khi tải file đính kèm thuộc tin INTERNAL")
     void adminCrudAndInternalAttachmentIsolation() {
-        String adminToken = login("admin@helpdesk.local", "Password123!");
+        String adminToken = login("supervisor@helpdesk.local", "Password123!");
         String agentToken = login("agent.an@helpdesk.local", "Password123!");
         String customerToken = login("customer@helpdesk.local", "Password123!");
 

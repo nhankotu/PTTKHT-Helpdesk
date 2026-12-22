@@ -14,12 +14,11 @@
 - **Health Check:** `GET http://localhost:8080/actuator/health`
 - **MySQL 8.0 (Docker):** `localhost:3307` (`helpdesk` / `helpdesk_user` / `helpdesk_pass`)
 - **Webhook Secret mặc định (dev):** `X-Webhook-Signature: dev-webhook-secret`
-- **4 Tài khoản mẫu (profile `dev`, mật khẩu chung: `Password123!`):**
+- **3 Tài khoản mẫu (profile `dev`, mật khẩu chung: `Password123!`):**
 
 | Vai trò | Email | Phạm vi chính |
 |---|---|---|
-| `ADMIN` | `admin@helpdesk.local` | Toàn hệ thống, cấu hình luật routing, SLA policy, báo cáo toàn cục |
-| `SUPERVISOR` | `supervisor@helpdesk.local` | Duyệt/xuất bản/thu hồi KB, phân công thủ công, xử lý escalation, báo cáo nhóm |
+| `SUPERVISOR` | `supervisor@helpdesk.local` | Quản lý công việc toàn hệ thống, nhân viên, tài liệu, báo cáo và [ngân sách token](STAFF_ROUTING_AND_AI.md) |
 | `AGENT` | `agent.an@helpdesk.local` | Xử lý ticket, ghi chú `INTERNAL`, chạy gợi ý AI RAG, gửi phản hồi AI |
 | `CUSTOMER` | `customer@helpdesk.local` | Gửi yêu cầu, xem ticket của mình (chỉ tin `PUBLIC`), xác nhận đóng, đánh giá CSAT |
 
@@ -48,18 +47,18 @@
 | `GET` | `/api/v1/auth/me` | Authenticated | Thông tin hồ sơ người dùng hiện tại |
 | `GET` | `/api/v1/categories` | Public | Danh sách danh mục yêu cầu đang hoạt động |
 | `GET` | `/api/v1/teams` | Authenticated | Danh sách nhóm hỗ trợ và thành viên |
-| `GET` | `/api/v1/admin/users` | `ADMIN`, `SUPERVISOR` | Danh sách tài khoản (lọc `role`, `teamId`, `isActive`, `isAvailable`) |
-| `POST` | `/api/v1/admin/users` | `ADMIN` | Tạo tài khoản nhân viên / người dùng mới |
-| `PATCH` | `/api/v1/admin/users/{userId}` | `ADMIN` | Cập nhật thông tin, khóa/mở khóa, đổi vai trò |
-| `POST` | `/api/v1/admin/teams` | `ADMIN` | Tạo nhóm hỗ trợ mới |
-| `PATCH` | `/api/v1/admin/teams/{teamId}` | `ADMIN` | Cập nhật tên, trưởng nhóm, trạng thái nhóm |
-| `PUT` | `/api/v1/admin/teams/{teamId}/members/{userId}` | `ADMIN`, `SUPERVISOR` | Thêm thành viên vào nhóm hỗ trợ |
-| `DELETE` | `/api/v1/admin/teams/{teamId}/members/{userId}` | `ADMIN`, `SUPERVISOR` | Xóa thành viên khỏi nhóm hỗ trợ |
-| `POST` | `/api/v1/admin/categories` | `ADMIN` | Tạo danh mục yêu cầu mới |
-| `PATCH` | `/api/v1/admin/categories/{categoryId}` | `ADMIN` | Cập nhật tên/trạng thái danh mục |
-| `GET` | `/api/v1/admin/channels` | `ADMIN`, `SUPERVISOR` | Danh sách kênh tiếp nhận và tài khoản kênh |
-| `POST` | `/api/v1/admin/channel-accounts` | `ADMIN` | Cấu hình tài khoản kênh mới |
-| `PATCH` | `/api/v1/admin/channel-accounts/{id}` | `ADMIN` | Bật/tắt hoặc cập nhật tài khoản kênh |
+| `GET` | `/api/v1/admin/users` | `SUPERVISOR` | Danh sách tài khoản (lọc `role`, `teamId`, `isActive`) |
+| `POST` | `/api/v1/admin/users` | `SUPERVISOR` | Tạo tài khoản nhân viên |
+| `PATCH` | `/api/v1/admin/users/{userId}` | `SUPERVISOR` | Cập nhật thông tin, khóa/mở khóa, đổi vai trò |
+| `POST` | `/api/v1/admin/teams` | `SUPERVISOR` | Tạo nhóm hỗ trợ mới |
+| `PATCH` | `/api/v1/admin/teams/{teamId}` | `SUPERVISOR` | Cập nhật tên, trưởng nhóm, trạng thái nhóm |
+| `PUT` | `/api/v1/admin/teams/{teamId}/members/{userId}` | `SUPERVISOR` | Thêm thành viên vào nhóm hỗ trợ |
+| `DELETE` | `/api/v1/admin/teams/{teamId}/members/{userId}` | `SUPERVISOR` | Xóa thành viên khỏi nhóm hỗ trợ |
+| `POST` | `/api/v1/admin/categories` | `SUPERVISOR` | Tạo danh mục yêu cầu mới |
+| `PATCH` | `/api/v1/admin/categories/{categoryId}` | `SUPERVISOR` | Cập nhật tên/trạng thái danh mục |
+| `GET` | `/api/v1/admin/channels` | `SUPERVISOR` | Danh sách kênh tiếp nhận và tài khoản kênh |
+| `POST` | `/api/v1/admin/channel-accounts` | `SUPERVISOR` | Cấu hình tài khoản kênh mới |
+| `PATCH` | `/api/v1/admin/channel-accounts/{id}` | `SUPERVISOR` | Bật/tắt hoặc cập nhật tài khoản kênh |
 
 ### Phân hệ 2 — `intake` & `attachments` (UC01–UC02) — 6 endpoints
 | Method | Endpoint | Roles | Mô tả |
@@ -69,7 +68,7 @@
 | `POST` | `/api/v1/intake/web-requests` | Public / `CUSTOMER` | Tiếp nhận Web Form (bắt buộc header `Idempotency-Key`, trả `202 Accepted`) |
 | `GET` | `/api/v1/intake/web-requests/{requestId}` | Authenticated | Tra cứu trạng thái `inbound_event` |
 | `POST` | `/api/v1/webhooks/{channelCode}` | Webhook (`X-Webhook-Signature`) | Nhận webhook từ `EMAIL`, `LIVE_CHAT`, `FACEBOOK`, `ZALO` (chống trùng idempotent) |
-| `GET` | `/api/v1/admin/inbound-events` | `ADMIN`, `SUPERVISOR` | Giám sát nhật ký sự kiện tiếp nhận |
+| `GET` | `/api/v1/admin/inbound-events` | `SUPERVISOR` | Giám sát nhật ký sự kiện tiếp nhận |
 
 ### Phân hệ 3 — `ticket` (UC03) — 16 endpoints
 **Cổng Khách hàng (`/api/v1/customer/tickets` — chỉ `CUSTOMER`, chỉ thấy tin `PUBLIC`):**
@@ -83,7 +82,7 @@
 | `POST` | `/api/v1/customer/tickets/{ticketId}/reopen` | Mở lại ticket đã giải quyết/đóng |
 | `POST` | `/api/v1/customer/tickets/{ticketId}/csat` | Gửi đánh giá CSAT (`score: 1..5`) |
 
-**Không gian Nhân viên (`/api/v1/tickets` — `AGENT`, `SUPERVISOR`, `ADMIN`):**
+**Không gian Nhân viên (`/api/v1/tickets` — `AGENT`, `SUPERVISOR`):**
 | Method | Endpoint | Mô tả |
 |---|---|---|
 | `GET` | `/api/v1/tickets` | Danh sách ticket theo bộ lọc & phân trang |
@@ -92,60 +91,61 @@
 | `POST` | `/api/v1/tickets/{ticketId}/messages` | Gửi phản hồi `PUBLIC` hoặc ghi chú `INTERNAL` |
 | `POST` | `/api/v1/tickets/{ticketId}/messages/{messageId}/retry` | Thử gửi lại tin nhắn outbound bị lỗi |
 | `PATCH` | `/api/v1/tickets/{ticketId}/status` | Đổi trạng thái qua State Machine Guard (bắt buộc `version`) |
-| `PATCH` | `/api/v1/tickets/{ticketId}/metadata` | Đổi `priority` (`SUPERVISOR`/`ADMIN`) / `categoryId` (bắt buộc `version`) |
+| `PATCH` | `/api/v1/tickets/{ticketId}/metadata` | Đổi `priority` (`SUPERVISOR`/`SUPERVISOR`) / `categoryId` (bắt buộc `version`) |
 | `POST` | `/api/v1/tickets/{ticketId}/transfer` | Chuyển giao nhóm/Agent (bắt buộc `version`) |
 | `GET` | `/api/v1/tickets/{ticketId}/events` | Lịch sử kiểm toán thay đổi ticket |
 
 ### Phân hệ 4 — `routing` (UC04) — 7 endpoints
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
-| `GET` | `/api/v1/routing/rules` | `SUPERVISOR`, `ADMIN` | Danh sách luật định tuyến |
-| `POST` | `/api/v1/admin/routing/rules` | `ADMIN` | Tạo luật định tuyến theo danh mục → nhóm |
-| `PATCH` | `/api/v1/admin/routing/rules/{ruleId}` | `ADMIN` | Cập nhật luật định tuyến |
-| `GET` | `/api/v1/routing/review-queue` | `SUPERVISOR`, `ADMIN` | Hàng đợi fallback cần Supervisor xử lý |
-| `POST` | `/api/v1/routing/tickets/{ticketId}/assign` | `SUPERVISOR`, `ADMIN` | Phân công thủ công vào nhóm/Agent |
-| `POST` | `/api/v1/routing/tickets/{ticketId}/reclassify` | `SUPERVISOR`, `ADMIN` | Kích hoạt AI phân loại lại (Gemini 2.5 Flash / Heuristic) |
-| `GET` | `/api/v1/routing/tickets/{ticketId}/classifications` | `SUPERVISOR`, `ADMIN` | Lịch sử phân loại AI của ticket |
+| `GET` | `/api/v1/routing/rules` | `SUPERVISOR` | Danh sách luật định tuyến |
+| `POST` | `/api/v1/admin/routing/rules` | `SUPERVISOR` | Tạo luật định tuyến theo danh mục → nhóm |
+| `PATCH` | `/api/v1/admin/routing/rules/{ruleId}` | `SUPERVISOR` | Cập nhật luật định tuyến |
+| `GET` | `/api/v1/routing/review-queue` | `SUPERVISOR` | Hàng đợi fallback cần Supervisor xử lý |
+| `POST` | `/api/v1/routing/tickets/{ticketId}/assign` | `SUPERVISOR` | Phân công thủ công vào nhóm/Agent |
+| `POST` | `/api/v1/routing/tickets/{ticketId}/reclassify` | `SUPERVISOR` | Kích hoạt AI phân loại lại (Gemini 2.5 Flash / Heuristic) |
+| `GET` | `/api/v1/routing/tickets/{ticketId}/classifications` | `SUPERVISOR` | Lịch sử phân loại AI của ticket |
 
 ### Phân hệ 5 — `sla` (UC05) — 8 endpoints
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
-| `GET` | `/api/v1/sla/policies` | `SUPERVISOR`, `ADMIN` | Danh sách chính sách SLA (2 mốc `FIRST_RESPONSE` & `RESOLUTION`) |
-| `POST` | `/api/v1/admin/sla/policies` | `ADMIN` | Tạo phiên bản chính sách SLA mới |
-| `GET` | `/api/v1/tickets/{ticketId}/sla` | `AGENT`, `SUPERVISOR`, `ADMIN` | Tiến độ 2 mốc SLA, lịch sử pause & cảnh báo |
-| `GET` | `/api/v1/sla/escalations` | `SUPERVISOR`, `ADMIN` | Danh sách sự kiện cảnh báo 80% / vi phạm SLA |
-| `POST` | `/api/v1/sla/events/{slaEventId}/escalations` | `SUPERVISOR`, `ADMIN` | Ghi nhận hành động xử lý chuyển cấp |
-| `GET` | `/api/v1/notifications` | `AGENT`, `SUPERVISOR`, `ADMIN` | Hộp thông báo của nhân viên |
-| `PATCH` | `/api/v1/notifications/{notificationId}/read` | `AGENT`, `SUPERVISOR`, `ADMIN` | Đánh dấu đã đọc 1 thông báo |
-| `POST` | `/api/v1/notifications/read-all` | `AGENT`, `SUPERVISOR`, `ADMIN` | Đánh dấu đã đọc tất cả thông báo |
+| `GET` | `/api/v1/sla/policies` | `SUPERVISOR` | Danh sách chính sách SLA (2 mốc `FIRST_RESPONSE` & `RESOLUTION`) |
+| `POST` | `/api/v1/admin/sla/policies` | `SUPERVISOR` | Tạo phiên bản chính sách SLA mới |
+| `GET` | `/api/v1/tickets/{ticketId}/sla` | `AGENT`, `SUPERVISOR` | Tiến độ 2 mốc SLA, lịch sử pause & cảnh báo |
+| `GET` | `/api/v1/sla/escalations` | `SUPERVISOR` | Danh sách sự kiện cảnh báo 80% / vi phạm SLA |
+| `POST` | `/api/v1/sla/events/{slaEventId}/escalations` | `SUPERVISOR` | Ghi nhận hành động xử lý chuyển cấp |
+| `GET` | `/api/v1/notifications` | `AGENT`, `SUPERVISOR` | Hộp thông báo của nhân viên |
+| `PATCH` | `/api/v1/notifications/{notificationId}/read` | `AGENT`, `SUPERVISOR` | Đánh dấu đã đọc 1 thông báo |
+| `POST` | `/api/v1/notifications/read-all` | `AGENT`, `SUPERVISOR` | Đánh dấu đã đọc tất cả thông báo |
 
 ### Phân hệ 6 — `knowledge` & `reporting` (UC06–UC08) — 15 endpoints
 **6A. Knowledge Base (UC06 — 11 endpoints):**
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
 | `GET` | `/api/v1/customer/kb/articles` | Public / `CUSTOMER` | Tra cứu bài KB công khai đang `PUBLISHED` |
-| `GET` | `/api/v1/kb/articles` | `AGENT`, `SUPERVISOR`, `ADMIN` | Danh sách toàn bộ bài viết KB |
-| `GET` | `/api/v1/kb/articles/{articleId}` | `AGENT`, `SUPERVISOR`, `ADMIN` | Chi tiết bài KB kèm toàn bộ phiên bản |
-| `POST` | `/api/v1/kb/articles` | `AGENT`, `SUPERVISOR`, `ADMIN` | Tạo bài KB + phiên bản v1 (`DRAFT`) |
-| `POST` | `/api/v1/kb/articles/{articleId}/versions` | `AGENT`, `SUPERVISOR`, `ADMIN` | Tạo phiên bản `DRAFT` mới |
-| `PUT` | `/api/v1/kb/versions/{versionId}` | `AGENT`, `SUPERVISOR`, `ADMIN` | Sửa phiên bản ở trạng thái `DRAFT` / `REJECTED` |
-| `POST` | `/api/v1/kb/versions/{versionId}/submit` | `AGENT`, `SUPERVISOR`, `ADMIN` | Gửi duyệt (`DRAFT/REJECTED → IN_REVIEW`) |
-| `POST` | `/api/v1/kb/versions/{versionId}/publish` | `SUPERVISOR`, `ADMIN` | Xuất bản (`IN_REVIEW → PUBLISHED`), tự tách `kb_chunk` |
-| `POST` | `/api/v1/kb/versions/{versionId}/reject` | `SUPERVISOR`, `ADMIN` | Từ chối duyệt (`IN_REVIEW → REJECTED`) |
-| `POST` | `/api/v1/kb/versions/{versionId}/revoke` | `SUPERVISOR`, `ADMIN` | Thu hồi (`PUBLISHED → ARCHIVED`), vô hiệu hóa `kb_chunk` ngay lập tức |
-| `GET` | `/api/v1/kb/chunks/{chunkId}` | `AGENT`, `SUPERVISOR`, `ADMIN` | Xem chi tiết đoạn chunk trích dẫn AI |
+| `GET` | `/api/v1/kb/articles` | `AGENT`, `SUPERVISOR` | Lọc văn bản chưa xóa theo mã hoặc nội dung tóm tắt (`q`), phạm vi (`scope`) và trạng thái phiên bản (`status`) |
+| `DELETE` | `/api/v1/kb/articles/{articleId}` | `SUPERVISOR` | Xóa mềm văn bản, thu hồi bản đang xuất bản và ngừng dùng các đoạn trích cho câu trả lời mới. Mã văn bản và lịch sử trích dẫn được giữ lại. |
+| `GET` | `/api/v1/kb/articles/{articleId}` | `AGENT`, `SUPERVISOR` | Chi tiết bài KB kèm toàn bộ phiên bản |
+| `POST` | `/api/v1/kb/articles` | `SUPERVISOR` | Tạo bài KB + phiên bản v1 (`DRAFT`) |
+| `POST` | `/api/v1/kb/articles/{articleId}/versions` | `SUPERVISOR` | Tạo phiên bản `DRAFT` mới |
+| `PUT` | `/api/v1/kb/versions/{versionId}` | `SUPERVISOR` | Sửa phiên bản ở trạng thái `DRAFT` / `REJECTED` |
+| `POST` | `/api/v1/kb/versions/{versionId}/submit` | `SUPERVISOR` | Gửi duyệt (`DRAFT/REJECTED → IN_REVIEW`) |
+| `POST` | `/api/v1/kb/versions/{versionId}/publish` | `SUPERVISOR` | Xuất bản (`IN_REVIEW → PUBLISHED`), tự tách `kb_chunk` |
+| `POST` | `/api/v1/kb/versions/{versionId}/reject` | `SUPERVISOR` | Từ chối duyệt (`IN_REVIEW → REJECTED`) |
+| `POST` | `/api/v1/kb/versions/{versionId}/revoke` | `SUPERVISOR` | Thu hồi (`PUBLISHED → ARCHIVED`), vô hiệu hóa `kb_chunk` ngay lập tức |
+| `GET` | `/api/v1/kb/chunks/{chunkId}` | `AGENT`, `SUPERVISOR` | Xem chi tiết đoạn chunk trích dẫn AI |
 
 **6B. AI RAG (UC07 — 3 endpoints):**
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
 | `POST` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR` | RAG hai bước, provider/model độc lập; bắt buộc `Idempotency-Key`; xem [RAG_PIPELINE.md](RAG_PIPELINE.md) |
-| `GET` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR`, `ADMIN` | Lịch sử gợi ý AI của ticket |
+| `GET` | `/api/v1/tickets/{ticketId}/ai/suggestions` | `AGENT`, `SUPERVISOR` | Lịch sử gợi ý AI của ticket |
 | `POST` | `/api/v1/ai/runs/{aiRunId}/feedback` | `AGENT`, `SUPERVISOR` | Đánh giá gợi ý AI (`ACCEPTED_AS_IS`, `EDITED_AND_SENT`, `REJECTED`) |
 
 **6C. Báo cáo (UC08 — 1 endpoint):**
 | Method | Endpoint | Roles | Mô tả |
 |---|---|---|---|
-| `GET` | `/api/v1/reports/overview?days=30&teamId=` | `SUPERVISOR`, `ADMIN` | Báo cáo hợp nhất 3 khối KPI (`Ticket`, `SLA` từ `v_ticket_sla_summary`, `CSAT`) |
+| `GET` | `/api/v1/reports/overview?days=30&teamId=` | `SUPERVISOR` | Báo cáo hợp nhất 3 khối KPI (`Ticket`, `SLA` từ `v_ticket_sla_summary`, `CSAT`) |
 
 ---
 

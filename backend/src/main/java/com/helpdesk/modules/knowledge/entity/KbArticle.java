@@ -43,6 +43,17 @@ public class KbArticle {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
+    @Column(name = "deleted_by")
+    private Long deletedBy;
+
+    public void markDeleted(Long actor, Instant now) {
+        deletedAt = now;
+        deletedBy = actor;
+    }
+
     protected KbArticle() {
     }
 

@@ -61,7 +61,14 @@ public class GeminiClient {
                     String raw = parts.get(0).path("text").textValue();
         JsonNode result = boundedTransport.parse(raw);
         return new com.helpdesk.common.ai.structured.StructuredModelAdapter.Reply(result,
-                usage(outer.path("usageMetadata").path("promptTokenCount")), usage(outer.path("usageMetadata").path("candidatesTokenCount")));
+                usage(outer.path("usageMetadata").path("promptTokenCount")), outputUsage(outer.path("usageMetadata")));
+    }
+
+    private Long outputUsage(JsonNode metadata) {
+        Long generated = usage(metadata.path("candidatesTokenCount"));
+        Long thinking = usage(metadata.path("thoughtsTokenCount"));
+        if (generated == null || thinking == null) return generated;
+        return generated <= Long.MAX_VALUE - thinking ? generated + thinking : null;
     }
 
     private Long usage(JsonNode value) { return value.isIntegralNumber() && value.canConvertToLong() && value.longValue() >= 0 ? value.longValue() : null; }

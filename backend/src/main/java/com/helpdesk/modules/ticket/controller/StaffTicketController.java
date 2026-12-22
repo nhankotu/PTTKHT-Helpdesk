@@ -17,7 +17,7 @@ import com.helpdesk.modules.ticket.service.TicketService;
 import com.helpdesk.modules.ticket.service.TicketClaimService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import com.helpdesk.modules.ticket.repository.TicketRepository.HandoffTurn;
+import com.helpdesk.modules.ticket.dto.HandoffTurn;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Pageable;
@@ -92,7 +92,6 @@ public class StaffTicketController {
     }
 
     @GetMapping("/{ticketId}/handoff")
-    @PreAuthorize("hasRole('AGENT')")
     public List<HandoffTurn> handoff(@PathVariable Long ticketId) {
         return ticketService.handoffTurns(SecurityUtils.requireCurrentPrincipal(), ticketId);
     }

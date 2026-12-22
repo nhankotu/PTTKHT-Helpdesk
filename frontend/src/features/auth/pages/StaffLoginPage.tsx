@@ -7,7 +7,6 @@ import {
   CustomerServiceOutlined,
   LockOutlined,
   MailOutlined,
-  SettingOutlined,
 } from "@ant-design/icons";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,21 +25,13 @@ import "./staff-auth.css";
 const staffRoleScopes = [
   {
     icon: <CustomerServiceOutlined aria-hidden="true" />,
-    role: "Agent",
-    summary:
-      "Xử lý hàng đợi ticket đa kênh, phân biệt PUBLIC/INTERNAL và dùng gợi ý AI có dẫn nguồn.",
+    role: "Nhân viên",
+    summary: "Tiếp nhận ticket, trả lời khách hàng và tra cứu tài liệu hỗ trợ.",
   },
   {
     icon: <AuditOutlined aria-hidden="true" />,
-    role: "Supervisor",
-    summary:
-      "Theo dõi cảnh báo SLA, điều phối phân công nhóm và đánh giá hiệu suất phản hồi.",
-  },
-  {
-    icon: <SettingOutlined aria-hidden="true" />,
-    role: "Admin",
-    summary:
-      "Cấp tài khoản nhân viên, cấu hình chính sách SLA, luật định tuyến và duyệt kho tri thức.",
+    role: "Quản lý",
+    summary: "Điều phối công việc, quản lý nhân viên và theo dõi hiệu quả toàn hệ thống.",
   },
 ];
 
@@ -91,12 +82,11 @@ export function StaffLoginPage() {
         <aside className="staff-auth-rail">
           <div className="staff-auth-intro">
             <span className="staff-auth-kicker">
-              Cổng nhân sự &amp; quản trị
+              Cổng nội bộ
             </span>
             <h2>Không gian điều phối Helpdesk nội bộ.</h2>
             <p>
-              Đăng nhập tập trung dành riêng cho đội ngũ Agent, Supervisor và
-              Admin vận hành hệ thống chăm sóc khách hàng.
+              Đăng nhập để theo dõi và xử lý các yêu cầu hỗ trợ khách hàng.
             </p>
           </div>
 
@@ -222,7 +212,7 @@ export function StaffLoginPage() {
             <p className="staff-provision-note">
               <LockOutlined aria-hidden="true" />
               <span>
-                Tài khoản nội bộ do Quản trị viên cấp. Liên hệ quản trị viên nếu
+                Tài khoản nội bộ do quản lý cấp. Liên hệ quản lý nếu
                 cần cấp mới hoặc mở khóa.
               </span>
             </p>

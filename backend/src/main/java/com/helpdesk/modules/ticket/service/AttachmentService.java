@@ -213,7 +213,7 @@ public class AttachmentService {
         if (principal.hasRole("SUPERVISOR")) {
             throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Supervisor chỉ được xem tệp.");
         }
-        if (!principal.hasRole("ADMIN") && !principal.hasRole("SUPERVISOR") && !principal.hasRole("AGENT")) {
+        if (!principal.hasRole("SUPERVISOR") && !principal.hasRole("AGENT")) {
             if (message.getSenderUserId() == null || !principal.userId().equals(message.getSenderUserId())) {
                 throw BusinessException.forbidden(
                         ErrorCode.TICKET_ACCESS_DENIED,
@@ -224,7 +224,7 @@ public class AttachmentService {
     }
 
     private void enforceDownloadAccess(HelpdeskUserPrincipal principal, Ticket ticket, TicketMessage message) {
-        if (principal.hasRole("ADMIN") || principal.hasRole("SUPERVISOR") || principal.hasRole("AGENT")) {
+        if (principal.hasRole("SUPERVISOR") || principal.hasRole("AGENT")) {
             if (!principal.canReadTicket(ticket.getTeamId(), ticket.getAssignedAgentId())) {
                 throw BusinessException.forbidden(
                         ErrorCode.TICKET_ACCESS_DENIED,

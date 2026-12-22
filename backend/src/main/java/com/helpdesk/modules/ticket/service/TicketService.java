@@ -1,5 +1,6 @@
 package com.helpdesk.modules.ticket.service;
 
+import com.helpdesk.modules.ticket.dto.HandoffTurn;
 import com.helpdesk.common.dto.PageResponse;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
@@ -395,7 +396,7 @@ public class TicketService implements TicketIntakePort {
     }
 
     // =========================================================================
-    // STAFF WORKSPACE (UC03 — AGENT, SUPERVISOR, ADMIN)
+    // STAFF WORKSPACE (UC03 — AGENT, SUPERVISOR)
     // =========================================================================
 
     @Transactional(readOnly = true)
@@ -415,7 +416,7 @@ public class TicketService implements TicketIntakePort {
         String trimmedKeyword = (keyword != null && !keyword.isBlank()) ? keyword.trim() : null;
 
         Page<TicketRepository.QueueRow> page = ticketRepository.searchStaffTickets(
-                supervisor ? null : urgency,
+                urgency,
                 status, priority, categoryId, teamId, assignedAgentId, unassignedOnly,
                 trimmedKeyword, supervisor,
                 (includePool || unassignedOnly) && principal.roles().equals(Set.of("AGENT")) && !principal.teamIds().isEmpty(),
@@ -440,9 +441,10 @@ public class TicketService implements TicketIntakePort {
     }
 
     @Transactional(readOnly = true)
-    public List<TicketRepository.HandoffTurn> handoffTurns(HelpdeskUserPrincipal principal, Long ticketId) {
-        requireAssignedAgentTicket(principal, ticketId);
-        return ticketRepository.handoffTurns(ticketId, principal.userId(), principal.teamIds());
+    public List<HandoffTurn> handoffTurns(HelpdeskUserPrincipal principal, Long ticketId) {
+        // Use the same scope check as the ticket and its public messages.
+        requireAccessibleStaffTicket(principal, ticketId);
+        return ticketRepository.handoffTurns(ticketId);
     }
 
     @Transactional(readOnly = true)
@@ -676,7 +678,7 @@ public class TicketService implements TicketIntakePort {
         Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
         verifyVersion(ticket, request.version());
         if (!principal.hasRole("SUPERVISOR") ||
-                !identityDirectoryService.findSupervisedTeamIds(principal.userId()).contains(request.teamId())) {
+                !identityDirectoryService.requireTeamById(request.teamId()).isActive()) {
             throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Nhóm đích ngoài phạm vi quản lý.");
         }
 

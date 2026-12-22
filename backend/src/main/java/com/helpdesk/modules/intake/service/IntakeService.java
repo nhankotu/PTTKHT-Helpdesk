@@ -228,7 +228,7 @@ public class IntakeService {
     }
 
     private void enforceWebRequestAccess(HelpdeskUserPrincipal principal, InboundEvent event) {
-        if (principal.hasRole("ADMIN")) {
+        if (principal.hasRole("SUPERVISOR")) {
             return;
         }
         Optional<TicketAccessInfo> accessOpt = event.getTicketId() != null

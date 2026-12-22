@@ -26,14 +26,20 @@ export const kbApi = {
     page = 0,
     size = 20,
     signal?: AbortSignal,
+    filters?: {
+      q?: string;
+      scope?: KbAccessScope;
+      status?: KbVersionDto["status"];
+    },
   ): Promise<PageResponse<KbArticleDetailDto>> =>
     (
       await api.get<PageResponse<KbArticleDetailDto>>("/kb/articles", {
-        params: { page, size },
+        params: { page, size, ...filters },
         signal,
       })
     ).data,
 
+  deleteArticle: async (id: number) => api.delete<void>(`/kb/articles/${id}`),
   getArticle: async (
     articleId: number,
     signal?: AbortSignal,

@@ -133,7 +133,7 @@ public class ReportingService {
     }
 
     private ResolvedScope resolveScope(HelpdeskUserPrincipal principal, Long requestedTeamId) {
-        if (principal.hasRole("ADMIN")) {
+        if (principal.hasRole("SUPERVISOR")) {
             if (requestedTeamId == null) {
                 return new ResolvedScope(null, new ReportScopeDto(null, "Toàn hệ thống"), false);
             }
@@ -141,27 +141,7 @@ public class ReportingService {
             return new ResolvedScope(List.of(team.getId()), new ReportScopeDto(team.getId(), team.getName()), false);
         }
 
-        // SUPERVISOR chỉ được xem các nhóm mình phụ trách
-        List<Long> supervisedIds = identityDirectoryService.findSupervisedTeamIds(principal.userId());
-        if (requestedTeamId != null) {
-            if (!supervisedIds.contains(requestedTeamId)) {
-                throw BusinessException.forbidden(
-                        ErrorCode.TEAM_SCOPE_DENIED,
-                        "Supervisor không có quyền xem báo cáo của nhóm teamId=" + requestedTeamId
-                );
-            }
-            SupportTeam team = identityDirectoryService.requireTeamById(requestedTeamId);
-            return new ResolvedScope(List.of(team.getId()), new ReportScopeDto(team.getId(), team.getName()), false);
-        }
-
-        if (supervisedIds.isEmpty()) {
-            return new ResolvedScope(List.of(), new ReportScopeDto(null, "Chưa được phân công nhóm"), true);
-        }
-        if (supervisedIds.size() == 1) {
-            SupportTeam team = identityDirectoryService.requireTeamById(supervisedIds.get(0));
-            return new ResolvedScope(supervisedIds, new ReportScopeDto(team.getId(), team.getName()), false);
-        }
-        return new ResolvedScope(supervisedIds, new ReportScopeDto(null, "Các nhóm phụ trách"), false);
+        throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ quản lý được xem báo cáo.");
     }
 
     private ReportOverviewDto buildEmptyOverview(ReportPeriodDto period, ReportScopeDto scopeDto) {

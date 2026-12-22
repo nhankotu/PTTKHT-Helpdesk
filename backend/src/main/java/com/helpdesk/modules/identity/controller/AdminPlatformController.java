@@ -47,7 +47,7 @@ public class AdminPlatformController {
     }
 
     @GetMapping("/users")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Danh sách tài khoản (lọc theo role, teamId, isActive)")
     public ResponseEntity<List<UserProfileDto>> listUsers(
             @RequestParam(required = false) RoleCode role,
@@ -67,7 +67,7 @@ public class AdminPlatformController {
     }
 
     @PatchMapping("/users/{userId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cập nhật thông tin, khóa/mở khóa hoặc đổi vai trò người dùng")
     public ResponseEntity<UserProfileDto> updateUser(
             @PathVariable Long userId,
@@ -135,14 +135,14 @@ public class AdminPlatformController {
     }
 
     @GetMapping("/channels")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Danh sách kênh tiếp nhận và các tài khoản kênh")
     public ResponseEntity<List<ChannelWithAccountsDto>> listChannels() {
         return ResponseEntity.ok(adminPlatformService.listChannelsWithAccounts());
     }
 
     @PostMapping("/channel-accounts")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cấu hình tài khoản kênh tiếp nhận mới")
     public ResponseEntity<ChannelAccountDto> createChannelAccount(
             @Valid @RequestBody ChannelAccountCreateRequest request
@@ -152,7 +152,7 @@ public class AdminPlatformController {
     }
 
     @PatchMapping("/channel-accounts/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cập nhật hoặc bật/tắt tài khoản kênh tiếp nhận")
     public ResponseEntity<ChannelAccountDto> updateChannelAccount(
             @PathVariable Long id,

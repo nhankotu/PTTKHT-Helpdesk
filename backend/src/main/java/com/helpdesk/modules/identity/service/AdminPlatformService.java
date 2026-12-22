@@ -119,14 +119,7 @@ public class AdminPlatformService {
             Long teamIdFilter,
             Boolean isActive
     ) {
-        List<Long> allowedTeamIds = null;
-        if (!principal.hasRole("ADMIN")) {
-            allowedTeamIds = supportTeamRepository.findSupervisedTeamIds(principal.userId());
-            if (teamIdFilter != null && !allowedTeamIds.contains(teamIdFilter)) {
-                throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Supervisor không quản lý nhóm teamId=" + teamIdFilter);
-            }
-        }
-        final List<Long> scopeTeams = allowedTeamIds;
+        if (!principal.hasRole("SUPERVISOR")) throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ quản lý được xem danh sách tài khoản.");
 
         List<AppUser> filteredUsers = appUserRepository.findAllByOrderByIdAsc().stream()
                 .filter(u -> roleFilter == null || u.getRoles().stream().anyMatch(r -> r.getCode() == roleFilter))
@@ -168,10 +161,6 @@ public class AdminPlatformService {
                 .filter(dto -> {
                     if (teamIdFilter != null) {
                         return dto.teamIds().contains(teamIdFilter);
-                    }
-                    if (scopeTeams != null) {
-                        return dto.id().equals(principal.userId()) || (dto.roles().equals(Set.of("AGENT"))
-                                && (dto.teamIds().isEmpty() || dto.teamIds().stream().anyMatch(scopeTeams::contains)));
                     }
                     return true;
                 })
@@ -409,7 +398,7 @@ public class AdminPlatformService {
     private SupportTeam requireManageableTeam(HelpdeskUserPrincipal principal, Long teamId) {
         SupportTeam team = supportTeamRepository.findById(teamId)
                 .orElseThrow(() -> BusinessException.notFound("SupportTeam", teamId));
-        requireOwnSupervisor(principal, team.getSupervisor().getId());
+        if (!principal.hasRole("SUPERVISOR")) throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ quản lý được sửa nhóm.");
         return team;
     }
 

@@ -1,7 +1,7 @@
 package com.helpdesk.integration;
 
 import com.helpdesk.modules.ticket.repository.AgentPerformanceRepository;
-import com.helpdesk.modules.ticket.repository.AgentPerformanceRepository.AgentPerformance;
+import com.helpdesk.modules.ticket.dto.Performance.AgentPerformance;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import com.helpdesk.modules.ticket.repository.AgentPerformanceRepository.DailyResolutions;
+import com.helpdesk.modules.ticket.dto.Performance.DailyResolutions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

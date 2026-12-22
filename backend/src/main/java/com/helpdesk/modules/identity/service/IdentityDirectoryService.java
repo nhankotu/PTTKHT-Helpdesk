@@ -133,6 +133,11 @@ public class IdentityDirectoryService {
         return supportTeamRepository.findById(teamId).map(t -> t.getSupervisor().getId());
     }
 
+    public java.util.List<Long> activeTeamIds() {
+        return supportTeamRepository.findAllByOrderByNameAsc().stream()
+                .filter(SupportTeam::isActive).map(SupportTeam::getId).toList();
+    }
+
     public java.util.List<Long> findSupervisedTeamIds(Long supervisorId) {
         if (supervisorId == null) {
             return java.util.List.of();

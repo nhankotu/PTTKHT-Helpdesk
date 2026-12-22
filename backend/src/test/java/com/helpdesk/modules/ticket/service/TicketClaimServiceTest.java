@@ -3,7 +3,7 @@ package com.helpdesk.modules.ticket.service;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.OptimisticLockConflictException;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
-import com.helpdesk.modules.routing.repository.AssignmentHistoryRepository;
+import com.helpdesk.modules.routing.service.AssignmentLog;
 import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketStatus;
 import com.helpdesk.modules.ticket.repository.TicketEventRepository;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.*;
 class TicketClaimServiceTest {
     private final TicketRepository tickets = mock(TicketRepository.class);
     private final TicketEventRepository events = mock(TicketEventRepository.class);
-    private final AssignmentHistoryRepository history = mock(AssignmentHistoryRepository.class);
+    private final AssignmentLog history = mock(AssignmentLog.class);
     private final TicketClaimService service = new TicketClaimService(tickets, events, history, Clock.systemUTC());
     private final HelpdeskUserPrincipal agent = new HelpdeskUserPrincipal(16L, "agent@example.test", Set.of("AGENT"), Set.of(1L), null);
     private final Ticket ticket = new Ticket("TEST", 1L, 1L, null, 1L, null, "Test", "Test", Instant.now());
@@ -34,8 +34,24 @@ class TicketClaimServiceTest {
         assertEquals(1L, ticket.getTeamId());
         assertEquals(TicketStatus.IN_PROGRESS, ticket.getStatus());
         verify(tickets).saveAndFlush(ticket);
-        verify(history).save(any());
+        verify(history).record(any());
         verify(events, times(2)).save(any());
+    }
+
+    @Test
+    void changingAgentRequiresAnExplicitRelease() {
+        ticket.setTeamId(1L);
+        ticket.setAssignedAgentId(16L);
+        assertThrows(BusinessException.class, () -> ticket.setAssignedAgentId(17L));
+        assertEquals(16L, ticket.getAssignedAgentId());
+        assertEquals(TicketStatus.IN_PROGRESS, ticket.getStatus());
+        ticket.setAssignedAgentId(null);
+        assertNull(ticket.getAssignedAgentId());
+        assertEquals(1L, ticket.getTeamId());
+        assertEquals(TicketStatus.NEW, ticket.getStatus());
+        ticket.setAssignedAgentId(17L);
+        assertEquals(17L, ticket.getAssignedAgentId());
+        assertEquals(TicketStatus.IN_PROGRESS, ticket.getStatus());
     }
 
     @Test
