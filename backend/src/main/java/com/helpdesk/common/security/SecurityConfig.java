@@ -86,6 +86,7 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/categories", "/api/v1/customer/kb/articles/**").permitAll()
                             .requestMatchers("/api/v1/guest/chat", "/api/v1/guest/chat/finish", "/api/v1/guest/cart", "/api/v1/products/*/comments").permitAll()
                             .requestMatchers("/api/v1/customer/chat", "/api/v1/customer/chat/finish", "/api/v1/customer/chat/claim", "/api/v1/customer/cart", "/api/v1/customer/cart/merge").hasRole("CUSTOMER")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/webhooks/facebook/messenger").permitAll()
                             .requestMatchers(HttpMethod.POST, "/api/v1/intake/web-requests", "/api/v1/webhooks/**").permitAll()
                             // Customer Portal (strictly CUSTOMER)
                             .requestMatchers("/api/v1/customer/tickets/**").hasRole("CUSTOMER")

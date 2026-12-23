@@ -1,6 +1,7 @@
 package com.helpdesk.modules.identity.service;
 
 import com.helpdesk.common.exception.BusinessException;
+import com.helpdesk.common.integration.SocialIntegrationSettings;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.dto.AdminDtos.AdminCategoryCreateRequest;
@@ -360,6 +361,10 @@ public class AdminPlatformService {
     @Transactional
     public ChannelAccountDto createChannelAccount(ChannelAccountCreateRequest request) {
         String accCode = request.accountCode().trim().toUpperCase(Locale.ROOT);
+        if (SocialIntegrationSettings.nativeAccount(accCode) || "TELEGRAM".equals(request.channelCode().name())) {
+            throw BusinessException.unprocessable(ErrorCode.VALIDATION_ERROR,
+                    "Tài khoản tích hợp thật được khởi tạo sẵn; cấu hình bằng biến môi trường backend.");
+        }
         if (channelAccountRepository.existsByAccountCode(accCode)) {
             throw BusinessException.conflict(ErrorCode.DUPLICATE_RESOURCE, "Mã tài khoản kênh đã tồn tại: " + accCode);
         }
@@ -377,6 +382,10 @@ public class AdminPlatformService {
                 .orElseThrow(() -> BusinessException.notFound("ChannelAccount", id));
         if (request.displayName() != null && !request.displayName().isBlank()) {
             account.setDisplayName(request.displayName().trim());
+        }
+        if (request.configMetadata() != null && SocialIntegrationSettings.nativeAccount(account.getAccountCode())) {
+            throw BusinessException.unprocessable(ErrorCode.VALIDATION_ERROR,
+                    "Không lưu thông tin tích hợp thật trong metadata.");
         }
         if (request.configMetadata() != null) {
             account.setConfigMetadata(request.configMetadata());

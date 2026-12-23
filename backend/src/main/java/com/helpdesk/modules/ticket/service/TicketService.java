@@ -430,7 +430,7 @@ public class TicketService implements TicketIntakePort {
             return new StaffTicketDetailDto(ticket.getId(), ticket.getTicketCode(), null, null,
                     ticket.getSubject(), null, ticket.getStatus(), ticket.getPriority(), null, null,
                     ticket.getChannelId(), ticket.getCategoryId(), ticket.getTeamId(), null, null,
-                    List.of(), null, null, ticket.getCreatedAt(), ticket.getUpdatedAt(), ticket.getVersion(), sla, row.getCustomerName());
+                    List.of(), null, null, ticket.getCreatedAt(), ticket.getUpdatedAt(), ticket.getVersion(), sla, row.getCustomerName(), null);
         }));
     }
 
@@ -915,17 +915,21 @@ public class TicketService implements TicketIntakePort {
     }
 
     private StaffTicketDetailDto toStaffDetailDto(Ticket t) {
-        return toStaffDetailDto(t, null, null);
+        return toStaffDetailDto(t, null, null, outboundChannelAdapter.nativeProvider(t));
     }
 
     private StaffTicketDetailDto toStaffDetailDto(Ticket t, QueueSla.Summary sla, String customerName) {
+        return toStaffDetailDto(t, sla, customerName, null);
+    }
+
+    private StaffTicketDetailDto toStaffDetailDto(Ticket t, QueueSla.Summary sla, String customerName, String nativeProvider) {
         return new StaffTicketDetailDto(
                 t.getId(), t.getTicketCode(), t.getConversationId(), t.getParentTicketId(),
                 t.getSubject(), t.getDescription(), t.getStatus(), t.getPriority(),
                 t.getResolutionCode(), t.getCancelReason(), t.getChannelId(), t.getCategoryId(),
                 t.getTeamId(), t.getAssignedAgentId(), t.getCustomerId(),
                 stateMachineGuard.allowedTransitionNames(t.getStatus()),
-                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion(), sla, customerName
+                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion(), sla, customerName, nativeProvider
         );
     }
 

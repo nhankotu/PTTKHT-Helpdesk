@@ -10,4 +10,7 @@ import com.helpdesk.modules.ticket.entity.TicketMessage;
 public interface OutboundChannelAdapter {
 
     MessageDeliveryStatus deliver(Ticket ticket, TicketMessage message);
+
+    /** Safe provider label for the authorized detail view; never expose routing identifiers or tokens. */
+    default String nativeProvider(Ticket ticket) { return null; }
 }

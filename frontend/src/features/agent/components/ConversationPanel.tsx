@@ -370,6 +370,21 @@ export function ConversationPanel({
   );
 
   const internal = composerVisibility === "INTERNAL";
+  const nativeLabel =
+    ticket.nativeProvider === "FACEBOOK"
+      ? "Facebook Messenger"
+      : ticket.nativeProvider === "TELEGRAM"
+        ? "Telegram"
+        : null;
+  const nativePublic = Boolean(nativeLabel) && !internal;
+  const textLimit = nativePublic
+    ? ticket.nativeProvider === "FACEBOOK"
+      ? 2000
+      : 4096
+    : 10000;
+  const bodyLength = nativePublic
+    ? Array.from(draftBody.trim()).length
+    : draftBody.length;
   const hasDescription =
     ticket.description &&
     !lastTurn &&
@@ -386,6 +401,7 @@ export function ConversationPanel({
             <span className="font-mono text-xs text-slate-500">
               {ticket.ticketCode}
             </span>
+            {nativeLabel && <Tag color="blue">{nativeLabel}</Tag>}
             {lastTurn && (
               <Tag color="blue" icon={<RobotOutlined />}>
                 AI bàn giao
@@ -478,6 +494,18 @@ export function ConversationPanel({
                     nhận được tin này.
                   </div>
                 )}
+                {nativePublic && (
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600">
+                    <span>
+                      Gửi trực tiếp qua {nativeLabel} · Chỉ hỗ trợ văn bản
+                    </span>
+                    <span
+                      className={bodyLength > textLimit ? "text-red-600" : ""}
+                    >
+                      {bodyLength}/{textLimit}
+                    </span>
+                  </div>
+                )}
                 {!internal && citations && (
                   <DraftSources key={ticket.id} citations={citations} />
                 )}
@@ -506,7 +534,7 @@ export function ConversationPanel({
                       key={contextKey}
                       ref={fileInputRef}
                       type="file"
-                      disabled={sending}
+                      disabled={sending || nativePublic}
                       aria-label="Đính kèm tệp"
                       className="hidden"
                       accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.xlsx"
@@ -515,9 +543,13 @@ export function ConversationPanel({
                     <Button
                       type="text"
                       aria-label="Đính kèm tệp"
-                      title="Đính kèm tệp"
+                      title={
+                        nativePublic
+                          ? "Kênh này chỉ hỗ trợ văn bản"
+                          : "Đính kèm tệp"
+                      }
                       icon={<PaperClipOutlined />}
-                      disabled={sending}
+                      disabled={sending || nativePublic}
                       onClick={() => fileInputRef.current?.click()}
                     />
                     {pendingFile && (
@@ -556,11 +588,18 @@ export function ConversationPanel({
                         disabled={
                           !draftBody.trim() ||
                           draftBody.length > 10000 ||
+                          bodyLength > textLimit ||
+                          (nativePublic && Boolean(pendingFile)) ||
                           generating
                         }
                         loading={sending}
                         onClick={() => {
-                          if (sending) return;
+                          if (
+                            sending ||
+                            bodyLength > textLimit ||
+                            (nativePublic && pendingFile)
+                          )
+                            return;
                           sendMutation.mutate({
                             ticketId: ticket.id,
                             visibility: composerVisibility,

@@ -53,6 +53,217 @@
     "description" : "Thông báo phân công và cảnh báo/vi phạm SLA cho nhân viên"
   } ],
   "paths" : {
+    "/api/v1/webhooks/facebook/messenger": {
+      "get": {
+        "tags": [
+          "Native social webhooks"
+        ],
+        "operationId": "verifyFacebook",
+        "summary": "Xác minh callback Facebook Fanpage",
+        "security": [],
+        "parameters": [
+          {
+            "name": "hub.mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.verify_token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.challenge",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid verification token"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Native social webhooks"
+        ],
+        "operationId": "facebook",
+        "summary": "Tiếp nhận Messenger Fanpage bằng chữ ký Meta",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Hub-Signature-256",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid provider signature or configuration"
+          },
+          "400": {
+            "description": "Invalid payload"
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/telegram/bot": {
+      "post": {
+        "tags": [
+          "Native social webhooks"
+        ],
+        "operationId": "telegram",
+        "summary": "Tiếp nhận Telegram Bot bằng webhook secret",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Telegram-Bot-Api-Secret-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid provider signature or configuration"
+          },
+          "400": {
+            "description": "Invalid payload"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/social-integrations": {
+      "get": {
+        "tags": [
+          "Native social integrations"
+        ],
+        "operationId": "listSocialIntegrations",
+        "summary": "Xem cấu hình kênh xã hội (không trả thông tin bí mật)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SocialIntegrationStatus"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/social-integrations/{provider}/check": {
+      "post": {
+        "tags": [
+          "Native social integrations"
+        ],
+        "operationId": "checkSocialIntegration",
+        "summary": "Kiểm tra token và cấu hình webhook chỉ đọc",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialIntegrationCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Provider not found"
+          }
+        }
+      }
+    },
     "/api/v1/kb/versions/{versionId}" : {
       "put" : {
         "tags" : [ "6A. Knowledge Base (UC06)" ],
@@ -328,7 +539,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           }
         }, {
           "name" : "X-Webhook-Signature",
@@ -3207,6 +3418,52 @@
   },
   "components" : {
     "schemas" : {
+      "SocialIntegrationStatus": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "callbackPath": {
+            "type": "string"
+          },
+          "callbackUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SocialIntegrationCheck": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "tokenValid": {
+            "type": "boolean"
+          },
+          "webhookMatches": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
       "Limits" : {
         "type" : "object",
         "properties" : {
@@ -3521,6 +3778,10 @@
       "StaffTicketDetailDto" : {
         "type" : "object",
         "properties" : {
+          "nativeProvider" : {
+            "type" : "string",
+            "enum" : [ "FACEBOOK", "TELEGRAM" ]
+          },
           "customerName" : {
             "type" : "string"
           },
@@ -4971,7 +5232,7 @@
         "properties" : {
           "channelCode" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           },
           "accountCode" : {
             "type" : "string",
@@ -5002,7 +5263,7 @@
           },
           "channelCode" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           },
           "accountCode" : {
             "type" : "string"
@@ -6211,7 +6472,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           },
           "name" : {
             "type" : "string"
