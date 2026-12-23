@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+  "/api/v1/department/teams": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentTeams"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/department/unassigned": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentUnassigned"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/department/employees": {
     parameters: {
       query?: never;
@@ -1506,11 +1538,23 @@ export interface components {
       cancelled: number;
       /** Format: int64 */
       resolvedByAgent: number;
+      active: boolean;
     };
     AssignedTicket: {
       code: string;
       subject: string;
       status: string;
+      /** Format: int64 */
+      id: number;
+      /** Format: int64 */
+      teamId: number;
+      /** Format: int32 */
+      version: number;
+    };
+    ManagedTeam: {
+      /** Format: int64 */
+      id: number;
+      name: string;
     };
     Limits: {
       /** Format: int32 */
@@ -2699,6 +2743,48 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  departmentTeams: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManagedTeam"][];
+        };
+      };
+    };
+  };
+  departmentUnassigned: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssignedTicket"][];
+        };
+      };
+    };
+  };
   departmentEmployees: {
     parameters: {
       query?: never;

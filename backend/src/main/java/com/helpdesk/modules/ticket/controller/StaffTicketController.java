@@ -85,17 +85,20 @@ public class StaffTicketController {
         ));
     }
 
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'DEPARTMENT_SUPERVISOR')")
     @GetMapping("/{ticketId}")
     @Operation(summary = "Chi tiết ticket cho nhân viên (kèm version và allowedTransitions)")
     public ResponseEntity<StaffTicketDetailDto> getTicketDetail(@PathVariable Long ticketId) {
         return ResponseEntity.ok(ticketService.getStaffTicketDetail(SecurityUtils.requireCurrentPrincipal(), ticketId));
     }
 
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'DEPARTMENT_SUPERVISOR')")
     @GetMapping("/{ticketId}/handoff")
     public List<HandoffTurn> handoff(@PathVariable Long ticketId) {
         return ticketService.handoffTurns(SecurityUtils.requireCurrentPrincipal(), ticketId);
     }
 
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'DEPARTMENT_SUPERVISOR')")
     @GetMapping("/{ticketId}/messages")
     @Operation(summary = "Lịch sử hội thoại đầy đủ (PUBLIC & INTERNAL)")
     public ResponseEntity<List<StaffMessageDto>> listMessages(
@@ -105,7 +108,7 @@ public class StaffTicketController {
         return ResponseEntity.ok(ticketService.listStaffMessages(SecurityUtils.requireCurrentPrincipal(), ticketId, visibility));
     }
 
-    @PreAuthorize("hasRole('AGENT')")
+    @PreAuthorize("hasAnyRole('AGENT', 'DEPARTMENT_SUPERVISOR')")
     @PostMapping("/{ticketId}/messages")
     @Operation(summary = "Gửi phản hồi PUBLIC hoặc thêm ghi chú nội bộ INTERNAL")
     public ResponseEntity<StaffMessageCreateResponse> postMessage(
@@ -116,7 +119,7 @@ public class StaffTicketController {
                 .body(ticketService.postStaffMessage(SecurityUtils.requireCurrentPrincipal(), ticketId, request));
     }
 
-    @PreAuthorize("hasRole('AGENT')")
+    @PreAuthorize("hasAnyRole('AGENT', 'DEPARTMENT_SUPERVISOR')")
     @PostMapping("/{ticketId}/messages/{messageId}/retry")
     @Operation(summary = "Thử gửi lại tin nhắn PUBLIC có trạng thái FAILED (UC03-E1)")
     public ResponseEntity<StaffMessageDto> retryFailedMessage(
@@ -146,7 +149,7 @@ public class StaffTicketController {
         return ResponseEntity.ok(ticketService.updateMetadata(SecurityUtils.requireCurrentPrincipal(), ticketId, request));
     }
 
-    @PreAuthorize("hasRole('SUPERVISOR')")
+    @PreAuthorize("hasAnyRole('SUPERVISOR', 'DEPARTMENT_SUPERVISOR')")
     @PostMapping("/{ticketId}/transfer")
     @Operation(summary = "Chuyển giao ticket sang nhóm/Agent khác (bắt buộc version & thuộc team_member)")
     public ResponseEntity<StaffTicketDetailDto> transfer(

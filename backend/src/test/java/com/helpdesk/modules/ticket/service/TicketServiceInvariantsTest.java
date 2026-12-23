@@ -87,6 +87,21 @@ class TicketServiceInvariantsTest {
     }
 
     @Test
+    void departmentSupervisorCannotReadReplyOrTransferOutsideManagedTeams() {
+        Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
+        when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));
+        var lead = new HelpdeskUserPrincipal(9L, "lead@example.org", Set.of("DEPARTMENT_SUPERVISOR"), Set.of(3L), null);
+        assertThatThrownBy(() -> ticketService.getStaffTicketDetail(lead, 10L)).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> ticketService.postStaffMessage(lead, 10L,
+                new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Reply"))).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> ticketService.transferTicket(lead, 10L,
+                new com.helpdesk.modules.ticket.dto.StaffTicketDtos.TransferTicketRequest(1, 3L, null, "Move")))
+                .isInstanceOf(BusinessException.class);
+        verify(ticketRepository, never()).saveAndFlush(any());
+        verify(ticketMessageRepository, never()).save(any());
+    }
+
+    @Test
     void customerReplyNotifiesAssignedAgentWithSavedMessage() {
         Ticket ticket = createTicket(10L, 100L, TicketStatus.IN_PROGRESS, 1);
         when(ticketRepository.findById(10L)).thenReturn(Optional.of(ticket));

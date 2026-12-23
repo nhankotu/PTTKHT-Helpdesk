@@ -113,6 +113,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "/department/tickets/:ticketId",
+        lazy: async () => ({
+          Component: (await import("../features/agent/pages/AgentTicketDetailPage")).DepartmentTicketDetailPage,
+        }),
+      },
+      {
         path: "/agent/tickets/:ticketId",
         lazy: async () => ({
           Component: (

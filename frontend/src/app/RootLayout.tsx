@@ -46,7 +46,7 @@ export function RootLayout() {
     )
       document.title = "Yêu cầu của tôi | CellphoneHUST";
     if (
-      ["/agent/tickets", "/admin/tickets", "/supervisor/tickets"].some((path) =>
+      ["/department/tickets", "/agent/tickets", "/admin/tickets", "/supervisor/tickets"].some((path) =>
         pathname.startsWith(path),
       )
     )

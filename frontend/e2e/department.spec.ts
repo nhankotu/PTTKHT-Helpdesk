@@ -28,6 +28,21 @@ test("department supervisor reads assigned tickets without management controls",
             isActive: true,
           },
         });
+      case "/api/v1/department/teams":
+        return route.fulfill({ json: [{ id: 3, name: "Kỹ thuật" }] });
+      case "/api/v1/department/unassigned":
+        return route.fulfill({
+          json: [
+            {
+              id: 22,
+              teamId: 3,
+              code: "KT-124",
+              status: "NEW",
+              subject: "Đổi trả",
+              version: 2,
+            },
+          ],
+        });
       case "/api/v1/department/employees":
         return route.fulfill({
           json: [
@@ -35,6 +50,7 @@ test("department supervisor reads assigned tickets without management controls",
               teamId: 3,
               team: "Kỹ thuật",
               agentId: 9,
+              active: true,
               name: "Nhân viên mẫu",
               open: 1,
               completed: 0,
@@ -50,7 +66,14 @@ test("department supervisor reads assigned tickets without management controls",
         )
           return route.fulfill({
             json: [
-              { code: "KT-123", subject: "Bảo hành", status: "IN_PROGRESS" },
+              {
+                id: 21,
+                teamId: 3,
+                version: 1,
+                code: "KT-123",
+                subject: "Bảo hành",
+                status: "IN_PROGRESS",
+              },
             ],
           });
         break;
@@ -69,6 +92,17 @@ test("department supervisor reads assigned tickets without management controls",
     .click();
   await expect(page.getByText("KT-123")).toBeVisible();
   await expect(page.getByRole("link", { name: "Cấu hình" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Kỹ thuật" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "KT-123" })).toHaveAttribute(
+    "href",
+    "/department/tickets/21",
+  );
+  await expect(
+    page.getByRole("button", { name: "Làm mới danh sách" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Giao ticket" }).click();
+  await expect(page.getByRole("dialog")).toContainText("KT-124");
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText("KT-123")).toBeVisible();
   expect(unexpected).toEqual([]);

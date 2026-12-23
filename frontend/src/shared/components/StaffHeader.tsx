@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../api/client";
+import type { components } from "../api/generated/schema";
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { NotificationBell } from "../../features/notifications/NotificationBell";
@@ -100,9 +103,16 @@ function WorkspaceHeader() {
   const isManager = roles.includes("SUPERVISOR");
 
   const department = roles.includes("DEPARTMENT_SUPERVISOR");
+  const teams = useQuery({
+    queryKey: ["department", user?.id, "teams"],
+    enabled: department,
+    queryFn: async ({signal}) => (await api.get<components["schemas"]["ManagedTeam"][]>("/department/teams", {signal})).data,
+    refetchInterval: 30000,
+    gcTime: 0,
+  });
   const mainLinks = department ? (
     <NavLink to="/department" onClick={() => setOpen(false)}>
-      <WorkspaceIcon kind="team" /> Phòng ban
+      <WorkspaceIcon kind="team" /> {teams.data?.map(team => team.name).join(" · ") || "Nhân viên"}
     </NavLink>
   ) : isManager ? (
     <>

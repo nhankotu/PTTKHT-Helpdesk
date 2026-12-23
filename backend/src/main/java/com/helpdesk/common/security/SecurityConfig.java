@@ -90,6 +90,10 @@ public class SecurityConfig {
                             // Customer Portal (strictly CUSTOMER)
                             .requestMatchers("/api/v1/customer/tickets/**").hasRole("CUSTOMER")
                             .requestMatchers("/api/v1/department/**").hasRole("DEPARTMENT_SUPERVISOR")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/tickets/*", "/api/v1/tickets/*/messages",
+                                    "/api/v1/tickets/*/handoff").hasAnyRole("AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR")
+                            .requestMatchers(HttpMethod.POST, "/api/v1/tickets/*/messages", "/api/v1/tickets/*/messages/*/retry",
+                                    "/api/v1/tickets/*/transfer").hasAnyRole("AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR")
                             .requestMatchers("/api/v1/tickets/**").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers("/api/v1/notifications/**", "/api/v1/ai/**", "/api/v1/kb/**").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers(HttpMethod.GET, "/api/v1/routing/tickets/*/classifications").hasAnyRole("AGENT", "SUPERVISOR")

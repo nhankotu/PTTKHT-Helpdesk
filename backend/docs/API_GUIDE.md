@@ -189,3 +189,10 @@ Các cột trạng thái tính trên ticket hiện được giao. Cột trực t
 mỗi ticket một lần, trên toàn bộ lịch sử.
 `GET /api/v1/department/tickets?teamId=3&agentId=9&page=0` trả tối đa 20 ticket
 đang đứng tên nhân viên theo lần cập nhật mới nhất. Phạm vi ngoài quyền trả danh sách rỗng.
+
+### Hàng chờ và hội thoại của trưởng phòng
+
+- `GET /api/v1/department/teams` trả tên các phòng đang phụ trách.
+- `GET /api/v1/department/unassigned?page=0` lấy ticket đang mở chưa có người nhận trong các phòng này. Mỗi trang hiển thị 20 dòng, dòng thứ 21 báo còn trang tiếp theo. Ticket chưa có phòng thuộc hàng chờ chung.
+- Từ `/department/tickets/{ticketId}`, trưởng phòng xem chi tiết, hội thoại và gửi phản hồi hoặc ghi chú trên ticket đang mở. Tin nhắn ghi người gửi là trưởng phòng.
+- `POST /api/v1/tickets/{ticketId}/transfer` cần version hiện tại, teamId của ticket và reason. Truyền assignedAgentId bằng null để bỏ phân công và trả ticket về NEW. Sau đó dùng version mới cùng ID nhân viên đang hoạt động trong phòng để giao lại. Ticket chuyển sang IN_PROGRESS.
