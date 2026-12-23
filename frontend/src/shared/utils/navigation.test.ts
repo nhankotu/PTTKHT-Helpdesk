@@ -16,6 +16,14 @@ describe("navigation destinations", () => {
     expect(safeReturnTo("/department", ["AGENT"])).toBeNull();
   });
 
+  it("only returns global supervisors to the department directory", () => {
+    const path = "/admin/departments";
+    expect(safeReturnTo(path, ["SUPERVISOR"])).toBe(path);
+    for (const role of ["AGENT", "CUSTOMER", "DEPARTMENT_SUPERVISOR"]) {
+      expect(safeReturnTo(path, [role])).toBeNull();
+    }
+  });
+
   it("distinguishes staff vs customer roles and portal paths", () => {
     expect(isStaffRole(["AGENT"])).toBe(true);
     expect(isStaffRole(["SUPERVISOR"])).toBe(true);

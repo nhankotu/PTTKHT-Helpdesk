@@ -6,6 +6,7 @@ import { NavLink } from "react-router-dom";
 import { NotificationBell } from "../../features/notifications/NotificationBell";
 import { Button, Drawer } from "antd";
 import {
+  ApartmentOutlined,
   BarChartOutlined,
   LockOutlined,
   MenuOutlined,
@@ -134,6 +135,10 @@ function WorkspaceHeader() {
       <NavLink to="/supervisor/tickets" onClick={() => setOpen(false)}>
         <WorkspaceIcon kind="ticket" />
         Ticket
+      </NavLink>
+      <NavLink to="/admin/departments" onClick={() => setOpen(false)}>
+        <ApartmentOutlined style={{ color: "#93c5fd", fontSize: 20 }} aria-hidden="true" />
+        Phòng ban
       </NavLink>
       <NavLink to="/supervisor/dashboard" onClick={() => setOpen(false)}>
         <WorkspaceIcon kind="team" />

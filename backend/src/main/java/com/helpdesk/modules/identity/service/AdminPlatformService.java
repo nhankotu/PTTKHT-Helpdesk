@@ -129,10 +129,10 @@ public class AdminPlatformService {
             return List.of();
         }
 
-        // Batch-load active team memberships and customer mappings to avoid per-user N+1 queries
+        // Include an inactive team only when an administrator explicitly requests its roster.
         Map<Long, Set<Long>> teamIdsByUserId = new HashMap<>();
         for (SupportTeam team : supportTeamRepository.findAllByOrderByNameAsc()) {
-            if (!team.isActive()) {
+            if (!team.isActive() && !team.getId().equals(teamIdFilter)) {
                 continue;
             }
             if (team.getSupervisor() != null) {

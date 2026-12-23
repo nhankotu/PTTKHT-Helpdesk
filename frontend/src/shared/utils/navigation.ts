@@ -46,7 +46,7 @@ export function safeReturnTo(
     if (roles.includes("SUPERVISOR") && /^\/supervisor\/dashboard\/[1-9]\d*$/.test(path))
       return value;
     if (roles.includes("SUPERVISOR"))
-      allowedStaff.push("/supervisor/dashboard", "/supervisor/ai", "/reports", "/agent/tickets");
+      allowedStaff.push("/admin/departments", "/supervisor/dashboard", "/supervisor/ai", "/reports", "/agent/tickets");
     return allowedStaff.includes(path) ? value : null;
   }
 

@@ -2,6 +2,8 @@ package com.helpdesk.integration;
 
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.reporting.controller.DepartmentController;
+import com.helpdesk.modules.identity.service.AdminPlatformService;
+import com.helpdesk.modules.identity.entity.RoleCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,6 +18,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DepartmentIntegrationTest extends AbstractMySqlIntegrationTest {
     @Autowired DepartmentController controller;
     @Autowired JdbcTemplate jdbc;
+    @Autowired AdminPlatformService admin;
+    @Autowired jakarta.persistence.EntityManager entityManager;
+
+    @Transactional
+    @Test void adminRosterShowsOnlyAgentsInTheRequestedDepartment() {
+        long id = jdbc.queryForObject("SELECT id FROM app_user WHERE email='supervisor@helpdesk.local'", Long.class);
+        long team = jdbc.queryForObject("SELECT id FROM support_team WHERE code='SUPPORT_GENERAL'", Long.class);
+        var manager = new HelpdeskUserPrincipal(id, "supervisor@helpdesk.local", Set.of("SUPERVISOR"), Set.of(), null);
+        assertThat(admin.listUsers(manager, RoleCode.AGENT, team, null))
+                .extracting(user -> user.email()).contains("agent.an@helpdesk.local")
+                .doesNotContain("supervisor@helpdesk.local", "lead@helpdesk.local");
+        jdbc.update("UPDATE support_team SET is_active=false WHERE id=?", team);
+        entityManager.clear(); // Reload the team after the direct JDBC update.
+        assertThat(admin.listUsers(manager, RoleCode.AGENT, team, null))
+                .extracting(user -> user.email()).contains("agent.an@helpdesk.local");
+        assertThat(admin.listUsers(manager, RoleCode.AGENT, null, null))
+                .allMatch(user -> !user.teamIds().contains(team));
+        assertThat(admin.listUsers(manager, RoleCode.AGENT, -1L, null)).isEmpty();
+    }
 
     @Transactional
     @Test void supervisorChangeTakesEffectWithoutRelogin() {
