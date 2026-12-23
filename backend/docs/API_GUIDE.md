@@ -168,3 +168,36 @@ Các mã lỗi nghiệp vụ quan trọng:
 - `403 FORBIDDEN` / `TICKET_ACCESS_DENIED` / `TEAM_SCOPE_DENIED`
 - `409 OPTIMISTIC_LOCK_CONFLICT` / `IDEMPOTENCY_KEY_PAYLOAD_MISMATCH` / `DUPLICATE_RESOURCE`
 - `422 INVALID_STATE_TRANSITION` / `INVALID_REPORT_DAYS` / `KB_VERSION_NOT_EDITABLE`
+
+## Trưởng phòng (DEPARTMENT_SUPERVISOR)
+
+Sau migration V22, quản lý toàn hệ thống (SUPERVISOR) có thể tạo tài khoản bằng
+`POST /api/v1/admin/users` với `roles` là `["DEPARTMENT_SUPERVISOR"]`.
+Mỗi nhóm có một trưởng phòng. Phân công bằng `PATCH /api/v1/admin/teams/{teamId}`
+với nội dung ví dụ `{"supervisorId": 12}`, thay 12 bằng ID tài khoản trưởng phòng.
+Đổi người phụ trách có hiệu lực từ lần đọc API tiếp theo.
+
+Trong profile dev, đăng nhập tại `/staff/login` bằng `lead@helpdesk.local` và mật khẩu
+dev mặc định. Nhóm SUPPORT_GENERAL chỉ gán cho tài khoản này khi tạo mới.
+Với dữ liệu cũ, dùng tài khoản quản lý để tìm ID qua
+`GET /api/v1/admin/users?role=DEPARTMENT_SUPERVISOR` và phân công như trên.
+
+Trang `/department` đọc `GET /api/v1/department/employees` cho các nhóm đang hoạt động
+do người đăng nhập phụ trách. Mỗi hàng là một nhân viên trong một nhóm.
+Các cột trạng thái tính trên ticket hiện được giao. Cột trực tiếp giải quyết
+đếm các ticket hiện thuộc nhóm có sự kiện RESOLVED do nhân viên thực hiện,
+mỗi ticket một lần, trên toàn bộ lịch sử.
+`GET /api/v1/department/tickets?teamId=3&agentId=9&page=0` trả tối đa 20 ticket
+đang đứng tên nhân viên theo lần cập nhật mới nhất. Phạm vi ngoài quyền trả danh sách rỗng.
+
+### Hàng chờ và hội thoại của trưởng phòng
+
+- `GET /api/v1/department/teams` trả tên các phòng đang phụ trách.
+- `GET /api/v1/department/unassigned?page=0` lấy ticket đang mở chưa có người nhận trong các phòng này. Mỗi trang hiển thị 20 dòng, dòng thứ 21 báo còn trang tiếp theo. Ticket chưa có phòng thuộc hàng chờ chung.
+- Từ `/department/tickets/{ticketId}`, trưởng phòng xem chi tiết, hội thoại và gửi phản hồi hoặc ghi chú trên ticket đang mở. Tin nhắn ghi người gửi là trưởng phòng.
+- `POST /api/v1/tickets/{ticketId}/transfer` cần version hiện tại, teamId của ticket và reason. Truyền assignedAgentId bằng null để bỏ phân công và trả ticket về NEW. Sau đó dùng version mới cùng ID nhân viên đang hoạt động trong phòng để giao lại. Ticket chuyển sang IN_PROGRESS.
+
+### Báo cáo phòng ban
+
+- `GET /api/v1/department/workload?filter=ALL&page=0` thống kê toàn bộ ticket NEW và IN_PROGRESS của các phòng đang quản lý. Bộ lọc ALL, WAITING, ASSIGNED hoặc URGENT chỉ tác động đến danh sách, mỗi trang 20 dòng. Ticket khẩn cấp có thể đã có người nhận hoặc đang chờ.
+- `GET /api/v1/department/performance?month=2026-12` tính theo tháng tại Việt Nam. Mỗi nhân viên được tính một lần trên mỗi ticket trực tiếp giải quyết trong phòng, dùng sự kiện RESOLVED cuối cùng trong tháng để so với hạn RESOLUTION. Tỷ lệ đúng hạn chỉ tính ticket có hạn, điểm trung bình chỉ tính đánh giá đã gửi.

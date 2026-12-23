@@ -56,6 +56,14 @@ public class RoutingService {
 
     private static final Logger log = LoggerFactory.getLogger(RoutingService.class);
 
+    // Keep the selected department when automatic routing cannot pick an agent.
+    private void queueForTeam(TicketSnapshot ticket, Long categoryId, RoutingRule rule) {
+        if (ticket.teamId() == null) {
+            ticketRoutingPort.applyAssignment(ticket.id(), ticket.version(), categoryId, rule.getTeamId(),
+                    null, null, "Chờ trưởng phòng phân công");
+        }
+    }
+
     private final RoutingRuleRepository routingRuleRepository;
     private final ClassificationResultRepository classificationResultRepository;
     private final AssignmentHistoryRepository assignmentHistoryRepository;
@@ -223,6 +231,7 @@ public class RoutingService {
 
         List<Long> activeAgents = identityDirectoryService.findActiveAgentIdsInTeam(rule.getTeamId());
         if (activeAgents.isEmpty()) {
+            queueForTeam(ticket, categoryId, rule);
             ClassificationResult review = classificationResultRepository.save(new ClassificationResult(
                     ticketId, categoryId, suggestion.confidence(), suggestion.modelVersion(),
                     ClassificationOutcome.REVIEW_REQUIRED, "Không có nhân viên đang hoạt động trong nhóm đích (teamId=" + rule.getTeamId() + ")", now
@@ -238,6 +247,7 @@ public class RoutingService {
 
         Optional<Long> selectedAgentOpt = assignmentStrategy.selectAgent(activeAgents, openCounts, lastAutoAssigned);
         if (selectedAgentOpt.isEmpty()) {
+            queueForTeam(ticket, categoryId, rule);
             ClassificationResult review = classificationResultRepository.save(new ClassificationResult(
                     ticketId, categoryId, suggestion.confidence(), suggestion.modelVersion(),
                     ClassificationOutcome.REVIEW_REQUIRED, "Chiến lược phân công không chọn được nhân viên phù hợp", now

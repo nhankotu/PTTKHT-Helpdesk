@@ -77,8 +77,9 @@ export function ConversationPanel({
   onSuggestion,
 }: ConversationPanelProps) {
   const { user } = useAuth();
-  const canReply =
-    user?.roles?.includes("AGENT") && !user.roles.includes("SUPERVISOR");
+  const department = user?.roles?.includes("DEPARTMENT_SUPERVISOR");
+  const canReply = department ||
+    (user?.roles?.includes("AGENT") && !user.roles.includes("SUPERVISOR"));
   const showHandoff = Boolean(
     ticket.subject.startsWith("[Chat] ") && visibilityFilter !== "INTERNAL",
   );
@@ -446,7 +447,7 @@ export function ConversationPanel({
                 type="info"
                 showIcon
                 title={
-                  ticket.status === "RESOLVED"
+                  department && ticket.status === "RESOLVED" ? "Ticket đã giải quyết." : ticket.status === "RESOLVED"
                     ? "Ticket đã hoàn thành. Chọn Tiếp tục xử lý để trả lời thêm."
                     : "Ticket đã đóng hoặc đã hủy, không thể gửi thêm tin nhắn mới."
                 }
@@ -536,7 +537,7 @@ export function ConversationPanel({
                       <span className="text-xs text-red-600">{fileError}</span>
                     )}
                     <div className="ml-auto flex flex-wrap items-center gap-2">
-                      {!internal && (
+                      {!department && !internal && (
                         <AiDraftActions
                           key={ticket.id}
                           ticketId={ticket.id}

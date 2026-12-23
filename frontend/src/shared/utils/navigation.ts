@@ -1,4 +1,4 @@
-export const STAFF_ROLES = ["SUPERVISOR", "AGENT"] as const;
+export const STAFF_ROLES = ["SUPERVISOR", "AGENT", "DEPARTMENT_SUPERVISOR"] as const;
 
 export function isStaffRole(roles: readonly string[] = []): boolean {
   return roles.some((role) =>
@@ -11,12 +11,13 @@ export function isCustomerRole(roles: readonly string[] = []): boolean {
 }
 
 export function isStaffPath(pathname: string): boolean {
-  return /^\/(staff|agent|admin|supervisor|kb|reports)(?:\/|$)/.test(
+  return /^\/(department|staff|agent|admin|supervisor|kb|reports)(?:\/|$)/.test(
     pathname,
   );
 }
 
 export function staffQueue(roles: readonly string[] = []) {
+  if (roles.includes("DEPARTMENT_SUPERVISOR")) return "/department";
   return roles.includes("SUPERVISOR") ? "/supervisor/tickets"
       : "/agent/tickets";
 }
@@ -45,7 +46,7 @@ export function safeReturnTo(
     if (roles.includes("SUPERVISOR") && /^\/supervisor\/dashboard\/[1-9]\d*$/.test(path))
       return value;
     if (roles.includes("SUPERVISOR"))
-      allowedStaff.push("/supervisor/dashboard", "/supervisor/ai", "/reports", "/agent/tickets");
+      allowedStaff.push("/admin/departments", "/supervisor/dashboard", "/supervisor/ai", "/reports", "/agent/tickets");
     return allowedStaff.includes(path) ? value : null;
   }
 
@@ -75,6 +76,11 @@ export function managementLinks(roles: readonly string[]) {
 }
 
 export function staffLinks(roles: readonly string[]) {
+  if (roles.includes("DEPARTMENT_SUPERVISOR")) return [
+    { to: "/department", label: "Phòng ban" },
+    { to: "/department/workload", label: "Ticket phòng ban" },
+    { to: "/department/performance", label: "Hiệu suất nhân viên" },
+  ];
   return [
     { to: staffQueue(roles), label: "Hàng đợi Ticket" },
     { to: "/kb", label: "Kho tri thức" },

@@ -36,6 +36,7 @@ import { SlaHistoryPanel } from "../components/SlaHistoryPanel";
 
 function AgentTicketDetailContent() {
   const { user } = useAuth();
+  const department = user?.roles?.includes("DEPARTMENT_SUPERVISOR");
   const isAgent =
     user?.roles?.includes("AGENT") && !user.roles.includes("SUPERVISOR");
   const [tool, setTool] = useState<"history" | "ai" | null>(null);
@@ -74,7 +75,7 @@ function AgentTicketDetailContent() {
     queryKey: ["agent", "ticket", "by-code", rawId],
     queryFn: ({ signal }) =>
       agentApi.searchTickets({ q: rawId!.trim(), page: 0, size: 10 }, signal),
-    enabled: codeLookup,
+    enabled: codeLookup && !department,
   });
 
   const matchedByCode = codeLookup
@@ -112,7 +113,7 @@ function AgentTicketDetailContent() {
   }
 
   if (!validId) {
-    if (codeLookup && lookupByCodeQuery.isPending) {
+    if (!department && codeLookup && lookupByCodeQuery.isPending) {
       return (
         <PageShell title="Chi tiết Ticket">
           <Skeleton active paragraph={{ rows: 6 }} />
@@ -197,7 +198,7 @@ function AgentTicketDetailContent() {
         </div>
         {ticket && !ticketQuery.error && (
           <>
-            <Button
+            {!department && <Button
               className="ml-auto"
               title="Thời hạn & lịch sử"
               aria-label="Thời hạn & lịch sử"
@@ -205,9 +206,9 @@ function AgentTicketDetailContent() {
               onClick={() => setTool("history")}
             >
               <span className="hidden! md:inline!">Thời hạn &amp; lịch sử</span>
-            </Button>
+            </Button>}
             {!isAgent && ticket.assignedAgentId != null && (
-              <span className="text-sm text-slate-600">
+              <span className="ml-auto text-sm text-slate-600">
                 Phụ trách ·{" "}
                 {directory.data?.find((u) => u.id === ticket.assignedAgentId)
                   ?.fullName ?? "Nhân viên #" + ticket.assignedAgentId}
@@ -224,7 +225,7 @@ function AgentTicketDetailContent() {
                 ticket={ticket}
                 onTicketUpdated={refreshAll}
               />
-            ) : (
+            ) : department ? null : (
               <Popover
                 trigger="click"
                 placement="bottomRight"
@@ -308,6 +309,14 @@ function AgentTicketDetailContent() {
         )}
       </Drawer>
     </PageShell>
+  );
+}
+
+export function DepartmentTicketDetailPage() {
+  return (
+    <RequireRole allowedRoles={["DEPARTMENT_SUPERVISOR"]}>
+      <AgentTicketDetailContent />
+    </RequireRole>
   );
 }
 

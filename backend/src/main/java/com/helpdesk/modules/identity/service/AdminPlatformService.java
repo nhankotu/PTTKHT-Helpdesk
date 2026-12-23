@@ -129,10 +129,10 @@ public class AdminPlatformService {
             return List.of();
         }
 
-        // Batch-load active team memberships and customer mappings to avoid per-user N+1 queries
+        // Include an inactive team only when an administrator explicitly requests its roster.
         Map<Long, Set<Long>> teamIdsByUserId = new HashMap<>();
         for (SupportTeam team : supportTeamRepository.findAllByOrderByNameAsc()) {
-            if (!team.isActive()) {
+            if (!team.isActive() && !team.getId().equals(teamIdFilter)) {
                 continue;
             }
             if (team.getSupervisor() != null) {
@@ -169,8 +169,8 @@ public class AdminPlatformService {
 
     @Transactional
     public UserProfileDto createAgent(AdminUserCreateRequest request) {
-        if (!Set.of(RoleCode.AGENT).equals(request.roles())) {
-            throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ được tạo tài khoản AGENT.");
+        if (!Set.of(RoleCode.AGENT).equals(request.roles()) && !Set.of(RoleCode.DEPARTMENT_SUPERVISOR).equals(request.roles())) {
+            throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Chỉ được tạo tài khoản nhân viên hoặc trưởng phòng.");
         }
         return createUser(request);
     }
@@ -251,13 +251,11 @@ public class AdminPlatformService {
 
     @Transactional
     public TeamDto createTeam(HelpdeskUserPrincipal principal, AdminTeamCreateRequest request) {
-        requireOwnSupervisor(principal, request.supervisorId());
         String code = request.code().trim().toUpperCase(Locale.ROOT);
         if (supportTeamRepository.findByCode(code).isPresent()) {
             throw BusinessException.conflict(ErrorCode.DUPLICATE_RESOURCE, "Mã nhóm hỗ trợ đã tồn tại: " + code);
         }
-        AppUser supervisor = appUserRepository.findWithRolesById(request.supervisorId())
-                .orElseThrow(() -> BusinessException.notFound("Supervisor", request.supervisorId()));
+        AppUser supervisor = resolveSupervisor(principal, request.supervisorId());
 
         SupportTeam team = new SupportTeam(code, request.name().trim(), supervisor);
         team.addMember(supervisor);
@@ -268,7 +266,7 @@ public class AdminPlatformService {
     public TeamDto updateTeam(HelpdeskUserPrincipal principal, Long teamId, AdminTeamUpdateRequest request) {
         SupportTeam team = requireManageableTeam(principal, teamId);
         if (request.supervisorId() != null) {
-            requireOwnSupervisor(principal, request.supervisorId());
+            team.setSupervisor(resolveSupervisor(principal, request.supervisorId()));
         }
         if (request.name() != null && !request.name().isBlank()) {
             team.setName(request.name().trim());
@@ -389,10 +387,15 @@ public class AdminPlatformService {
 
     // ==================== HELPERS ====================
 
-    private void requireOwnSupervisor(HelpdeskUserPrincipal principal, Long supervisorId) {
-        if (!principal.hasRole("SUPERVISOR") || !principal.userId().equals(supervisorId)) {
-            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Chỉ được quản lý nhóm của mình.");
+    private AppUser resolveSupervisor(HelpdeskUserPrincipal principal, Long id) {
+        if (!principal.hasRole("SUPERVISOR")) throw BusinessException.forbidden(ErrorCode.FORBIDDEN, "Không có quyền phân công.");
+        AppUser user = appUserRepository.findWithRolesById(id)
+                .orElseThrow(() -> BusinessException.notFound("Supervisor", id));
+        if (!user.isActive() || (!principal.userId().equals(id) &&
+                (user.getRoles().size() != 1 || user.getRoles().stream().noneMatch(r -> r.getCode() == RoleCode.DEPARTMENT_SUPERVISOR)))) {
+            throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Cần chọn trưởng phòng đang hoạt động.");
         }
+        return user;
     }
 
     private SupportTeam requireManageableTeam(HelpdeskUserPrincipal principal, Long teamId) {
