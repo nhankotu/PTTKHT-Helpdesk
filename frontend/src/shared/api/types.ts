@@ -1,4 +1,4 @@
-export type RoleCode = "CUSTOMER" | "AGENT" | "SUPERVISOR";
+export type RoleCode = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "DEPARTMENT_SUPERVISOR";
 
 export type TicketStatus =
   | "NEW"

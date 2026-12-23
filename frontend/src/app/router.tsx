@@ -113,6 +113,12 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "/department/tickets/:ticketId",
+        lazy: async () => ({
+          Component: (await import("../features/agent/pages/AgentTicketDetailPage")).DepartmentTicketDetailPage,
+        }),
+      },
+      {
         path: "/agent/tickets/:ticketId",
         lazy: async () => ({
           Component: (
@@ -149,6 +155,24 @@ export const router = createBrowserRouter([
         lazy: async () => ({
           Component: (await import("../features/kb/pages/KnowledgeBasePage"))
             .KnowledgeBasePage,
+        }),
+      },
+      {
+        path: "/department/workload",
+        lazy: async () => ({
+          Component: (await import("../features/reports/pages/DepartmentReports")).DepartmentWorkloadPage,
+        }),
+      },
+      {
+        path: "/department/performance",
+        lazy: async () => ({
+          Component: (await import("../features/reports/pages/DepartmentReports")).DepartmentPerformancePage,
+        }),
+      },
+      {
+        path: "/department",
+        lazy: async () => ({
+          Component: (await import("../features/reports/pages/DepartmentPage")).DepartmentPage,
         }),
       },
       {
@@ -196,6 +220,12 @@ export const router = createBrowserRouter([
         lazy: async () => ({
           Component: (await import("../features/admin/pages/AdminSettingsPage"))
             .AdminSettingsPage,
+        }),
+      },
+      {
+        path: "/admin/departments",
+        lazy: async () => ({
+          Component: (await import("../features/admin/pages/AdminDepartmentsPage")).AdminDepartmentsPage,
         }),
       },
       {

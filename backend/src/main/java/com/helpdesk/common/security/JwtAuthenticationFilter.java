@@ -85,10 +85,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (principalScopeRefresher == null) {
             return principal;
         }
-        if (!principal.hasRole("AGENT") && !principal.hasRole("SUPERVISOR")) {
+        boolean managesTeams = principal.hasRole("SUPERVISOR") || principal.hasRole("DEPARTMENT_SUPERVISOR");
+        if (!principal.hasRole("AGENT") && !managesTeams) {
             return principal;
         }
-        Set<Long> liveTeamIds = principalScopeRefresher.findActiveTeamIds(principal.userId(), principal.hasRole("SUPERVISOR"));
+        Set<Long> liveTeamIds = principalScopeRefresher.findActiveTeamIds(principal.userId(), managesTeams);
         return new HelpdeskUserPrincipal(
                 principal.userId(),
                 principal.email(),

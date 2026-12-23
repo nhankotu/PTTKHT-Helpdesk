@@ -475,13 +475,14 @@ public class TicketService implements TicketIntakePort {
             StaffMessageCreateRequest request
     ) {
         Instant attemptAt = Instant.now(clock);
-        MessageSenderType senderType = MessageSenderType.AGENT;
+        MessageSenderType senderType = principal.hasRole("DEPARTMENT_SUPERVISOR")
+                ? MessageSenderType.SUPERVISOR : MessageSenderType.AGENT;
 
         record PreparedOutbound(Ticket ticket, TicketMessage message) {}
 
         // Lưu tin trước khi gọi kênh ngoài, không thay đổi trạng thái ticket.
         PreparedOutbound prepared = executeInRequiresNew(() -> {
-            Ticket ticket = requireAssignedAgentTicket(principal, ticketId);
+            Ticket ticket = requireReplyAccess(principal, ticketId);
             if (ticket.getStatus().isTerminal()) {
                 throw BusinessException.unprocessable(
                         ErrorCode.INVALID_STATE_TRANSITION,
@@ -565,7 +566,7 @@ public class TicketService implements TicketIntakePort {
         }
 
         RetryContext ctx = executeInRequiresNew(() -> {
-            Ticket ticket = requireAssignedAgentTicket(principal, ticketId);
+            Ticket ticket = requireReplyAccess(principal, ticketId);
             if (ticket.getStatus().isTerminal()) {
                 throw BusinessException.unprocessable(
                         ErrorCode.INVALID_STATE_TRANSITION,
@@ -677,7 +678,13 @@ public class TicketService implements TicketIntakePort {
     ) {
         Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
         verifyVersion(ticket, request.version());
-        if (!principal.hasRole("SUPERVISOR") ||
+        boolean lead = principal.hasRole("DEPARTMENT_SUPERVISOR");
+        if (lead && (!ticket.getStatus().isOpen() ||
+                (ticket.getAssignedAgentId() == null) == (request.assignedAgentId() == null))) {
+            throw BusinessException.unprocessable(ErrorCode.INVALID_STATE_TRANSITION,
+                    "Chỉ bỏ phân công hoặc giao ticket đang chờ xử lý.");
+        }
+        if (!(principal.hasRole("SUPERVISOR") || (lead && request.teamId().equals(ticket.getTeamId()))) ||
                 !identityDirectoryService.requireTeamById(request.teamId()).isActive()) {
             throw BusinessException.forbidden(ErrorCode.TEAM_SCOPE_DENIED, "Nhóm đích ngoài phạm vi quản lý.");
         }
@@ -692,10 +699,15 @@ public class TicketService implements TicketIntakePort {
 
         Instant now = Instant.now(clock);
         String oldAssignment = "team=" + ticket.getTeamId() + ",agent=" + ticket.getAssignedAgentId();
+        TicketStatus previousStatus = ticket.getStatus();
         ticket.setTeamId(request.teamId());
         ticket.setAssignedAgentId(request.assignedAgentId());
 
         Ticket saved = ticketRepository.saveAndFlush(ticket);
+        if (previousStatus != saved.getStatus()) {
+            recordEvent(ticketId, principal.userId(), TicketEventAction.STATUS_CHANGE, "status",
+                    previousStatus.name(), saved.getStatus().name(), request.reason().trim(), now);
+        }
         String newAssignment = "team=" + saved.getTeamId() + ",agent=" + saved.getAssignedAgentId();
         recordEvent(saved.getId(), principal.userId(), TicketEventAction.ASSIGNMENT_CHANGE, "assignment", oldAssignment, newAssignment, request.reason().trim(), now);
         return toStaffDetailDto(saved);
@@ -767,6 +779,15 @@ public class TicketService implements TicketIntakePort {
                 .orElseThrow(() -> BusinessException.notFound("Ticket", ticketId));
         if (!customerId.equals(ticket.getCustomerId())) {
             throw BusinessException.forbidden(ErrorCode.TICKET_ACCESS_DENIED, "Bạn không có quyền truy cập ticket này.");
+        }
+        return ticket;
+    }
+
+    private Ticket requireReplyAccess(HelpdeskUserPrincipal principal, Long ticketId) {
+        if (!principal.hasRole("DEPARTMENT_SUPERVISOR")) return requireAssignedAgentTicket(principal, ticketId);
+        Ticket ticket = requireAccessibleStaffTicket(principal, ticketId);
+        if (!ticket.getStatus().isOpen()) {
+            throw BusinessException.unprocessable(ErrorCode.INVALID_STATE_TRANSITION, "Chỉ được phản hồi ticket đang mở.");
         }
         return ticket;
     }

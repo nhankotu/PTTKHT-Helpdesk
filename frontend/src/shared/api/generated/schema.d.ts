@@ -73,6 +73,102 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/department/workload": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentWorkload"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/department/performance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentPerformance"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/department/teams": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentTeams"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/department/unassigned": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentUnassigned"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/department/employees": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentEmployees"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/department/tickets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["departmentTickets"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/kb/versions/{versionId}": {
     parameters: {
       query?: never;
@@ -757,7 +853,7 @@ export interface paths {
     /** Danh sách tài khoản (lọc theo role, teamId, isActive) */
     get: operations["listUsers"];
     put?: never;
-    /** Tạo tài khoản nhân viên AGENT */
+    /** Tạo tài khoản nhân viên hoặc trưởng phòng */
     post: operations["createUser"];
     delete?: never;
     options?: never;
@@ -1542,6 +1638,76 @@ export interface components {
       webhookMatches?: boolean | null;
       message?: string;
     };
+    DepartmentWorkload: {
+      /** Format: int64 */
+      total: number;
+      /** Format: int64 */
+      waiting: number;
+      /** Format: int64 */
+      urgent: number;
+      tickets: components["schemas"]["OpenDepartmentTicket"][];
+    };
+    OpenDepartmentTicket: {
+      /** Format: int64 */
+      id: number;
+      code: string;
+      subject: string;
+      team: string;
+      /** @enum {string} */
+      priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+      assignee?: string | null;
+    };
+    DepartmentPerformance: {
+      /** Format: int64 */
+      teamId: number;
+      team: string;
+      /** Format: int64 */
+      agentId: number;
+      name: string;
+      /** Format: int64 */
+      resolved: number;
+      /** Format: int64 */
+      onTime: number;
+      /** Format: int64 */
+      withDeadline: number;
+      /** Format: int64 */
+      ratings: number;
+      /** Format: int64 */
+      scoreSum: number;
+    };
+    DepartmentEmployee: {
+      /** Format: int64 */
+      teamId: number;
+      team: string;
+      /** Format: int64 */
+      agentId: number;
+      name: string;
+      /** Format: int64 */
+      open: number;
+      /** Format: int64 */
+      completed: number;
+      /** Format: int64 */
+      cancelled: number;
+      /** Format: int64 */
+      resolvedByAgent: number;
+      active: boolean;
+    };
+    AssignedTicket: {
+      code: string;
+      subject: string;
+      status: string;
+      /** Format: int64 */
+      id: number;
+      /** Format: int64 */
+      teamId: number;
+      /** Format: int32 */
+      version: number;
+    };
+    ManagedTeam: {
+      /** Format: int64 */
+      id: number;
+      name: string;
+    };
     Limits: {
       /** Format: int32 */
       model1?: number;
@@ -2172,7 +2338,7 @@ export interface components {
       email: string;
       password: string;
       phone?: string;
-      roles: ("CUSTOMER" | "AGENT" | "SUPERVISOR")[];
+      roles: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "DEPARTMENT_SUPERVISOR")[];
     };
     AdminTeamCreateRequest: {
       code: string;
@@ -2369,7 +2535,7 @@ export interface components {
       fullName?: string;
       phone?: string;
       active?: boolean;
-      roles?: ("CUSTOMER" | "AGENT" | "SUPERVISOR")[];
+      roles?: ("CUSTOMER" | "AGENT" | "SUPERVISOR" | "DEPARTMENT_SUPERVISOR")[];
     };
     AdminTeamUpdateRequest: {
       name?: string;
@@ -2909,6 +3075,137 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  departmentWorkload: {
+    parameters: {
+      query?: {
+        filter?: "ALL" | "ASSIGNED" | "WAITING" | "URGENT";
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DepartmentWorkload"];
+        };
+      };
+    };
+  };
+  departmentPerformance: {
+    parameters: {
+      query: {
+        month: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DepartmentPerformance"][];
+        };
+      };
+    };
+  };
+  departmentTeams: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ManagedTeam"][];
+        };
+      };
+    };
+  };
+  departmentUnassigned: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssignedTicket"][];
+        };
+      };
+    };
+  };
+  departmentEmployees: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DepartmentEmployee"][];
+        };
+      };
+    };
+  };
+  departmentTickets: {
+    parameters: {
+      query: {
+        teamId: number;
+        agentId: number;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssignedTicket"][];
+        };
       };
     };
   };
@@ -4146,7 +4443,7 @@ export interface operations {
   listUsers: {
     parameters: {
       query?: {
-        role?: "CUSTOMER" | "AGENT" | "SUPERVISOR";
+        role?: "CUSTOMER" | "AGENT" | "SUPERVISOR" | "DEPARTMENT_SUPERVISOR";
         teamId?: number;
         isActive?: boolean;
       };
