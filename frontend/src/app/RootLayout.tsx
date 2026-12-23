@@ -55,6 +55,7 @@ export function RootLayout() {
       document.title = "Thống kê cá nhân | CellphoneHUST";
     if (pathname.startsWith("/kb"))
       document.title = "Kho tri thức | CellphoneHUST";
+    if (pathname === "/department") document.title = "Phòng ban | CellphoneHUST";
     if (pathname === "/supervisor/ai") document.title = "Sử dụng AI | CellphoneHUST";
     if (pathname === "/supervisor/dashboard") document.title = "Danh sách nhân viên | CellphoneHUST";
     if (pathname.startsWith("/supervisor/dashboard/")) document.title = "Hiệu suất nhân viên | CellphoneHUST";

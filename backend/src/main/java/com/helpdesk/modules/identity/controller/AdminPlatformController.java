@@ -61,7 +61,7 @@ public class AdminPlatformController {
 
     @PostMapping("/users")
     @PreAuthorize("hasRole('SUPERVISOR')")
-    @Operation(summary = "Tạo tài khoản nhân viên AGENT")
+    @Operation(summary = "Tạo tài khoản nhân viên hoặc trưởng phòng")
     public ResponseEntity<UserProfileDto> createUser(@Valid @RequestBody AdminUserCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(adminPlatformService.createAgent(request));
     }

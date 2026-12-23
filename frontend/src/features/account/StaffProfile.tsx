@@ -7,6 +7,7 @@ import { apiErrorMessage } from "../../shared/api/client";
 import { useAuth } from "../auth/hooks/useAuth";
 const roles: Record<string, string> = {
   AGENT: "Nhân viên hỗ trợ",
+  DEPARTMENT_SUPERVISOR: "Trưởng phòng",
   SUPERVISOR: "Quản lý",
 };
 export function StaffProfile({ onCancel }: { onCancel: () => void }) {

@@ -99,7 +99,12 @@ function WorkspaceHeader() {
   const roles = user?.roles ?? [];
   const isManager = roles.includes("SUPERVISOR");
 
-  const mainLinks = isManager ? (
+  const department = roles.includes("DEPARTMENT_SUPERVISOR");
+  const mainLinks = department ? (
+    <NavLink to="/department" onClick={() => setOpen(false)}>
+      <WorkspaceIcon kind="team" /> Phòng ban
+    </NavLink>
+  ) : isManager ? (
     <>
       <NavLink to="/admin/reports" onClick={() => setOpen(false)}>
         <BarChartOutlined
@@ -164,12 +169,12 @@ function WorkspaceHeader() {
         </div>
 
         <div className="ops-header-right">
-          <NotificationBell
+          {!department && <NotificationBell
             userId={user?.id}
             canOpenTicket={
               roles.includes("AGENT") || roles.includes("SUPERVISOR")
             }
-          />
+          />}
           <HeaderAccount />
           <Button
             className="mobile-menu-button"

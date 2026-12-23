@@ -89,6 +89,7 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.POST, "/api/v1/intake/web-requests", "/api/v1/webhooks/**").permitAll()
                             // Customer Portal (strictly CUSTOMER)
                             .requestMatchers("/api/v1/customer/tickets/**").hasRole("CUSTOMER")
+                            .requestMatchers("/api/v1/department/**").hasRole("DEPARTMENT_SUPERVISOR")
                             .requestMatchers("/api/v1/tickets/**").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers("/api/v1/notifications/**", "/api/v1/ai/**", "/api/v1/kb/**").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers(HttpMethod.GET, "/api/v1/routing/tickets/*/classifications").hasAnyRole("AGENT", "SUPERVISOR")

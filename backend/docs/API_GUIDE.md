@@ -168,3 +168,24 @@ Các mã lỗi nghiệp vụ quan trọng:
 - `403 FORBIDDEN` / `TICKET_ACCESS_DENIED` / `TEAM_SCOPE_DENIED`
 - `409 OPTIMISTIC_LOCK_CONFLICT` / `IDEMPOTENCY_KEY_PAYLOAD_MISMATCH` / `DUPLICATE_RESOURCE`
 - `422 INVALID_STATE_TRANSITION` / `INVALID_REPORT_DAYS` / `KB_VERSION_NOT_EDITABLE`
+
+## Trưởng phòng (DEPARTMENT_SUPERVISOR)
+
+Sau migration V22, quản lý toàn hệ thống (SUPERVISOR) có thể tạo tài khoản bằng
+`POST /api/v1/admin/users` với `roles` là `["DEPARTMENT_SUPERVISOR"]`.
+Mỗi nhóm có một trưởng phòng. Phân công bằng `PATCH /api/v1/admin/teams/{teamId}`
+với nội dung ví dụ `{"supervisorId": 12}`, thay 12 bằng ID tài khoản trưởng phòng.
+Đổi người phụ trách có hiệu lực từ lần đọc API tiếp theo.
+
+Trong profile dev, đăng nhập tại `/staff/login` bằng `lead@helpdesk.local` và mật khẩu
+dev mặc định. Nhóm SUPPORT_GENERAL chỉ gán cho tài khoản này khi tạo mới.
+Với dữ liệu cũ, dùng tài khoản quản lý để tìm ID qua
+`GET /api/v1/admin/users?role=DEPARTMENT_SUPERVISOR` và phân công như trên.
+
+Trang `/department` đọc `GET /api/v1/department/employees` cho các nhóm đang hoạt động
+do người đăng nhập phụ trách. Mỗi hàng là một nhân viên trong một nhóm.
+Các cột trạng thái tính trên ticket hiện được giao. Cột trực tiếp giải quyết
+đếm các ticket hiện thuộc nhóm có sự kiện RESOLVED do nhân viên thực hiện,
+mỗi ticket một lần, trên toàn bộ lịch sử.
+`GET /api/v1/department/tickets?teamId=3&agentId=9&page=0` trả tối đa 20 ticket
+đang đứng tên nhân viên theo lần cập nhật mới nhất. Phạm vi ngoài quyền trả danh sách rỗng.

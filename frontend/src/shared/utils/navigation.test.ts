@@ -8,6 +8,14 @@ import {
 } from "./navigation";
 
 describe("navigation destinations", () => {
+  it("limits department navigation to its dashboard", () => {
+    const roles = ["DEPARTMENT_SUPERVISOR"];
+    expect(roleHome(roles)).toBe("/department");
+    expect(safeReturnTo("/department", roles)).toBe("/department");
+    expect(safeReturnTo("/supervisor/dashboard", roles)).toBeNull();
+    expect(safeReturnTo("/department", ["AGENT"])).toBeNull();
+  });
+
   it("distinguishes staff vs customer roles and portal paths", () => {
     expect(isStaffRole(["AGENT"])).toBe(true);
     expect(isStaffRole(["SUPERVISOR"])).toBe(true);
