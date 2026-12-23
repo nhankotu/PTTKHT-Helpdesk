@@ -22,7 +22,7 @@ class GeminiBoundedClientTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/models/test:generateContent", exchange -> {
             calls.incrementAndGet(); exchange.getRequestBody().readAllBytes(); byte[] body = response.getBytes(StandardCharsets.UTF_8);
-            exchange.sendResponseHeaders(status, body.length); exchange.getResponseBody().write(body); exchange.close();
+            exchange.sendResponseHeaders("limited".equals(exchange.getRequestHeaders().getFirst("X-goog-api-key")) ? 429 : status, body.length); exchange.getResponseBody().write(body); exchange.close();
         }); server.start();
         return new GeminiClient(new AiProperties("gemini", "test-key", "test", "http://127.0.0.1:" + server.getAddress().getPort(), 1000), new ObjectMapper());
     }
@@ -33,6 +33,13 @@ class GeminiBoundedClientTest {
         var client = client(200, response("{\"decision\":\"READY\"}"));
         assertThat(client.generateBoundedJson("system", "data", "test", 1000, 100).path("decision").asText()).isEqualTo("READY");
         assertThat(calls).hasValue(1);
+    }
+    @Test void switchesKeysAfterRateLimit() throws Exception {
+        client(200, response("{}"));
+        var multi = new GeminiClient(new AiProperties("gemini", "limited,ok", "test",
+                "http://127.0.0.1:" + server.getAddress().getPort(), 1000), new ObjectMapper());
+        assertThat(multi.generateBoundedJson("system", "data", "test", 2000, 100).isObject()).isTrue();
+        assertThat(calls).hasValue(2);
     }
     @Test void rateLimitNeverRetriesAndOpensCircuitAfterThreeFailures() throws Exception {
         var client = client(429, "rate limited");
