@@ -71,6 +71,33 @@ test("admin expands only the selected department and sees its agents", async ({
               : [],
         });
       }
+      case "/api/v1/tickets":
+        if (
+          url.searchParams.get("teamId") !== "2" ||
+          url.searchParams.get("assignedAgentId") !== "9" ||
+          url.searchParams.get("status") !== "IN_PROGRESS"
+        )
+          break;
+        return route.fulfill({
+          json: {
+            items: [
+              {
+                id: 52,
+                ticketCode: "HD-052",
+                subject: "Kiểm tra bảo hành",
+                priority: "HIGH",
+                status: "IN_PROGRESS",
+                teamId: 2,
+                assignedAgentId: 9,
+                updatedAt: "2026-12-15T10:00:00Z",
+              },
+            ],
+            totalElements: 1,
+            totalPages: 1,
+            page: 0,
+            size: 10,
+          },
+        });
       case "/api/v1/notifications":
         return route.fulfill({
           json: { items: [], totalElements: 0, totalPages: 0 },
@@ -91,6 +118,19 @@ test("admin expands only the selected department and sees its agents", async ({
   await tech.click();
   await expect(page.getByText("Trần An")).toBeVisible();
   await expect(tech).toHaveAttribute("aria-expanded", "true");
+  const employee = page.getByRole("button", { name: /Trần An/ });
+  await employee.focus();
+  await page.keyboard.press("Enter");
+  const ticket = page.getByRole("link", { name: /Kiểm tra bảo hành/ });
+  await expect(ticket).toBeVisible();
+  const url = new URL((await ticket.getAttribute("href"))!, page.url());
+  expect(url.pathname).toBe("/supervisor/tickets/52");
+  expect(url.searchParams.get("returnTo")).toBe(
+    "/admin/departments?team=2&agent=9",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await employee.click();
+  await expect(ticket).toHaveCount(0);
   await tech.click();
   await expect(page.getByText("Trần An")).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -98,6 +138,13 @@ test("admin expands only the selected department and sees its agents", async ({
   await expect(
     page.getByText("Phòng ban này chưa có nhân viên."),
   ).toBeVisible();
+  await page
+    .getByPlaceholder("Tìm phòng ban hoặc trưởng phòng")
+    .fill("nguyễn mai");
+  await expect(
+    page.getByRole("button", { name: /Bảo hành.*Lê Sơn/ }),
+  ).toHaveCount(0);
+  await expect(tech).toBeVisible();
   expect(requested).toEqual(["2", "3"]);
   expect(unexpected).toEqual([]);
 });

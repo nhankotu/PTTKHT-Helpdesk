@@ -1,17 +1,153 @@
-import { useState } from "react";
-import { DownOutlined } from "@ant-design/icons";
+import {
+  ApartmentOutlined,
+  ArrowRightOutlined,
+  DownOutlined,
+  SearchOutlined,
+  TeamOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Empty, Skeleton, Tag } from "antd";
+import { Alert, Button, Empty, Input, Pagination, Skeleton, Tag } from "antd";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { apiErrorMessage } from "../../../shared/api/client";
 import { referenceApi } from "../../../shared/api/reference.api";
 import type { TeamDto } from "../../../shared/api/types";
 import { PageShell } from "../../../shared/components/PageShell";
 import { RequireRole } from "../../../shared/components/RequireRole";
+import { formatDateTime, PRIORITY_META } from "../../../shared/utils/format";
+import { agentApi } from "../../agent/api/agent.api";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { adminApi } from "../api/admin.api";
+import "./admin-departments.css";
+
+const pageSize = 10;
+
+function LoadError({ error, retry }: { error: unknown; retry: () => void }) {
+  return (
+    <Alert
+      type="error"
+      title={apiErrorMessage(error)}
+      action={<Button onClick={retry}>Thử lại</Button>}
+    />
+  );
+}
+
+function EmployeeTickets({
+  teamId,
+  agentId,
+}: {
+  teamId: number;
+  agentId: number;
+}) {
+  const { user } = useAuth();
+  const { pathname, search } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const page = Number(params.get("page")) || 1;
+  const current =
+    Number.isSafeInteger(page) && page > 0 && page < 1000000 ? page : 1;
+  const changePage = (next: number) => {
+    const updated = new URLSearchParams(params);
+    updated.set("page", String(next));
+    setParams(updated, { replace: true });
+  };
+  const tickets = useQuery({
+    queryKey: [
+      "admin",
+      user?.id,
+      "departments",
+      teamId,
+      "tickets",
+      agentId,
+      current,
+    ],
+    queryFn: ({ signal }) =>
+      agentApi.searchTickets(
+        {
+          teamId,
+          assignedAgentId: agentId,
+          status: "IN_PROGRESS",
+          page: current - 1,
+          size: pageSize,
+        },
+        signal,
+      ),
+    refetchInterval: 30000,
+    gcTime: 0,
+    retry: false,
+  });
+  if (tickets.isError)
+    return <LoadError error={tickets.error} retry={() => tickets.refetch()} />;
+  if (tickets.isPending)
+    return <Skeleton active title={false} paragraph={{ rows: 2 }} />;
+  const { items, totalElements } = tickets.data;
+  if (!items.length)
+    return current > 1 ? (
+      <Button onClick={() => changePage(1)}>Về trang đầu</Button>
+    ) : (
+      <p className="m-0 py-2 text-sm text-slate-600">
+        Nhân viên chưa có ticket đang xử lý trong phòng này.
+      </p>
+    );
+  return (
+    <>
+      <div className="roster-ticket-title">
+        Ticket đang xử lý <span>{totalElements}</span>
+      </div>
+      <ul className="roster-ticket-list">
+        {items.map((ticket) => {
+          const priority = PRIORITY_META[ticket.priority];
+          return (
+            <li key={ticket.id}>
+              <Link
+                to={
+                  "/supervisor/tickets/" +
+                  ticket.id +
+                  "?returnTo=" +
+                  encodeURIComponent(pathname + search)
+                }
+              >
+                <span className="roster-code">{ticket.ticketCode}</span>
+                <strong>{ticket.subject}</strong>
+                <Tag color={priority.color}>{priority.label}</Tag>
+                <span className="roster-time">
+                  Cập nhật {formatDateTime(ticket.updatedAt)}
+                </span>
+                <ArrowRightOutlined aria-hidden="true" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <Pagination
+        size="small"
+        align="end"
+        className="mt-3"
+        current={current}
+        total={totalElements}
+        pageSize={pageSize}
+        hideOnSinglePage
+        showSizeChanger={false}
+        onChange={changePage}
+      />
+    </>
+  );
+}
+
+function initials(name: string) {
+  const words = name
+    .replace(/\s*\([^)]*\)$/, "")
+    .trim()
+    .split(/\s+/);
+  return words
+    .slice(-2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
 
 function StaffList({ team }: { team: TeamDto }) {
   const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
   const staff = useQuery({
     queryKey: ["admin", user?.id, "departments", team.id, "agents"],
     queryFn: ({ signal }) =>
@@ -22,86 +158,123 @@ function StaffList({ team }: { team: TeamDto }) {
   if (staff.isPending)
     return <Skeleton active title={false} paragraph={{ rows: 2 }} />;
   if (staff.isError)
-    return (
-      <Alert
-        type="error"
-        title={apiErrorMessage(staff.error)}
-        action={<Button onClick={() => staff.refetch()}>Thử lại</Button>}
-      />
-    );
+    return <LoadError error={staff.error} retry={() => staff.refetch()} />;
   const employees = staff.data.filter(
-    (member) => member.id !== team.supervisorId,
+    (member) => member.id != null && member.id !== team.supervisorId,
   );
   if (!employees.length)
     return (
-      <p className="m-0 text-sm text-slate-600">
+      <p className="m-0 p-4 text-sm text-slate-600">
         Phòng ban này chưa có nhân viên.
       </p>
     );
+  function toggle(id: number, open: boolean) {
+    const next = new URLSearchParams(params);
+    next.set("team", String(team.id));
+    if (open) next.delete("agent");
+    else next.set("agent", String(id));
+    next.delete("page");
+    setParams(next, { replace: true });
+  }
   return (
     <>
-      <h3 className="mb-2 mt-0 text-sm font-semibold text-slate-700">
-        Danh sách nhân viên ({employees.length})
+      <h3 className="roster-list-title">
+        <TeamOutlined aria-hidden="true" />
+        Nhân viên <span>{employees.length}</span>
       </h3>
-      <ul className="m-0 list-none divide-y divide-slate-200 p-0">
-        {employees.map((member) => (
-          <li
-            key={member.id}
-            className="grid min-w-0 gap-1 py-3 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] sm:items-center sm:gap-4"
-          >
-            <span className="font-medium break-words">{member.fullName}</span>
-            <span className="break-all text-slate-600">{member.email}</span>
-            <Tag
-              className="w-fit"
-              color={member.isActive ? "green" : "default"}
-            >
-              {member.isActive ? "Hoạt động" : "Đã khóa"}
-            </Tag>
-          </li>
-        ))}
+      <ul className="roster-people">
+        {employees.map((member) => {
+          if (member.id == null) return null;
+          const id = member.id;
+          const open =
+            params.get("agent") === String(id) &&
+            params.get("team") === String(team.id);
+          const name = member.fullName || "Nhân viên #" + id;
+          const panel = "tickets-" + team.id + "-" + id;
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                className="roster-person"
+                aria-controls={panel}
+                aria-expanded={open}
+                onClick={() => toggle(id, open)}
+              >
+                <span className="roster-avatar" aria-hidden="true">
+                  {initials(name)}
+                </span>
+                <span className="roster-identity">
+                  <strong>{name}</strong>
+                  <span>{member.email}</span>
+                </span>
+                <span className="roster-state" data-active={member.isActive}>
+                  {member.isActive ? "Hoạt động" : "Đã khóa"}
+                </span>
+                <span className="roster-action">
+                  {open ? "Thu gọn" : "Xem ticket"}
+                  <DownOutlined aria-hidden="true" rotate={open ? 180 : 0} />
+                </span>
+              </button>
+              <div hidden={!open} id={panel} className="roster-tickets">
+                {open && <EmployeeTickets teamId={team.id} agentId={id} />}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </>
   );
 }
 
-function DepartmentRow({ team }: { team: TeamDto }) {
-  const [expanded, setExpanded] = useState(false);
+function DepartmentRow({
+  team,
+  onlyTeam,
+}: {
+  team: TeamDto;
+  onlyTeam: boolean;
+}) {
+  const [params, setParams] = useSearchParams();
+  const expanded = params.has("team")
+    ? params.get("team") === String(team.id)
+    : onlyTeam;
   const panel = "team-" + team.id;
+  function toggle() {
+    const next = new URLSearchParams(params);
+    next.set("team", expanded ? "none" : String(team.id));
+    next.delete("agent");
+    next.delete("page");
+    setParams(next, { replace: true });
+  }
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <h2 className="m-0 text-base">
+    <section className="roster-team">
+      <h2 className="m-0">
         <button
           type="button"
+          className="roster-team-button"
           aria-expanded={expanded}
           aria-controls={panel}
-          onClick={() => setExpanded(!expanded)}
-          className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 bg-white px-4 py-4 text-left text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red-700 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:px-6"
+          onClick={toggle}
         >
-          <span className="min-w-0 break-words">
-            <span className="mb-1 block text-xs font-medium tracking-wide text-slate-500">
-              {team.code}
-            </span>
-            <strong>{team.name}</strong>{" "}
-            {!team.isActive && <Tag>Ngừng hoạt động</Tag>}
+          <span className="roster-symbol">
+            <ApartmentOutlined aria-hidden="true" />
           </span>
-          <span className="min-w-0 break-words text-sm font-medium">
-            <span className="mb-1 block text-xs font-normal text-slate-500">
-              Trưởng phòng
-            </span>
-            {team.supervisorName || "Chưa phân công"}
+          <span className="roster-identity">
+            <strong>{team.name}</strong>
+            <span>{team.code}</span>
           </span>
-          <DownOutlined
-            aria-hidden="true"
-            className="col-start-2 row-span-2 row-start-1 text-slate-500 sm:col-start-3 sm:row-span-1"
-            rotate={expanded ? 180 : 0}
-          />
+          <span className="roster-lead">
+            <span>
+              <UserOutlined aria-hidden="true" /> Trưởng phòng
+            </span>
+            <strong>{team.supervisorName || "Chưa phân công"}</strong>
+          </span>
+          {!team.isActive && <Tag>Ngừng hoạt động</Tag>}
+          <span className="roster-toggle">
+            <DownOutlined aria-hidden="true" rotate={expanded ? 180 : 0} />
+          </span>
         </button>
       </h2>
-      <div
-        id={panel}
-        hidden={!expanded}
-        className="border-t border-slate-200 bg-slate-50 px-4 py-4 sm:px-6"
-      >
+      <div id={panel} hidden={!expanded}>
         {expanded && <StaffList team={team} />}
       </div>
     </section>
@@ -110,40 +283,71 @@ function DepartmentRow({ team }: { team: TeamDto }) {
 
 function Directory() {
   const { user } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
   const teams = useQuery({
     queryKey: ["admin", user?.id, "departments"],
     queryFn: ({ signal }) => referenceApi.listTeams(signal),
     gcTime: 0,
     retry: false,
   });
-  if (teams.isPending) return <Skeleton active />;
-  if (teams.isError)
-    return (
-      <Alert
-        type="error"
-        title={apiErrorMessage(teams.error)}
-        action={<Button onClick={() => teams.refetch()}>Thử lại</Button>}
-      />
-    );
-  if (!teams.data.length) return <Empty description="Chưa có phòng ban" />;
+  const visible = teams.data?.filter((team) =>
+    [team.name, team.code, team.supervisorName]
+      .join(" ")
+      .toLocaleLowerCase("vi")
+      .includes(search.trim().toLocaleLowerCase("vi")),
+  );
   return (
-    <div className="grid gap-3">
-      {teams.data.map((team) => (
-        <DepartmentRow key={team.id} team={team} />
-      ))}
-    </div>
+    <PageShell
+      title="Phòng ban"
+      subtitle="Chọn nhân viên để xem ticket đang xử lý."
+      extra={
+        <Input
+          className="roster-search"
+          size="middle"
+          prefix={<SearchOutlined className="text-slate-400" />}
+          allowClear
+          aria-label="Tìm phòng ban hoặc trưởng phòng"
+          placeholder="Tìm phòng ban hoặc trưởng phòng"
+          value={search}
+          onChange={(event) => {
+            const next = new URLSearchParams(params);
+            if (event.target.value) next.set("q", event.target.value);
+            else next.delete("q");
+            setParams(next, { replace: true });
+          }}
+        />
+      }
+    >
+      <div className="roster-directory">
+        {teams.isPending ? (
+          <Skeleton active />
+        ) : teams.isError ? (
+          <LoadError error={teams.error} retry={() => teams.refetch()} />
+        ) : !visible?.length ? (
+          <Empty
+            description={
+              search ? "Không tìm thấy phòng ban phù hợp" : "Chưa có phòng ban"
+            }
+          />
+        ) : (
+          visible.map((team) => (
+            <DepartmentRow
+              key={team.id}
+              team={team}
+              onlyTeam={teams.data?.length === 1}
+            />
+          ))
+        )}
+      </div>
+    </PageShell>
   );
 }
 
 export function AdminDepartmentsPage() {
   return (
     <RequireRole allowedRoles={["SUPERVISOR"]}>
-      <PageShell
-        title="Phòng ban"
-        subtitle="Chọn một phòng ban để xem danh sách nhân viên."
-      >
-        <Directory />
-      </PageShell>
+      <Directory />
     </RequireRole>
   );
 }
