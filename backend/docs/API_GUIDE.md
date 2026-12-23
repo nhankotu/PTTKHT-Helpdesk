@@ -196,3 +196,8 @@ mỗi ticket một lần, trên toàn bộ lịch sử.
 - `GET /api/v1/department/unassigned?page=0` lấy ticket đang mở chưa có người nhận trong các phòng này. Mỗi trang hiển thị 20 dòng, dòng thứ 21 báo còn trang tiếp theo. Ticket chưa có phòng thuộc hàng chờ chung.
 - Từ `/department/tickets/{ticketId}`, trưởng phòng xem chi tiết, hội thoại và gửi phản hồi hoặc ghi chú trên ticket đang mở. Tin nhắn ghi người gửi là trưởng phòng.
 - `POST /api/v1/tickets/{ticketId}/transfer` cần version hiện tại, teamId của ticket và reason. Truyền assignedAgentId bằng null để bỏ phân công và trả ticket về NEW. Sau đó dùng version mới cùng ID nhân viên đang hoạt động trong phòng để giao lại. Ticket chuyển sang IN_PROGRESS.
+
+### Báo cáo phòng ban
+
+- `GET /api/v1/department/workload?filter=ALL&page=0` thống kê toàn bộ ticket NEW và IN_PROGRESS của các phòng đang quản lý. Bộ lọc ALL, WAITING, ASSIGNED hoặc URGENT chỉ tác động đến danh sách, mỗi trang 20 dòng. Ticket khẩn cấp có thể đã có người nhận hoặc đang chờ.
+- `GET /api/v1/department/performance?month=2026-12` tính theo tháng tại Việt Nam. Mỗi nhân viên được tính một lần trên mỗi ticket trực tiếp giải quyết trong phòng, dùng sự kiện RESOLVED cuối cùng trong tháng để so với hạn RESOLUTION. Tỷ lệ đúng hạn chỉ tính ticket có hạn, điểm trung bình chỉ tính đánh giá đã gửi.

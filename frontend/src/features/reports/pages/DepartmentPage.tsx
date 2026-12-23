@@ -361,11 +361,6 @@ function Dashboard() {
           ]}
         />
       )}
-      <p className="mt-4 text-sm text-slate-600">
-        Cột “Trực tiếp giải quyết” tính mỗi ticket trong phòng một lần theo lịch
-        sử xử lý, kể cả khi đã giao lại cho đồng nghiệp. Các cột khác tính theo
-        người hiện được giao.
-      </p>
       <h2 className="mb-3 mt-8 text-xl font-bold">Ticket chưa có người nhận</h2>
       <TicketTable key={queueRevision} onAction={setAction} />
       {action && (

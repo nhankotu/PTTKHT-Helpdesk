@@ -158,6 +158,18 @@ export const router = createBrowserRouter([
         }),
       },
       {
+        path: "/department/workload",
+        lazy: async () => ({
+          Component: (await import("../features/reports/pages/DepartmentReports")).DepartmentWorkloadPage,
+        }),
+      },
+      {
+        path: "/department/performance",
+        lazy: async () => ({
+          Component: (await import("../features/reports/pages/DepartmentReports")).DepartmentPerformancePage,
+        }),
+      },
+      {
         path: "/department",
         lazy: async () => ({
           Component: (await import("../features/reports/pages/DepartmentPage")).DepartmentPage,

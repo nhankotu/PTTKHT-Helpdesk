@@ -76,7 +76,11 @@ export function managementLinks(roles: readonly string[]) {
 }
 
 export function staffLinks(roles: readonly string[]) {
-  if (roles.includes("DEPARTMENT_SUPERVISOR")) return [{ to: "/department", label: "Phòng ban" }];
+  if (roles.includes("DEPARTMENT_SUPERVISOR")) return [
+    { to: "/department", label: "Phòng ban" },
+    { to: "/department/workload", label: "Ticket phòng ban" },
+    { to: "/department/performance", label: "Hiệu suất nhân viên" },
+  ];
   return [
     { to: staffQueue(roles), label: "Hàng đợi Ticket" },
     { to: "/kb", label: "Kho tri thức" },

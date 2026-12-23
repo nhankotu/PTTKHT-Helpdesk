@@ -111,9 +111,17 @@ function WorkspaceHeader() {
     gcTime: 0,
   });
   const mainLinks = department ? (
-    <NavLink to="/department" onClick={() => setOpen(false)}>
-      <WorkspaceIcon kind="team" /> {teams.data?.map(team => team.name).join(" · ") || "Nhân viên"}
-    </NavLink>
+    <>
+      <NavLink end to="/department" onClick={() => setOpen(false)}>
+        <WorkspaceIcon kind="team" /> {teams.data?.map(team => team.name).join(" · ") || "Nhân viên"}
+      </NavLink>
+      <NavLink to="/department/workload" onClick={() => setOpen(false)}>
+        <WorkspaceIcon kind="ticket" /> Ticket phòng ban
+      </NavLink>
+      <NavLink to="/department/performance" onClick={() => setOpen(false)}>
+        <BarChartOutlined style={{ color: "#5eead4", fontSize: 20 }} aria-hidden="true" /> Hiệu suất nhân viên
+      </NavLink>
+    </>
   ) : isManager ? (
     <>
       <NavLink to="/admin/reports" onClick={() => setOpen(false)}>

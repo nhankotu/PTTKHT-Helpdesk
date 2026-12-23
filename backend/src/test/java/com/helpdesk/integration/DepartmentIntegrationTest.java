@@ -38,8 +38,25 @@ class DepartmentIntegrationTest extends AbstractMySqlIntegrationTest {
             assertThat(controller.employees().get(0).open()).isEqualTo(employee.open() + 1);
             assertThat(controller.tickets(employee.teamId(), employee.agentId(), 0))
                     .extracting(DepartmentController.AssignedTicket::code).contains("DEPT-1");
+            var filter = DepartmentController.WorkloadFilter.ALL;
+            var workload = controller.workload(filter, 0);
+            assertThat(workload.tickets()).extracting(DepartmentController.OpenDepartmentTicket::code).contains("DEPT-1");
+            assertThat(controller.workload(DepartmentController.WorkloadFilter.WAITING, 0).tickets())
+                    .extracting(DepartmentController.OpenDepartmentTicket::code).doesNotContain("DEPT-1");
+            for (int i = 0; i < 2; i++) {
+                jdbc.update("""
+                        INSERT INTO ticket_event(ticket_id,actor_id,action_type,field_name,new_value,created_at)
+                        SELECT id, ?, 'STATUS_CHANGE','status','RESOLVED','2026-11-30 17:00:00'
+                        FROM ticket WHERE ticket_code='DEPT-1'
+                        """, employee.agentId());
+            }
+            var month = java.time.YearMonth.of(2026, 12);
+            assertThat(controller.performance(month).get(0).resolved()).isEqualTo(1);
+            assertThat(controller.performance(month.minusMonths(1)).get(0).resolved()).isZero();
             jdbc.update("UPDATE support_team SET supervisor_id=(SELECT id FROM app_user WHERE email='supervisor@helpdesk.local') WHERE id=?", employee.teamId());
             assertThat(controller.employees()).isEmpty();
+            assertThat(controller.workload(filter, 0).total()).isZero();
+            assertThat(controller.performance(month)).isEmpty();
             assertThat(controller.tickets(employee.teamId(), employee.agentId(), 0)).isEmpty();
         } finally {
             SecurityContextHolder.clearContext();

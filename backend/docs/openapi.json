@@ -53,6 +53,78 @@
     "description" : "Thông báo phân công và cảnh báo/vi phạm SLA cho nhân viên"
   } ],
   "paths" : {
+    "/api/v1/department/workload": {
+      "get": {
+        "operationId": "departmentWorkload",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ALL",
+                "ASSIGNED",
+                "WAITING",
+                "URGENT"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentWorkload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/department/performance": {
+      "get": {
+        "operationId": "departmentPerformance",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "2026-12"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DepartmentPerformance"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/department/teams": {
       "get": {
         "operationId": "departmentTeams",
@@ -3325,6 +3397,125 @@
   },
   "components" : {
     "schemas" : {
+      "DepartmentWorkload": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "urgent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenDepartmentTicket"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "waiting",
+          "urgent",
+          "tickets"
+        ]
+      },
+      "OpenDepartmentTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "subject",
+          "team",
+          "priority"
+        ]
+      },
+      "DepartmentPerformance": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "team": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "resolved": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "onTime": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "withDeadline": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ratings": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scoreSum": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "teamId",
+          "team",
+          "agentId",
+          "name",
+          "resolved",
+          "onTime",
+          "withDeadline",
+          "ratings",
+          "scoreSum"
+        ]
+      },
       "DepartmentEmployee": {
         "type": "object",
         "properties": {

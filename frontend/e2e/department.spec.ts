@@ -28,6 +28,41 @@ test("department supervisor reads assigned tickets without management controls",
             isActive: true,
           },
         });
+      case "/api/v1/department/workload":
+        return route.fulfill({
+          json: {
+            total: 31,
+            waiting: 4,
+            urgent: 2,
+            tickets: [
+              {
+                id: 22,
+                code: "KT-124",
+                team: "Kỹ thuật",
+                subject: "Đổi trả",
+                priority: "URGENT",
+                assignee: null,
+              },
+            ],
+          },
+        });
+      case "/api/v1/department/performance":
+        if (!/^\d{4}-\d{2}$/.test(url.searchParams.get("month") ?? "")) break;
+        return route.fulfill({
+          json: [
+            {
+              teamId: 3,
+              team: "Kỹ thuật",
+              agentId: 9,
+              name: "Nhân viên mẫu",
+              resolved: 8,
+              onTime: 3,
+              withDeadline: 4,
+              ratings: 2,
+              scoreSum: 9,
+            },
+          ],
+        });
       case "/api/v1/department/teams":
         return route.fulfill({ json: [{ id: 3, name: "Kỹ thuật" }] });
       case "/api/v1/department/unassigned":
@@ -105,5 +140,21 @@ test("department supervisor reads assigned tickets without management controls",
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText("KT-123")).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByText(/tính mỗi ticket trong phòng/)).toHaveCount(0);
+  await page.getByRole("link", { name: "Ticket phòng ban" }).click();
+  await expect(
+    page.getByRole("button", { name: /Tổng đang mở/ }),
+  ).toContainText("31");
+  await page.getByRole("button", { name: /Chưa có người nhận/ }).click();
+  await expect(page.getByRole("link", { name: "KT-124" })).toHaveAttribute(
+    "href",
+    /WAITING/,
+  );
+  await page.getByRole("link", { name: "Hiệu suất nhân viên" }).click();
+  await expect(page.getByText("75%", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByText("4,5 / 5", { exact: true }).first(),
+  ).toBeVisible();
   expect(unexpected).toEqual([]);
 });
