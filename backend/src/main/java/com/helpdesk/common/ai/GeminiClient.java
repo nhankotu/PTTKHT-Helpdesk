@@ -19,12 +19,14 @@ import java.util.Map;
 @Component
 public class GeminiClient {
 
+    private final ApiKeyPool keys;
     private final AiProperties aiProperties;
     private final ObjectMapper objectMapper;
     private final RestClient restClient;
     private final com.helpdesk.common.ai.structured.BoundedJsonHttpTransport boundedTransport;
 
     public GeminiClient(AiProperties aiProperties, ObjectMapper objectMapper) {
+        keys = new ApiKeyPool(aiProperties.geminiApiKey());
         this.aiProperties = aiProperties;
         this.objectMapper = objectMapper;
         this.boundedTransport = new com.helpdesk.common.ai.structured.BoundedJsonHttpTransport(objectMapper);
@@ -42,18 +44,18 @@ public class GeminiClient {
         return aiProperties.resolvedGeminiModel();
     }
 
-    /** One HTTP attempt, bounded body/output/time; no JSON repair or transport retry. */
+    /** One attempt per key, bounded body/output/time; no JSON repair or transport retry. */
     public JsonNode generateBoundedJson(String system, String data, String model, int timeoutMs, int outputTokens) {
         return generateBoundedReply(system, data, model, timeoutMs, outputTokens).json();
     }
 
     public com.helpdesk.common.ai.structured.StructuredModelAdapter.Reply generateBoundedReply(String system, String data, String model, int timeoutMs, int outputTokens) {
-        if (aiProperties.geminiApiKey() == null || aiProperties.geminiApiKey().isBlank()) throw new IllegalStateException("AI key missing");
+        if (keys.isEmpty()) throw new IllegalStateException("AI key missing");
         if (!model.matches("[A-Za-z0-9._-]{1,100}") || timeoutMs < 100) throw new IllegalArgumentException("Invalid model budget");
         Map<String, Object> body = Map.of("system_instruction", Map.of("parts", List.of(Map.of("text", system))),
                 "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", data)))),
                 "generationConfig", Map.of("temperature", 0.0, "responseMimeType", "application/json", "maxOutputTokens", outputTokens));
-        JsonNode outer = boundedTransport.post(aiProperties.resolvedGeminiBaseUrl() + "/models/" + model + ":generateContent", "X-goog-api-key", aiProperties.geminiApiKey().trim(), body, timeoutMs);
+        JsonNode outer = keys.call(timeoutMs, (key, budget) -> boundedTransport.post(aiProperties.resolvedGeminiBaseUrl() + "/models/" + model + ":generateContent", "X-goog-api-key", key, body, budget));
                     JsonNode candidate = outer.path("candidates").path(0);
                     if (!"STOP".equals(candidate.path("finishReason").asText())) throw new com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.ModelFailure(com.helpdesk.common.ai.structured.BoundedJsonHttpTransport.FailureCode.INCOMPLETE_OUTPUT, null);
                     JsonNode parts = candidate.path("content").path("parts");
@@ -74,8 +76,7 @@ public class GeminiClient {
     private Long usage(JsonNode value) { return value.isIntegralNumber() && value.canConvertToLong() && value.longValue() >= 0 ? value.longValue() : null; }
 
     public JsonNode generateJson(String systemInstruction, String userPrompt) {
-        String apiKey = aiProperties.geminiApiKey();
-        if (apiKey == null || apiKey.isBlank()) {
+        if (keys.isEmpty()) {
             throw new IllegalStateException("GEMINI_API_KEY chưa được cấu hình.");
         }
 
@@ -96,13 +97,13 @@ public class GeminiClient {
                 )
         );
 
-        String rawResponse = restClient.post()
+        String rawResponse = keys.call(aiProperties.resolvedTimeoutMs(), (apiKey, budget) -> restClient.post()
                 .uri(url)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("X-goog-api-key", apiKey.trim())
                 .body(requestBody)
                 .retrieve()
-                .body(String.class);
+                .body(String.class));
 
         return extractJsonPayload(rawResponse);
     }
