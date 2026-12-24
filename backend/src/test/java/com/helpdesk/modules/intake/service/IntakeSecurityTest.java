@@ -102,7 +102,7 @@ class IntakeSecurityTest {
         WebIntakeResponse ownerRes = intakeService.getWebRequestStatus(owner, 88L);
         assertThat(ownerRes.ticketId()).isEqualTo(500L);
 
-        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(99L, "admin@ex.com", Set.of("ADMIN"), Set.of(), null);
+        HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(99L, "admin@ex.com", Set.of("SUPERVISOR"), Set.of(), null);
         WebIntakeResponse adminRes = intakeService.getWebRequestStatus(admin, 88L);
         assertThat(adminRes.ticketId()).isEqualTo(500L);
     }

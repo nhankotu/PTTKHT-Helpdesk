@@ -16,12 +16,14 @@ public class RagModelAdapters {
     private final ObjectMapper json;
     private final ModelAdapterRegistry models;
     private final PolicyRegistry registry;
+    private final AiQuality quality;
     private record Target(String provider, String model) {}
     private final Target firstTarget;
     private final Target secondTarget;
-    public RagModelAdapters(ObjectMapper json, ModelAdapterRegistry models, AiProperties properties, PolicyRegistry registry,
+    public RagModelAdapters(ObjectMapper json, ModelAdapterRegistry models, AiProperties properties, PolicyRegistry registry, AiQuality quality,
                             @Value("${app.ai.rag.preprocess-model:}") String firstModel, @Value("${app.ai.rag.answer-model:}") String secondModel,
                             @Value("${app.ai.rag.preprocess-provider:}") String firstProvider, @Value("${app.ai.rag.answer-provider:}") String secondProvider) {
+        this.quality = quality;
         this.json = json; this.models = models; this.registry = registry;
         this.firstTarget = target(firstProvider, firstModel, properties, "mock-query-v1");
         this.secondTarget = target(secondProvider, secondModel, properties, "mock-answer-v1");
@@ -34,17 +36,25 @@ public class RagModelAdapters {
         if (!model.matches("[A-Za-z0-9._:/-]{1,80}")) throw new IllegalArgumentException("Configure a valid model for " + provider);
         return new Target(provider, model);
     }
-    private JsonNode invoke(Target target, String stage, Input input, String system, Object payload, int timeout, int outputTokens, java.util.function.Supplier<JsonNode> mock) {
+    private JsonNode invoke(Target target, String stage, Input input, String system, Object payload, int timeout, java.util.function.Supplier<JsonNode> mock) {
+        AiQuality.Reservation hold = null;
         long start = System.nanoTime(); StructuredModelAdapter.Reply reply = null;
         try {
             if (target.provider().equals("mock")) return mock.get();
-            reply = models.resolve(target.provider()).generate(new StructuredModelAdapter.Request(target.model(), system, encode(payload), input.remainingMillis(timeout), outputTokens));
+            String encoded = encode(payload);
+            int bytes = system.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                    + encoded.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+            hold = quality.reserve(stage, target.provider() + ":" + target.model(), bytes);
+            reply = models.resolve(target.provider()).generate(new StructuredModelAdapter.Request(
+                    target.model(), system, encoded, input.remainingMillis(timeout), hold.output()));
             return reply.json();
         } catch (BoundedJsonHttpTransport.ModelFailure failure) {
             input.trace().failure(stage, failure);
             throw failure;
         } finally {
-            input.trace().record(stage, new Usage(target.provider(), target.model(), (System.nanoTime()-start)/1_000_000,
+            if (hold != null) quality.settle(hold, reply == null ? null : reply.inputTokens(),
+                    reply == null ? null : reply.outputTokens());
+            if (hold != null || target.provider().equals("mock")) input.trace().record(stage, new Usage(target.provider(), target.model(), (System.nanoTime()-start)/1_000_000,
                     reply == null ? null : reply.inputTokens(), reply == null ? null : reply.outputTokens()));
         }
     }
@@ -52,7 +62,7 @@ public class RagModelAdapters {
         return new QueryPreprocessor() {
             @Override public String modelName() { return firstTarget.provider() + ":" + firstTarget.model(); }
             @Override public JsonNode prepare(Input input) {
-                JsonNode raw = invoke(firstTarget, "model1", input, input.hasCustomerHistory() ? FIRST_PROMPT + DIALOGUE_PROMPT : FIRST_PROMPT, Map.of("question", input.question(), "sources", input.sources()), 5000, 2500, () -> mockPlan(input));
+                JsonNode raw = invoke(firstTarget, "model1", input, input.hasCustomerHistory() ? FIRST_PROMPT + DIALOGUE_PROMPT : FIRST_PROMPT, Map.of("question", input.question(), "sources", input.sources()), 5000, () -> mockPlan(input));
                 return firstTarget.provider().equals("mock") ? raw : RagFactOffsets.resolve(input, raw);
             }
         };
@@ -66,7 +76,7 @@ public class RagModelAdapters {
                 var excerpts = new AnswerExcerpts(evidence);
                 var response = invoke(secondTarget, "model2", input, input.hasCustomerHistory() ? SECOND_PROMPT + DIALOGUE_PROMPT : SECOND_PROMPT, Map.of("originalQuestion", input.question(),
                         "plan", plan, "evidence", excerpts.sections(), "requiredSourcesPerIntent", required),
-                        12000, 4000, () -> mockAnswer(plan, evidence));
+                        12000, () -> mockAnswer(plan, evidence));
                 return secondTarget.provider().equals("mock") ? response : excerpts.resolve(json, response);
             }
         };

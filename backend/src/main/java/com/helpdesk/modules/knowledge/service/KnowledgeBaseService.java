@@ -5,6 +5,7 @@ import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
+import com.helpdesk.modules.knowledge.dto.KbDocumentDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleCreateRequest;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbArticleDetailDto;
 import com.helpdesk.modules.knowledge.dto.KnowledgeDtos.KbChunkDto;
@@ -56,7 +57,7 @@ public class KnowledgeBaseService {
     @Transactional(readOnly = true)
     public PageResponse<KbArticleDetailDto> listPublicPublishedArticles(Pageable pageable) {
         Page<KbArticle> page = kbArticleRepository
-                .findByAccessScopeAndCurrentPublishedVersionIdIsNotNullOrderByUpdatedAtDesc(KbAccessScope.PUBLIC, pageable);
+                .findPublishedByScope(KbAccessScope.PUBLIC, pageable);
         return PageResponse.from(page.map(article -> {
             List<KbVersionDto> published = kbVersionRepository
                     .findByArticleIdAndStatus(article.getId(), KbVersionStatus.PUBLISHED)
@@ -67,8 +68,13 @@ public class KnowledgeBaseService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<KbArticleDetailDto> listAllArticles(Pageable pageable) {
-        return PageResponse.from(kbArticleRepository.findAllByOrderByUpdatedAtDesc(pageable)
+    public PageResponse<KbDocumentDto> listDocuments(KbAccessScope scope, String q, Pageable pageable) {
+        return PageResponse.from(kbArticleRepository.findDocuments(scope, q.trim(), pageable));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<KbArticleDetailDto> listAllArticles(KbAccessScope scope, KbVersionStatus status, String q, Pageable pageable) {
+        return PageResponse.from(kbArticleRepository.searchArticles(scope, q.trim(), status, pageable)
                 .map(article -> toArticleDto(
                         article,
                         kbVersionRepository.findByArticleIdOrderByVersionNumberDesc(article.getId())
@@ -78,7 +84,7 @@ public class KnowledgeBaseService {
 
     @Transactional(readOnly = true)
     public KbArticleDetailDto getArticleDetail(Long articleId) {
-        KbArticle article = kbArticleRepository.findById(articleId)
+        KbArticle article = kbArticleRepository.findByIdAndDeletedAtIsNull(articleId)
                 .orElseThrow(() -> BusinessException.notFound("KbArticle", articleId));
         List<KbVersionDto> versions = kbVersionRepository.findByArticleIdOrderByVersionNumberDesc(articleId)
                 .stream().map(this::toVersionDto).toList();
@@ -106,9 +112,7 @@ public class KnowledgeBaseService {
 
     @Transactional
     public KbVersionDto createNewVersion(Long articleId, Long creatorId, KbVersionCreateOrUpdateRequest request) {
-        if (!kbArticleRepository.existsById(articleId)) {
-            throw BusinessException.notFound("KbArticle", articleId);
-        }
+        lockArticle(articleId);
         int nextNumber = kbVersionRepository.findFirstByArticleIdOrderByVersionNumberDesc(articleId)
                 .map(v -> v.getVersionNumber() + 1)
                 .orElse(1);
@@ -150,7 +154,7 @@ public class KnowledgeBaseService {
     }
 
     private void enforceDraftOwnership(HelpdeskUserPrincipal principal, KbVersion version) {
-        if (principal.hasRole("ADMIN") || principal.hasRole("SUPERVISOR")) {
+        if (principal.hasRole("SUPERVISOR")) {
             return;
         }
         if (version.getCreatedBy() == null || !principal.userId().equals(version.getCreatedBy())) {
@@ -171,8 +175,7 @@ public class KnowledgeBaseService {
             );
         }
         Instant now = Instant.now(clock);
-        KbArticle article = kbArticleRepository.findById(version.getArticleId())
-                .orElseThrow(() -> BusinessException.notFound("KbArticle", version.getArticleId()));
+        KbArticle article = lockArticle(version.getArticleId());
 
         kbVersionRepository.findByArticleIdAndStatus(article.getId(), KbVersionStatus.PUBLISHED).ifPresent(previous -> {
             previous.setStatus(KbVersionStatus.ARCHIVED);
@@ -186,7 +189,7 @@ public class KnowledgeBaseService {
         version.setPublishedAt(now);
         KbVersion saved = kbVersionRepository.saveAndFlush(version);
 
-        article.setCurrentPublishedVersionId(saved.getId());
+        article.markPublicationChanged(now);
         kbArticleRepository.save(article);
 
         buildAndSaveChunks(saved, now);
@@ -226,12 +229,8 @@ public class KnowledgeBaseService {
         }
         kbVersionRepository.save(version);
 
-        kbArticleRepository.findById(version.getArticleId()).ifPresent(article -> {
-            if (version.getId().equals(article.getCurrentPublishedVersionId())) {
-                article.setCurrentPublishedVersionId(null);
-                kbArticleRepository.save(article);
-            }
-        });
+        kbArticleRepository.findById(version.getArticleId())
+                .ifPresent(article -> article.markPublicationChanged(now));
 
         int deactivatedCount = kbChunkRepository.deactivateChunksByVersionId(version.getId());
         return new KbRevokeResponse(version.getId(), KbVersionStatus.ARCHIVED, deactivatedCount, now);
@@ -270,15 +269,32 @@ public class KnowledgeBaseService {
         kbChunkRepository.saveAll(chunks);
     }
 
+    private KbArticle lockArticle(Long articleId) {
+        return kbArticleRepository.lockForUpdate(articleId)
+                .orElseThrow(() -> BusinessException.notFound("KbArticle", articleId));
+    }
+
+    @Transactional
+    public void deleteArticle(Long articleId, Long actor) {
+        KbArticle article = lockArticle(articleId);
+        kbVersionRepository.findByArticleIdAndStatus(articleId, KbVersionStatus.PUBLISHED)
+                .ifPresent(v -> revokeVersion(v.getId(), actor, "Xóa văn bản"));
+        article.markDeleted(actor, clock.instant());
+    }
+
     private KbVersion requireVersion(Long versionId) {
-        return kbVersionRepository.findById(versionId)
+        KbVersion version = kbVersionRepository.findById(versionId)
                 .orElseThrow(() -> BusinessException.notFound("KbVersion", versionId));
+        if (kbArticleRepository.existsByIdAndDeletedAtIsNotNull(version.getArticleId())) {
+            throw BusinessException.notFound("KbArticle", version.getArticleId());
+        }
+        return version;
     }
 
     private KbArticleDetailDto toArticleDto(KbArticle a, List<KbVersionDto> versions) {
         return new KbArticleDetailDto(
                 a.getId(), a.getArticleCode(), a.getCategoryId(), a.getAccessScope(),
-                a.isAllowAutoReply(), a.getCurrentPublishedVersionId(), a.getCreatedAt(), a.getUpdatedAt(), versions
+                a.isAllowAutoReply(), a.getCreatedAt(), a.getUpdatedAt(), versions
         );
     }
 

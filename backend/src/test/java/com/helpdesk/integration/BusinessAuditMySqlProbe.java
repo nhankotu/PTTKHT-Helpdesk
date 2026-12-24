@@ -78,19 +78,18 @@ class BusinessAuditMySqlProbe extends AbstractMySqlIntegrationTest {
     }
 
     @Test
-    void successfulExternalSendMustRemainSentAfterConcurrentVersionConflict() {
+    void successfulExternalSendSurvivesConcurrentTicketChange() {
         long id = createTicket(login("customer@helpdesk.local"));
         jdbc.update("UPDATE ticket SET status='IN_PROGRESS' WHERE id=?", id);
-        int version = jdbc.queryForObject("SELECT version FROM ticket WHERE id=?", Integer.class, id);
+        assignToAn(id);
         when(outbound.deliver(any(), any())).thenAnswer(inv -> {
             // A competing transaction commits while the external channel sends successfully.
             jdbc.update("UPDATE ticket SET version=version+1 WHERE id=?", id);
             return MessageDeliveryStatus.SENT;
         });
         var response = http.postForEntity("/api/v1/tickets/" + id + "/messages",
-                new HttpEntity<>(new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Audit delivered reply",
-                        TicketStatus.WAITING_CUSTOMER, null, version), login("admin@helpdesk.local")), String.class);
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+                new HttpEntity<>(new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Audit delivered reply"), login("agent.an@helpdesk.local")), String.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(jdbc.queryForObject("SELECT delivery_status FROM ticket_message WHERE ticket_id=? AND direction='OUTBOUND'", String.class, id))
                 .as("Channel already sent the message: DB must preserve SENT despite status conflict")
                 .isEqualTo("SENT");
@@ -103,7 +102,7 @@ class BusinessAuditMySqlProbe extends AbstractMySqlIntegrationTest {
         when(outbound.deliver(any(), any())).thenReturn(MessageDeliveryStatus.FAILED);
         var response = http.postForEntity("/api/v1/tickets/" + id + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(MessageVisibility.PUBLIC,
-                        "AUDIT_UNDELIVERED_SECRET", null, null, null), login("admin@helpdesk.local")), String.class);
+                        "AUDIT_UNDELIVERED_SECRET"), login("supervisor@helpdesk.local")), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         var history = http.exchange("/api/v1/customer/tickets/" + id + "/messages", HttpMethod.GET,
                 new HttpEntity<>(owner), String.class);

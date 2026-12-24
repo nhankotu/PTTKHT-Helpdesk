@@ -92,23 +92,23 @@ class ReportingControllerWebMvcTest {
     @Test
     @DisplayName("UC08-E1: Tham số days ngoài biên trả 422 INVALID_REPORT_DAYS chuẩn RFC 7807")
     void invalidDaysReturns422() throws Exception {
-        String adminToken = jwtTokenProvider.generateAccessToken(
-                new HelpdeskUserPrincipal(1L, "admin@helpdesk.local", Set.of("ADMIN"), Set.of(), null)
+        String supervisorToken = jwtTokenProvider.generateAccessToken(
+                new HelpdeskUserPrincipal(1L, "supervisor@helpdesk.local", Set.of("SUPERVISOR"), Set.of(), null)
         );
         when(reportingService.getOverview(any(), eq(0), isNull()))
                 .thenThrow(BusinessException.unprocessable(ErrorCode.INVALID_REPORT_DAYS, "days ngoài biên"));
 
         mockMvc.perform(get("/api/v1/reports/overview?days=0")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + supervisorToken))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.errorCode").value("INVALID_REPORT_DAYS"));
     }
 
     @Test
-    @DisplayName("UC08: ADMIN gọi /api/v1/reports/overview?days=30 nhận 200 OK kèm 3 khối KPI")
-    void adminGetsOverview200() throws Exception {
-        String adminToken = jwtTokenProvider.generateAccessToken(
-                new HelpdeskUserPrincipal(1L, "admin@helpdesk.local", Set.of("ADMIN"), Set.of(), null)
+    @DisplayName("UC08: SUPERVISOR gọi /api/v1/reports/overview?days=30 nhận 200 OK kèm 3 khối KPI")
+    void supervisorGetsOverview200() throws Exception {
+        String supervisorToken = jwtTokenProvider.generateAccessToken(
+                new HelpdeskUserPrincipal(1L, "supervisor@helpdesk.local", Set.of("SUPERVISOR"), Set.of(), null)
         );
         ReportOverviewDto dto = new ReportOverviewDto(
                 new ReportPeriodDto(30, Instant.parse("2026-11-01T00:00:00Z"), Instant.parse("2026-12-01T00:00:00Z"), "Asia/Ho_Chi_Minh"),
@@ -120,7 +120,7 @@ class ReportingControllerWebMvcTest {
         when(reportingService.getOverview(any(), eq(30), isNull())).thenReturn(dto);
 
         mockMvc.perform(get("/api/v1/reports/overview?days=30")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + supervisorToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.scope.teamName").value("Toàn hệ thống"))
                 .andExpect(jsonPath("$.ticketMetrics.totalTickets").value(10))

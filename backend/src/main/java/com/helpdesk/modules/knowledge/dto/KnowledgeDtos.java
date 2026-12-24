@@ -82,7 +82,6 @@ public final class KnowledgeDtos {
             Long categoryId,
             KbAccessScope accessScope,
             boolean allowAutoReply,
-            Long currentPublishedVersionId,
             Instant createdAt,
             Instant updatedAt,
             List<KbVersionDto> versions

@@ -59,6 +59,21 @@ public class IdentityDirectoryService {
         return account;
     }
 
+    @Transactional
+    public ChannelAccount lockActiveChannelAccount(String accountCode) {
+        ChannelAccount account = channelAccountRepository.lockByAccountCode(accountCode)
+                .orElseThrow(() -> BusinessException.notFound("ChannelAccount", accountCode));
+        if (!account.isActive() || !account.getChannel().isActive()) {
+            throw BusinessException.unprocessable(com.helpdesk.common.exception.ErrorCode.VALIDATION_ERROR,
+                    "Kênh tiếp nhận đang tạm ngưng hoạt động: " + accountCode);
+        }
+        return account;
+    }
+
+    public Optional<ChannelAccount> findChannelAccountById(Long id) {
+        return channelAccountRepository.findWithChannelById(id);
+    }
+
     public Optional<Category> findCategoryById(Long categoryId) {
         if (categoryId == null) {
             return Optional.empty();
@@ -119,11 +134,11 @@ public class IdentityDirectoryService {
         return categoryRepository.findByCode(code.trim().toUpperCase());
     }
 
-    public java.util.List<Long> findAvailableActiveAgentIdsInTeam(Long teamId) {
+    public java.util.List<Long> findActiveAgentIdsInTeam(Long teamId) {
         if (teamId == null) {
             return java.util.List.of();
         }
-        return supportTeamRepository.findAvailableActiveMemberIds(teamId);
+        return supportTeamRepository.findActiveMemberIds(teamId);
     }
 
     public Optional<Long> findSupervisorIdOfTeam(Long teamId) {
@@ -131,6 +146,11 @@ public class IdentityDirectoryService {
             return Optional.empty();
         }
         return supportTeamRepository.findById(teamId).map(t -> t.getSupervisor().getId());
+    }
+
+    public java.util.List<Long> activeTeamIds() {
+        return supportTeamRepository.findAllByOrderByNameAsc().stream()
+                .filter(SupportTeam::isActive).map(SupportTeam::getId).toList();
     }
 
     public java.util.List<Long> findSupervisedTeamIds(Long supervisorId) {

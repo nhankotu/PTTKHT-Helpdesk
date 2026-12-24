@@ -14,13 +14,10 @@ class TicketStateMachineGuardTest {
     private final TicketStateMachineGuard guard = new TicketStateMachineGuard();
 
     @Test
-    @DisplayName("Cho phép chuỗi chuyển trạng thái chuẩn NEW -> ASSIGNED -> IN_PROGRESS -> WAITING_CUSTOMER -> RESOLVED -> CLOSED")
+    @DisplayName("Nhận ticket rồi giải quyết và đóng")
     void allowsValidLifecycleTransitions() {
         assertThatCode(() -> {
-            guard.validateTransition(TicketStatus.NEW, TicketStatus.ASSIGNED, null, null);
-            guard.validateTransition(TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS, null, null);
-            guard.validateTransition(TicketStatus.IN_PROGRESS, TicketStatus.WAITING_CUSTOMER, null, null);
-            guard.validateTransition(TicketStatus.WAITING_CUSTOMER, TicketStatus.IN_PROGRESS, null, null);
+            guard.validateTransition(TicketStatus.NEW, TicketStatus.IN_PROGRESS, null, null);
             guard.validateTransition(TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED, "FIXED", null);
             guard.validateTransition(TicketStatus.RESOLVED, TicketStatus.CLOSED, null, null);
         }).doesNotThrowAnyException();

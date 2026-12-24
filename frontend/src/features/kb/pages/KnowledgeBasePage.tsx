@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   App,
   Button,
   Card,
-  Drawer,
   Input,
+  Grid,
   Modal,
   Segmented,
   Select,
@@ -18,9 +18,9 @@ import {
 import type { ColumnsType } from "antd/es/table";
 import {
   EditOutlined,
-  EyeOutlined,
   PlusOutlined,
-  ReloadOutlined,
+  DeleteOutlined,
+  FileTextOutlined,
   SearchOutlined,
   SendOutlined,
 } from "@ant-design/icons";
@@ -37,12 +37,12 @@ import { KB_STATUS_META, formatDateTime } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { kbApi } from "../api/kb.api";
 
+import { Navigate } from "react-router-dom";
+import { DocumentLibrary } from "./DocumentLibrary";
+
 function KnowledgeBaseContent() {
   const { message } = App.useApp();
-  const { user } = useAuth();
   const queryClient = useQueryClient();
-  const isManager =
-    user?.roles?.includes("SUPERVISOR") || user?.roles?.includes("ADMIN");
 
   const [page, setPage] = useState(0);
   const size = 20;
@@ -64,15 +64,24 @@ function KnowledgeBaseContent() {
 
   // Create or edit version modal state
   const [versionModalMode, setVersionModalMode] = useState<
-    { type: "create"; articleId: number } | { type: "edit"; version: KbVersionDto } | null
+    | { type: "create"; articleId: number }
+    | { type: "edit"; version: KbVersionDto }
+    | null
   >(null);
   const [verTitle, setVerTitle] = useState("");
   const [verSummary, setVerSummary] = useState("");
   const [verContent, setVerContent] = useState("");
 
+  const [status, setStatus] = useState<KbVersionDto["status"]>();
+  const keyword = useDeferredValue(search.trim());
+  const filters = {
+    q: keyword,
+    scope: scopeFilter === "ALL" ? undefined : scopeFilter,
+    status,
+  };
   const articlesQuery = useQuery({
-    queryKey: ["kb", "articles", page],
-    queryFn: ({ signal }) => kbApi.listArticles(page, size, signal),
+    queryKey: ["kb", "articles", page, filters],
+    queryFn: ({ signal }) => kbApi.listArticles(page, size, signal, filters),
   });
 
   const categoriesQuery = useQuery({
@@ -87,21 +96,61 @@ function KnowledgeBaseContent() {
     enabled: selectedArticleId !== null,
   });
 
-  const filteredArticles = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return (articlesQuery.data?.items ?? []).filter((art) => {
-      if (scopeFilter !== "ALL" && art.accessScope !== scopeFilter) {
-        return false;
+  type Decision =
+    | { kind: "delete"; article: KbArticleDetailDto }
+    | { kind: "publish" | "reject" | "revoke"; version: KbVersionDto };
+  const [decision, setDecision] = useState<Decision>();
+  const [note, setNote] = useState("");
+  const actionNames = {
+    delete: "Xóa văn bản",
+    publish: "Duyệt và kích hoạt",
+    reject: "Từ chối",
+    revoke: "Ngừng sử dụng",
+  };
+  const decide = useMutation({
+    mutationFn: async (action: Decision) => {
+      switch (action.kind) {
+        case "delete":
+          await kbApi.deleteArticle(action.article.id);
+          break;
+        case "publish":
+          await kbApi.publishVersion(action.version.id);
+          break;
+        case "reject":
+          await kbApi.rejectVersion(action.version.id, note.trim());
+          break;
+        case "revoke":
+          await kbApi.revokeVersion(action.version.id, note.trim());
+          break;
       }
-      if (!q) return true;
-      const latest = art.versions[0];
-      return (
-        art.articleCode.toLowerCase().includes(q) ||
-        (latest?.title ?? "").toLowerCase().includes(q) ||
-        (latest?.summary ?? "").toLowerCase().includes(q)
+    },
+    onSuccess: (_, action) => {
+      if (action.kind === "delete") setSelectedArticleId(null);
+      setDecision(undefined);
+      setNote("");
+      setPage(0);
+      refreshAll();
+      void message.success(
+        {
+          delete: "Đã xóa văn bản.",
+          publish: "Đã kích hoạt phiên bản.",
+          reject: "Đã từ chối phiên bản.",
+          revoke: "Đã ngừng sử dụng phiên bản.",
+        }[action.kind],
       );
-    });
-  }, [articlesQuery.data, search, scopeFilter]);
+    },
+    onError: (err) => void message.error(apiErrorMessage(err)),
+  });
+  function editVersion(ver: KbVersionDto) {
+    setVerTitle(ver.title);
+    setVerSummary(ver.summary ?? "");
+    setVerContent(ver.content);
+    setVersionModalMode(
+      ver.status === "DRAFT" || ver.status === "REJECTED"
+        ? { type: "edit", version: ver }
+        : { type: "create", articleId: ver.articleId },
+    );
+  }
 
   function refreshAll() {
     void queryClient.invalidateQueries({ queryKey: ["kb"] });
@@ -127,7 +176,7 @@ function KnowledgeBaseContent() {
       setNewContent("");
       refreshAll();
       setSelectedArticleId(created.id);
-      void message.success("Đã tạo bài viết KB và phiên bản nháp v1.");
+      void message.success("Đã tạo văn bản và phiên bản nháp v1.");
     },
     onError: (err) => void message.error(apiErrorMessage(err)),
   });
@@ -148,7 +197,7 @@ function KnowledgeBaseContent() {
     onSuccess: () => {
       setVersionModalMode(null);
       refreshAll();
-      void message.success("Đã lưu phiên bản bài viết KB.");
+      void message.success("Đã lưu phiên bản văn bản.");
     },
     onError: (err) => void message.error(apiErrorMessage(err)),
   });
@@ -162,130 +211,246 @@ function KnowledgeBaseContent() {
     onError: (err) => void message.error(apiErrorMessage(err)),
   });
 
+  function renderStatus(r: KbArticleDetailDto) {
+    const current = r.versions.find((v) => v.status === "PUBLISHED");
+    const latest = r.versions[0];
+    return (
+      <div className="flex flex-wrap gap-1">
+        {current && (
+          <Tag color="green">Đang dùng · v{current.versionNumber}</Tag>
+        )}
+        {latest && latest.id !== current?.id && (
+          <Tag color={KB_STATUS_META[latest.status].color}>
+            {KB_STATUS_META[latest.status].label}
+          </Tag>
+        )}
+      </div>
+    );
+  }
+  function renderActions(r: KbArticleDetailDto) {
+    const live = r.versions.find((v) => v.status === "PUBLISHED");
+    const pending = r.versions.find((v) => v.status === "IN_REVIEW");
+    return (
+      <Space wrap size={4}>
+        <Button
+          size="small"
+          type="link"
+          onClick={() => setSelectedArticleId(r.id)}
+        >
+          Chi tiết
+        </Button>
+        {pending && (
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => setSelectedArticleId(r.id)}
+          >
+            Duyệt
+          </Button>
+        )}
+        {live && (
+          <Button
+            size="small"
+            onClick={() => setDecision({ kind: "revoke", version: live })}
+          >
+            Ngừng dùng
+          </Button>
+        )}
+        {r.versions[0] && (
+          <Button
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => editVersion(r.versions[0])}
+          >
+            Sửa
+          </Button>
+        )}
+        <Button
+          size="small"
+          danger
+          type="text"
+          icon={<DeleteOutlined />}
+          aria-label={"Xóa " + r.articleCode}
+          onClick={() => setDecision({ kind: "delete", article: r })}
+        >
+          Xóa
+        </Button>
+      </Space>
+    );
+  }
+  const compact = !Grid.useBreakpoint().md;
   const columns: ColumnsType<KbArticleDetailDto> = [
     {
-      title: "Mã bài viết",
-      dataIndex: "articleCode",
-      key: "articleCode",
-      width: 150,
-      render: (code: string) => <Tag color="blue">{code}</Tag>,
-    },
-    {
-      title: "Tiêu đề phiên bản mới nhất",
-      key: "title",
-      render: (_, record) => record.versions[0]?.title ?? "—",
+      title: "Văn bản",
+      render: (_, r) => (
+        <button
+          type="button"
+          className="flex cursor-pointer items-start gap-3 border-0 bg-transparent p-0 text-left"
+          onClick={() => setSelectedArticleId(r.id)}
+        >
+          <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-lg text-blue-700 sm:grid">
+            <FileTextOutlined />
+          </span>
+          <span>
+            <strong className="line-clamp-2 text-sm text-slate-900 hover:underline">
+              {r.versions[0]?.title ?? r.articleCode}
+            </strong>
+            <span className="mt-1 block break-all text-xs text-slate-500">
+              {r.articleCode} · v{r.versions[0]?.versionNumber}
+            </span>
+          </span>
+        </button>
+      ),
     },
     {
       title: "Phạm vi",
-      dataIndex: "accessScope",
-      key: "accessScope",
-      width: 130,
-      render: (scope: KbAccessScope) => (
-        <Tag color={scope === "PUBLIC" ? "green" : "gold"}>
-          {scope === "PUBLIC" ? "Công khai" : "Nội bộ"}
-        </Tag>
+      width: 115,
+      responsive: ["md"],
+      render: (_, r) => (r.accessScope === "PUBLIC" ? "Công khai" : "Nội bộ"),
+    },
+    {
+      title: "Trạng thái",
+      width: 155,
+      render: (_, r) => renderStatus(r),
+    },
+    {
+      title: "Cập nhật",
+      width: 165,
+      responsive: ["lg"],
+      render: (_, r) => (
+        <span className="text-xs text-slate-500">
+          {formatDateTime(r.updatedAt)}
+        </span>
       ),
-    },
-    {
-      title: "Trạng thái mới nhất",
-      key: "latestStatus",
-      width: 150,
-      render: (_, record) => {
-        const st = record.versions[0]?.status;
-        if (!st) return "—";
-        return (
-          <Tag color={KB_STATUS_META[st]?.color ?? "default"}>
-            {KB_STATUS_META[st]?.label ?? st} (v
-            {record.versions[0]?.versionNumber})
-          </Tag>
-        );
-      },
-    },
-    {
-      title: "Bản đang xuất bản",
-      dataIndex: "currentPublishedVersionId",
-      key: "currentPublishedVersionId",
-      width: 150,
-      render: (id: number | null) =>
-        id ? <Tag color="green">Đang bật (#{id})</Tag> : <Tag>Chưa có</Tag>,
     },
     {
       title: "Thao tác",
-      key: "actions",
-      width: 220,
-      align: "right",
-      render: (_, record) => (
-        <Space size="small">
-          <Button
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => setSelectedArticleId(record.id)}
-          >
-            Phiên bản
-          </Button>
-          <Button
-            size="small"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              const latest = record.versions[0];
-              setVerTitle(latest?.title ?? "");
-              setVerSummary(latest?.summary ?? "");
-              setVerContent(latest?.content ?? "");
-              setVersionModalMode({ type: "create", articleId: record.id });
-            }}
-          >
-            Tạo v mới
-          </Button>
-        </Space>
-      ),
+      width: 340,
+      render: (_, r) => renderActions(r),
     },
   ];
-
   return (
     <PageShell
-      title="Kho tri thức (Knowledge Base)"
-      subtitle="Tra cứu bài viết, tạo bản nháp và gửi Supervisor/Admin phê duyệt."
+      title="Văn bản"
+      subtitle="Quản lý nội dung công khai và nội bộ. Mở chi tiết để duyệt, kích hoạt hoặc ngừng sử dụng từng phiên bản."
       extra={
-        <Space wrap>
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={refreshAll}
-            loading={articlesQuery.isFetching}
-          >
-            Làm mới
-          </Button>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setCreateOpen(true)}
-          >
-            Tạo bài viết mới
-          </Button>
-        </Space>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => setCreateOpen(true)}
+        >
+          Tạo văn bản
+        </Button>
       }
     >
-      <Card className="mb-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Input
-            allowClear
-            className="max-w-md"
-            prefix={<SearchOutlined />}
-            placeholder="Tìm theo mã KB hoặc tiêu đề bài viết..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <Segmented
-            value={scopeFilter}
-            onChange={(val) => setScopeFilter(val as "ALL" | KbAccessScope)}
-            options={[
-              { label: "Tất cả", value: "ALL" },
-              { label: "Công khai", value: "PUBLIC" },
-              { label: "Nội bộ nhân viên", value: "INTERNAL_AGENT" },
-            ]}
-          />
-        </div>
-      </Card>
-
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Input
+          allowClear
+          className="min-w-0 flex-1 basis-64"
+          prefix={<SearchOutlined />}
+          aria-label="Tìm văn bản"
+          placeholder="Tìm mã, tiêu đề hoặc tóm tắt"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(0);
+          }}
+        />
+        <Select
+          className="min-w-44"
+          allowClear
+          aria-label="Trạng thái phiên bản"
+          placeholder="Mọi trạng thái"
+          value={status}
+          onChange={(v) => {
+            setStatus(v);
+            setPage(0);
+          }}
+          options={Object.entries(KB_STATUS_META).map(([value, meta]) => ({
+            value,
+            label: meta.label,
+          }))}
+        />
+        <Segmented
+          aria-label="Phạm vi văn bản"
+          value={scopeFilter}
+          onChange={(val) => {
+            setScopeFilter(val as "ALL" | KbAccessScope);
+            setPage(0);
+          }}
+          options={[
+            { label: "Tất cả", value: "ALL" },
+            { label: "Công khai", value: "PUBLIC" },
+            { label: "Nội bộ", value: "INTERNAL_AGENT" },
+          ]}
+        />
+      </div>
+      <Modal
+        title={decision && actionNames[decision.kind]}
+        open={!!decision}
+        centered
+        onCancel={() => {
+          if (!decide.isPending) {
+            setDecision(undefined);
+            setNote("");
+          }
+        }}
+        onOk={() => decision && decide.mutate(decision)}
+        okText={decision && actionNames[decision.kind]}
+        cancelText="Hủy"
+        okButtonProps={{
+          danger: decision?.kind !== "publish",
+          loading: decide.isPending,
+          disabled: decision?.kind === "reject" && !note.trim(),
+        }}
+      >
+        {decision?.kind === "delete" ? (
+          <>
+            <strong>
+              {decision.article.versions[0]?.title} ·{" "}
+              {decision.article.articleCode}
+            </strong>
+            <p>
+              Văn bản sẽ bị gỡ khỏi thư viện và nguồn trả lời của AI. Lịch sử
+              trích dẫn được giữ lại. Không thể khôi phục từ giao diện này.
+            </p>
+          </>
+        ) : (
+          decision && (
+            <>
+              <strong>
+                {decision.version.title} · v{decision.version.versionNumber}
+              </strong>
+              {decision.kind === "publish" ? (
+                <p>
+                  Phiên bản này sẽ được sử dụng thay cho phiên bản đang xuất bản
+                  của văn bản.
+                </p>
+              ) : (
+                <>
+                  {decision.kind === "revoke" && (
+                    <p>
+                      Phiên bản sẽ được lưu trữ và ngừng dùng cho các câu trả
+                      lời mới.
+                    </p>
+                  )}
+                  <Input.TextArea
+                    aria-label="Lý do"
+                    maxLength={1000}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder={
+                      decision.kind === "reject"
+                        ? "Lý do từ chối (bắt buộc)"
+                        : "Lý do ngừng sử dụng (tùy chọn)"
+                    }
+                  />
+                </>
+              )}
+            </>
+          )
+        )}
+      </Modal>
       {articlesQuery.error && (
         <Alert
           className="mb-4"
@@ -295,40 +460,94 @@ function KnowledgeBaseContent() {
         />
       )}
 
-      <Card>
+      <Card
+        className="rounded-2xl! border-slate-200!"
+        styles={{ body: { padding: compact ? "0 14px" : "16px" } }}
+      >
         <Table<KbArticleDetailDto>
           rowKey="id"
-          columns={columns}
-          dataSource={filteredArticles}
+          showHeader={!compact}
+          columns={
+            compact
+              ? [
+                  {
+                    render: (_, r) => (
+                      <div className="flex flex-col gap-2">
+                        <span className="break-all text-xs text-slate-500">
+                          {r.articleCode} ·{" "}
+                          {r.accessScope === "PUBLIC" ? "Công khai" : "Nội bộ"}
+                        </span>
+                        <button
+                          type="button"
+                          className="cursor-pointer border-0 bg-transparent p-0 text-left text-sm font-semibold text-slate-900"
+                          onClick={() => setSelectedArticleId(r.id)}
+                        >
+                          {r.versions[0]?.title ?? r.articleCode}
+                        </button>
+                        {renderStatus(r)}
+                        {renderActions(r)}
+                      </div>
+                    ),
+                  },
+                ]
+              : columns
+          }
+          dataSource={articlesQuery.data?.items ?? []}
+          locale={{ emptyText: "Không tìm thấy văn bản" }}
           loading={articlesQuery.isPending}
-          scroll={{ x: 860 }}
+          scroll={compact ? undefined : { x: 740 }}
           pagination={{
             current: page + 1,
             pageSize: size,
+            showSizeChanger: false,
             total: articlesQuery.data?.totalElements ?? 0,
             onChange: (next) => setPage(next - 1),
           }}
         />
       </Card>
 
-      <Drawer
+      <Modal
+        centered
+        footer={null}
         title={
           detailQuery.data
             ? `Lịch sử phiên bản · ${detailQuery.data.articleCode}`
-            : "Chi tiết bài viết KB"
+            : "Chi tiết văn bản"
         }
         open={selectedArticleId !== null}
-        onClose={() => setSelectedArticleId(null)}
-        size="min(720px, 100vw)"
+        onCancel={() => setSelectedArticleId(null)}
+        width={760}
+        styles={{ body: { maxHeight: "72dvh", overflowY: "auto" } }}
       >
         {detailQuery.error ? (
-          <Alert type="error" showIcon title={apiErrorMessage(detailQuery.error)} />
+          <Alert
+            type="error"
+            showIcon
+            title={apiErrorMessage(detailQuery.error)}
+          />
         ) : (
           <div className="space-y-4">
+            {detailQuery.data && (
+              <Button
+                icon={<PlusOutlined />}
+                onClick={() => {
+                  const article = detailQuery.data;
+                  const latest = article.versions[0];
+                  setVerTitle(latest?.title ?? "");
+                  setVerSummary(latest?.summary ?? "");
+                  setVerContent(latest?.content ?? "");
+                  setVersionModalMode({
+                    type: "create",
+                    articleId: article.id,
+                  });
+                }}
+              >
+                Tạo phiên bản mới
+              </Button>
+            )}
             {(detailQuery.data?.versions ?? []).map((ver) => {
               const editable =
-                (ver.status === "DRAFT" || ver.status === "REJECTED") &&
-                (isManager || ver.createdBy === user?.id);
+                ver.status === "DRAFT" || ver.status === "REJECTED";
               return (
                 <Card
                   key={ver.id}
@@ -341,18 +560,14 @@ function KnowledgeBaseContent() {
                       </Tag>
                     </Space>
                   }
-                  extra={
-                    editable && (
-                      <Space size="small">
+                >
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {editable && (
+                      <>
                         <Button
                           size="small"
                           icon={<EditOutlined />}
-                          onClick={() => {
-                            setVerTitle(ver.title);
-                            setVerSummary(ver.summary ?? "");
-                            setVerContent(ver.content);
-                            setVersionModalMode({ type: "edit", version: ver });
-                          }}
+                          onClick={() => editVersion(ver)}
                         >
                           Sửa nháp
                         </Button>
@@ -368,17 +583,50 @@ function KnowledgeBaseContent() {
                         >
                           Gửi duyệt
                         </Button>
-                      </Space>
-                    )
-                  }
-                >
+                      </>
+                    )}
+                    {ver.status === "IN_REVIEW" && (
+                      <>
+                        <Button
+                          type="primary"
+                          onClick={() =>
+                            setDecision({ kind: "publish", version: ver })
+                          }
+                        >
+                          Duyệt và kích hoạt
+                        </Button>
+                        <Button
+                          onClick={() =>
+                            setDecision({ kind: "reject", version: ver })
+                          }
+                        >
+                          Từ chối
+                        </Button>
+                      </>
+                    )}
+                    {ver.status === "PUBLISHED" && (
+                      <Button
+                        danger
+                        onClick={() =>
+                          setDecision({ kind: "revoke", version: ver })
+                        }
+                      >
+                        Ngừng sử dụng
+                      </Button>
+                    )}
+                    {ver.status === "ARCHIVED" && (
+                      <Button onClick={() => editVersion(ver)}>
+                        Tạo bản nháp từ phiên bản này
+                      </Button>
+                    )}
+                  </div>
                   <div className="mb-1 font-semibold text-slate-900">
                     {ver.title}
                   </div>
                   {ver.summary && (
                     <p className="mb-2 text-xs text-slate-600">{ver.summary}</p>
                   )}
-                  <div className="whitespace-pre-wrap rounded bg-slate-50 p-2.5 text-sm text-slate-800">
+                  <div className="break-words whitespace-pre-wrap rounded bg-slate-50 p-2.5 text-sm text-slate-800">
                     {ver.content}
                   </div>
                   {ver.revokedBy != null && (
@@ -404,10 +652,10 @@ function KnowledgeBaseContent() {
             })}
           </div>
         )}
-      </Drawer>
+      </Modal>
 
       <Modal
-        title="Tạo bài viết KB mới"
+        title="Tạo văn bản"
         open={createOpen}
         onCancel={() => setCreateOpen(false)}
         onOk={() => createArticleMutation.mutate()}
@@ -455,7 +703,10 @@ function KnowledgeBaseContent() {
                 value={accessScope}
                 onChange={(val) => setAccessScope(val)}
                 options={[
-                  { value: "PUBLIC", label: "Công khai (Khách hàng & Nhân viên)" },
+                  {
+                    value: "PUBLIC",
+                    label: "Công khai (Khách hàng & Nhân viên)",
+                  },
                   { value: "INTERNAL_AGENT", label: "Nội bộ (Chỉ Nhân viên)" },
                 ]}
               />
@@ -554,8 +805,21 @@ function KnowledgeBaseContent() {
 }
 
 export function KnowledgeBasePage() {
+  const { user } = useAuth();
   return (
-    <RequireRole allowedRoles={["AGENT", "SUPERVISOR", "ADMIN"]}>
+    <RequireRole allowedRoles={["AGENT", "SUPERVISOR"]}>
+      {user?.roles?.includes("SUPERVISOR") ? (
+        <Navigate replace to="/supervisor/config/documents" />
+      ) : (
+        <DocumentLibrary />
+      )}
+    </RequireRole>
+  );
+}
+
+export function SupervisorDocumentsPage() {
+  return (
+    <RequireRole allowedRoles={["SUPERVISOR"]}>
       <KnowledgeBaseContent />
     </RequireRole>
   );

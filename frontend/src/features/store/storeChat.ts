@@ -7,6 +7,8 @@ const turn = z.object({
   question: z.string(),
   answer: z.string(),
   sentMs: z.number(),
+  endedMs: z.number().nullish(),
+  aiRating: z.number().int().min(1).max(5).nullish(),
   productId: z.string().nullish(),
   outcome: z.enum(["CONFIRM", "ANSWER", "ASK", "HANDOFF"]),
   citations: z.string(),
@@ -75,6 +77,15 @@ export async function postChat(
     ).data,
   );
 }
+export async function finishChat(guest: boolean, last: Turn, rating?: number) {
+  const result = await api.post(
+    chatPath(guest) + "/finish",
+    { conversationId: last.conversationId, lastId: last.id, rating },
+    { withCredentials: true },
+  );
+  return history.parse(result.data);
+}
+
 export async function claimChat(conversationId: string) {
   return history.parse(
     (

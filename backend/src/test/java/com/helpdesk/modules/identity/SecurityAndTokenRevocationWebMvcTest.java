@@ -9,7 +9,6 @@ import com.helpdesk.common.security.JwtTokenProvider;
 import com.helpdesk.common.security.SecurityConfig;
 import com.helpdesk.common.security.TokenRevocationChecker;
 import com.helpdesk.modules.identity.controller.AuthController;
-import com.helpdesk.modules.identity.dto.AvailabilityResponse;
 import com.helpdesk.modules.identity.service.AuthService;
 import com.helpdesk.modules.routing.controller.RoutingController;
 import com.helpdesk.modules.routing.service.RoutingService;
@@ -27,7 +26,6 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
@@ -36,7 +34,6 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -110,32 +107,10 @@ class SecurityAndTokenRevocationWebMvcTest {
     }
 
     @Test
-    @DisplayName("ISS-17: ADMIN gọi PATCH /api/v1/auth/me/availability thành công 200 OK")
-    void adminAllowedOnAvailabilityEndpoint() throws Exception {
-        when(tokenRevocationChecker.isAccessTokenActive(1L, 0)).thenReturn(true);
-        when(authService.updateAvailability(1L, true))
-                .thenReturn(new AvailabilityResponse(1L, true, Instant.parse("2026-11-22T05:00:00Z")));
-
-        String adminToken = jwtTokenProvider.generateAccessToken(
-                new HelpdeskUserPrincipal(1L, "admin@ex.com", Set.of("ADMIN"), Set.of(), null, 0)
-        );
-
-        mockMvc.perform(patch("/api/v1/auth/me/availability")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                { "isAvailable": true }
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.userId").value(1))
-                .andExpect(jsonPath("$.isAvailable").value(true));
-    }
-
-    @Test
     @DisplayName("ISS-12: PropertyReferenceException trả 400 VALIDATION_ERROR RFC 7807 thay vì 500")
     void invalidSortFieldThrowsPropertyReferenceReturns400() throws Exception {
         when(tokenRevocationChecker.isAccessTokenActive(1L, 0)).thenReturn(true);
-        when(routingService.listReviewQueue(any()))
+        when(routingService.listReviewQueue(any(), any()))
                 .thenThrow(new PropertyReferenceException("invalidField", TypeInformation.of(Object.class), List.of()));
 
         String supToken = jwtTokenProvider.generateAccessToken(

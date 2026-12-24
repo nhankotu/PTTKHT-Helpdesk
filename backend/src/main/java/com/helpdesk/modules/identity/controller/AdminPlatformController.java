@@ -47,28 +47,27 @@ public class AdminPlatformController {
     }
 
     @GetMapping("/users")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
-    @Operation(summary = "Danh sách tài khoản (lọc theo role, teamId, isActive, isAvailable)")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    @Operation(summary = "Danh sách tài khoản (lọc theo role, teamId, isActive)")
     public ResponseEntity<List<UserProfileDto>> listUsers(
             @RequestParam(required = false) RoleCode role,
             @RequestParam(required = false) Long teamId,
-            @RequestParam(required = false) Boolean isActive,
-            @RequestParam(required = false) Boolean isAvailable
+            @RequestParam(required = false) Boolean isActive
     ) {
         return ResponseEntity.ok(adminPlatformService.listUsers(
-                SecurityUtils.requireCurrentPrincipal(), role, teamId, isActive, isAvailable
+                SecurityUtils.requireCurrentPrincipal(), role, teamId, isActive
         ));
     }
 
     @PostMapping("/users")
-    @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Tạo tài khoản nhân viên hoặc người dùng mới")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    @Operation(summary = "Tạo tài khoản nhân viên hoặc trưởng phòng")
     public ResponseEntity<UserProfileDto> createUser(@Valid @RequestBody AdminUserCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(adminPlatformService.createUser(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(adminPlatformService.createAgent(request));
     }
 
     @PatchMapping("/users/{userId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cập nhật thông tin, khóa/mở khóa hoặc đổi vai trò người dùng")
     public ResponseEntity<UserProfileDto> updateUser(
             @PathVariable Long userId,
@@ -78,24 +77,24 @@ public class AdminPlatformController {
     }
 
     @PostMapping("/teams")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Tạo nhóm hỗ trợ mới")
     public ResponseEntity<TeamDto> createTeam(@Valid @RequestBody AdminTeamCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(adminPlatformService.createTeam(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(adminPlatformService.createTeam(SecurityUtils.requireCurrentPrincipal(), request));
     }
 
     @PatchMapping("/teams/{teamId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cập nhật tên, trưởng nhóm hoặc trạng thái nhóm hỗ trợ")
     public ResponseEntity<TeamDto> updateTeam(
             @PathVariable Long teamId,
             @Valid @RequestBody AdminTeamUpdateRequest request
     ) {
-        return ResponseEntity.ok(adminPlatformService.updateTeam(teamId, request));
+        return ResponseEntity.ok(adminPlatformService.updateTeam(SecurityUtils.requireCurrentPrincipal(), teamId, request));
     }
 
     @PutMapping("/teams/{teamId}/members/{userId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Thêm thành viên (Agent) vào nhóm hỗ trợ")
     public ResponseEntity<TeamDto> addTeamMember(
             @PathVariable Long teamId,
@@ -107,7 +106,7 @@ public class AdminPlatformController {
     }
 
     @DeleteMapping("/teams/{teamId}/members/{userId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Xóa thành viên khỏi nhóm hỗ trợ")
     public ResponseEntity<TeamDto> removeTeamMember(
             @PathVariable Long teamId,
@@ -119,14 +118,14 @@ public class AdminPlatformController {
     }
 
     @PostMapping("/categories")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Tạo danh mục yêu cầu mới")
     public ResponseEntity<CategoryDto> createCategory(@Valid @RequestBody AdminCategoryCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(adminPlatformService.createCategory(request));
     }
 
     @PatchMapping("/categories/{categoryId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cập nhật tên hoặc trạng thái danh mục")
     public ResponseEntity<CategoryDto> updateCategory(
             @PathVariable Long categoryId,
@@ -136,14 +135,14 @@ public class AdminPlatformController {
     }
 
     @GetMapping("/channels")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPERVISOR')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Danh sách kênh tiếp nhận và các tài khoản kênh")
     public ResponseEntity<List<ChannelWithAccountsDto>> listChannels() {
         return ResponseEntity.ok(adminPlatformService.listChannelsWithAccounts());
     }
 
     @PostMapping("/channel-accounts")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cấu hình tài khoản kênh tiếp nhận mới")
     public ResponseEntity<ChannelAccountDto> createChannelAccount(
             @Valid @RequestBody ChannelAccountCreateRequest request
@@ -153,7 +152,7 @@ public class AdminPlatformController {
     }
 
     @PatchMapping("/channel-accounts/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cập nhật hoặc bật/tắt tài khoản kênh tiếp nhận")
     public ResponseEntity<ChannelAccountDto> updateChannelAccount(
             @PathVariable Long id,

@@ -6,19 +6,40 @@ import type {
   PageResponse,
 } from "../../../shared/api/types";
 
+import type { components } from "../../../shared/api/generated/schema";
+
+export type KbDocument = components["schemas"]["KbDocumentDto"];
+
 export const kbApi = {
-  listArticles: async (
-    page = 0,
-    size = 20,
+  documents: async (
+    filters: { page: number; size: number; q: string; scope?: KbAccessScope },
     signal?: AbortSignal,
-  ): Promise<PageResponse<KbArticleDetailDto>> =>
+  ) =>
     (
-      await api.get<PageResponse<KbArticleDetailDto>>("/kb/articles", {
-        params: { page, size },
+      await api.get<PageResponse<KbDocument>>("/kb/documents", {
+        params: filters,
         signal,
       })
     ).data,
 
+  listArticles: async (
+    page = 0,
+    size = 20,
+    signal?: AbortSignal,
+    filters?: {
+      q?: string;
+      scope?: KbAccessScope;
+      status?: KbVersionDto["status"];
+    },
+  ): Promise<PageResponse<KbArticleDetailDto>> =>
+    (
+      await api.get<PageResponse<KbArticleDetailDto>>("/kb/articles", {
+        params: { page, size, ...filters },
+        signal,
+      })
+    ).data,
+
+  deleteArticle: async (id: number) => api.delete<void>(`/kb/articles/${id}`),
   getArticle: async (
     articleId: number,
     signal?: AbortSignal,

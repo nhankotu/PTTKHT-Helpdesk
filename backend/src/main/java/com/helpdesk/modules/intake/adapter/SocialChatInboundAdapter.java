@@ -11,7 +11,8 @@ public class SocialChatInboundAdapter implements InboundChannelAdapter {
     public boolean supports(ChannelCode channelCode) {
         return channelCode == ChannelCode.LIVE_CHAT
                 || channelCode == ChannelCode.FACEBOOK
-                || channelCode == ChannelCode.ZALO;
+                || channelCode == ChannelCode.ZALO
+                || channelCode == ChannelCode.TELEGRAM;
     }
 
     @Override

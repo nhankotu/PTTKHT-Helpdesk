@@ -22,7 +22,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/notifications")
-@PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+@PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
 @Tag(name = "5. Notifications (UC04-UC05)", description = "Thông báo phân công và cảnh báo/vi phạm SLA cho nhân viên")
 public class NotificationController {
 

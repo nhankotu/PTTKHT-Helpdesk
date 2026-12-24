@@ -28,7 +28,6 @@ CREATE TABLE app_user (
     password_hash  VARCHAR(255) NOT NULL,
     phone          VARCHAR(30) NULL,
     is_active      BOOLEAN NOT NULL DEFAULT TRUE,
-    is_available   BOOLEAN NOT NULL DEFAULT FALSE,
     created_at     DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at     DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     UNIQUE KEY uq_app_user_email (email)
@@ -39,7 +38,7 @@ CREATE TABLE role (
     code        VARCHAR(30) NOT NULL,
     name        VARCHAR(100) NOT NULL,
     UNIQUE KEY uq_role_code (code),
-    CONSTRAINT chk_role_code CHECK (code IN ('CUSTOMER', 'AGENT', 'SUPERVISOR', 'ADMIN'))
+    CONSTRAINT chk_role_code CHECK (code IN ('CUSTOMER', 'AGENT', 'SUPERVISOR'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE user_role (
@@ -179,8 +178,8 @@ CREATE TABLE ticket (
     CONSTRAINT fk_ticket_team_member FOREIGN KEY (team_id, assigned_agent_id)
         REFERENCES team_member(team_id, user_id),
     CONSTRAINT chk_ticket_status CHECK (status IN (
-        'NEW', 'ASSIGNED', 'IN_PROGRESS',
-        'WAITING_CUSTOMER', 'RESOLVED', 'CLOSED', 'CANCELLED'
+        'NEW', 'IN_PROGRESS',
+        'RESOLVED', 'CLOSED', 'CANCELLED'
     )),
     CONSTRAINT chk_ticket_priority CHECK (priority IN ('URGENT', 'HIGH', 'NORMAL', 'LOW')),
     CONSTRAINT chk_ticket_version CHECK (version >= 0),
@@ -389,14 +388,13 @@ CREATE TABLE ticket_sla (
     CONSTRAINT chk_ticket_sla_metric CHECK (metric IN ('FIRST_RESPONSE', 'RESOLUTION')),
     CONSTRAINT chk_ticket_sla_seconds CHECK (target_seconds > 0),
     CONSTRAINT chk_ticket_sla_ratio CHECK (warning_ratio > 0 AND warning_ratio < 1),
-    CONSTRAINT chk_ticket_sla_status CHECK (tracking_status IN ('RUNNING', 'PAUSED', 'COMPLETED', 'CANCELLED')),
+    CONSTRAINT chk_ticket_sla_status CHECK (tracking_status IN ('RUNNING', 'COMPLETED', 'CANCELLED')),
     CONSTRAINT chk_ticket_sla_deadline CHECK (deadline_at >= started_at),
     CONSTRAINT chk_ticket_sla_completed_time CHECK (completed_at IS NULL OR completed_at >= started_at),
     CONSTRAINT chk_ticket_sla_completed_flag CHECK (
         (tracking_status = 'COMPLETED' AND completed_at IS NOT NULL)
         OR (tracking_status <> 'COMPLETED' AND completed_at IS NULL)
-    ),
-    CONSTRAINT chk_ticket_sla_pause_only_res CHECK (metric = 'RESOLUTION' OR tracking_status <> 'PAUSED')
+    )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sla_pause (
@@ -409,7 +407,7 @@ CREATE TABLE sla_pause (
     open_pause_key BIGINT GENERATED ALWAYS AS (IF(resumed_at IS NULL, ticket_sla_id, NULL)) STORED,
     UNIQUE KEY uq_one_open_pause (open_pause_key),
     CONSTRAINT fk_sla_pause_ticket_sla FOREIGN KEY (ticket_sla_id) REFERENCES ticket_sla(id),
-    CONSTRAINT chk_sla_pause_reason CHECK (reason IN ('WAITING_CUSTOMER', 'RESOLVED_UNTIL_REOPEN')),
+    CONSTRAINT chk_sla_pause_reason CHECK (reason IN ('RESOLVED_UNTIL_REOPEN')),
     CONSTRAINT chk_sla_pause_time CHECK (resumed_at IS NULL OR resumed_at >= paused_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -467,10 +465,12 @@ CREATE TABLE kb_article (
     category_id                  BIGINT NULL,
     access_scope                 VARCHAR(20) NOT NULL DEFAULT 'PUBLIC',
     allow_auto_reply             BOOLEAN NOT NULL DEFAULT FALSE,
-    current_published_version_id BIGINT NULL,
     created_by                   BIGINT NOT NULL,
     created_at                   DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at                   DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    deleted_at                   DATETIME(6) NULL,
+    deleted_by                   BIGINT NULL,
+    CONSTRAINT fk_kb_article_deleted_by FOREIGN KEY (deleted_by) REFERENCES app_user(id),
     UNIQUE KEY uq_kb_article_code (article_code),
     CONSTRAINT fk_kb_article_category FOREIGN KEY (category_id) REFERENCES category(id),
     CONSTRAINT fk_kb_article_creator FOREIGN KEY (created_by) REFERENCES app_user(id),
@@ -505,10 +505,6 @@ CREATE TABLE kb_version (
     CONSTRAINT chk_kb_version_archived CHECK (status <> 'ARCHIVED' OR archived_at IS NOT NULL),
     CONSTRAINT chk_kb_version_rejected CHECK (status <> 'REJECTED' OR (reviewed_by IS NOT NULL AND review_note IS NOT NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-ALTER TABLE kb_article
-    ADD CONSTRAINT fk_kb_article_current_published_version
-    FOREIGN KEY (current_published_version_id) REFERENCES kb_version(id);
 
 CREATE TABLE kb_chunk (
     id              BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -722,7 +718,7 @@ CREATE INDEX idx_outbox_poll ON outbox_event (publish_status, next_retry_at, cre
 
 -- 2. Token versioning on app_user for immediate access token revocation
 ALTER TABLE app_user
-    ADD COLUMN token_version INT NOT NULL DEFAULT 0 AFTER is_available;
+    ADD COLUMN token_version INT NOT NULL DEFAULT 0 AFTER is_active;
 
 -- 3. Persistent refresh token table for rotation and logout revocation
 CREATE TABLE refresh_token (

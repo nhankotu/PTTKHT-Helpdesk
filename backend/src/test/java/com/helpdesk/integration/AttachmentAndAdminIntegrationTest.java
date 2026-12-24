@@ -39,7 +39,7 @@ class AttachmentAndAdminIntegrationTest extends AbstractMySqlIntegrationTest {
     @Test
     @DisplayName("Admin CRUD (Category, Channels) hoạt động và CUSTOMER bị chặn 403 khi tải file đính kèm thuộc tin INTERNAL")
     void adminCrudAndInternalAttachmentIsolation() {
-        String adminToken = login("admin@helpdesk.local", "Password123!");
+        String adminToken = login("supervisor@helpdesk.local", "Password123!");
         String agentToken = login("agent.an@helpdesk.local", "Password123!");
         String customerToken = login("customer@helpdesk.local", "Password123!");
 
@@ -47,7 +47,7 @@ class AttachmentAndAdminIntegrationTest extends AbstractMySqlIntegrationTest {
         HttpHeaders adminHeaders = bearer(adminToken);
         ResponseEntity<CategoryDto> createdCat = restTemplate.postForEntity(
                 "/api/v1/admin/categories",
-                new HttpEntity<>(new AdminCategoryCreateRequest("BILLING_VIP", "Thanh toán VIP"), adminHeaders),
+                new HttpEntity<>(new AdminCategoryCreateRequest("BILLING_VIP", "Thanh toán VIP"), bearer(login("supervisor@helpdesk.local", "Password123!"))),
                 CategoryDto.class
         );
         assertThat(createdCat.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -75,11 +75,12 @@ class AttachmentAndAdminIntegrationTest extends AbstractMySqlIntegrationTest {
         );
         assertThat(intakeRes.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
         Long ticketId = intakeRes.getBody().ticketId();
+        assignToAn(ticketId);
 
         ResponseEntity<StaffMessageCreateResponse> internalMsgRes = restTemplate.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.INTERNAL, "Đính kèm báo cáo nội bộ", null, null, null
+                        MessageVisibility.INTERNAL, "Đính kèm báo cáo nội bộ"
                 ), bearer(agentToken)),
                 StaffMessageCreateResponse.class
         );

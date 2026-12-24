@@ -48,7 +48,7 @@ class BusinessAuditRegressionProbe {
     private final OutboundChannelAdapter outbound = mock(OutboundChannelAdapter.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final IdentityDirectoryService identity = mock(IdentityDirectoryService.class);
-    private final HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@test.local", Set.of("ADMIN"), Set.of(), null);
+    private final HelpdeskUserPrincipal admin = new HelpdeskUserPrincipal(1L, "admin@test.local", Set.of("SUPERVISOR"), Set.of(), null);
 
     private TicketService ticketService(Clock clock) {
         return new TicketService(tickets, messages, mock(TicketEventRepository.class),
@@ -98,7 +98,7 @@ class BusinessAuditRegressionProbe {
             return MessageDeliveryStatus.SENT;
         });
         ticketService(clock).postStaffMessage(admin, 10L,
-                new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Reply", null, null, null));
+                new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Reply"));
         ArgumentCaptor<TicketPublicReplySentEvent> event = ArgumentCaptor.forClass(TicketPublicReplySentEvent.class);
         verify(events).publishEvent(event.capture());
         assertThat(event.getValue().sentAt()).isEqualTo(NOW.plusSeconds(30));
@@ -134,18 +134,15 @@ class BusinessAuditRegressionProbe {
                 mock(SatisfactionRatingRepository.class), new TicketStateMachineGuard(),
                 outbound, identity, events, Clock.fixed(NOW, ZoneOffset.UTC), null, txProvider);
 
-        assertThatThrownBy(() -> service.postStaffMessage(admin, 10L,
-                new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Reply already delivered", TicketStatus.WAITING_CUSTOMER, null, 0)))
-                .isInstanceOf(OptimisticLockConflictException.class)
-                .satisfies(ex -> {
-                    OptimisticLockConflictException conflict = (OptimisticLockConflictException) ex;
-                    assertThat(conflict.getCurrentVersion()).isEqualTo(1);
-                    assertThat(conflict.getProperties()).containsEntry("messageDelivered", true);
-                    assertThat(conflict.getProperties()).containsEntry("deliveryStatus", "SENT");
-                });
-
+        t.setAssignedAgentId(1L);
+        t.setTeamId(1L);
+        var agent = new HelpdeskUserPrincipal(1L, "agent@test.local", Set.of("AGENT"), Set.of(1L), null);
+        var sent = service.postStaffMessage(agent, 10L,
+                new StaffMessageCreateRequest(MessageVisibility.PUBLIC, "Reply already delivered"));
+        assertThat(sent.message().deliveryStatus()).isEqualTo(MessageDeliveryStatus.SENT);
+        assertThat(t.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
         verify(txManager, times(2)).commit(any());
-        verify(txManager, times(1)).rollback(any());
+        verify(txManager, times(0)).rollback(any());
         verify(events).publishEvent(any(TicketPublicReplySentEvent.class));
         ArgumentCaptor<TicketMessage> savedMsg = ArgumentCaptor.forClass(TicketMessage.class);
         verify(messages, times(2)).save(savedMsg.capture());
@@ -158,8 +155,8 @@ class BusinessAuditRegressionProbe {
     }
 
     @Test
-    void delayedSlaInitializationMustHonorWaitingCustomerAlreadyCommitted() {
-        assertDelayedInitialization(TicketStatus.WAITING_CUSTOMER, SlaTrackingStatus.PAUSED);
+    void delayedSlaInitializationKeepsInProgressRunning() {
+        assertDelayedInitialization(TicketStatus.IN_PROGRESS, SlaTrackingStatus.RUNNING);
     }
 
     private void assertDelayedInitialization(TicketStatus status, SlaTrackingStatus expected) {

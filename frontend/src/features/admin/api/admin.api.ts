@@ -19,6 +19,9 @@ import type {
   SlaPolicyDto,
   TeamDto,
   TicketPriority,
+  SocialProvider,
+  SocialIntegrationStatus,
+  SocialIntegrationCheck,
 } from "../../../shared/api/types";
 import type { UserProfile } from "../../auth/api/auth.api";
 
@@ -129,7 +132,6 @@ export const adminApi = {
       role?: RoleCode;
       teamId?: number;
       isActive?: boolean;
-      isAvailable?: boolean;
     },
     signal?: AbortSignal,
   ): Promise<UserProfile[]> =>
@@ -139,7 +141,6 @@ export const adminApi = {
           role: params?.role || undefined,
           teamId: params?.teamId || undefined,
           isActive: params?.isActive,
-          isAvailable: params?.isAvailable,
         },
         signal,
       })
@@ -151,7 +152,6 @@ export const adminApi = {
     password: string;
     phone?: string;
     roles: RoleCode[];
-    available?: boolean;
   }): Promise<UserProfile> =>
     (await api.post<UserProfile>("/admin/users", payload)).data,
 
@@ -161,7 +161,6 @@ export const adminApi = {
       fullName?: string;
       phone?: string;
       active?: boolean;
-      available?: boolean;
       roles?: RoleCode[];
     },
   ): Promise<UserProfile> =>
@@ -201,6 +200,26 @@ export const adminApi = {
     (await api.patch<CategoryDto>(`/admin/categories/${categoryId}`, payload))
       .data,
 
+  listSocialIntegrations: async (
+    signal?: AbortSignal,
+  ): Promise<SocialIntegrationStatus[]> =>
+    (
+      await api.get<SocialIntegrationStatus[]>("/admin/social-integrations", {
+        signal,
+      })
+    ).data,
+
+  checkSocialIntegration: async (
+    provider: SocialProvider,
+  ): Promise<SocialIntegrationCheck> =>
+    (
+      await api.post<SocialIntegrationCheck>(
+        `/admin/social-integrations/${provider}/check`,
+        undefined,
+        { timeout: 30000 },
+      )
+    ).data,
+
   listChannels: async (
     signal?: AbortSignal,
   ): Promise<ChannelWithAccountsDto[]> =>
@@ -218,7 +237,11 @@ export const adminApi = {
 
   updateChannelAccount: async (
     id: number,
-    payload: { displayName?: string; configMetadata?: string; active?: boolean },
+    payload: {
+      displayName?: string;
+      configMetadata?: string;
+      active?: boolean;
+    },
   ): Promise<ChannelAccountDto> =>
     (
       await api.patch<ChannelAccountDto>(
@@ -247,3 +270,9 @@ export const adminApi = {
       )
     ).data,
 };
+
+export function isNativeAccount(code: string) {
+  return ["FB_MESSENGER_NATIVE", "TELEGRAM_BOT_MAIN"].includes(
+    code.trim().toUpperCase(),
+  );
+}

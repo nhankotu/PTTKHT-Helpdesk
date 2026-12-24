@@ -1,0 +1,168 @@
+.account-options.ant-menu {
+  width: min(288px, calc(100vw - 32px));
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+  border-radius: 14px;
+  padding: 6px;
+}
+.account-options.ant-menu .ant-menu-item-disabled {
+  height: auto;
+  line-height: 1.5;
+  padding-block: 8px;
+}
+.account-options .ant-menu-title-content {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.account-popover {
+  width: min(436px, calc(100vw - 28px));
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.account-popover h2 {
+  font-size: 21px;
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+.account-edit {
+  display: grid;
+  gap: 16px;
+}
+.account-edit > p,
+.purchase-empty p,
+.purchase-row small {
+  color: #536277;
+  font-size: 14px;
+}
+.account-edit .auth-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.account-edit .auth-field .ant-input-affix-wrapper,
+.shipping-fields input.ant-input {
+  height: 41px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.shipping-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.shipping-fields .auth-field:not(:nth-child(3), :nth-child(4)) {
+  grid-column: 1/-1;
+}
+.account-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid #e6e9ef;
+  padding-top: 16px;
+}
+.account-actions .ant-btn {
+  min-width: 90px;
+  height: 40px;
+}
+.staff-profile h2 {
+  font-size: 16px;
+  margin-top: 16px;
+}
+.staff-profile dl {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  row-gap: 10px;
+}
+.staff-profile dt {
+  color: #536277;
+}
+.staff-profile dd {
+  margin: 0;
+  font-weight: 600;
+}
+.orders-panel {
+  max-width: 940px;
+  margin: auto;
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+}
+.purchase-empty p a {
+  color: var(--brand);
+}
+@media (max-width: 480px) {
+  .account-popover {
+    padding: 16px;
+  }
+  .account-actions .ant-btn {
+    flex: 1;
+  }
+  .shipping-fields {
+    gap: 12px 8px;
+  }
+  .shipping-fields input.ant-input,
+  .account-edit input.ant-input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .shipping-fields {
+    grid-template-columns: 100%;
+  }
+}
+.purchase-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 32px 0;
+  gap: 14px;
+  font-size: 14px;
+}
+.purchase-empty > .anticon {
+  font-size: 44px;
+  color: var(--brand);
+}
+.purchase-empty h3,
+.purchase-row h3 {
+  margin: 0;
+}
+.purchase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid #e2e5eb;
+}
+.purchase-row h3 {
+  font-size: 16px;
+  margin-top: 6px;
+}
+.purchase-row strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--brand);
+}
+
+.agent-account-modal .account-popover {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  max-height: 74dvh;
+}
+.agent-account-modal .staff-profile section {
+  border-top: 1px solid #e2e8f0;
+  padding-bottom: 16px;
+}
+.agent-account-modal .staff-profile h2 {
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.agent-account-modal .staff-profile dl {
+  align-items: baseline;
+}

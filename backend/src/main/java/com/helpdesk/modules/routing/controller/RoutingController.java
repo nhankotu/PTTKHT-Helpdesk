@@ -40,41 +40,41 @@ public class RoutingController {
     }
 
     @GetMapping("/routing/rules")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Danh sách luật định tuyến (routing_rule)")
     public ResponseEntity<List<RoutingRuleDto>> listRules() {
         return ResponseEntity.ok(routingService.listRules());
     }
 
     @PostMapping("/admin/routing/rules")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Tạo luật định tuyến mới (mỗi danh mục tối đa 1 luật active)")
     public ResponseEntity<RoutingRuleDto> createRule(@Valid @RequestBody RoutingRuleCreateRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(routingService.createRule(request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(routingService.createRule(SecurityUtils.requireCurrentPrincipal(), request));
     }
 
     @PatchMapping("/admin/routing/rules/{ruleId}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Cập nhật luật định tuyến")
     public ResponseEntity<RoutingRuleDto> updateRule(
             @PathVariable Long ruleId,
             @Valid @RequestBody RoutingRuleUpdateRequest request
     ) {
-        return ResponseEntity.ok(routingService.updateRule(ruleId, request));
+        return ResponseEntity.ok(routingService.updateRule(SecurityUtils.requireCurrentPrincipal(), ruleId, request));
     }
 
     @GetMapping("/routing/review-queue")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Hàng đợi Fallback chờ Supervisor phân công thủ công")
     public ResponseEntity<PageResponse<ReviewQueueItemDto>> listReviewQueue(
             @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(routingService.listReviewQueue(pageable));
+        return ResponseEntity.ok(routingService.listReviewQueue(SecurityUtils.requireCurrentPrincipal(), pageable));
     }
 
     @PostMapping("/routing/tickets/{ticketId}/assign")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
-    @Operation(summary = "Supervisor phân công thủ công (NEW -> ASSIGNED, bắt buộc version)")
+    @PreAuthorize("hasRole('SUPERVISOR')")
+    @Operation(summary = "Supervisor phân công thủ công (NEW -> IN_PROGRESS, bắt buộc version)")
     public ResponseEntity<AssignmentResultDto> assignManually(
             @PathVariable Long ticketId,
             @Valid @RequestBody ManualAssignRequest request
@@ -83,14 +83,14 @@ public class RoutingController {
     }
 
     @PostMapping("/routing/tickets/{ticketId}/reclassify")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Chạy lại AI phân loại & định tuyến tự động cho ticket")
     public ResponseEntity<ClassificationResultDto> reclassify(@PathVariable Long ticketId) {
         return ResponseEntity.ok(routingService.reclassifyForStaff(SecurityUtils.requireCurrentPrincipal(), ticketId));
     }
 
     @GetMapping("/routing/tickets/{ticketId}/classifications")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Xem lịch sử kết quả phân loại AI của ticket")
     public ResponseEntity<List<ClassificationResultDto>> listClassifications(@PathVariable Long ticketId) {
         return ResponseEntity.ok(routingService.listTicketClassifications(SecurityUtils.requireCurrentPrincipal(), ticketId));

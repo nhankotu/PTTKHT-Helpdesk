@@ -64,28 +64,28 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
 
     @Test
     void aud02TeamMembershipAddAndRemoveTakeEffectImmediatelyViaHttpEndpoint() {
-        HttpHeaders admin = login("admin@helpdesk.local");
+        HttpHeaders supervisor = login("supervisor@helpdesk.local");
         HttpHeaders customer = login("customer@helpdesk.local");
 
         long generalTeamId = jdbc.queryForObject("SELECT id FROM support_team WHERE code='SUPPORT_GENERAL'", Long.class);
         long agentId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='agent.an@helpdesk.local'", Long.class);
-        long adminId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='admin@helpdesk.local'", Long.class);
+        long supervisorId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='supervisor@helpdesk.local'", Long.class);
 
         String tempTeamCode = "AUD02_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         jdbc.update("INSERT INTO support_team(code, name, supervisor_id, is_active) VALUES (?, ?, ?, TRUE)",
-                tempTeamCode, "Audit Team " + tempTeamCode, adminId);
+                tempTeamCode, "Audit Team " + tempTeamCode, supervisorId);
         long tempTeamId = jdbc.queryForObject("SELECT id FROM support_team WHERE code=?", Long.class, tempTeamCode);
 
         // Add agent to tempTeam BEFORE login so the issued JWT carries tempTeamId in its teamIds claim
         ResponseEntity<String> initialAdd = http.exchange(
                 "/api/v1/admin/teams/" + tempTeamId + "/members/" + agentId,
-                HttpMethod.PUT, new HttpEntity<>(admin), String.class);
+                HttpMethod.PUT, new HttpEntity<>(supervisor), String.class);
         assertThat(initialAdd.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         HttpHeaders agent = login("agent.an@helpdesk.local");
 
         long tempTeamTicketId = createTicket(customer);
-        jdbc.update("UPDATE ticket SET team_id=?, assigned_agent_id=NULL WHERE id=?", tempTeamId, tempTeamTicketId);
+        jdbc.update("UPDATE ticket SET team_id=?, assigned_agent_id=? WHERE id=?", tempTeamId, agentId, tempTeamTicketId);
 
         long assignedTicketId = createTicket(customer);
         jdbc.update("UPDATE ticket SET team_id=?, assigned_agent_id=? WHERE id=?", generalTeamId, agentId, assignedTicketId);
@@ -94,9 +94,10 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
             assertThat(http.exchange("/api/v1/tickets/" + tempTeamTicketId, HttpMethod.GET, new HttpEntity<>(agent), String.class)
                     .getStatusCode()).isEqualTo(HttpStatus.OK);
 
+            jdbc.update("UPDATE ticket SET assigned_agent_id=NULL WHERE id=?", tempTeamTicketId);
             ResponseEntity<String> removed = http.exchange(
                     "/api/v1/admin/teams/" + tempTeamId + "/members/" + agentId,
-                    HttpMethod.DELETE, new HttpEntity<>(admin), String.class);
+                    HttpMethod.DELETE, new HttpEntity<>(supervisor), String.class);
             assertThat(removed.getStatusCode()).isEqualTo(HttpStatus.OK);
 
             // Unassigned team ticket is immediately denied with existing JWT
@@ -110,21 +111,25 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
             // Re-adding member restores access immediately without re-login
             ResponseEntity<String> added = http.exchange(
                     "/api/v1/admin/teams/" + tempTeamId + "/members/" + agentId,
-                    HttpMethod.PUT, new HttpEntity<>(admin), String.class);
+                    HttpMethod.PUT, new HttpEntity<>(supervisor), String.class);
             assertThat(added.getStatusCode()).isEqualTo(HttpStatus.OK);
+            assertThat(http.exchange("/api/v1/tickets/" + tempTeamTicketId, HttpMethod.GET, new HttpEntity<>(agent), String.class)
+                    .getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+            jdbc.update("UPDATE ticket SET assigned_agent_id=? WHERE id=?", agentId, tempTeamTicketId);
 
             assertThat(http.exchange("/api/v1/tickets/" + tempTeamTicketId, HttpMethod.GET, new HttpEntity<>(agent), String.class)
                     .getStatusCode()).isEqualTo(HttpStatus.OK);
         } finally {
-            jdbc.update("DELETE FROM team_member WHERE team_id=?", tempTeamId);
             jdbc.update("UPDATE ticket SET team_id=? WHERE id=?", generalTeamId, tempTeamTicketId);
+            jdbc.update("DELETE FROM team_member WHERE team_id=?", tempTeamId);
             jdbc.update("DELETE FROM support_team WHERE id=?", tempTeamId);
         }
     }
 
     @Test
-    void aud03ConflictResponseIncludesDeliveryMetadataAndCompletesFirstResponseSla() {
+    void concurrentTicketChangeDoesNotInterruptDeliveryOrFirstResponseSla() {
         long ticketId = createTicket(login("customer@helpdesk.local"));
+        assignToAn(ticketId);
         slaService.initializeTicketSla(ticketId);
         jdbc.update("UPDATE ticket SET status='IN_PROGRESS' WHERE id=?", ticketId);
         int version = jdbc.queryForObject("SELECT version FROM ticket WHERE id=?", Integer.class, ticketId);
@@ -137,14 +142,13 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         ResponseEntity<String> response = http.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.PUBLIC, "Delivered before status conflict",
-                        TicketStatus.WAITING_CUSTOMER, null, version), login("admin@helpdesk.local")),
+                        MessageVisibility.PUBLIC, "Delivered before status conflict"), login("agent.an@helpdesk.local")),
                 String.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-        assertThat(response.getBody()).contains("\"messageDelivered\":true");
-        assertThat(response.getBody()).contains("\"deliveryStatus\":\"SENT\"");
-        assertThat(response.getBody()).contains("\"currentVersion\":" + (version + 1));
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).doesNotContain("ticketStatus", "ticketVersion");
+        assertThat(jdbc.queryForObject("SELECT version FROM ticket WHERE id=?", Integer.class, ticketId))
+                .isEqualTo(version + 1);
 
         assertThat(jdbc.queryForObject(
                 "SELECT delivery_status FROM ticket_message WHERE ticket_id=? AND direction='OUTBOUND'",
@@ -159,21 +163,22 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
     @Test
     void aud07CustomerCannotSeePendingOrFailedOutboundOrDownloadTheirAttachmentsUntilRetried() {
         HttpHeaders customer = login("customer@helpdesk.local");
-        HttpHeaders admin = login("admin@helpdesk.local");
+        HttpHeaders agent = login("agent.an@helpdesk.local");
         long ticketId = createTicket(customer);
+        assignToAn(ticketId);
 
         when(outbound.deliver(any(), any())).thenReturn(MessageDeliveryStatus.FAILED);
         ResponseEntity<StaffMessageCreateResponse> failedMsg = http.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages",
                 new HttpEntity<>(new StaffMessageCreateRequest(
-                        MessageVisibility.PUBLIC, "FAILED_OUTBOUND_SECRET", null, null, null), admin),
+                        MessageVisibility.PUBLIC, "FAILED_OUTBOUND_SECRET"), agent),
                 StaffMessageCreateResponse.class);
         assertThat(failedMsg.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         long msgId = failedMsg.getBody().message().id();
 
-        // Upload attachment onto failed message as admin
+        // Upload attachment onto failed message as agent
         HttpHeaders multipart = new HttpHeaders();
-        multipart.putAll(admin);
+        multipart.putAll(agent);
         multipart.setContentType(MediaType.MULTIPART_FORM_DATA);
         MultiValueMap<String, Object> form = new LinkedMultiValueMap<>();
         form.add("messageId", String.valueOf(msgId));
@@ -201,7 +206,7 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
         when(outbound.deliver(any(), any())).thenReturn(MessageDeliveryStatus.SENT);
         ResponseEntity<String> retried = http.postForEntity(
                 "/api/v1/tickets/" + ticketId + "/messages/" + msgId + "/retry",
-                new HttpEntity<>(admin), String.class);
+                new HttpEntity<>(agent), String.class);
         assertThat(retried.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         ResponseEntity<String> historySent = http.exchange(
@@ -214,17 +219,16 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
     }
 
     @Test
-    void aud08EscalationsPaginationFiltersByTeamBeforePagingAndCount() {
-        HttpHeaders admin = login("admin@helpdesk.local");
+    void aud08ManagerSeesEscalationsAcrossAllTeams() {
         HttpHeaders supervisor = login("supervisor@helpdesk.local");
         HttpHeaders customer = login("customer@helpdesk.local");
 
         long generalTeamId = jdbc.queryForObject("SELECT id FROM support_team WHERE code='SUPPORT_GENERAL'", Long.class);
-        long adminId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='admin@helpdesk.local'", Long.class);
+        long managerId = jdbc.queryForObject("SELECT id FROM app_user WHERE email='supervisor@helpdesk.local'", Long.class);
 
         String otherTeamCode = "OTHER_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         jdbc.update("INSERT INTO support_team(code, name, supervisor_id, is_active) VALUES (?, ?, ?, TRUE)",
-                otherTeamCode, "Other Team " + otherTeamCode, adminId);
+                otherTeamCode, "Other Team " + otherTeamCode, managerId);
         long otherTeamId = jdbc.queryForObject("SELECT id FROM support_team WHERE code=?", Long.class, otherTeamCode);
 
         long myTicketId = createTicket(customer);
@@ -254,18 +258,17 @@ class BusinessAuditMySqlIntegrationTest extends AbstractMySqlIntegrationTest {
             assertThat(supPage.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(supPage.getBody()).isNotNull();
             assertThat(supPage.getBody().items()).hasSize(1);
-            assertThat(supPage.getBody().items().get(0).ticketId()).isEqualTo(myTicketId);
-            assertThat(supPage.getBody().totalElements()).isEqualTo(1L);
-            assertThat(supPage.getBody().totalPages()).isEqualTo(1);
+            assertThat(supPage.getBody().items().get(0).ticketId()).isEqualTo(otherTicketId);
+            assertThat(supPage.getBody().totalElements()).isGreaterThanOrEqualTo(2L);
+            assertThat(supPage.getBody().totalPages()).isGreaterThanOrEqualTo(2);
 
-            ResponseEntity<PageResponse<SlaEventDto>> adminPage = http.exchange(
+            ResponseEntity<PageResponse<SlaEventDto>> customerPage = http.exchange(
                     "/api/v1/sla/escalations?eventType=BREACH&page=0&size=1",
                     HttpMethod.GET,
-                    new HttpEntity<>(admin),
+                    new HttpEntity<>(customer),
                     new ParameterizedTypeReference<>() {
                     });
-            assertThat(adminPage.getStatusCode()).isEqualTo(HttpStatus.OK);
-            assertThat(adminPage.getBody().totalElements()).isGreaterThanOrEqualTo(2L);
+            assertThat(customerPage.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         } finally {
             jdbc.update("DELETE FROM sla_event WHERE id IN (?, ?)", myEvent.getId(), otherEvent.getId());
             jdbc.update("UPDATE ticket SET team_id=? WHERE id=?", generalTeamId, otherTicketId);

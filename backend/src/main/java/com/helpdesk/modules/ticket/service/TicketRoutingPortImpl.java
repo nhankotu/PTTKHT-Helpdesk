@@ -128,9 +128,9 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<TicketSnapshot> listUnassignedNewTickets(Pageable pageable) {
+    public PageResponse<TicketSnapshot> listUnassignedNewTickets(java.util.List<Long> teams, Pageable pageable) {
         return PageResponse.from(
-                ticketRepository.findByStatusAndAssignedAgentIdIsNullOrderByCreatedAtAsc(TicketStatus.NEW, pageable)
+                ticketRepository.reviewQueue(TicketStatus.NEW, teams.isEmpty() ? List.of(-1L) : teams, pageable)
                         .map(this::toSnapshot)
         );
     }
@@ -159,9 +159,6 @@ public class TicketRoutingPortImpl implements TicketRoutingPort {
         }
         ticket.setTeamId(teamId);
         ticket.setAssignedAgentId(agentId);
-        if (ticket.getStatus() == TicketStatus.NEW && agentId != null) {
-            ticket.setStatus(TicketStatus.ASSIGNED);
-        }
 
         Ticket saved = ticketRepository.saveAndFlush(ticket);
         String newVal = "status=" + saved.getStatus() + ",team=" + saved.getTeamId() + ",agent=" + saved.getAssignedAgentId();

@@ -16,7 +16,7 @@ public class StoreChatController {
     public record ChatQuestion(@NotNull UUID requestId, @PositiveOrZero long lastId,
            @NotBlank @Size(max=400) String question, @Size(max=100) String viewingId, boolean resume) {}
     public record ChatTurn(long id, String conversationId, String question, String answer, String productId,
-                           String outcome, String citations, Long ticketId, String ticketStatus, long sentMs) {}
+                           String outcome, String citations, Long ticketId, String ticketStatus, long sentMs, Long endedMs, Integer aiRating) {}
     public record ChatHistory(List<ChatTurn> turns, long nowMs, boolean more) {}
 
     private String guest(HttpServletRequest request, HttpServletResponse response) {
@@ -43,6 +43,19 @@ public class StoreChatController {
     public ChatHistory send(@Valid @RequestBody ChatQuestion body) {
         var principal = SecurityUtils.requireCurrentPrincipal();
         return chat.send("user:" + principal.userId(), principal, body);
+    }
+
+    public record FinishChat(@NotNull UUID conversationId, @Positive long lastId,
+                             @Min(1) @Max(5) Integer rating) {}
+
+    @PostMapping(value="/guest/chat/finish", consumes="application/json")
+    public ChatHistory finishGuest(HttpServletRequest request, @Valid @RequestBody FinishChat body) {
+        return chat.finish(guest(request, null), body);
+    }
+
+    @PostMapping(value="/customer/chat/finish", consumes="application/json")
+    public ChatHistory finish(@Valid @RequestBody FinishChat body) {
+        return chat.finish("user:" + SecurityUtils.requireCurrentPrincipal().userId(), body);
     }
 
     public record ChatClaim(@NotNull UUID conversationId) {}

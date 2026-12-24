@@ -41,6 +41,14 @@ public record HelpdeskUserPrincipal(
         return roles.contains(roleCode);
     }
 
+    public boolean canReadTicket(Long teamId, Long agentId) {
+        if (hasRole("SUPERVISOR")) {
+            return true;
+        }
+        if (hasRole("DEPARTMENT_SUPERVISOR")) return isInTeam(teamId);
+        return hasRole("AGENT") && userId.equals(agentId) && isInTeam(teamId);
+    }
+
     public boolean isInTeam(Long teamId) {
         return teamId != null && teamIds.contains(teamId);
     }

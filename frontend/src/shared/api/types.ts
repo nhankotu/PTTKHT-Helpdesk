@@ -1,10 +1,8 @@
-export type RoleCode = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "ADMIN";
+export type RoleCode = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "DEPARTMENT_SUPERVISOR";
 
 export type TicketStatus =
   | "NEW"
-  | "ASSIGNED"
   | "IN_PROGRESS"
-  | "WAITING_CUSTOMER"
   | "RESOLVED"
   | "CLOSED"
   | "CANCELLED";
@@ -28,13 +26,12 @@ export type MessageDeliveryStatus =
   | "DELIVERED"
   | "FAILED";
 
-export type ChannelCode = "WEB_FORM" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO";
+export type ChannelCode = "WEB_FORM" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO" | "TELEGRAM";
 
 export type SlaMetric = "FIRST_RESPONSE" | "RESOLUTION";
 
 export type SlaTrackingStatus =
   | "RUNNING"
-  | "PAUSED"
   | "COMPLETED"
   | "CANCELLED";
 
@@ -53,6 +50,7 @@ export type AiTaskType = "RAG_SUGGESTION" | "AUTO_REPLY";
 
 export type AiRunOutcome =
   | "SUGGESTED"
+  | "CLARIFICATION_REQUIRED"
   | "AUTO_SENT"
   | "FALLBACK_TO_AGENT"
   | "FAILED";
@@ -65,7 +63,14 @@ export type AiFallbackReason =
   | "OUT_OF_AUTO_SCOPE"
   | "CUSTOMER_REQUESTED_HUMAN"
   | "CITATION_INVALID"
-  | "AI_SERVICE_ERROR";
+  | "AI_SERVICE_ERROR"
+  | "QUERY_NEEDS_CLARIFICATION"
+  | "QUERY_PLAN_INVALID"
+  | "RAG_OUTPUT_INVALID"
+  | "INPUT_LIMIT_EXCEEDED"
+  | "RULE_SOURCE_MISMATCH"
+  | "CONTEXT_LIMIT_EXCEEDED"
+  | "REQUEST_DEADLINE_EXCEEDED";
 
 export type AiFeedbackDecision =
   | "ACCEPTED_AS_IS"
@@ -167,13 +172,22 @@ export interface CsatResponse {
   submittedAt: string;
 }
 
+export interface QueueSla {
+  state: "OVERDUE" | "WARNING" | "RUNNING" | "LATE" | "ON_TIME";
+  metric: "FIRST_RESPONSE" | "RESOLUTION";
+  deadlineAt: string;
+}
+
 export interface StaffTicketDetailDto {
+  nativeProvider?: SocialProvider | null;
+  customerName?: string | null;
+  sla?: QueueSla | null;
   id: number;
   ticketCode: string;
-  conversationId: number;
+  conversationId: number | null;
   parentTicketId: number | null;
   subject: string;
-  description: string;
+  description: string | null;
   status: TicketStatus;
   priority: TicketPriority;
   resolutionCode: string | null;
@@ -182,7 +196,7 @@ export interface StaffTicketDetailDto {
   categoryId: number | null;
   teamId: number | null;
   assignedAgentId: number | null;
-  customerId: number;
+  customerId: number | null;
   allowedTransitions: TicketStatus[];
   resolvedAt: string | null;
   closedAt: string | null;
@@ -208,8 +222,6 @@ export interface StaffMessageDto {
 
 export interface StaffMessageCreateResponse {
   message: StaffMessageDto;
-  ticketStatus: TicketStatus;
-  ticketVersion: number;
 }
 
 export interface TicketEventDto {
@@ -289,6 +301,9 @@ export interface TicketSlaDetailDto {
 }
 
 export interface NotificationDto {
+  ticketCode?: string;
+  customerName?: string | null;
+  customerMessageId?: number | null;
   id: number;
   recipientId: number;
   ticketId: number;
@@ -335,7 +350,6 @@ export interface KbArticleDetailDto {
   categoryId: number | null;
   accessScope: KbAccessScope;
   allowAutoReply: boolean;
-  currentPublishedVersionId: number | null;
   createdAt: string;
   updatedAt: string;
   versions: KbVersionDto[];
@@ -474,4 +488,22 @@ export interface InboundEventSummaryDto {
   errorCode: string | null;
   receivedAt: string;
   processedAt: string | null;
+}
+
+
+export type SocialProvider = "FACEBOOK" | "TELEGRAM";
+export interface SocialIntegrationStatus {
+  provider: SocialProvider;
+  accountCode: string;
+  configured: boolean;
+  active: boolean;
+  callbackPath: string;
+  callbackUrl: string | null;
+}
+
+export interface SocialIntegrationCheck {
+  provider: SocialProvider;
+  tokenValid: boolean;
+  webhookMatches: boolean | null;
+  message: string;
 }

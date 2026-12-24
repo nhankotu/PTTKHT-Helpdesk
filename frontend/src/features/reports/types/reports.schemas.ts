@@ -87,14 +87,8 @@ export const TICKET_STATUS_META: Record<
   string,
   { label: string; color: string; barClass: string }
 > = {
-  NEW: { label: "Mới tạo", color: "blue", barClass: "bg-blue-500" },
-  ASSIGNED: { label: "Đã phân công", color: "cyan", barClass: "bg-cyan-500" },
+  NEW: { label: "Chưa tiếp nhận", color: "blue", barClass: "bg-blue-500" },
   IN_PROGRESS: { label: "Đang xử lý", color: "gold", barClass: "bg-amber-500" },
-  WAITING_CUSTOMER: {
-    label: "Chờ khách hàng",
-    color: "purple",
-    barClass: "bg-purple-500",
-  },
   RESOLVED: {
     label: "Đã giải quyết",
     color: "green",

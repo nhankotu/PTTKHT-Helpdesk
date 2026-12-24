@@ -3,6 +3,27 @@ import { api } from "../../../shared/api/client";
 import { agentApi } from "./agent.api";
 
 describe("agentApi", () => {
+  it("claims a ticket with the selected team and the version displayed in the queue", async () => {
+    const previous = api.defaults.adapter;
+    try {
+      api.defaults.adapter = async (config) => {
+        expect(config.method).toBe("post");
+        expect(config.url).toBe("/tickets/77/claim");
+        expect(JSON.parse(config.data)).toEqual({ version: 3, teamId: 4 });
+        return {
+          config,
+          status: 204,
+          statusText: "No Content",
+          headers: {},
+          data: null,
+        };
+      };
+      await agentApi.claimTicket(77, 3, 4);
+    } finally {
+      api.defaults.adapter = previous;
+    }
+  });
+
   it("forwards search filters to GET /tickets", async () => {
     const previous = api.defaults.adapter;
     let capturedUrl = "";
@@ -33,6 +54,7 @@ describe("agentApi", () => {
         status: "IN_PROGRESS",
         priority: "HIGH",
         unassignedOnly: true,
+        sla: "WARNING",
         q: "hoa don",
         page: 1,
         size: 10,
@@ -42,6 +64,7 @@ describe("agentApi", () => {
         status: "IN_PROGRESS",
         priority: "HIGH",
         unassignedOnly: true,
+        sla: "WARNING",
         q: "hoa don",
         page: 1,
         size: 10,
@@ -107,8 +130,6 @@ describe("agentApi", () => {
         headers: {},
         data: {
           message: { id: 10 },
-          ticketStatus: "WAITING_CUSTOMER",
-          ticketVersion: 4,
         },
       };
     };
@@ -117,14 +138,10 @@ describe("agentApi", () => {
       await agentApi.postMessage(15, {
         visibility: "PUBLIC",
         body: "Em đã kiểm tra đơn hàng",
-        targetStatus: "WAITING_CUSTOMER",
-        version: 3,
       });
       expect(capturedBody).toEqual({
         visibility: "PUBLIC",
         body: "Em đã kiểm tra đơn hàng",
-        targetStatus: "WAITING_CUSTOMER",
-        version: 3,
       });
     } finally {
       api.defaults.adapter = previous;

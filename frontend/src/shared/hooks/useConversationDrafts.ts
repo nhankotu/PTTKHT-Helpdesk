@@ -1,12 +1,16 @@
 import { useState } from "react";
-import type { MessageVisibility } from "../api/types";
+import type { AiCitationDto, MessageVisibility } from "../api/types";
 
 export interface ConversationDraft {
   body: string;
   file: File | null;
+  citations?: AiCitationDto[];
 }
 
-export interface SubmittedDraft extends ConversationDraft {
+export interface SubmittedDraft extends Pick<
+  ConversationDraft,
+  "body" | "file"
+> {
   ticketId: number;
   visibility: MessageVisibility;
 }
@@ -40,6 +44,8 @@ export function useConversationDrafts(
       return {
         ...prev,
         [submittedKey]: {
+          citations:
+            current.body === submitted.body ? undefined : current.citations,
           body: current.body === submitted.body ? "" : current.body,
           file: current.file === submitted.file ? null : current.file,
         },

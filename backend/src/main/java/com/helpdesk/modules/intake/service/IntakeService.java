@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.helpdesk.common.dto.PageResponse;
+import com.helpdesk.common.integration.SocialIntegrationSettings;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
@@ -228,7 +229,7 @@ public class IntakeService {
     }
 
     private void enforceWebRequestAccess(HelpdeskUserPrincipal principal, InboundEvent event) {
-        if (principal.hasRole("ADMIN")) {
+        if (principal.hasRole("SUPERVISOR")) {
             return;
         }
         Optional<TicketAccessInfo> accessOpt = event.getTicketId() != null
@@ -305,6 +306,11 @@ public class IntakeService {
         }
 
         String channelAccountCode = bodyTree.path("channelAccountCode").asText(null);
+        if (SocialIntegrationSettings.nativeAccount(channelAccountCode == null ? "" : channelAccountCode.trim())
+                || channelCode == ChannelCode.TELEGRAM) {
+            throw BusinessException.forbidden(ErrorCode.INVALID_WEBHOOK_SIGNATURE,
+                    "Tài khoản tích hợp thật chỉ nhận webhook gốc từ nhà cung cấp.");
+        }
         String resolvedSecret = resolveWebhookSecret(channelAccountCode);
         if (!WebhookSignatureVerifier.verify(resolvedSecret, timestampHeader, rawBody, signatureHeader, now)) {
             throw new BusinessException(
@@ -324,6 +330,22 @@ public class IntakeService {
                     "Dữ liệu webhook không khớp cấu trúc yêu cầu."
             );
         }
+        return ingestVerifiedWebhook(channelCode, request, now, false);
+    }
+
+    /** Called only by the provider-specific service after signature/token validation. */
+    @Transactional
+    public WebhookInboundResponse processNativeWebhook(ChannelCode channelCode, WebhookInboundRequest request) {
+        String expectedAccount = channelCode == ChannelCode.FACEBOOK ? SocialIntegrationSettings.FACEBOOK_ACCOUNT
+                : channelCode == ChannelCode.TELEGRAM ? SocialIntegrationSettings.TELEGRAM_ACCOUNT : null;
+        if (expectedAccount == null || !expectedAccount.equals(request.channelAccountCode())) {
+            throw BusinessException.forbidden(ErrorCode.INVALID_WEBHOOK_SIGNATURE, "Tài khoản webhook không hợp lệ.");
+        }
+        return ingestVerifiedWebhook(channelCode, request, Instant.now(clock), true);
+    }
+
+    private WebhookInboundResponse ingestVerifiedWebhook(ChannelCode channelCode, WebhookInboundRequest request,
+                                                          Instant now, boolean nativeProvider) {
         if (validator != null) {
             Set<ConstraintViolation<WebhookInboundRequest>> violations = validator.validate(request);
             if (!violations.isEmpty()) {
@@ -340,7 +362,13 @@ public class IntakeService {
                 ));
 
         NormalizedInboundMessage normalized = adapter.normalize(channelCode, request);
-        ChannelAccount account = identityDirectoryService.requireActiveChannelAccount(normalized.channelAccountCode());
+        // Serialize requests per native account so duplicate events/conversations cannot race across instances.
+        ChannelAccount account = nativeProvider
+                ? identityDirectoryService.lockActiveChannelAccount(normalized.channelAccountCode())
+                : identityDirectoryService.requireActiveChannelAccount(normalized.channelAccountCode());
+        if (account.getChannel().getCode() != channelCode) {
+            throw BusinessException.unprocessable(ErrorCode.VALIDATION_ERROR, "Tài khoản không thuộc kênh webhook.");
+        }
 
         // Chống xử lý trùng theo UNIQUE(channel_account_id, external_event_id)
         Optional<InboundEvent> duplicateOpt = inboundEventRepository

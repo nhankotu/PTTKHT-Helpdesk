@@ -40,28 +40,28 @@ public class SlaController {
     }
 
     @GetMapping("/sla/policies")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Danh sách chính sách SLA (kèm 2 mốc FIRST_RESPONSE & RESOLUTION)")
     public ResponseEntity<List<SlaPolicyDto>> listPolicies() {
         return ResponseEntity.ok(slaService.listPolicies());
     }
 
     @PostMapping("/admin/sla/policies")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Tạo phiên bản mới của chính sách SLA theo priority (không ảnh hưởng ticket cũ)")
     public ResponseEntity<SlaPolicyDto> createPolicy(@Valid @RequestBody SlaPolicyCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(slaService.createNewPolicyVersion(request));
     }
 
     @GetMapping("/tickets/{ticketId}/sla")
-    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('AGENT', 'SUPERVISOR')")
     @Operation(summary = "Xem chi tiết 2 mốc SLA, lịch sử pause, cảnh báo và chuyển cấp của ticket")
     public ResponseEntity<List<TicketSlaDetailDto>> getTicketSla(@PathVariable Long ticketId) {
         return ResponseEntity.ok(slaService.getTicketSlaDetails(SecurityUtils.requireCurrentPrincipal(), ticketId));
     }
 
     @GetMapping("/sla/escalations")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Danh sách các sự kiện cảnh báo / vi phạm SLA")
     public ResponseEntity<PageResponse<SlaEventDto>> listEscalations(
             @RequestParam(required = false) SlaEventType eventType,
@@ -71,7 +71,7 @@ public class SlaController {
     }
 
     @PostMapping("/sla/events/{slaEventId}/escalations")
-    @PreAuthorize("hasAnyRole('SUPERVISOR', 'ADMIN')")
+    @PreAuthorize("hasRole('SUPERVISOR')")
     @Operation(summary = "Ghi nhận hành động xử lý chuyển cấp cho một sự kiện SLA")
     public ResponseEntity<EscalationActionDto> recordEscalation(
             @PathVariable Long slaEventId,
