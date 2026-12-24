@@ -224,7 +224,7 @@ public class AttachmentService {
     }
 
     private void enforceDownloadAccess(HelpdeskUserPrincipal principal, Ticket ticket, TicketMessage message) {
-        if (principal.hasRole("SUPERVISOR") || principal.hasRole("AGENT")) {
+        if (principal.hasRole("SUPERVISOR") || principal.hasRole("AGENT") || principal.hasRole("DEPARTMENT_SUPERVISOR")) {
             if (!principal.canReadTicket(ticket.getTeamId(), ticket.getAssignedAgentId())) {
                 throw BusinessException.forbidden(
                         ErrorCode.TICKET_ACCESS_DENIED,

@@ -46,7 +46,7 @@ export function RootLayout() {
     )
       document.title = "Yêu cầu của tôi | CellphoneHUST";
     if (
-      ["/agent/tickets", "/admin/tickets", "/supervisor/tickets"].some((path) =>
+      ["/department/tickets", "/agent/tickets", "/admin/tickets", "/supervisor/tickets"].some((path) =>
         pathname.startsWith(path),
       )
     )
@@ -55,6 +55,10 @@ export function RootLayout() {
       document.title = "Thống kê cá nhân | CellphoneHUST";
     if (pathname.startsWith("/kb"))
       document.title = "Kho tri thức | CellphoneHUST";
+    if (pathname === "/department/workload") document.title = "Ticket phòng ban | CellphoneHUST";
+    if (pathname === "/department/performance") document.title = "Hiệu suất nhân viên | CellphoneHUST";
+    if (pathname === "/admin/departments") document.title = "Phòng ban | CellphoneHUST";
+    if (pathname === "/department") document.title = "Phòng ban | CellphoneHUST";
     if (pathname === "/supervisor/ai") document.title = "Sử dụng AI | CellphoneHUST";
     if (pathname === "/supervisor/dashboard") document.title = "Danh sách nhân viên | CellphoneHUST";
     if (pathname.startsWith("/supervisor/dashboard/")) document.title = "Hiệu suất nhân viên | CellphoneHUST";

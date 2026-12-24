@@ -7,7 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 # Parse assignments as data. Never invoke .env content as PowerShell code.
-$allowedNames = @('GEMINI_API_KEY','GROQ_API_KEY','AI_OPENAI_API_KEY','GEMINI_BASE_URL',
+$allowedNames = @('GEMINI_API_KEY_2','GEMINI_API_KEY_3','GROQ_API_KEY_2','GROQ_API_KEY_3',
+    'GEMINI_API_KEY','GROQ_API_KEY','AI_OPENAI_API_KEY','GEMINI_BASE_URL',
     'DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASSWORD','JWT_SECRET','SERVER_PORT')
 $localEnv = Join-Path $projectRoot '.env'
 if (Test-Path -LiteralPath $localEnv) {
@@ -35,6 +36,13 @@ if ($Mode -eq 'mock') {
     $env:AI_RAG_PREPROCESS_PROVIDER = 'mock'
     $env:AI_RAG_ANSWER_PROVIDER = 'mock'
 } else {
+    foreach ($name in 'GEMINI_API_KEY','GROQ_API_KEY') {
+        $keys = foreach ($suffix in '', '_2', '_3') {
+            $value = [Environment]::GetEnvironmentVariable("$name$suffix", 'Process')
+            if ($value) { $value.Trim() }
+        }
+        [Environment]::SetEnvironmentVariable($name, ($keys -join ','), 'Process')
+    }
     if (-not $env:GEMINI_API_KEY -or -not $env:GROQ_API_KEY) {
         throw 'Configure GEMINI_API_KEY and GROQ_API_KEY in User environment or the ignored root .env file. Values are never printed.'
     }

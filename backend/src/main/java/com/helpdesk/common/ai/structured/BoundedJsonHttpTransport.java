@@ -27,7 +27,10 @@ public class BoundedJsonHttpTransport {
         public Integer httpStatus() { return httpStatus; }
     }
     private final ObjectMapper mapper;
-    private final ConcurrentHashMap<String, Circuit> circuits = new ConcurrentHashMap<>();
+    private record CircuitKey(String endpoint, String credential) {
+        @Override public String toString() { return endpoint; }
+    }
+    private final ConcurrentHashMap<CircuitKey, Circuit> circuits = new ConcurrentHashMap<>();
     private static class Circuit { final AtomicInteger failures = new AtomicInteger(); final AtomicLong openUntil = new AtomicLong(); }
     public BoundedJsonHttpTransport(ObjectMapper mapper) { this.mapper = mapper; }
     public JsonNode parse(String raw) {
@@ -44,7 +47,7 @@ public class BoundedJsonHttpTransport {
         boolean local = Set.of("localhost", "127.0.0.1", "::1", "[::1]").contains(uri.getHost());
         if (!("https".equals(uri.getScheme()) || ("http".equals(uri.getScheme()) && local)) || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null)
             throw new IllegalArgumentException("Model endpoint requires HTTPS or loopback HTTP, without URL credentials");
-        Circuit circuit = circuits.computeIfAbsent(endpoint, key -> new Circuit());
+        Circuit circuit = circuits.computeIfAbsent(new CircuitKey(endpoint, credential), key -> new Circuit());
         if (System.nanoTime() < circuit.openUntil.get()) throw new ModelFailure(FailureCode.CIRCUIT_OPEN, null);
         CompletableFuture<HttpResponse<byte[]>> pending = null;
         try {

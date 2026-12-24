@@ -52,6 +52,7 @@ public class DevSeedRunner implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         AppUser supervisor = ensureUser("Lê Quốc Bảo (Supervisor)", "supervisor@helpdesk.local", "0900000002", RoleCode.SUPERVISOR);
+        AppUser lead = ensureUser("Trưởng phòng hỗ trợ", "lead@helpdesk.local", "0900000098", RoleCode.DEPARTMENT_SUPERVISOR);
         AppUser agent = ensureUser("Nguyễn Văn An (Agent)", "agent.an@helpdesk.local", "0900000003", RoleCode.AGENT);
         AppUser customer = ensureUser("Trần Minh Quân (Customer)", "customer@helpdesk.local", "0900000004", RoleCode.CUSTOMER);
 
@@ -63,7 +64,7 @@ public class DevSeedRunner implements CommandLineRunner {
         }
 
         supportTeamRepository.findByCode("SUPPORT_GENERAL").orElseGet(() -> {
-            SupportTeam team = new SupportTeam("SUPPORT_GENERAL", "Nhóm Hỗ trợ Chung", supervisor);
+            SupportTeam team = new SupportTeam("SUPPORT_GENERAL", "Nhóm Hỗ trợ Chung", lead);
             team.addMember(agent);
             team.addMember(supervisor);
             return supportTeamRepository.save(team);

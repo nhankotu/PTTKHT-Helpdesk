@@ -36,7 +36,8 @@ import {
   formatDateTime,
 } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
-import { adminApi } from "../api/admin.api";
+import { adminApi, isNativeAccount } from "../api/admin.api";
+import { SocialIntegrationsPanel } from "../components/SocialIntegrationsPanel";
 
 const CHANNEL_CODES: ChannelCode[] = [
   "WEB_FORM",
@@ -103,6 +104,9 @@ function AdminSettingsContent() {
     });
     void queryClient.invalidateQueries({ queryKey: ["admin", "channels"] });
     void queryClient.invalidateQueries({
+      queryKey: ["admin", "social-integrations"],
+    });
+    void queryClient.invalidateQueries({
       queryKey: ["admin", "inbound-events"],
     });
   }
@@ -142,7 +146,9 @@ function AdminSettingsContent() {
       }
       return adminApi.updateChannelAccount(accModal.acc.id, {
         displayName: aDisplayName.trim(),
-        configMetadata: aConfigMetadata.trim() || undefined,
+        configMetadata: isNativeAccount(accModal.acc.accountCode)
+          ? undefined
+          : aConfigMetadata.trim() || undefined,
         active: aActive,
       });
     },
@@ -315,6 +321,7 @@ function AdminSettingsContent() {
               label: "Kênh tiếp nhận",
               children: (
                 <div className="space-y-4">
+                  <SocialIntegrationsPanel />
                   {isSupervisor && (
                     <div className="flex justify-end">
                       <Button
@@ -538,16 +545,24 @@ function AdminSettingsContent() {
               onChange={(e) => setADisplayName(e.target.value)}
             />
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Metadata cấu hình JSON (tùy chọn, gồm webhookSecret)
-            </label>
-            <Input.TextArea
-              rows={3}
-              value={aConfigMetadata}
-              onChange={(e) => setAConfigMetadata(e.target.value)}
+          {isNativeAccount(aAccountCode) ? (
+            <Alert
+              type="info"
+              showIcon
+              title="Token và secret được cấu hình trên backend, không nhập tại đây."
             />
-          </div>
+          ) : (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Metadata cấu hình JSON (tùy chọn, gồm webhookSecret)
+              </label>
+              <Input.TextArea
+                rows={3}
+                value={aConfigMetadata}
+                onChange={(e) => setAConfigMetadata(e.target.value)}
+              />
+            </div>
+          )}
           {accModal?.type === "edit" && (
             <div className="flex items-center justify-between">
               <span className="text-xs text-slate-700">Đang bật:</span>

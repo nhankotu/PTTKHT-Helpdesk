@@ -1,4 +1,4 @@
-export type RoleCode = "CUSTOMER" | "AGENT" | "SUPERVISOR";
+export type RoleCode = "CUSTOMER" | "AGENT" | "SUPERVISOR" | "DEPARTMENT_SUPERVISOR";
 
 export type TicketStatus =
   | "NEW"
@@ -26,7 +26,7 @@ export type MessageDeliveryStatus =
   | "DELIVERED"
   | "FAILED";
 
-export type ChannelCode = "WEB_FORM" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO";
+export type ChannelCode = "WEB_FORM" | "EMAIL" | "LIVE_CHAT" | "FACEBOOK" | "ZALO" | "TELEGRAM";
 
 export type SlaMetric = "FIRST_RESPONSE" | "RESOLUTION";
 
@@ -179,6 +179,7 @@ export interface QueueSla {
 }
 
 export interface StaffTicketDetailDto {
+  nativeProvider?: SocialProvider | null;
   customerName?: string | null;
   sla?: QueueSla | null;
   id: number;
@@ -487,4 +488,22 @@ export interface InboundEventSummaryDto {
   errorCode: string | null;
   receivedAt: string;
   processedAt: string | null;
+}
+
+
+export type SocialProvider = "FACEBOOK" | "TELEGRAM";
+export interface SocialIntegrationStatus {
+  provider: SocialProvider;
+  accountCode: string;
+  configured: boolean;
+  active: boolean;
+  callbackPath: string;
+  callbackUrl: string | null;
+}
+
+export interface SocialIntegrationCheck {
+  provider: SocialProvider;
+  tokenValid: boolean;
+  webhookMatches: boolean | null;
+  message: string;
 }

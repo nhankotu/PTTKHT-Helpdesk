@@ -5,13 +5,11 @@ import com.helpdesk.modules.ticket.entity.Ticket;
 import com.helpdesk.modules.ticket.entity.TicketMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 /**
  * Adapter mô phỏng gửi phản hồi ra kênh ngoài (Email/Web/Chat/Social).
  * Hỗ trợ kịch bản test lỗi truyền tải UC03-E1 khi nội dung chứa marker "[SIMULATE_DELIVERY_FAILURE]".
  */
-@Component
 public class SimulatedOutboundChannelAdapter implements OutboundChannelAdapter {
 
     private static final Logger log = LoggerFactory.getLogger(SimulatedOutboundChannelAdapter.class);

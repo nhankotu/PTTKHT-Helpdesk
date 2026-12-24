@@ -53,6 +53,407 @@
     "description" : "Thông báo phân công và cảnh báo/vi phạm SLA cho nhân viên"
   } ],
   "paths" : {
+    "/api/v1/webhooks/facebook/messenger": {
+      "get": {
+        "tags": [
+          "Native social webhooks"
+        ],
+        "operationId": "verifyFacebook",
+        "summary": "Xác minh callback Facebook Fanpage",
+        "security": [],
+        "parameters": [
+          {
+            "name": "hub.mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.verify_token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hub.challenge",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid verification token"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Native social webhooks"
+        ],
+        "operationId": "facebook",
+        "summary": "Tiếp nhận Messenger Fanpage bằng chữ ký Meta",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Hub-Signature-256",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid provider signature or configuration"
+          },
+          "400": {
+            "description": "Invalid payload"
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/telegram/bot": {
+      "post": {
+        "tags": [
+          "Native social webhooks"
+        ],
+        "operationId": "telegram",
+        "summary": "Tiếp nhận Telegram Bot bằng webhook secret",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-Telegram-Bot-Api-Secret-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid provider signature or configuration"
+          },
+          "400": {
+            "description": "Invalid payload"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/social-integrations": {
+      "get": {
+        "tags": [
+          "Native social integrations"
+        ],
+        "operationId": "listSocialIntegrations",
+        "summary": "Xem cấu hình kênh xã hội (không trả thông tin bí mật)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SocialIntegrationStatus"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/social-integrations/{provider}/check": {
+      "post": {
+        "tags": [
+          "Native social integrations"
+        ],
+        "operationId": "checkSocialIntegration",
+        "summary": "Kiểm tra token và cấu hình webhook chỉ đọc",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialIntegrationCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Provider not found"
+          }
+        }
+      }
+    },
+    "/api/v1/department/workload": {
+      "get": {
+        "operationId": "departmentWorkload",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ALL",
+                "ASSIGNED",
+                "WAITING",
+                "URGENT"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepartmentWorkload"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/department/performance": {
+      "get": {
+        "operationId": "departmentPerformance",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "2026-12"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DepartmentPerformance"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/department/teams": {
+      "get": {
+        "operationId": "departmentTeams",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ManagedTeam"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/department/unassigned": {
+      "get": {
+        "operationId": "departmentUnassigned",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignedTicket"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/department/employees": {
+        "get": {
+          "operationId": "departmentEmployees",
+          "parameters": [],
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/DepartmentEmployee"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/v1/department/tickets": {
+        "get": {
+          "operationId": "departmentTickets",
+          "parameters": [
+            {
+              "name": "teamId",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "agentId",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "integer"
+              }
+            },
+            {
+              "name": "page",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AssignedTicket"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
     "/api/v1/kb/versions/{versionId}" : {
       "put" : {
         "tags" : [ "6A. Knowledge Base (UC06)" ],
@@ -328,7 +729,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           }
         }, {
           "name" : "X-Webhook-Signature",
@@ -1717,7 +2118,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "CUSTOMER", "AGENT", "SUPERVISOR" ]
+            "enum" : [ "CUSTOMER", "AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR" ]
           }
         }, {
           "name" : "teamId",
@@ -1753,7 +2154,7 @@
       },
       "post" : {
         "tags" : [ "1B. Platform Admin CRUD (UC00 / FR01)" ],
-        "summary" : "Tạo tài khoản nhân viên AGENT",
+        "summary" : "Tạo tài khoản nhân viên hoặc trưởng phòng",
         "operationId" : "createUser",
         "requestBody" : {
           "content" : {
@@ -3207,6 +3608,270 @@
   },
   "components" : {
     "schemas" : {
+      "SocialIntegrationStatus": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "accountCode": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "callbackPath": {
+            "type": "string"
+          },
+          "callbackUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SocialIntegrationCheck": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "tokenValid": {
+            "type": "boolean"
+          },
+          "webhookMatches": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DepartmentWorkload": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "urgent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tickets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenDepartmentTicket"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "waiting",
+          "urgent",
+          "tickets"
+        ]
+      },
+      "OpenDepartmentTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "NORMAL",
+              "HIGH",
+              "URGENT"
+            ]
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "subject",
+          "team",
+          "priority"
+        ]
+      },
+      "DepartmentPerformance": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "team": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "resolved": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "onTime": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "withDeadline": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ratings": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scoreSum": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "teamId",
+          "team",
+          "agentId",
+          "name",
+          "resolved",
+          "onTime",
+          "withDeadline",
+          "ratings",
+          "scoreSum"
+        ]
+      },
+      "DepartmentEmployee": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "team": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "open": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "completed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cancelled": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resolvedByAgent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "teamId",
+          "team",
+          "agentId",
+          "name",
+          "open",
+          "completed",
+          "cancelled",
+          "resolvedByAgent",
+          "active"
+        ]
+      },
+      "AssignedTicket": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "teamId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": [
+          "code",
+          "subject",
+          "status",
+          "id",
+          "teamId",
+          "version"
+        ]
+      },
+      "ManagedTeam": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
       "Limits" : {
         "type" : "object",
         "properties" : {
@@ -3521,6 +4186,13 @@
       "StaffTicketDetailDto" : {
         "type" : "object",
         "properties" : {
+          "nativeProvider": {
+            "type": "string",
+            "enum": [
+              "FACEBOOK",
+              "TELEGRAM"
+            ]
+          },
           "customerName" : {
             "type" : "string"
           },
@@ -4794,7 +5466,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CUSTOMER", "AGENT", "SUPERVISOR" ]
+              "enum" : [ "CUSTOMER", "AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR" ]
             },
             "uniqueItems" : true
           }
@@ -4971,7 +5643,7 @@
         "properties" : {
           "channelCode" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           },
           "accountCode" : {
             "type" : "string",
@@ -5002,7 +5674,7 @@
           },
           "channelCode" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           },
           "accountCode" : {
             "type" : "string"
@@ -5352,7 +6024,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CUSTOMER", "AGENT", "SUPERVISOR" ]
+              "enum" : [ "CUSTOMER", "AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR" ]
             },
             "uniqueItems" : true
           }
@@ -6211,7 +6883,7 @@
           },
           "code" : {
             "type" : "string",
-            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO" ]
+            "enum" : [ "WEB_FORM", "EMAIL", "LIVE_CHAT", "FACEBOOK", "ZALO", "TELEGRAM" ]
           },
           "name" : {
             "type" : "string"

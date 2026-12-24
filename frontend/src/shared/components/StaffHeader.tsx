@@ -1,8 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
+import { api } from "../api/client";
+import type { components } from "../api/generated/schema";
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { NotificationBell } from "../../features/notifications/NotificationBell";
 import { Button, Drawer } from "antd";
 import {
+  ApartmentOutlined,
   BarChartOutlined,
   LockOutlined,
   MenuOutlined,
@@ -99,7 +103,27 @@ function WorkspaceHeader() {
   const roles = user?.roles ?? [];
   const isManager = roles.includes("SUPERVISOR");
 
-  const mainLinks = isManager ? (
+  const department = roles.includes("DEPARTMENT_SUPERVISOR");
+  const teams = useQuery({
+    queryKey: ["department", user?.id, "teams"],
+    enabled: department,
+    queryFn: async ({signal}) => (await api.get<components["schemas"]["ManagedTeam"][]>("/department/teams", {signal})).data,
+    refetchInterval: 30000,
+    gcTime: 0,
+  });
+  const mainLinks = department ? (
+    <>
+      <NavLink end to="/department" onClick={() => setOpen(false)}>
+        <WorkspaceIcon kind="team" /> {teams.data?.map(team => team.name).join(" · ") || "Nhân viên"}
+      </NavLink>
+      <NavLink to="/department/workload" onClick={() => setOpen(false)}>
+        <WorkspaceIcon kind="ticket" /> Ticket phòng ban
+      </NavLink>
+      <NavLink to="/department/performance" onClick={() => setOpen(false)}>
+        <BarChartOutlined style={{ color: "#5eead4", fontSize: 20 }} aria-hidden="true" /> Hiệu suất nhân viên
+      </NavLink>
+    </>
+  ) : isManager ? (
     <>
       <NavLink to="/admin/reports" onClick={() => setOpen(false)}>
         <BarChartOutlined
@@ -111,6 +135,10 @@ function WorkspaceHeader() {
       <NavLink to="/supervisor/tickets" onClick={() => setOpen(false)}>
         <WorkspaceIcon kind="ticket" />
         Ticket
+      </NavLink>
+      <NavLink to="/admin/departments" onClick={() => setOpen(false)}>
+        <ApartmentOutlined style={{ color: "#93c5fd", fontSize: 20 }} aria-hidden="true" />
+        Phòng ban
       </NavLink>
       <NavLink to="/supervisor/dashboard" onClick={() => setOpen(false)}>
         <WorkspaceIcon kind="team" />
@@ -164,12 +192,12 @@ function WorkspaceHeader() {
         </div>
 
         <div className="ops-header-right">
-          <NotificationBell
+          {!department && <NotificationBell
             userId={user?.id}
             canOpenTicket={
               roles.includes("AGENT") || roles.includes("SUPERVISOR")
             }
-          />
+          />}
           <HeaderAccount />
           <Button
             className="mobile-menu-button"
