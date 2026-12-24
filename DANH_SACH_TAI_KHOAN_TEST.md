@@ -58,8 +58,11 @@ Tài liệu này tổng hợp bộ **18 tài khoản kiểm thử** (`@helpdesk.
 - `SUPPORT_ORDER` — **Nhóm Đơn hàng & Thanh toán** (Supervisor: `supervisor.nam@helpdesk.test`; Thành viên: `supervisor.nam`, `agent.chi`, `agent.linh`)
 
 ### 2.2. Luật định tuyến (`routing_rule` — 5 luật)
-- Tự động gán (`auto_assign_enabled = true`, ngưỡng `0.7500`) về `SUPPORT_GENERAL` cho 4 danh mục: `PAYMENT`, `ACCOUNT`, `TECHNICAL`, `ORDER`.
-- Danh mục `OTHER` đặt `auto_assign_enabled = false` để ticket chưa rõ phân loại vào hàng chờ Supervisor.
+- Tự động gán (`auto_assign_enabled = true`, ngưỡng `0.7500`) về đúng 3 phòng ban chuyên trách:
+  - `ORDER`, `PAYMENT` → `SUPPORT_ORDER` (Nhóm Đơn hàng & Thanh toán)
+  - `TECHNICAL` → `SUPPORT_TECH` (Nhóm Kỹ thuật & Bảo hành)
+  - `ACCOUNT` → `SUPPORT_GENERAL` (Nhóm Hỗ trợ Chung)
+- Danh mục `OTHER` trỏ về `SUPPORT_GENERAL` và đặt `auto_assign_enabled = false` để ticket chưa rõ phân loại vào hàng chờ Supervisor.
 
 ### 2.3. Knowledge Base (`kb_article` — 6 bài, 24 chunks)
 - `CPS-DOI-TRA` (`PUBLISHED`, `PUBLIC`, `ORDER`, 7 chunks) — Chính sách hủy giao dịch, đổi trả & khiếu nại CellphoneS

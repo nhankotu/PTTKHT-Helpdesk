@@ -7,6 +7,7 @@ import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.integration.SocialIntegrationSettings;
 import com.helpdesk.common.integration.SocialProviderClient;
 import com.helpdesk.common.integration.SocialProviderClient.InlineButton;
+import com.helpdesk.common.integration.SocialProviderClient.QuickReplyButton;
 import com.helpdesk.modules.identity.entity.ChannelCode;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundRequest;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundResponse;
@@ -55,12 +56,12 @@ public class SocialWebhookService {
 
     static final List<List<InlineButton>> TELEGRAM_INLINE_MENU = List.of(
             List.of(
-                    new InlineButton("📦 Đơn hàng & Đổi trả", "topic:ORDER"),
+                    new InlineButton("📦 Đơn hàng & Giao nhận", "topic:ORDER"),
                     new InlineButton("🔧 Bảo hành & Kỹ thuật", "topic:TECHNICAL")
             ),
             List.of(
-                    new InlineButton("💳 Thanh toán", "topic:PAYMENT"),
-                    new InlineButton("👨‍💻 Gặp nhân viên", "topic:OTHER")
+                    new InlineButton("💳 Thanh toán & Hóa đơn", "topic:PAYMENT"),
+                    new InlineButton("👤 Tài khoản & Đăng nhập", "topic:ACCOUNT")
             )
     );
 
@@ -68,11 +69,22 @@ public class SocialWebhookService {
             List.of(new InlineButton("✕ Hủy", "topic:CANCEL"))
     );
 
+    static final List<QuickReplyButton> FACEBOOK_QUICK_REPLIES = List.of(
+            new QuickReplyButton("📦 Đơn hàng", "topic:ORDER"),
+            new QuickReplyButton("🔧 Kỹ thuật", "topic:TECHNICAL"),
+            new QuickReplyButton("💳 Thanh toán", "topic:PAYMENT"),
+            new QuickReplyButton("👤 Tài khoản", "topic:ACCOUNT")
+    );
+
+    static final List<QuickReplyButton> FACEBOOK_CANCEL_QUICK_REPLIES = List.of(
+            new QuickReplyButton("✕ Hủy", "topic:CANCEL")
+    );
+
     private static final Map<String, String> TOPIC_LABELS = Map.of(
-            "topic:ORDER", "Đơn hàng & Đổi trả",
+            "topic:ORDER", "Đơn hàng & Giao nhận",
             "topic:TECHNICAL", "Bảo hành & Kỹ thuật",
-            "topic:PAYMENT", "Thanh toán",
-            "topic:OTHER", "Gặp nhân viên"
+            "topic:PAYMENT", "Thanh toán & Hóa đơn",
+            "topic:ACCOUNT", "Tài khoản & Đăng nhập"
     );
 
     private static final String WELCOME_MESSAGE =
@@ -84,10 +96,9 @@ public class SocialWebhookService {
             "Để tránh tạo yêu cầu nhầm khi nhắn tin, vui lòng bấm chọn 1 chủ đề bên dưới trước khi gửi mô tả vấn đề.\n"
                     + "(Bạn cũng có thể hỏi nhanh chính sách đổi trả, giao hàng, bảo hành để được giải đáp tự động.)";
 
-    private static final String FACEBOOK_SYNTAX_GUIDE =
-            "Chào bạn! Để tránh tạo yêu cầu hỗ trợ nhầm khi nhắn tin, vui lòng gửi theo cú pháp:\n"
-                    + "HOTRO <mô tả vấn đề> (kèm mã đơn hàng hoặc SĐT nếu có)\n"
-                    + "Ví dụ: HOTRO ORD-2026-88 máy bị lỗi màn hình";
+    private static final String FACEBOOK_GUIDE_MESSAGE =
+            "Chào bạn! Để tránh tạo yêu cầu hỗ trợ nhầm khi nhắn tin, vui lòng bấm chọn 1 chủ đề bên dưới rồi gửi mô tả vấn đề.\n"
+                    + "Hoặc gửi theo cú pháp: HOTRO <mô tả vấn đề> (hệ thống sẽ tự động phân loại).";
 
     record PendingTopic(String label, String categoryCode, Instant expiresAt) {}
 
@@ -96,7 +107,7 @@ public class SocialWebhookService {
     private final IntakeService intake;
     private final SocialProviderClient providerClient;
     private final RagPipeline ragPipeline;
-    private final ConcurrentHashMap<String, PendingTopic> pendingTelegramTopics = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, PendingTopic> pendingTopics = new ConcurrentHashMap<>();
 
     public SocialWebhookService(SocialIntegrationSettings settings, ObjectMapper mapper, IntakeService intake) {
         this(settings, mapper, intake, null, (RagPipeline) null);
@@ -147,29 +158,52 @@ public class SocialWebhookService {
                 JsonNode msg = event.path("message");
                 String sender = event.path("sender").path("id").asText();
                 String recipient = event.path("recipient").path("id").asText();
-                String mid = msg.path("mid").asText();
-                String text = msg.path("text").asText();
                 if (!settings.pageId().equals(recipient) || settings.pageId().equals(sender)
-                        || !SocialIntegrationSettings.numericId(sender) || msg.path("is_echo").asBoolean()
-                        || mid.isBlank() || !validText(text)) continue;
+                        || !SocialIntegrationSettings.numericId(sender) || msg.path("is_echo").asBoolean()) continue;
 
                 String thread = "fb:" + settings.pageId() + ":" + sender;
-                String ticketBody = text;
-                boolean hasOpen = intake.hasOpenNativeTicket(ChannelCode.FACEBOOK, thread);
-                if (!hasOpen && providerClient != null) {
-                    String triggered = extractFacebookTriggerBody(text);
-                    if (triggered == null) {
-                        handleFacebookUntriggered(sender, text.trim());
+                String quickReplyPayload = msg.path("quick_reply").path("payload").asText();
+                String postbackPayload = event.path("postback").path("payload").asText();
+                String actionPayload = !quickReplyPayload.isBlank() ? quickReplyPayload : postbackPayload;
+                if (providerClient != null && !actionPayload.isBlank()) {
+                    if (handleFacebookTopicAction(sender, thread, actionPayload)) {
                         continue;
                     }
-                    ticketBody = triggered;
+                }
+
+                String mid = msg.path("mid").asText();
+                String text = msg.path("text").asText();
+                if (mid.isBlank() || !validText(text)) continue;
+
+                String trimmed = text.trim();
+                String subject = null;
+                String ticketBody = trimmed;
+                String categoryCodeHint = null;
+                boolean hasOpen = intake.hasOpenNativeTicket(ChannelCode.FACEBOOK, thread);
+                if (!hasOpen && providerClient != null) {
+                    PendingTopic pending = consumeValidPending(thread);
+                    if (pending != null) {
+                        subject = truncate("[" + pending.label() + "] " + trimmed, 240);
+                        ticketBody = trimmed;
+                        categoryCodeHint = pending.categoryCode();
+                    } else {
+                        String triggered = extractFacebookTriggerBody(text);
+                        if (triggered == null) {
+                            handleFacebookUntriggered(sender, trimmed);
+                            continue;
+                        }
+                        ticketBody = triggered;
+                    }
                 }
 
                 String messageId = "fb:" + settings.pageId() + ":" + digest(mid);
-                WebhookInboundResponse response = intake.processNativeWebhook(ChannelCode.FACEBOOK, new WebhookInboundRequest(
+                WebhookInboundRequest request = new WebhookInboundRequest(
                         SocialIntegrationSettings.FACEBOOK_ACCOUNT, messageId, thread, messageId,
-                        new WebhookSender(thread, "Messenger " + sender, null, null), null, ticketBody,
-                        timestamp(event.path("timestamp").asLong(), true)));
+                        new WebhookSender(thread, "Messenger " + sender, null, null), subject, ticketBody,
+                        timestamp(event.path("timestamp").asLong(), true));
+                WebhookInboundResponse response = categoryCodeHint != null
+                        ? intake.processNativeWebhook(ChannelCode.FACEBOOK, request, categoryCodeHint)
+                        : intake.processNativeWebhook(ChannelCode.FACEBOOK, request);
                 sendAutoAckIfCreated(ChannelCode.FACEBOOK, sender, response);
             }
         }
@@ -203,7 +237,7 @@ public class SocialWebhookService {
         String lower = trimmed.toLowerCase(Locale.ROOT);
         if (providerClient != null
                 && (lower.equals("/start") || lower.startsWith("/start ") || lower.equals("/help") || lower.startsWith("/help "))) {
-            pendingTelegramTopics.remove(thread);
+            pendingTopics.remove(thread);
             clearTelegramReplyKeyboardSafe(chatId, "Đang mở menu hỗ trợ...");
             sendTelegramInlineSafe(chatId, WELCOME_MESSAGE, TELEGRAM_INLINE_MENU);
             return;
@@ -253,7 +287,7 @@ public class SocialWebhookService {
         }
         String thread = "tg:" + settings.botId() + ":" + chatId;
         if ("topic:CANCEL".equals(data)) {
-            pendingTelegramTopics.remove(thread);
+            pendingTopics.remove(thread);
             sendTelegramInlineSafe(chatId, "Đã hủy tạo yêu cầu. Khi cần hỗ trợ, bạn hãy chọn lại chủ đề bên dưới:", TELEGRAM_INLINE_MENU);
             return;
         }
@@ -262,16 +296,43 @@ public class SocialWebhookService {
             return;
         }
         if (intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, thread)) {
-            pendingTelegramTopics.remove(thread);
+            pendingTopics.remove(thread);
             sendTelegramSafe(chatId, "Bạn đang có một yêu cầu hỗ trợ đang mở. Hãy nhắn trực tiếp nội dung cần trao đổi với nhân viên tại đây nhé.");
             return;
         }
         pruneExpiredPending();
         String categoryCode = data.substring("topic:".length());
-        pendingTelegramTopics.put(thread, new PendingTopic(label, categoryCode, Instant.now().plus(PENDING_TOPIC_TTL)));
+        pendingTopics.put(thread, new PendingTopic(label, categoryCode, Instant.now().plus(PENDING_TOPIC_TTL)));
         String prompt = "Bạn đã chọn: " + label + ".\n"
                 + "Vui lòng nhắn mô tả vấn đề kèm mã đơn hàng hoặc SĐT (nếu có) — tin nhắn tiếp theo sẽ tạo Ticket hỗ trợ.";
         sendTelegramInlineSafe(chatId, prompt, TELEGRAM_CANCEL_MENU);
+    }
+
+    private boolean handleFacebookTopicAction(String senderId, String thread, String payload) {
+        if ("topic:CANCEL".equals(payload)) {
+            pendingTopics.remove(thread);
+            sendFacebookQuickRepliesSafe(senderId,
+                    "Đã hủy tạo yêu cầu. Khi cần hỗ trợ, bạn hãy chọn lại chủ đề bên dưới:",
+                    FACEBOOK_QUICK_REPLIES);
+            return true;
+        }
+        String label = TOPIC_LABELS.get(payload);
+        if (label == null) {
+            return false;
+        }
+        if (intake.hasOpenNativeTicket(ChannelCode.FACEBOOK, thread)) {
+            pendingTopics.remove(thread);
+            sendFacebookSafe(senderId,
+                    "Bạn đang có một yêu cầu hỗ trợ đang mở. Hãy nhắn trực tiếp nội dung cần trao đổi với nhân viên tại đây nhé.");
+            return true;
+        }
+        pruneExpiredPending();
+        String categoryCode = payload.substring("topic:".length());
+        pendingTopics.put(thread, new PendingTopic(label, categoryCode, Instant.now().plus(PENDING_TOPIC_TTL)));
+        String prompt = "Bạn đã chọn: " + label + ".\n"
+                + "Vui lòng nhắn mô tả vấn đề kèm mã đơn hàng hoặc SĐT (nếu có) — tin nhắn tiếp theo sẽ tạo Ticket hỗ trợ.";
+        sendFacebookQuickRepliesSafe(senderId, prompt, FACEBOOK_CANCEL_QUICK_REPLIES);
+        return true;
     }
 
     private void handleTelegramWithoutPendingTopic(String chatId, String trimmed) {
@@ -293,12 +354,13 @@ public class SocialWebhookService {
         if (!SMALL_TALK_PATTERN.matcher(normalized).matches() && trimmed.length() >= 6) {
             String ragReply = tryRagAnswer(trimmed);
             if (ragReply != null) {
-                sendFacebookSafe(senderId,
-                        ragReply + "\n\nNếu cần nhân viên hỗ trợ trực tiếp, vui lòng nhắn:\nHOTRO <mô tả vấn đề> (kèm mã đơn hàng hoặc SĐT nếu có)");
+                sendFacebookQuickRepliesSafe(senderId,
+                        ragReply + "\n\nNếu cần nhân viên hỗ trợ thêm, hãy chọn chủ đề bên dưới hoặc nhắn: HOTRO <mô tả vấn đề>.",
+                        FACEBOOK_QUICK_REPLIES);
                 return;
             }
         }
-        sendFacebookSafe(senderId, FACEBOOK_SYNTAX_GUIDE);
+        sendFacebookQuickRepliesSafe(senderId, FACEBOOK_GUIDE_MESSAGE, FACEBOOK_QUICK_REPLIES);
     }
 
     static String extractFacebookTriggerBody(String text) {
@@ -314,7 +376,7 @@ public class SocialWebhookService {
     }
 
     private PendingTopic consumeValidPending(String thread) {
-        PendingTopic pending = pendingTelegramTopics.remove(thread);
+        PendingTopic pending = pendingTopics.remove(thread);
         if (pending == null || Instant.now().isAfter(pending.expiresAt())) {
             return null;
         }
@@ -322,11 +384,11 @@ public class SocialWebhookService {
     }
 
     private void pruneExpiredPending() {
-        if (pendingTelegramTopics.size() <= MAX_PENDING_TOPICS) {
+        if (pendingTopics.size() <= MAX_PENDING_TOPICS) {
             return;
         }
         Instant now = Instant.now();
-        pendingTelegramTopics.entrySet().removeIf(e -> now.isAfter(e.getValue().expiresAt()));
+        pendingTopics.entrySet().removeIf(e -> now.isAfter(e.getValue().expiresAt()));
     }
 
     private String tryRagAnswer(String question) {
@@ -415,6 +477,14 @@ public class SocialWebhookService {
             providerClient.sendFacebook(recipientId, text);
         } catch (RuntimeException ex) {
             log.warn("Failed sending Facebook reply: {}", ex.getClass().getSimpleName());
+        }
+    }
+
+    private void sendFacebookQuickRepliesSafe(String recipientId, String text, List<QuickReplyButton> replies) {
+        try {
+            providerClient.sendFacebookQuickReplies(recipientId, text, replies);
+        } catch (RuntimeException ex) {
+            log.warn("Failed sending Facebook quick replies: {}", ex.getClass().getSimpleName());
         }
     }
 
