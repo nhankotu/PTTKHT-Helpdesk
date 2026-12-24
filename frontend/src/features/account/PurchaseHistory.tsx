@@ -69,17 +69,31 @@ export function PurchaseHistory({ userId }: { userId: number }) {
     );
   return (
     <>
-      {items.map((order) => (
-        <article className="purchase-row" key={order.orderCode}>
-          <div>
-            <small>
-              Đơn {order.orderCode} · {formatDateTime(order.purchasedAt)}
-            </small>
-            <h3>{order.productSummary}</h3>
-          </div>
-          <strong>{currency.format(order.totalVnd)}</strong>
-        </article>
-      ))}
+      {items.map((order) => {
+        const supportParams = new URLSearchParams({
+          orderCode: order.orderCode,
+          summary: order.productSummary,
+        });
+        return (
+          <article className="purchase-row" key={order.orderCode}>
+            <div>
+              <small>
+                Đơn {order.orderCode} · {formatDateTime(order.purchasedAt)}
+              </small>
+              <h3>{order.productSummary}</h3>
+            </div>
+            <div className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+              <strong>{currency.format(order.totalVnd)}</strong>
+              <Link
+                className="inline-flex shrink-0 items-center rounded-md border border-[#bd1235] px-2.5 py-1 text-xs font-medium text-[#bd1235]! hover:bg-rose-50"
+                to={`/ho-tro?${supportParams.toString()}`}
+              >
+                Yêu cầu hỗ trợ
+              </Link>
+            </div>
+          </article>
+        );
+      })}
       <Pagination
         hideOnSinglePage
         showSizeChanger={false}

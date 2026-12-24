@@ -181,6 +181,7 @@ public class TicketService implements TicketIntakePort {
                     cmd.body(),
                     now
             );
+            ticket.setOrderCode(cmd.orderCode());
             ticket = ticketRepository.save(ticket);
             recordEvent(ticket.getId(), null, TicketEventAction.CREATED, "status", null, TicketStatus.NEW.name(), "Tiếp nhận từ kênh", now);
             createdNew = true;
@@ -223,6 +224,17 @@ public class TicketService implements TicketIntakePort {
         }
         return ticketRepository.findById(ticketId)
                 .map(t -> new TicketAccessInfo(t.getId(), t.getCustomerId(), t.getTeamId(), t.getAssignedAgentId()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasOpenTicket(Long conversationId) {
+        if (conversationId == null) {
+            return false;
+        }
+        return ticketRepository.findFirstByConversationIdOrderByCreatedAtDesc(conversationId)
+                .map(t -> !t.getStatus().isTerminal())
+                .orElse(false);
     }
 
     // =========================================================================
@@ -430,7 +442,7 @@ public class TicketService implements TicketIntakePort {
             return new StaffTicketDetailDto(ticket.getId(), ticket.getTicketCode(), null, null,
                     ticket.getSubject(), null, ticket.getStatus(), ticket.getPriority(), null, null,
                     ticket.getChannelId(), ticket.getCategoryId(), ticket.getTeamId(), null, null,
-                    List.of(), null, null, ticket.getCreatedAt(), ticket.getUpdatedAt(), ticket.getVersion(), sla, row.getCustomerName(), null);
+                    List.of(), null, null, ticket.getCreatedAt(), ticket.getUpdatedAt(), ticket.getVersion(), sla, row.getCustomerName(), null, ticket.getOrderCode());
         }));
     }
 
@@ -901,7 +913,7 @@ public class TicketService implements TicketIntakePort {
         return new CustomerTicketDetailDto(
                 t.getId(), t.getTicketCode(), t.getSubject(), t.getDescription(), t.getStatus(),
                 t.getChannelId(), t.getCategoryId(), agentName, t.getResolutionCode(),
-                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion(), csat
+                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion(), csat, t.getOrderCode()
         );
     }
 
@@ -950,7 +962,7 @@ public class TicketService implements TicketIntakePort {
                 t.getResolutionCode(), t.getCancelReason(), t.getChannelId(), t.getCategoryId(),
                 t.getTeamId(), t.getAssignedAgentId(), t.getCustomerId(),
                 stateMachineGuard.allowedTransitionNames(t.getStatus()),
-                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion(), sla, customerName, nativeProvider
+                t.getResolvedAt(), t.getClosedAt(), t.getCreatedAt(), t.getUpdatedAt(), t.getVersion(), sla, customerName, nativeProvider, t.getOrderCode()
         );
     }
 

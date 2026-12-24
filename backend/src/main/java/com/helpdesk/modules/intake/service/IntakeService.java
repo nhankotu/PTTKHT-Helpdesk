@@ -191,7 +191,8 @@ public class IntakeService {
                 request.subject().trim(),
                 request.description().trim(),
                 "web-msg-" + trimmedKey,
-                now
+                now,
+                normalizeOrderCode(request.orderCode())
         ));
 
         event.markProcessed(ticketResult.ticketId(), ticketResult.messageId(), now);
@@ -342,6 +343,27 @@ public class IntakeService {
             throw BusinessException.forbidden(ErrorCode.INVALID_WEBHOOK_SIGNATURE, "Tài khoản webhook không hợp lệ.");
         }
         return ingestVerifiedWebhook(channelCode, request, Instant.now(clock), true);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasOpenNativeTicket(ChannelCode channelCode, String externalThreadId) {
+        String accountCode = channelCode == ChannelCode.FACEBOOK ? SocialIntegrationSettings.FACEBOOK_ACCOUNT
+                : channelCode == ChannelCode.TELEGRAM ? SocialIntegrationSettings.TELEGRAM_ACCOUNT : null;
+        if (accountCode == null || externalThreadId == null || externalThreadId.isBlank()) {
+            return false;
+        }
+        return identityDirectoryService.findActiveChannelAccount(accountCode)
+                .flatMap(account -> conversationRepository.findByChannelAccountIdAndExternalThreadId(account.getId(), externalThreadId))
+                .map(conversation -> ticketIntakePort.hasOpenTicket(conversation.getId()))
+                .orElse(false);
+    }
+
+    private static String normalizeOrderCode(String orderCode) {
+        if (orderCode == null) {
+            return null;
+        }
+        String trimmed = orderCode.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private WebhookInboundResponse ingestVerifiedWebhook(ChannelCode channelCode, WebhookInboundRequest request,

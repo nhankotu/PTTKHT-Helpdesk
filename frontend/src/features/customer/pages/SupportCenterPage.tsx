@@ -22,7 +22,9 @@ import {
   SendOutlined,
 } from "@ant-design/icons";
 import { PageShell } from "../../../shared/components/PageShell";
-import { apiErrorMessage } from "../../../shared/api/client";
+import { api, apiErrorMessage } from "../../../shared/api/client";
+import type { components } from "../../../shared/api/generated/schema";
+import type { PageResponse } from "../../../shared/api/types";
 import {
   attachmentsApi,
   validateAttachmentFile,
@@ -54,7 +56,15 @@ export function SupportCenterPage() {
   const { message } = App.useApp();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
-  const initialSubject = searchParams.get("subject") ?? "";
+  const initialOrderCode = searchParams.get("orderCode")?.trim() ?? "";
+  const initialOrderSummary = searchParams.get("summary")?.trim() ?? "";
+  const initialSubject =
+    searchParams.get("subject") ??
+    (initialOrderCode ? `Hỗ trợ đơn hàng ${initialOrderCode}` : "");
+  const initialDescription =
+    initialOrderCode && initialOrderSummary
+      ? `Đơn hàng ${initialOrderCode} (${initialOrderSummary}):\n`
+      : "";
 
   const [kbSearch, setKbSearch] = useState("");
   const [selectedArticle, setSelectedArticle] =
@@ -62,7 +72,10 @@ export function SupportCenterPage() {
 
   const [subject, setSubject] = useState(initialSubject);
   const [categoryId, setCategoryId] = useState<number | undefined>();
-  const [description, setDescription] = useState("");
+  const [orderCode, setOrderCode] = useState<string | undefined>(
+    initialOrderCode || undefined,
+  );
+  const [description, setDescription] = useState(initialDescription);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -89,6 +102,43 @@ export function SupportCenterPage() {
     staleTime: 5 * 60 * 1000,
   });
 
+  const purchasesQuery = useQuery({
+    queryKey: ["purchases", user?.id, "intake-select"],
+    queryFn: async ({ signal }) =>
+      (
+        await api.get<PageResponse<components["schemas"]["PurchaseDto"]>>(
+          "/customer/purchases",
+          { params: { page: 0 }, signal },
+        )
+      ).data,
+    enabled: isCustomer,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const resolvedCategoryId =
+    categoryId ??
+    (initialOrderCode
+      ? categoriesQuery.data?.find((c) => c.code === "ORDER")?.id
+      : undefined);
+
+  const orderOptions = useMemo(() => {
+    const items = purchasesQuery.data?.items ?? [];
+    const options = items.map((o) => ({
+      value: o.orderCode,
+      label: `${o.orderCode} — ${o.productSummary}`,
+    }));
+    if (orderCode && !options.some((o) => o.value === orderCode)) {
+      options.unshift({
+        value: orderCode,
+        label: initialOrderSummary
+          ? `${orderCode} — ${initialOrderSummary}`
+          : orderCode,
+      });
+    }
+    return options;
+  }, [purchasesQuery.data, orderCode, initialOrderSummary]);
+
   const filteredKb = useMemo(() => {
     const q = kbSearch.trim().toLowerCase();
     return (kbQuery.data?.items ?? [])
@@ -110,7 +160,8 @@ export function SupportCenterPage() {
       const res = await customerApi.submitWebRequest(idempotencyKeyRef.current, {
         subject: subject.trim(),
         description: description.trim(),
-        categoryId: categoryId ?? null,
+        categoryId: resolvedCategoryId ?? null,
+        orderCode: orderCode?.trim() || null,
         contact: user
           ? null
           : {
@@ -169,6 +220,7 @@ export function SupportCenterPage() {
     idempotencyKeyRef.current = crypto.randomUUID();
     setSubject("");
     setCategoryId(undefined);
+    setOrderCode(undefined);
     setDescription("");
     setPendingFile(null);
     setFileError(null);
@@ -405,7 +457,7 @@ export function SupportCenterPage() {
                     allowClear
                     className="w-full"
                     placeholder="Chọn danh mục (hệ thống tự động phân loại nếu để trống)"
-                    value={categoryId}
+                    value={resolvedCategoryId}
                     onChange={(val) => {
                       invalidateDraftKeyIfErrored();
                       setCategoryId(val);
@@ -416,6 +468,41 @@ export function SupportCenterPage() {
                     }))}
                   />
                 </div>
+
+                {isCustomer && (
+                  <div>
+                    <label
+                      htmlFor="intake-order"
+                      className="mb-1 block text-sm font-medium text-slate-700"
+                    >
+                      Đơn hàng liên quan (tùy chọn)
+                    </label>
+                    <Select
+                      id="intake-order"
+                      allowClear
+                      showSearch
+                      optionFilterProp="label"
+                      loading={purchasesQuery.isFetching}
+                      className="w-full"
+                      placeholder="Chọn từ lịch sử mua hàng của bạn"
+                      value={orderCode}
+                      onChange={(val) => {
+                        invalidateDraftKeyIfErrored();
+                        setOrderCode(val);
+                        if (val && !subject.trim()) {
+                          setSubject(`Hỗ trợ đơn hàng ${val}`);
+                        }
+                        if (val && !categoryId) {
+                          const orderCat = categoriesQuery.data?.find(
+                            (c) => c.code === "ORDER",
+                          );
+                          if (orderCat) setCategoryId(orderCat.id);
+                        }
+                      }}
+                      options={orderOptions}
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label

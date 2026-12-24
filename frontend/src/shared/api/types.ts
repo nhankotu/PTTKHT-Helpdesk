@@ -151,6 +151,7 @@ export interface CustomerTicketDetailDto {
   updatedAt: string;
   version: number;
   csat: CsatSummaryDto;
+  orderCode?: string | null;
 }
 
 export interface CustomerMessageDto {
@@ -203,6 +204,7 @@ export interface StaffTicketDetailDto {
   createdAt: string;
   updatedAt: string;
   version: number;
+  orderCode?: string | null;
 }
 
 export interface StaffMessageDto {
@@ -246,6 +248,17 @@ export interface WebIntakeRequest {
     phone?: string;
   } | null;
   attachmentIds?: number[];
+  orderCode?: string | null;
+}
+
+export interface StaffPurchaseLookupDto {
+  orderCode: string;
+  purchasedAt: string;
+  productSummary: string;
+  totalVnd: number;
+  customerName: string;
+  customerPhone: string | null;
+  customerEmail: string | null;
 }
 
 export interface WebIntakeResponse {

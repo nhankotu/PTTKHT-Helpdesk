@@ -45,7 +45,8 @@ public final class CustomerTicketDtos {
             Instant createdAt,
             Instant updatedAt,
             int version,
-            CsatSummaryDto csat
+            CsatSummaryDto csat,
+            String orderCode
     ) {
     }
 

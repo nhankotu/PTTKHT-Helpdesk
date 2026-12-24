@@ -181,12 +181,10 @@ export function ProductSpecsTable({
 
   useEffect(() => {
     if (!specsModalOpen) return;
-    const firstId = groups[0]?.id ?? "cau-hinh";
-    setActiveGroupId(firstId);
     if (scrollBodyRef.current) {
       scrollBodyRef.current.scrollTop = 0;
     }
-  }, [specsModalOpen, groups]);
+  }, [specsModalOpen]);
 
   useEffect(() => {
     return () => {
@@ -249,7 +247,13 @@ export function ProductSpecsTable({
     <section className="pd-cps-specs-wrap" id="thong-so">
       <div className="pd-cps-specs-head">
         <h2>Thông số kỹ thuật</h2>
-        <button type="button" onClick={() => setSpecsModalOpen(true)}>
+        <button
+          type="button"
+          onClick={() => {
+            setActiveGroupId(groups[0]?.id ?? "cau-hinh");
+            setSpecsModalOpen(true);
+          }}
+        >
           Xem tất cả <RightOutlined />
         </button>
       </div>
