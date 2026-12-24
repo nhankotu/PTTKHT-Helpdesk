@@ -204,11 +204,13 @@ public class SocialWebhookService {
         if (providerClient != null
                 && (lower.equals("/start") || lower.startsWith("/start ") || lower.equals("/help") || lower.startsWith("/help "))) {
             pendingTelegramTopics.remove(thread);
+            clearTelegramReplyKeyboardSafe(chatId, "Đang mở menu hỗ trợ...");
             sendTelegramInlineSafe(chatId, WELCOME_MESSAGE, TELEGRAM_INLINE_MENU);
             return;
         }
 
         String subject = null;
+        String categoryCodeHint = null;
         boolean hasOpen = intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, thread);
         if (!hasOpen && providerClient != null) {
             PendingTopic pending = consumeValidPending(thread);
@@ -217,15 +219,19 @@ public class SocialWebhookService {
                 return;
             }
             subject = truncate("[" + pending.label() + "] " + trimmed, 240);
+            categoryCodeHint = pending.categoryCode();
         }
 
         String name = (from.path("first_name").asText() + " " + from.path("last_name").asText()).strip();
         if (name.isBlank()) name = "Telegram " + chatId;
         if (name.length() > 150) name = name.substring(0, name.offsetByCodePoints(0, Math.min(75, name.codePointCount(0, name.length()))));
-        WebhookInboundResponse response = intake.processNativeWebhook(ChannelCode.TELEGRAM, new WebhookInboundRequest(
+        WebhookInboundRequest request = new WebhookInboundRequest(
                 SocialIntegrationSettings.TELEGRAM_ACCOUNT, "tg:" + settings.botId() + ":" + updateId,
                 thread, thread + ":" + messageId, new WebhookSender(thread, name, null, null),
-                subject, trimmed, timestamp(msg.path("date").asLong(), false)));
+                subject, trimmed, timestamp(msg.path("date").asLong(), false));
+        WebhookInboundResponse response = categoryCodeHint != null
+                ? intake.processNativeWebhook(ChannelCode.TELEGRAM, request, categoryCodeHint)
+                : intake.processNativeWebhook(ChannelCode.TELEGRAM, request);
         sendAutoAckIfCreated(ChannelCode.TELEGRAM, chatId, response);
     }
 
@@ -368,6 +374,14 @@ public class SocialWebhookService {
             } else {
                 sendFacebookSafe(recipientId, ack);
             }
+        }
+    }
+
+    private void clearTelegramReplyKeyboardSafe(String chatId, String text) {
+        try {
+            providerClient.clearTelegramReplyKeyboard(chatId, text);
+        } catch (RuntimeException ex) {
+            log.warn("Failed clearing Telegram reply keyboard: {}", ex.getClass().getSimpleName());
         }
     }
 

@@ -72,4 +72,27 @@ class RoutedOutboundChannelAdapterTest {
         assertThat(adapter.deliver(ticket, message)).isEqualTo(MessageDeliveryStatus.FAILED);
         verifyNoInteractions(provider);
     }
+
+    @Test
+    void notifiesNativeChannelsOnResolvedAndCancelledOnly() {
+        when(ticket.getTicketCode()).thenReturn("HD-2026-0001");
+
+        route(ChannelCode.TELEGRAM, SocialIntegrationSettings.TELEGRAM_ACCOUNT, "tg:999:777");
+        adapter.notifyStatusChange(ticket, TicketStatus.IN_PROGRESS);
+        verifyNoInteractions(provider);
+
+        adapter.notifyStatusChange(ticket, TicketStatus.RESOLVED);
+        verify(provider).sendTelegram(eq("777"), contains("HD-2026-0001"));
+
+        adapter.notifyStatusChange(ticket, TicketStatus.CANCELLED);
+        verify(provider).sendTelegram(eq("777"), contains("/start"));
+
+        route(ChannelCode.FACEBOOK, SocialIntegrationSettings.FACEBOOK_ACCOUNT, "fb:123:456");
+        adapter.notifyStatusChange(ticket, TicketStatus.CANCELLED);
+        verify(provider).sendFacebook(eq("456"), contains("HOTRO"));
+
+        route(ChannelCode.FACEBOOK, "FB_PAGE_MAIN", "legacy");
+        adapter.notifyStatusChange(ticket, TicketStatus.RESOLVED);
+        verifyNoMoreInteractions(provider);
+    }
 }

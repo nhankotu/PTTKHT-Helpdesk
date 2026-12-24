@@ -70,6 +70,7 @@ function AdminRoutingContent() {
   const queueQuery = useQuery({
     queryKey: ["admin", "routing", "queue", queuePage],
     queryFn: ({ signal }) => adminApi.listReviewQueue(queuePage, 20, signal),
+    refetchInterval: 10_000,
   });
 
   const rulesQuery = useQuery({

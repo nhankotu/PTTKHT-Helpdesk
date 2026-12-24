@@ -102,7 +102,7 @@ function AgentTicketDetailContent() {
       ),
     enabled: validId,
     refetchInterval:
-      ticketQuery.data?.status === "IN_PROGRESS" ? 15_000 : false,
+      ticketQuery.data?.status === "IN_PROGRESS" ? 10_000 : false,
   });
 
   function refreshAll() {

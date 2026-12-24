@@ -90,7 +90,7 @@ function CustomerTicketDetailContent() {
     refetchInterval: (query) => {
       const status = query.state.data?.status;
       return status && status !== "CLOSED" && status !== "CANCELLED"
-        ? 15_000
+        ? 10_000
         : false;
     },
   });
@@ -103,7 +103,7 @@ function CustomerTicketDetailContent() {
       ticketQuery.data?.status &&
       ticketQuery.data.status !== "CLOSED" &&
       ticketQuery.data.status !== "CANCELLED"
-        ? 15_000
+        ? 10_000
         : false,
   });
 

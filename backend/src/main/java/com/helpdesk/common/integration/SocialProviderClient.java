@@ -97,6 +97,16 @@ public class SocialProviderClient {
                 .isPresent();
     }
 
+    public boolean clearTelegramReplyKeyboard(String chat, String text) {
+        if (!settings.telegramConfigured() || !SocialIntegrationSettings.numericId(chat)
+                || !validText(text, 4096)) return false;
+        return telegram("sendMessage", Map.of(
+                "chat_id", chat,
+                "text", text,
+                "reply_markup", Map.of("remove_keyboard", true)))
+                .filter(result -> result.path("message_id").isIntegralNumber()).isPresent();
+    }
+
     // These calls read provider identity and webhook status without sending a test message.
     public boolean facebookPageTokenValid() {
         return settings.facebookConfigured() && graph("/me?fields=id", null)

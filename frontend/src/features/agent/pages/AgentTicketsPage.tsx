@@ -169,8 +169,8 @@ function AgentTicketsContent() {
         queryKey: ["agent", "tickets", key, user?.id, filters],
         queryFn: ({ signal }: { signal: AbortSignal }) =>
           agentApi.searchTickets(filters, signal),
-        refetchInterval: 30_000,
-        staleTime: 10_000,
+        refetchInterval: 10_000,
+        staleTime: 5_000,
       };
     }),
   });
