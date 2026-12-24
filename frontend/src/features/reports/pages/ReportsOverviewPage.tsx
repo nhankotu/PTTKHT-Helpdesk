@@ -21,10 +21,11 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
-  InboxOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
+  DownloadOutlined,
   ExclamationCircleOutlined,
+  InboxOutlined,
   ReloadOutlined,
   StarFilled,
   WarningOutlined,
@@ -45,7 +46,62 @@ import {
   formatVietnamDateTime,
   reportDaysSchema,
 } from "../types/reports.schemas";
-import type { RecentSlaAlert } from "../types/reports.schemas";
+import type { RecentSlaAlert, ReportOverview } from "../types/reports.schemas";
+
+function escapeCsvCell(value: string | number | boolean | null | undefined): string {
+  const raw = value === null || value === undefined ? "" : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function downloadOverviewCsv(report: ReportOverview) {
+  const lines: string[][] = [
+    ["Báo cáo tổng quan CellphoneHUST Helpdesk"],
+    ["Kỳ báo cáo (ngày)", String(report.period.days)],
+    ["Từ", report.period.from, "Đến", report.period.asOf],
+    ["Phạm vi", report.scope.teamName],
+    [],
+    ["Chỉ số", "Giá trị"],
+    ["Tổng ticket", String(report.ticketMetrics.totalTickets)],
+    ["Ticket đang mở", String(report.ticketMetrics.openTickets)],
+    ["Tỷ lệ đạt SLA (%)", report.slaMetrics.complianceRatePercent?.toString() ?? ""],
+    ["Số mốc SLA đủ điều kiện", String(report.slaMetrics.eligibleSlaCount)],
+    ["Số mốc SLA đạt", String(report.slaMetrics.metSlaCount)],
+    ["Ticket quá hạn", String(report.slaMetrics.overdueTicketCount)],
+    ["Điểm CSAT trung bình", report.csatMetrics.averageScore?.toString() ?? ""],
+    ["Số lượt đánh giá CSAT", String(report.csatMetrics.submittedCount)],
+    [],
+    ["Phân bố theo trạng thái"],
+    ["Trạng thái", "Số lượng"],
+    ...report.ticketMetrics.byStatus.map((s) => [s.status, String(s.count)]),
+    [],
+    ["Phân bố theo danh mục"],
+    ["Mã danh mục", "Tên danh mục", "Số lượng"],
+    ...report.ticketMetrics.byCategory.map((c) => [c.categoryCode, c.categoryName, String(c.count)]),
+    [],
+    ["Cảnh báo SLA gần nhất"],
+    ["Mã Ticket", "Tiêu đề", "Ưu tiên", "Mốc SLA", "Loại", "Hạn chót", "Đã xử lý"],
+    ...report.slaMetrics.recentAlerts.map((a) => [
+      a.ticketCode,
+      a.subject,
+      a.priority,
+      a.metric,
+      a.eventType,
+      a.deadlineAt ?? "",
+      a.handled ? "Có" : "Chưa",
+    ]),
+  ];
+  const csv = "\uFEFF" + lines.map((row) => row.map(escapeCsvCell).join(",")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bao-cao-helpdesk-${report.period.days}-ngay.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -304,12 +360,21 @@ export function ReportsOverviewPage() {
                 khách hàng.
               </p>
             </div>
-            <Link
-              to="/supervisor/tickets"
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900! px-4 py-2 text-sm font-medium text-white! hover:bg-slate-700!"
-            >
-              <InboxOutlined aria-hidden /> Xem ticket
-            </Link>
+            <Space wrap>
+              <Button
+                icon={<DownloadOutlined />}
+                disabled={!data}
+                onClick={() => data && downloadOverviewCsv(data)}
+              >
+                Xuất CSV
+              </Button>
+              <Link
+                to="/supervisor/tickets"
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900! px-4 py-2 text-sm font-medium text-white! hover:bg-slate-700!"
+              >
+                <InboxOutlined aria-hidden /> Xem ticket
+              </Link>
+            </Space>
           </div>
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:px-4">
             <Segmented

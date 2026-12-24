@@ -20,6 +20,7 @@ import {
   DownOutlined,
   HistoryOutlined,
   ReloadOutlined,
+  ShoppingOutlined,
 } from "@ant-design/icons";
 import { PageShell } from "../../../shared/components/PageShell";
 import { RequireRole } from "../../../shared/components/RequireRole";
@@ -32,6 +33,7 @@ import { agentApi } from "../api/agent.api";
 import { ConversationPanel } from "../components/ConversationPanel";
 import { TicketControlPanel } from "../components/TicketControlPanel";
 import { AiRagPanel } from "../components/AiRagPanel";
+import { OrderLookupPanel } from "../components/OrderLookupPanel";
 import { SlaHistoryPanel } from "../components/SlaHistoryPanel";
 
 function AgentTicketDetailContent() {
@@ -39,7 +41,7 @@ function AgentTicketDetailContent() {
   const department = user?.roles?.includes("DEPARTMENT_SUPERVISOR");
   const isAgent =
     user?.roles?.includes("AGENT") && !user.roles.includes("SUPERVISOR");
-  const [tool, setTool] = useState<"history" | "ai" | null>(null);
+  const [tool, setTool] = useState<"history" | "ai" | "orders" | null>(null);
   const queuePath = staffQueue(user?.roles);
   const backTarget = useBackTarget(queuePath);
   const { ticketId: rawId } = useParams();
@@ -198,8 +200,21 @@ function AgentTicketDetailContent() {
         </div>
         {ticket && !ticketQuery.error && (
           <>
+            {ticket.orderCode && (
+              <Tag color="blue" icon={<ShoppingOutlined />} className="m-0">
+                Đơn: {ticket.orderCode}
+              </Tag>
+            )}
+            <Button
+              className={!department ? "ml-auto" : undefined}
+              title="Tra cứu đơn hàng"
+              aria-label="Tra cứu đơn hàng"
+              icon={<ShoppingOutlined />}
+              onClick={() => setTool("orders")}
+            >
+              <span className="hidden! md:inline!">Tra cứu đơn hàng</span>
+            </Button>
             {!department && <Button
-              className="ml-auto"
               title="Thời hạn & lịch sử"
               aria-label="Thời hạn & lịch sử"
               icon={<HistoryOutlined />}
@@ -281,12 +296,19 @@ function AgentTicketDetailContent() {
       )}
       <Drawer
         title={
-          tool === "ai" ? "Nguồn và lịch sử gợi ý AI" : "Thời hạn & lịch sử"
+          tool === "ai"
+            ? "Nguồn và lịch sử gợi ý AI"
+            : tool === "orders"
+              ? "Tra cứu đơn hàng khách hàng"
+              : "Thời hạn & lịch sử"
         }
         open={tool !== null && Boolean(ticket) && !ticketQuery.error}
         onClose={() => setTool(null)}
         size="min(480px, 96vw)"
       >
+        {tool === "orders" && ticket && (
+          <OrderLookupPanel key={ticket.id} initialQuery={ticket.orderCode} />
+        )}
         {tool === "history" && (
           <>
             <SlaHistoryPanel ticketId={ticketId} />

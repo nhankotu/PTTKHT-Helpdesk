@@ -54,6 +54,9 @@ public class Ticket {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "order_code", length = 80)
+    private String orderCode;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 25)
     private TicketStatus status = TicketStatus.NEW;
@@ -152,6 +155,8 @@ public class Ticket {
     }
     public String getSubject() { return subject; }
     public String getDescription() { return description; }
+    public String getOrderCode() { return orderCode; }
+    public void setOrderCode(String orderCode) { this.orderCode = orderCode; }
     public TicketStatus getStatus() { return status; }
     public void setStatus(TicketStatus status) { this.status = status; }
     public TicketPriority getPriority() { return priority; }

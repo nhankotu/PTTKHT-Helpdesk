@@ -87,12 +87,24 @@ function CustomerTicketDetailContent() {
     queryKey: ["customer", "ticket", ticketId],
     queryFn: ({ signal }) => customerApi.getMyTicket(ticketId, signal),
     enabled: validId,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status && status !== "CLOSED" && status !== "CANCELLED"
+        ? 15_000
+        : false;
+    },
   });
 
   const messagesQuery = useQuery({
     queryKey: ["customer", "ticket", ticketId, "messages"],
     queryFn: ({ signal }) => customerApi.listMyMessages(ticketId, signal),
     enabled: validId,
+    refetchInterval:
+      ticketQuery.data?.status &&
+      ticketQuery.data.status !== "CLOSED" &&
+      ticketQuery.data.status !== "CANCELLED"
+        ? 15_000
+        : false,
   });
 
   function refreshAll() {
@@ -275,6 +287,11 @@ function CustomerTicketDetailContent() {
                   </strong>
                 </span>
                 <span>Tạo lúc: {formatDateTime(ticket.createdAt)}</span>
+                {ticket.orderCode && (
+                  <Tag color="blue" className="m-0">
+                    Đơn hàng: {ticket.orderCode}
+                  </Tag>
+                )}
                 {ticket.resolutionCode && (
                   <span>
                     Kết quả xử lý: <strong>{ticket.resolutionCode}</strong>

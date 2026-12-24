@@ -35,8 +35,20 @@ public final class IntakeDtos {
 
             @Valid ContactInfo contact,
 
-            List<Long> attachmentIds
+            List<Long> attachmentIds,
+
+            @Size(max = 80, message = "Mã đơn hàng tối đa 80 ký tự")
+            String orderCode
     ) {
+        public WebIntakeRequest(
+                String subject,
+                String description,
+                Long categoryId,
+                ContactInfo contact,
+                List<Long> attachmentIds
+        ) {
+            this(subject, description, categoryId, contact, attachmentIds, null);
+        }
     }
 
     public record WebIntakeResponse(

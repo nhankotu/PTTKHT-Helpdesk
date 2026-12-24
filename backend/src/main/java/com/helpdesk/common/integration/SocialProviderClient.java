@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -42,6 +43,25 @@ public class SocialProviderClient {
         if (!settings.telegramConfigured() || !SocialIntegrationSettings.numericId(chat)
                 || !validText(text, 4096)) return false;
         return telegram("sendMessage", Map.of("chat_id", chat, "text", text))
+                .filter(result -> result.path("message_id").isIntegralNumber()).isPresent();
+    }
+
+    public boolean sendTelegramWithKeyboard(String chat, String text, List<List<String>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return sendTelegram(chat, text);
+        }
+        if (!settings.telegramConfigured() || !SocialIntegrationSettings.numericId(chat)
+                || !validText(text, 4096)) return false;
+        List<List<Map<String, String>>> keyboard = rows.stream()
+                .map(row -> row.stream().map(label -> Map.of("text", label)).toList())
+                .toList();
+        return telegram("sendMessage", Map.of(
+                "chat_id", chat,
+                "text", text,
+                "reply_markup", Map.of(
+                        "keyboard", keyboard,
+                        "resize_keyboard", true
+                )))
                 .filter(result -> result.path("message_id").isIntegralNumber()).isPresent();
     }
 

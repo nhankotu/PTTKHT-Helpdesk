@@ -27,6 +27,7 @@ import { ProductCommitments } from "./ProductCommitments";
 import { ProductSpecsTable } from "./ProductSpecsTable";
 import { ProductPurchaseSidebar } from "./ProductPurchaseSidebar";
 import { ProductStickyBar } from "./ProductStickyBar";
+import { ProductComments } from "./ProductComments";
 import { ProductReviews } from "./ProductReviews";
 import { ProductQA } from "./ProductQA";
 
@@ -390,6 +391,7 @@ export function ProductDetail({
           />
         </div>
         <div className="space-y-4 my-4">
+          <ProductComments product={product} />
           <ProductReviews productName={product.name} />
           <ProductQA productName={product.name} />
         </div>

@@ -3,13 +3,18 @@ package com.helpdesk.modules.intake.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.integration.SocialIntegrationSettings;
+import com.helpdesk.common.integration.SocialProviderClient;
 import com.helpdesk.modules.identity.entity.ChannelCode;
 import com.helpdesk.modules.identity.entity.Channel;
 import com.helpdesk.modules.identity.entity.ChannelAccount;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
 import com.helpdesk.modules.intake.adapter.SocialChatInboundAdapter;
 import com.helpdesk.modules.intake.entity.InboundEvent;
+import com.helpdesk.modules.intake.entity.InboundProcessStatus;
+import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundResponse;
 import com.helpdesk.modules.intake.repository.*;
+import com.helpdesk.modules.knowledge.rag.pipeline.RagContracts;
+import com.helpdesk.modules.knowledge.rag.pipeline.RagPipeline;
 import com.helpdesk.modules.ticket.service.TicketIntakePort;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookSender;
 import org.springframework.beans.BeanUtils;
@@ -123,6 +128,64 @@ class SocialWebhookServiceTest {
         verifyNoInteractions(customers, tickets);
         assertThatThrownBy(() -> realIntake.processWebhook(ChannelCode.FACEBOOK, null, null,
                 "{\"channelAccountCode\":\"FB_MESSENGER_NATIVE\"}")).isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void telegramStartAndMenuButtonsSendKeyboardWithoutCreatingTicket() {
+        var provider = mock(SocialProviderClient.class);
+        var rag = mock(RagPipeline.class);
+        var smartService = new SocialWebhookService(settings, new ObjectMapper(), intake, provider, rag);
+        when(intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, "tg:999:777")).thenReturn(false);
+
+        smartService.receiveTelegram(telegramPayload(10, 11, 777, "/start"), "tg-secret");
+        smartService.receiveTelegram(telegramPayload(11, 12, 777, "Đơn hàng & Đổi trả"), "tg-secret");
+        smartService.receiveTelegram(telegramPayload(12, 13, 777, "alo"), "tg-secret");
+
+        verify(intake, never()).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
+        verify(provider, times(3)).sendTelegramWithKeyboard(eq("777"), anyString(), eq(SocialWebhookService.TELEGRAM_MENU_ROWS));
+        verifyNoInteractions(rag);
+    }
+
+    @Test
+    void telegramDeflectsPolicyQuestionWithRagAndAutoAcksOnlyNewTickets() {
+        var provider = mock(SocialProviderClient.class);
+        var rag = mock(RagPipeline.class);
+        var smartService = new SocialWebhookService(settings, new ObjectMapper(), intake, provider, rag);
+        when(intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, "tg:999:777")).thenReturn(false);
+
+        var evidence = new RagContracts.Evidence(1L, 1L, "CPS-DOI-TRA", "hash-v1", 0, "Đổi trả",
+                "Đổi trả trong 30 ngày nếu lỗi nhà sản xuất", new java.math.BigDecimal("0.92"));
+        var draft = new RagContracts.Draft(RagContracts.Decision.ANSWER, "Bạn được đổi trả trong 30 ngày.",
+                List.of(evidence), new java.math.BigDecimal("0.95"), null);
+        var execution = new RagContracts.Execution("req-1", draft, null, "mock", 10);
+        when(rag.customerAnswer(eq("Chính sách đổi trả thế nào?"), anyList())).thenReturn(execution);
+
+        smartService.receiveTelegram(telegramPayload(20, 21, 777, "Chính sách đổi trả thế nào?"), "tg-secret");
+        verify(intake, never()).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
+        verify(provider).sendTelegram(eq("777"), contains("CPS-DOI-TRA"));
+
+        when(intake.processNativeWebhook(eq(ChannelCode.TELEGRAM), any()))
+                .thenReturn(new WebhookInboundResponse(1L, "tg:999:21", InboundProcessStatus.PROCESSED, false,
+                        "TICKET_CREATED", 55L, "HD-2026-0055", 99L));
+        smartService.receiveTelegram(telegramPayload(21, 22, 777, "Máy mình bị lỗi muốn hoàn tiền"), "tg-secret");
+        verify(provider).sendTelegram(eq("777"), contains("HD-2026-0055"));
+
+        // Message appended to existing open ticket does not deflect and does not re-send auto-ack.
+        when(intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, "tg:999:777")).thenReturn(true);
+        when(intake.processNativeWebhook(eq(ChannelCode.TELEGRAM), any()))
+                .thenReturn(new WebhookInboundResponse(2L, "tg:999:22", InboundProcessStatus.PROCESSED, false,
+                        "MESSAGE_APPENDED", 55L, "HD-2026-0055", 100L));
+        smartService.receiveTelegram(telegramPayload(22, 23, 777, "alo"), "tg-secret");
+        verify(intake, times(2)).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
+        verify(provider, times(2)).sendTelegram(eq("777"), anyString());
+    }
+
+    private static byte[] telegramPayload(long updateId, long messageId, long userId, String text) {
+        return bytes("""
+                {"update_id":%d,"message":{"message_id":%d,"date":1760000000,
+                  "from":{"id":%d,"is_bot":false,"first_name":"Lan"},
+                  "chat":{"id":%d,"type":"private"},"text":"%s"}}
+                """.formatted(updateId, messageId, userId, userId, text));
     }
 
     private static byte[] bytes(String value) { return value.getBytes(StandardCharsets.UTF_8); }

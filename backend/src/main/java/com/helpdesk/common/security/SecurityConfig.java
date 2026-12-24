@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.helpdesk.common.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,6 +39,7 @@ import java.util.UUID;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RateLimitFilter rateLimitFilter;
     private final ObjectMapper objectMapper;
     private final Clock clock;
     private final List<String> allowedOrigins;
@@ -45,12 +47,14 @@ public class SecurityConfig {
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter,
+            ObjectProvider<RateLimitFilter> rateLimitFilterProvider,
             ObjectMapper objectMapper,
             Clock clock,
             @Value("${app.cors.allowed-origins:http://localhost:5173,http://localhost:3000}") String allowedOriginsCsv,
             @Value("${app.swagger.public:false}") boolean swaggerPublic
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.rateLimitFilter = rateLimitFilterProvider != null ? rateLimitFilterProvider.getIfAvailable() : null;
         this.objectMapper = objectMapper;
         this.clock = clock;
         this.swaggerPublic = swaggerPublic;
@@ -95,6 +99,7 @@ public class SecurityConfig {
                                     "/api/v1/tickets/*/handoff").hasAnyRole("AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR")
                             .requestMatchers(HttpMethod.POST, "/api/v1/tickets/*/messages", "/api/v1/tickets/*/messages/*/retry",
                                     "/api/v1/tickets/*/transfer").hasAnyRole("AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/staff/purchases/**").hasAnyRole("AGENT", "SUPERVISOR", "DEPARTMENT_SUPERVISOR")
                             .requestMatchers("/api/v1/tickets/**").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers("/api/v1/notifications/**", "/api/v1/ai/**", "/api/v1/kb/**").hasAnyRole("AGENT", "SUPERVISOR")
                             .requestMatchers(HttpMethod.GET, "/api/v1/routing/tickets/*/classifications").hasAnyRole("AGENT", "SUPERVISOR")
@@ -110,6 +115,10 @@ public class SecurityConfig {
                             .anyRequest().authenticated();
                 })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+        if (rateLimitFilter != null) {
+            http.addFilterBefore(rateLimitFilter, JwtAuthenticationFilter.class);
+        }
 
         return http.build();
     }

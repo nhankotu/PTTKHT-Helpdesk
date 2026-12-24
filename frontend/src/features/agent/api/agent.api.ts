@@ -9,6 +9,7 @@ import type {
   PageResponse,
   StaffMessageCreateResponse,
   StaffMessageDto,
+  StaffPurchaseLookupDto,
   StaffTicketDetailDto,
   TicketEventDto,
   TicketPriority,
@@ -247,4 +248,15 @@ export const agentApi = {
 
   listManageableUsers: async (signal?: AbortSignal): Promise<UserProfile[]> =>
     (await api.get<UserProfile[]>("/admin/users", { signal })).data,
+
+  searchPurchases: async (
+    q: string,
+    signal?: AbortSignal,
+  ): Promise<StaffPurchaseLookupDto[]> =>
+    (
+      await api.get<StaffPurchaseLookupDto[]>("/staff/purchases/search", {
+        params: { q: q.trim() },
+        signal,
+      })
+    ).data,
 };

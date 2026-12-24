@@ -25,8 +25,21 @@ public interface TicketIntakePort {
             String subject,
             String body,
             String externalMessageId,
-            Instant occurredAt
+            Instant occurredAt,
+            String orderCode
     ) {
+        public IntakeTicketCommand(
+                Long conversationId,
+                Long customerId,
+                Long channelId,
+                Long categoryId,
+                String subject,
+                String body,
+                String externalMessageId,
+                Instant occurredAt
+        ) {
+            this(conversationId, customerId, channelId, categoryId, subject, body, externalMessageId, occurredAt, null);
+        }
     }
 
     record IntakeTicketResult(
@@ -41,5 +54,9 @@ public interface TicketIntakePort {
 
     default Optional<TicketAccessInfo> findTicketAccessInfo(Long ticketId) {
         return Optional.empty();
+    }
+
+    default boolean hasOpenTicket(Long conversationId) {
+        return false;
     }
 }
