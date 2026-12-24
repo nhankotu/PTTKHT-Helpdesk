@@ -374,31 +374,44 @@ def ensure_routing_rules(
     cur: DictCursor,
     *,
     categories: dict[str, int],
-    team_id: int,
+    team_ids: dict[str, int],
     stats: dict[str, int],
 ) -> None:
     specs = [
-        ("PAYMENT", True),
-        ("ACCOUNT", True),
-        ("TECHNICAL", True),
-        ("ORDER", True),
-        ("OTHER", False),
+        ("ORDER", "SUPPORT_ORDER", True),
+        ("PAYMENT", "SUPPORT_ORDER", True),
+        ("TECHNICAL", "SUPPORT_TECH", True),
+        ("ACCOUNT", "SUPPORT_GENERAL", True),
+        ("OTHER", "SUPPORT_GENERAL", False),
     ]
-    for code, auto_assign in specs:
+    for code, team_code, auto_assign in specs:
         cat_id = categories[code]
+        target_team_id = team_ids[team_code]
         cur.execute(
-            "SELECT id FROM routing_rule WHERE category_id = %s AND is_active = TRUE",
+            "SELECT id, team_id, auto_assign_enabled FROM routing_rule WHERE category_id = %s AND is_active = TRUE",
             (cat_id,),
         )
-        if cur.fetchone():
-            stats["rules_existing"] += 1
+        existing = cur.fetchone()
+        if existing:
+            if int(existing["team_id"]) != target_team_id or bool(existing["auto_assign_enabled"]) != auto_assign:
+                cur.execute(
+                    """
+                    UPDATE routing_rule
+                    SET team_id = %s, auto_assign_enabled = %s
+                    WHERE id = %s
+                    """,
+                    (target_team_id, auto_assign, int(existing["id"])),
+                )
+                stats["rules_updated"] = stats.get("rules_updated", 0) + 1
+            else:
+                stats["rules_existing"] += 1
             continue
         cur.execute(
             """
             INSERT INTO routing_rule (category_id, team_id, confidence_threshold, auto_assign_enabled, is_active)
             VALUES (%s, %s, 0.7500, %s, TRUE)
             """,
-            (cat_id, team_id, auto_assign),
+            (cat_id, target_team_id, auto_assign),
         )
         stats["rules_created"] += 1
 
@@ -1133,7 +1146,7 @@ def run_seed(cur: DictCursor) -> dict[str, int]:
             customers[email] = {"id": cid, "user_id": uid, "full_name": full_name, "email": email}
 
     # 2. Support Teams & Members
-    team_id = ensure_support_team(
+    team_general_id = ensure_support_team(
         cur,
         code="SUPPORT_GENERAL",
         name="Nhóm Hỗ trợ Chung",
@@ -1148,7 +1161,7 @@ def run_seed(cur: DictCursor) -> dict[str, int]:
         now=now,
         stats=stats,
     )
-    ensure_support_team(
+    team_tech_id = ensure_support_team(
         cur,
         code="SUPPORT_TECH",
         name="Nhóm Kỹ thuật & Bảo hành",
@@ -1161,7 +1174,7 @@ def run_seed(cur: DictCursor) -> dict[str, int]:
         now=now,
         stats=stats,
     )
-    ensure_support_team(
+    team_order_id = ensure_support_team(
         cur,
         code="SUPPORT_ORDER",
         name="Nhóm Đơn hàng & Thanh toán",
@@ -1176,7 +1189,16 @@ def run_seed(cur: DictCursor) -> dict[str, int]:
     )
 
     # 3. Routing Rules
-    ensure_routing_rules(cur, categories=categories, team_id=team_id, stats=stats)
+    ensure_routing_rules(
+        cur,
+        categories=categories,
+        team_ids={
+            "SUPPORT_GENERAL": team_general_id,
+            "SUPPORT_TECH": team_tech_id,
+            "SUPPORT_ORDER": team_order_id,
+        },
+        stats=stats,
+    )
 
     # 4. Knowledge Base (CellphoneS + Demo Helpdesk)
     kb_specs: list[dict[str, Any]] = load_cellphones_kb_articles(categories)

@@ -137,6 +137,13 @@ class SocialWebhookServiceTest {
         var smartService = new SocialWebhookService(settings, new ObjectMapper(), intake, provider, rag);
         when(intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, "tg:999:777")).thenReturn(false);
 
+        // Menu must expose the 4 business categories and omit the shortcut "Gặp nhân viên" (OTHER) button.
+        var menuPayloads = SocialWebhookService.TELEGRAM_INLINE_MENU.stream()
+                .flatMap(List::stream)
+                .map(SocialProviderClient.InlineButton::callbackData)
+                .toList();
+        assertThat(menuPayloads).containsExactly("topic:ORDER", "topic:TECHNICAL", "topic:PAYMENT", "topic:ACCOUNT");
+
         // /start, gibberish "abc", and greeting must NEVER create a ticket.
         smartService.receiveTelegram(telegramPayload(10, 11, 777, "/start"), "tg-secret");
         smartService.receiveTelegram(telegramPayload(11, 12, 777, "abc"), "tg-secret");
@@ -192,7 +199,7 @@ class SocialWebhookServiceTest {
         smartService.receiveTelegram(telegramPayload(25, 26, 777, "ORD-2026-88 bị lỗi màn hình"), "tg-secret");
         ArgumentCaptor<WebhookInboundRequest> captor = ArgumentCaptor.forClass(WebhookInboundRequest.class);
         verify(intake).processNativeWebhook(eq(ChannelCode.TELEGRAM), captor.capture(), eq("ORDER"));
-        assertThat(captor.getValue().subject()).startsWith("[Đơn hàng & Đổi trả]");
+        assertThat(captor.getValue().subject()).startsWith("[Đơn hàng & Giao nhận]");
         assertThat(captor.getValue().body()).isEqualTo("ORD-2026-88 bị lỗi màn hình");
         verify(provider).sendTelegram(eq("777"), contains("HD-2026-0055"));
 
@@ -207,11 +214,20 @@ class SocialWebhookServiceTest {
     }
 
     @Test
-    void facebookRequiresHotroSyntaxBeforeCreatingTicket() throws Exception {
+    void facebookSupportsQuickRepliesRagDeflectionAndHotroFallback() throws Exception {
         var provider = mock(SocialProviderClient.class);
-        var smartService = new SocialWebhookService(settings, new ObjectMapper(), intake, provider, (RagPipeline) null);
+        var rag = mock(RagPipeline.class);
+        var smartService = new SocialWebhookService(settings, new ObjectMapper(), intake, provider, rag);
         when(intake.hasOpenNativeTicket(ChannelCode.FACEBOOK, "fb:123:456")).thenReturn(false);
 
+        // Quick replies must match the 4 business categories and respect Meta's 20-char title limit.
+        assertThat(SocialWebhookService.FACEBOOK_QUICK_REPLIES)
+                .extracting(SocialProviderClient.QuickReplyButton::payload)
+                .containsExactly("topic:ORDER", "topic:TECHNICAL", "topic:PAYMENT", "topic:ACCOUNT");
+        assertThat(SocialWebhookService.FACEBOOK_QUICK_REPLIES)
+                .allSatisfy(btn -> assertThat(btn.title().length()).isLessThanOrEqualTo(20));
+
+        // 1. Untriggered gibberish sends Quick Replies guide without creating a ticket.
         byte[] gibberish = bytes("""
                 {"object":"page","entry":[{"id":"123","messaging":[
                   {"sender":{"id":"456"},"recipient":{"id":"123"},"message":{"mid":"m_g","text":"abc"}}
@@ -219,8 +235,66 @@ class SocialWebhookServiceTest {
                 """);
         smartService.receiveFacebook(gibberish, sign(gibberish));
         verify(intake, never()).processNativeWebhook(eq(ChannelCode.FACEBOOK), any());
-        verify(provider).sendFacebook(eq("456"), contains("HOTRO"));
+        verify(intake, never()).processNativeWebhook(eq(ChannelCode.FACEBOOK), any(), anyString());
+        verify(provider).sendFacebookQuickReplies(eq("456"), contains("HOTRO"), eq(SocialWebhookService.FACEBOOK_QUICK_REPLIES));
 
+        // 2. Policy question answered by RAG + Quick Replies without creating a ticket.
+        var evidence = new RagContracts.Evidence(1L, 1L, "CPS-DOI-TRA", "hash-v1", 0, "Đổi trả",
+                "Đổi trả trong 30 ngày nếu lỗi nhà sản xuất", new java.math.BigDecimal("0.92"));
+        var draft = new RagContracts.Draft(RagContracts.Decision.ANSWER, "Bạn được đổi trả trong 30 ngày.",
+                List.of(evidence), new java.math.BigDecimal("0.95"), null);
+        when(rag.customerAnswer(eq("Chính sách đổi trả thế nào?"), anyList()))
+                .thenReturn(new RagContracts.Execution("req-fb", draft, null, "mock", 10));
+        byte[] policyQuestion = bytes("""
+                {"object":"page","entry":[{"id":"123","messaging":[
+                  {"sender":{"id":"456"},"recipient":{"id":"123"},"message":{"mid":"m_p","text":"Chính sách đổi trả thế nào?"}}
+                ]}]}
+                """);
+        smartService.receiveFacebook(policyQuestion, sign(policyQuestion));
+        verify(intake, never()).processNativeWebhook(eq(ChannelCode.FACEBOOK), any());
+        verify(provider).sendFacebookQuickReplies(eq("456"), contains("CPS-DOI-TRA"), eq(SocialWebhookService.FACEBOOK_QUICK_REPLIES));
+
+        // 3. Selecting ACCOUNT quick reply then cancelling must not create a ticket.
+        byte[] pickAccount = bytes("""
+                {"object":"page","entry":[{"id":"123","messaging":[
+                  {"sender":{"id":"456"},"recipient":{"id":"123"},"message":{"mid":"m_qr1","text":"👤 Tài khoản","quick_reply":{"payload":"topic:ACCOUNT"}}}
+                ]}]}
+                """);
+        smartService.receiveFacebook(pickAccount, sign(pickAccount));
+        verify(provider).sendFacebookQuickReplies(eq("456"), contains("Tài khoản & Đăng nhập"), eq(SocialWebhookService.FACEBOOK_CANCEL_QUICK_REPLIES));
+
+        byte[] cancelQr = bytes("""
+                {"object":"page","entry":[{"id":"123","messaging":[
+                  {"sender":{"id":"456"},"recipient":{"id":"123"},"message":{"mid":"m_qr2","text":"✕ Hủy","quick_reply":{"payload":"topic:CANCEL"}}}
+                ]}]}
+                """);
+        smartService.receiveFacebook(cancelQr, sign(cancelQr));
+        smartService.receiveFacebook(gibberish, sign(gibberish));
+        verify(intake, never()).processNativeWebhook(eq(ChannelCode.FACEBOOK), any(), anyString());
+
+        // 4. Selecting TECHNICAL quick reply then describing issue creates ticket with TECHNICAL hint.
+        byte[] pickTech = bytes("""
+                {"object":"page","entry":[{"id":"123","messaging":[
+                  {"sender":{"id":"456"},"recipient":{"id":"123"},"message":{"mid":"m_qr3","text":"🔧 Kỹ thuật","quick_reply":{"payload":"topic:TECHNICAL"}}}
+                ]}]}
+                """);
+        smartService.receiveFacebook(pickTech, sign(pickTech));
+        when(intake.processNativeWebhook(eq(ChannelCode.FACEBOOK), any(), eq("TECHNICAL")))
+                .thenReturn(new WebhookInboundResponse(30L, "fb-ev-tech", InboundProcessStatus.PROCESSED, false,
+                        "TICKET_CREATED", 87L, "HD-2026-0087", 109L));
+        byte[] techBody = bytes("""
+                {"object":"page","entry":[{"id":"123","messaging":[
+                  {"sender":{"id":"456"},"recipient":{"id":"123"},"message":{"mid":"m_t_desc","text":"Màn hình bị sọc xanh"}}
+                ]}]}
+                """);
+        smartService.receiveFacebook(techBody, sign(techBody));
+        ArgumentCaptor<WebhookInboundRequest> techCaptor = ArgumentCaptor.forClass(WebhookInboundRequest.class);
+        verify(intake).processNativeWebhook(eq(ChannelCode.FACEBOOK), techCaptor.capture(), eq("TECHNICAL"));
+        assertThat(techCaptor.getValue().subject()).startsWith("[Bảo hành & Kỹ thuật]");
+        assertThat(techCaptor.getValue().body()).isEqualTo("Màn hình bị sọc xanh");
+        verify(provider).sendFacebook(eq("456"), contains("HD-2026-0087"));
+
+        // 5. Backwards-compatible HOTRO syntax routes via 2-arg call (AI classifier path).
         byte[] triggered = bytes("""
                 {"object":"page","entry":[{"id":"123","messaging":[
                   {"sender":{"id":"456"},"recipient":{"id":"123"},"message":{"mid":"m_t","text":"HOTRO ORD-2026-88 lỗi pin"}}
@@ -235,7 +309,7 @@ class SocialWebhookServiceTest {
         assertThat(captor.getValue().body()).isEqualTo("ORD-2026-88 lỗi pin");
         verify(provider).sendFacebook(eq("456"), contains("HD-2026-0088"));
 
-        // Follow-up message on open ticket does not require HOTRO syntax.
+        // 6. Follow-up message on open ticket does not require Quick Reply or HOTRO syntax.
         when(intake.hasOpenNativeTicket(ChannelCode.FACEBOOK, "fb:123:456")).thenReturn(true);
         when(intake.processNativeWebhook(eq(ChannelCode.FACEBOOK), any()))
                 .thenReturn(new WebhookInboundResponse(4L, "fb-ev-2", InboundProcessStatus.PROCESSED, false,

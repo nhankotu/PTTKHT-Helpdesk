@@ -97,7 +97,7 @@ $secret = [System.Net.NetworkCredential]::new("", (Read-Host "Cung Webhook Secre
 $body = @{
     url = "$($base.TrimEnd('/'))/api/v1/webhooks/telegram/bot"
     secret_token = $secret
-    allowed_updates = @("message")
+    allowed_updates = @("message", "callback_query")
 } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "https://api.telegram.org/bot$botToken/setWebhook" -ContentType "application/json" -Body $body
 Remove-Variable botToken, secret, body

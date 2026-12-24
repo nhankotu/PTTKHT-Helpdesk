@@ -42,6 +42,7 @@ import {
 } from "../../../shared/utils/format";
 import { useAuth } from "../../auth/hooks/useAuth";
 import { customerApi } from "../api/customer.api";
+import { suggestKbArticles } from "../utils/kbSuggestions";
 
 function getPublishedVersion(article: KbArticleDetailDto): KbVersionDto | null {
   return (
@@ -154,6 +155,16 @@ export function SupportCenterPage() {
         );
       });
   }, [kbQuery.data, kbSearch]);
+
+  const suggestedKb = useMemo(
+    () =>
+      suggestKbArticles(
+        kbQuery.data?.items ?? [],
+        `${subject} ${description}`,
+        3,
+      ),
+    [kbQuery.data, subject, description],
+  );
 
   const submitMutation = useMutation({
     mutationFn: async () => {
@@ -523,6 +534,38 @@ export function SupportCenterPage() {
                     placeholder="Mô tả chi tiết vấn đề, mã đơn hàng (nếu có) và mong muốn hỗ trợ..."
                   />
                 </div>
+
+                {suggestedKb.length > 0 && (
+                  <div
+                    role="region"
+                    aria-label="Gợi ý hướng dẫn liên quan"
+                    className="rounded-lg border border-rose-200 bg-rose-50/40 p-3"
+                  >
+                    <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-rose-800">
+                      <BookOutlined aria-hidden="true" />
+                      <span>Gợi ý hướng dẫn có thể giúp bạn ngay</span>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      {suggestedKb.map(({ article, version }) => (
+                        <button
+                          key={article.id}
+                          type="button"
+                          onClick={() => setSelectedArticle(article)}
+                          className="w-full rounded-md border border-rose-200/80 bg-white px-3 py-2 text-left transition-[background-color,border-color] duration-150 hover:border-[#bd1235] hover:bg-rose-50/40"
+                        >
+                          <div className="text-sm font-medium text-slate-900">
+                            {version.title}
+                          </div>
+                          {version.summary && (
+                            <p className="mb-0 mt-0.5 line-clamp-1 text-xs text-slate-600">
+                              {version.summary}
+                            </p>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {isCustomer ? (
                   <div className="flex flex-wrap items-center gap-2">

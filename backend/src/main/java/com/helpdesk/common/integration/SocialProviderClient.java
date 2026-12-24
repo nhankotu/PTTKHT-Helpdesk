@@ -27,6 +27,8 @@ public class SocialProviderClient {
         this.mapper = mapper;
     }
 
+    public record QuickReplyButton(String title, String payload) {}
+
     public boolean sendFacebook(String recipient, String text) {
         if (!settings.facebookConfigured() || !SocialIntegrationSettings.numericId(recipient)
                 || !validText(text, 2000)) return false;
@@ -34,6 +36,29 @@ public class SocialProviderClient {
                 "recipient", Map.of("id", recipient),
                 "messaging_type", "RESPONSE",
                 "message", Map.of("text", text)))
+                .filter(result -> result.path("message_id").isTextual()
+                        && !result.path("message_id").asText().isBlank()
+                        && !result.has("error")).isPresent();
+    }
+
+    public boolean sendFacebookQuickReplies(String recipient, String text, List<QuickReplyButton> replies) {
+        if (replies == null || replies.isEmpty()) {
+            return sendFacebook(recipient, text);
+        }
+        if (!settings.facebookConfigured() || !SocialIntegrationSettings.numericId(recipient)
+                || !validText(text, 2000)) return false;
+        List<Map<String, String>> quickReplies = replies.stream()
+                .map(btn -> Map.of(
+                        "content_type", "text",
+                        "title", btn.title(),
+                        "payload", btn.payload()))
+                .toList();
+        return graph("/" + settings.pageId() + "/messages", Map.of(
+                "recipient", Map.of("id", recipient),
+                "messaging_type", "RESPONSE",
+                "message", Map.of(
+                        "text", text,
+                        "quick_replies", quickReplies)))
                 .filter(result -> result.path("message_id").isTextual()
                         && !result.path("message_id").asText().isBlank()
                         && !result.has("error")).isPresent();
