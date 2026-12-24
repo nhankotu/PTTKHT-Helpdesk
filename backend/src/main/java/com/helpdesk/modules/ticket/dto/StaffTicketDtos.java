@@ -46,7 +46,8 @@ public final class StaffTicketDtos {
             Instant updatedAt,
             int version,
             QueueSla.Summary sla,
-            String customerName
+            String customerName,
+            String nativeProvider
     ) {
     }
 

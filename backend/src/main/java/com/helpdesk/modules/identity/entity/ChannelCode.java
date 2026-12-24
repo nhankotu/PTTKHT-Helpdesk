@@ -5,5 +5,6 @@ public enum ChannelCode {
     EMAIL,
     LIVE_CHAT,
     FACEBOOK,
-    ZALO
+    ZALO,
+    TELEGRAM
 }

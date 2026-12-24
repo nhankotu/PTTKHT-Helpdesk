@@ -64,6 +64,17 @@ app:
     public: ${APP_SWAGGER_PUBLIC:false}
   webhook:
     secret: ${APP_WEBHOOK_SECRET:}
+  social:
+    public-base-url: ${SOCIAL_PUBLIC_BASE_URL:}
+    facebook:
+      page-id: ${FACEBOOK_PAGE_ID:}
+      page-token: ${FACEBOOK_PAGE_ACCESS_TOKEN:}
+      app-secret: ${FACEBOOK_APP_SECRET:}
+      verify-token: ${FACEBOOK_VERIFY_TOKEN:}
+      graph-version: ${FACEBOOK_GRAPH_API_VERSION:v27.0}
+    telegram:
+      bot-token: ${TELEGRAM_BOT_TOKEN:}
+      webhook-secret: ${TELEGRAM_WEBHOOK_SECRET:}
   jwt:
     secret: ${JWT_SECRET:}
     access-token-expiration-seconds: ${JWT_ACCESS_EXPIRATION_SECONDS:3600}
