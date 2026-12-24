@@ -8,6 +8,8 @@ import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.identity.entity.Category;
 import com.helpdesk.modules.identity.service.IdentityDirectoryService;
 import com.helpdesk.modules.intake.event.TicketCreatedOutboxEvent;
+import com.helpdesk.modules.routing.classifier.GeminiTicketClassifier;
+import com.helpdesk.modules.routing.classifier.HeuristicTicketClassifier;
 import com.helpdesk.modules.routing.classifier.TicketClassifier;
 import com.helpdesk.modules.routing.classifier.TicketClassifier.ClassificationSuggestion;
 import com.helpdesk.modules.routing.dto.RoutingDtos.AssignmentResultDto;
@@ -184,15 +186,21 @@ public class RoutingService {
             try {
                 suggestion = ticketClassifier.classify(ticket.subject(), ticket.description(), preload.allowedCodes());
             } catch (Exception ex) {
-                log.warn("AI classification failed for ticketId={}: {}", ticketId, ex.getMessage());
-                return runInNewTx(() -> toClassificationDto(classificationResultRepository.save(new ClassificationResult(
-                        ticketId, null, null, null,
-                        ClassificationOutcome.FAILED, "AI_CLASSIFIER_ERROR: " + ex.getMessage(), Instant.now(clock)
-                ))));
+                if (ticketClassifier instanceof GeminiTicketClassifier) {
+                    log.warn("Gemini classification failed for ticketId={}, falling back to heuristic: {}", ticketId, ex.getMessage());
+                    suggestion = new HeuristicTicketClassifier().classify(ticket.subject(), ticket.description(), preload.allowedCodes());
+                } else {
+                    log.warn("AI classification failed for ticketId={}: {}", ticketId, ex.getMessage());
+                    return runInNewTx(() -> toClassificationDto(classificationResultRepository.save(new ClassificationResult(
+                            ticketId, null, null, null,
+                            ClassificationOutcome.FAILED, "AI_CLASSIFIER_ERROR: " + ex.getMessage(), Instant.now(clock)
+                    ))));
+                }
             }
         }
 
-        return runInNewTx(() -> persistClassificationAndAssign(ticketId, ticket, suggestion, Instant.now(clock)));
+        final ClassificationSuggestion finalSuggestion = suggestion;
+        return runInNewTx(() -> persistClassificationAndAssign(ticketId, ticket, finalSuggestion, Instant.now(clock)));
     }
 
     private ClassificationResultDto persistClassificationAndAssign(

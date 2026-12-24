@@ -143,6 +143,7 @@ class SocialWebhookServiceTest {
         smartService.receiveTelegram(telegramPayload(12, 13, 777, "alo"), "tg-secret");
 
         verify(intake, never()).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
+        verify(provider, times(1)).clearTelegramReplyKeyboard(eq("777"), anyString());
         verify(provider, times(3)).sendTelegramInlineKeyboard(eq("777"), anyString(), eq(SocialWebhookService.TELEGRAM_INLINE_MENU));
         verifyNoInteractions(rag);
 
@@ -150,6 +151,7 @@ class SocialWebhookServiceTest {
         when(intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, "tg:999:777")).thenReturn(true);
         smartService.receiveTelegram(telegramPayload(13, 14, 777, "/start"), "tg-secret");
         verify(intake, never()).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
+        verify(provider, times(2)).clearTelegramReplyKeyboard(eq("777"), anyString());
         verify(provider, times(4)).sendTelegramInlineKeyboard(eq("777"), anyString(), eq(SocialWebhookService.TELEGRAM_INLINE_MENU));
     }
 
@@ -182,14 +184,14 @@ class SocialWebhookServiceTest {
         smartService.receiveTelegram(telegramPayload(23, 24, 777, "abc"), "tg-secret");
         verify(intake, never()).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
 
-        // Selecting ORDER topic then sending problem creates ticket + sends auto-ack.
+        // Selecting ORDER topic then sending problem creates ticket with categoryCode hint + sends auto-ack.
         smartService.receiveTelegram(telegramCallback(24, "cb-3", 777, "topic:ORDER"), "tg-secret");
-        when(intake.processNativeWebhook(eq(ChannelCode.TELEGRAM), any()))
+        when(intake.processNativeWebhook(eq(ChannelCode.TELEGRAM), any(), eq("ORDER")))
                 .thenReturn(new WebhookInboundResponse(1L, "tg:999:25", InboundProcessStatus.PROCESSED, false,
                         "TICKET_CREATED", 55L, "HD-2026-0055", 99L));
         smartService.receiveTelegram(telegramPayload(25, 26, 777, "ORD-2026-88 bị lỗi màn hình"), "tg-secret");
         ArgumentCaptor<WebhookInboundRequest> captor = ArgumentCaptor.forClass(WebhookInboundRequest.class);
-        verify(intake).processNativeWebhook(eq(ChannelCode.TELEGRAM), captor.capture());
+        verify(intake).processNativeWebhook(eq(ChannelCode.TELEGRAM), captor.capture(), eq("ORDER"));
         assertThat(captor.getValue().subject()).startsWith("[Đơn hàng & Đổi trả]");
         assertThat(captor.getValue().body()).isEqualTo("ORD-2026-88 bị lỗi màn hình");
         verify(provider).sendTelegram(eq("777"), contains("HD-2026-0055"));
@@ -200,7 +202,7 @@ class SocialWebhookServiceTest {
                 .thenReturn(new WebhookInboundResponse(2L, "tg:999:26", InboundProcessStatus.PROCESSED, false,
                         "MESSAGE_APPENDED", 55L, "HD-2026-0055", 100L));
         smartService.receiveTelegram(telegramPayload(26, 27, 777, "Em gửi thêm thông tin ạ"), "tg-secret");
-        verify(intake, times(2)).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
+        verify(intake).processNativeWebhook(eq(ChannelCode.TELEGRAM), any());
         verify(provider, times(1)).sendTelegram(eq("777"), anyString());
     }
 

@@ -250,14 +250,19 @@ export function TicketControlPanel({
               placement="bottomRight"
               title="Hủy ticket"
               content={
-                <div className="w-64 max-w-[70vw]">
-                  <Input.TextArea
-                    className="mb-2"
-                    value={cancelReason}
-                    onChange={(event) => setCancelReason(event.target.value)}
-                    aria-label="Lý do hủy ticket"
-                    placeholder="Nhập lý do hủy (ít nhất 10 ký tự)"
-                  />
+                <div className="w-64 max-w-[70vw] space-y-2.5">
+                  <div>
+                    <Input.TextArea
+                      rows={3}
+                      value={cancelReason}
+                      onChange={(event) => setCancelReason(event.target.value)}
+                      aria-label="Lý do hủy ticket"
+                      placeholder="Nhập lý do hủy (ít nhất 10 ký tự)"
+                    />
+                    <div className="mt-1 text-right text-xs text-slate-500">
+                      {cancelReason.trim().length}/10 ký tự tối thiểu
+                    </div>
+                  </div>
                   <Button
                     danger
                     block
@@ -272,8 +277,8 @@ export function TicketControlPanel({
                 </div>
               }
             >
-              <Button type="text" aria-label="Tùy chọn hủy ticket">
-                •••
+              <Button danger aria-label="Hủy ticket">
+                Hủy ticket
               </Button>
             </Popover>
           )}
