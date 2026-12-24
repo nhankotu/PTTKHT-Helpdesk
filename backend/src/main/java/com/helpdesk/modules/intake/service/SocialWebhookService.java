@@ -6,6 +6,7 @@ import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.integration.SocialIntegrationSettings;
 import com.helpdesk.common.integration.SocialProviderClient;
+import com.helpdesk.common.integration.SocialProviderClient.InlineButton;
 import com.helpdesk.modules.identity.entity.ChannelCode;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundRequest;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebhookInboundResponse;
@@ -26,11 +27,14 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -41,36 +45,58 @@ public class SocialWebhookService {
     private static final Pattern SMALL_TALK_PATTERN = Pattern.compile(
             "^(xin chao|chao|chao ban|chao shop|hello|hi|hey|alo|test|ok|oke|vang|uh|u|cam on|cam on shop|thanks|thank you)[!.?\\s]*$"
     );
-    private static final Pattern HANDOFF_PATTERN = Pattern.compile(
-            ".*\\b(hoan tien|khieu nai|boi thuong|bi loi|bi hong|tru tien|mat tien|doi may|otp|mat khau|ma don|hd-|don hang|ton kho|con hang|het hang)\\b.*"
+    private static final Pattern FB_TRIGGER_PATTERN = Pattern.compile(
+            "^\\s*(?:#|/)?(?:hotro|ho\\s+tro|hỗ\\s+trợ)(?:\\s*:\\s*|\\s+)(.+)$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.DOTALL
     );
 
-    static final List<List<String>> TELEGRAM_MENU_ROWS = List.of(
-            List.of("Đơn hàng & Đổi trả", "Bảo hành & Kỹ thuật"),
-            List.of("Thanh toán", "Gặp nhân viên")
+    private static final Duration PENDING_TOPIC_TTL = Duration.ofMinutes(15);
+    private static final int MAX_PENDING_TOPICS = 10_000;
+
+    static final List<List<InlineButton>> TELEGRAM_INLINE_MENU = List.of(
+            List.of(
+                    new InlineButton("📦 Đơn hàng & Đổi trả", "topic:ORDER"),
+                    new InlineButton("🔧 Bảo hành & Kỹ thuật", "topic:TECHNICAL")
+            ),
+            List.of(
+                    new InlineButton("💳 Thanh toán", "topic:PAYMENT"),
+                    new InlineButton("👨‍💻 Gặp nhân viên", "topic:OTHER")
+            )
     );
 
-    private static final Map<String, String> MENU_PROMPTS = Map.of(
-            "Đơn hàng & Đổi trả",
-            "Bạn đang cần hỗ trợ Đơn hàng & Đổi trả. Vui lòng nhắn mã đơn hàng (hoặc SĐT đặt hàng) kèm vấn đề bạn gặp phải để nhân viên kiểm tra ngay.",
-            "Bảo hành & Kỹ thuật",
-            "Bạn đang cần hỗ trợ Bảo hành & Kỹ thuật. Vui lòng nhắn tên sản phẩm, mã đơn hàng (nếu có) và mô tả lỗi gặp phải.",
-            "Thanh toán",
-            "Bạn đang cần hỗ trợ Thanh toán. Vui lòng nhắn mã đơn hàng (nếu có) và vấn đề thanh toán để nhân viên hỗ trợ.",
-            "Gặp nhân viên",
-            "Vui lòng mô tả ngắn gọn vấn đề bạn cần hỗ trợ (kèm mã đơn hàng hoặc SĐT nếu có), hệ thống sẽ tạo yêu cầu và chuyển tới nhân viên ngay."
+    static final List<List<InlineButton>> TELEGRAM_CANCEL_MENU = List.of(
+            List.of(new InlineButton("✕ Hủy", "topic:CANCEL"))
+    );
+
+    private static final Map<String, String> TOPIC_LABELS = Map.of(
+            "topic:ORDER", "Đơn hàng & Đổi trả",
+            "topic:TECHNICAL", "Bảo hành & Kỹ thuật",
+            "topic:PAYMENT", "Thanh toán",
+            "topic:OTHER", "Gặp nhân viên"
     );
 
     private static final String WELCOME_MESSAGE =
             "Chào bạn! CellphoneHUST Helpdesk có thể hỗ trợ bạn:\n"
                     + "• Hỏi nhanh chính sách đổi trả, giao hàng, bảo hành\n"
-                    + "• Hoặc chọn chủ đề bên dưới để gửi yêu cầu cho nhân viên hỗ trợ.";
+                    + "• Hoặc bấm chọn 1 chủ đề bên dưới để mở yêu cầu hỗ trợ (tránh nhập nhầm tạo ticket).";
+
+    private static final String TELEGRAM_CHOOSE_MENU_MESSAGE =
+            "Để tránh tạo yêu cầu nhầm khi nhắn tin, vui lòng bấm chọn 1 chủ đề bên dưới trước khi gửi mô tả vấn đề.\n"
+                    + "(Bạn cũng có thể hỏi nhanh chính sách đổi trả, giao hàng, bảo hành để được giải đáp tự động.)";
+
+    private static final String FACEBOOK_SYNTAX_GUIDE =
+            "Chào bạn! Để tránh tạo yêu cầu hỗ trợ nhầm khi nhắn tin, vui lòng gửi theo cú pháp:\n"
+                    + "HOTRO <mô tả vấn đề> (kèm mã đơn hàng hoặc SĐT nếu có)\n"
+                    + "Ví dụ: HOTRO ORD-2026-88 máy bị lỗi màn hình";
+
+    record PendingTopic(String label, String categoryCode, Instant expiresAt) {}
 
     private final SocialIntegrationSettings settings;
     private final ObjectMapper mapper;
     private final IntakeService intake;
     private final SocialProviderClient providerClient;
     private final RagPipeline ragPipeline;
+    private final ConcurrentHashMap<String, PendingTopic> pendingTelegramTopics = new ConcurrentHashMap<>();
 
     public SocialWebhookService(SocialIntegrationSettings settings, ObjectMapper mapper, IntakeService intake) {
         this(settings, mapper, intake, null, (RagPipeline) null);
@@ -126,15 +152,23 @@ public class SocialWebhookService {
                 if (!settings.pageId().equals(recipient) || settings.pageId().equals(sender)
                         || !SocialIntegrationSettings.numericId(sender) || msg.path("is_echo").asBoolean()
                         || mid.isBlank() || !validText(text)) continue;
+
                 String thread = "fb:" + settings.pageId() + ":" + sender;
-                if (!intake.hasOpenNativeTicket(ChannelCode.FACEBOOK, thread)
-                        && tryDeflect(ChannelCode.FACEBOOK, sender, text)) {
-                    continue;
+                String ticketBody = text;
+                boolean hasOpen = intake.hasOpenNativeTicket(ChannelCode.FACEBOOK, thread);
+                if (!hasOpen && providerClient != null) {
+                    String triggered = extractFacebookTriggerBody(text);
+                    if (triggered == null) {
+                        handleFacebookUntriggered(sender, text.trim());
+                        continue;
+                    }
+                    ticketBody = triggered;
                 }
+
                 String messageId = "fb:" + settings.pageId() + ":" + digest(mid);
                 WebhookInboundResponse response = intake.processNativeWebhook(ChannelCode.FACEBOOK, new WebhookInboundRequest(
                         SocialIntegrationSettings.FACEBOOK_ACCOUNT, messageId, thread, messageId,
-                        new WebhookSender(thread, "Messenger " + sender, null, null), null, text,
+                        new WebhookSender(thread, "Messenger " + sender, null, null), null, ticketBody,
                         timestamp(event.path("timestamp").asLong(), true)));
                 sendAutoAckIfCreated(ChannelCode.FACEBOOK, sender, response);
             }
@@ -146,6 +180,12 @@ public class SocialWebhookService {
             throw invalidSignature();
         }
         JsonNode root = parse(body);
+        JsonNode callback = root.path("callback_query");
+        if (callback.isObject()) {
+            handleTelegramCallback(callback);
+            return;
+        }
+
         JsonNode msg = root.path("message");
         JsonNode chat = msg.path("chat");
         JsonNode from = msg.path("from");
@@ -159,9 +199,24 @@ public class SocialWebhookService {
                 || !validText(text)) return;
 
         String thread = "tg:" + settings.botId() + ":" + chatId;
-        boolean hasOpen = intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, thread);
-        if (!hasOpen && handleTelegramMenuOrDeflect(chatId, text)) {
+        String trimmed = text.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (providerClient != null
+                && (lower.equals("/start") || lower.startsWith("/start ") || lower.equals("/help") || lower.startsWith("/help "))) {
+            pendingTelegramTopics.remove(thread);
+            sendTelegramInlineSafe(chatId, WELCOME_MESSAGE, TELEGRAM_INLINE_MENU);
             return;
+        }
+
+        String subject = null;
+        boolean hasOpen = intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, thread);
+        if (!hasOpen && providerClient != null) {
+            PendingTopic pending = consumeValidPending(thread);
+            if (pending == null) {
+                handleTelegramWithoutPendingTopic(chatId, trimmed);
+                return;
+            }
+            subject = truncate("[" + pending.label() + "] " + trimmed, 240);
         }
 
         String name = (from.path("first_name").asText() + " " + from.path("last_name").asText()).strip();
@@ -170,55 +225,114 @@ public class SocialWebhookService {
         WebhookInboundResponse response = intake.processNativeWebhook(ChannelCode.TELEGRAM, new WebhookInboundRequest(
                 SocialIntegrationSettings.TELEGRAM_ACCOUNT, "tg:" + settings.botId() + ":" + updateId,
                 thread, thread + ":" + messageId, new WebhookSender(thread, name, null, null),
-                null, text, timestamp(msg.path("date").asLong(), false)));
+                subject, trimmed, timestamp(msg.path("date").asLong(), false)));
         sendAutoAckIfCreated(ChannelCode.TELEGRAM, chatId, response);
     }
 
-    private boolean handleTelegramMenuOrDeflect(String chatId, String rawText) {
+    private void handleTelegramCallback(JsonNode callback) {
+        String callbackId = callback.path("id").asText();
+        String data = callback.path("data").asText();
+        JsonNode from = callback.path("from");
+        JsonNode chat = callback.path("message").path("chat");
+        String chatId = chat.path("id").asText();
+        if (callbackId.isBlank() || !"private".equals(chat.path("type").asText())
+                || !chatId.equals(from.path("id").asText()) || from.path("is_bot").asBoolean()
+                || !SocialIntegrationSettings.numericId(chatId)) {
+            return;
+        }
+
+        answerTelegramCallbackSafe(callbackId, null);
         if (providerClient == null) {
-            return false;
+            return;
         }
-        String trimmed = rawText.trim();
-        String lower = trimmed.toLowerCase(Locale.ROOT);
-        if (lower.equals("/start") || lower.startsWith("/start ") || lower.equals("/help") || lower.startsWith("/help ")) {
-            sendTelegramMenuSafe(chatId, WELCOME_MESSAGE);
-            return true;
+        String thread = "tg:" + settings.botId() + ":" + chatId;
+        if ("topic:CANCEL".equals(data)) {
+            pendingTelegramTopics.remove(thread);
+            sendTelegramInlineSafe(chatId, "Đã hủy tạo yêu cầu. Khi cần hỗ trợ, bạn hãy chọn lại chủ đề bên dưới:", TELEGRAM_INLINE_MENU);
+            return;
         }
-        String prompt = MENU_PROMPTS.get(trimmed);
-        if (prompt != null) {
-            sendTelegramMenuSafe(chatId, prompt);
-            return true;
+        String label = TOPIC_LABELS.get(data);
+        if (label == null) {
+            return;
         }
-        return tryDeflect(ChannelCode.TELEGRAM, chatId, trimmed);
+        if (intake.hasOpenNativeTicket(ChannelCode.TELEGRAM, thread)) {
+            pendingTelegramTopics.remove(thread);
+            sendTelegramSafe(chatId, "Bạn đang có một yêu cầu hỗ trợ đang mở. Hãy nhắn trực tiếp nội dung cần trao đổi với nhân viên tại đây nhé.");
+            return;
+        }
+        pruneExpiredPending();
+        String categoryCode = data.substring("topic:".length());
+        pendingTelegramTopics.put(thread, new PendingTopic(label, categoryCode, Instant.now().plus(PENDING_TOPIC_TTL)));
+        String prompt = "Bạn đã chọn: " + label + ".\n"
+                + "Vui lòng nhắn mô tả vấn đề kèm mã đơn hàng hoặc SĐT (nếu có) — tin nhắn tiếp theo sẽ tạo Ticket hỗ trợ.";
+        sendTelegramInlineSafe(chatId, prompt, TELEGRAM_CANCEL_MENU);
     }
 
-    private boolean tryDeflect(ChannelCode channel, String recipientId, String rawText) {
-        if (providerClient == null) {
-            return false;
-        }
-        String normalized = normalizeVietnamese(rawText);
-        if (SMALL_TALK_PATTERN.matcher(normalized).matches()) {
-            String reply = channel == ChannelCode.TELEGRAM
-                    ? WELCOME_MESSAGE
-                    : "Chào bạn! Bạn có thể hỏi nhanh chính sách đổi trả, giao hàng, bảo hành hoặc mô tả vấn đề kèm mã đơn hàng/SĐT để nhân viên CellphoneHUST hỗ trợ nhé.";
-            if (channel == ChannelCode.TELEGRAM) {
-                sendTelegramMenuSafe(recipientId, reply);
-            } else {
-                sendFacebookSafe(recipientId, reply);
+    private void handleTelegramWithoutPendingTopic(String chatId, String trimmed) {
+        String normalized = normalizeVietnamese(trimmed);
+        if (!SMALL_TALK_PATTERN.matcher(normalized).matches() && trimmed.length() >= 6) {
+            String ragReply = tryRagAnswer(trimmed);
+            if (ragReply != null) {
+                sendTelegramInlineSafe(chatId,
+                        ragReply + "\n\nNếu cần nhân viên hỗ trợ thêm, hãy bấm chọn chủ đề bên dưới để mở Ticket.",
+                        TELEGRAM_INLINE_MENU);
+                return;
             }
-            return true;
         }
+        sendTelegramInlineSafe(chatId, TELEGRAM_CHOOSE_MENU_MESSAGE, TELEGRAM_INLINE_MENU);
+    }
 
-        if (HANDOFF_PATTERN.matcher(normalized).matches() || ragPipeline == null) {
-            return false;
+    private void handleFacebookUntriggered(String senderId, String trimmed) {
+        String normalized = normalizeVietnamese(trimmed);
+        if (!SMALL_TALK_PATTERN.matcher(normalized).matches() && trimmed.length() >= 6) {
+            String ragReply = tryRagAnswer(trimmed);
+            if (ragReply != null) {
+                sendFacebookSafe(senderId,
+                        ragReply + "\n\nNếu cần nhân viên hỗ trợ trực tiếp, vui lòng nhắn:\nHOTRO <mô tả vấn đề> (kèm mã đơn hàng hoặc SĐT nếu có)");
+                return;
+            }
         }
+        sendFacebookSafe(senderId, FACEBOOK_SYNTAX_GUIDE);
+    }
 
+    static String extractFacebookTriggerBody(String text) {
+        if (text == null) {
+            return null;
+        }
+        Matcher matcher = FB_TRIGGER_PATTERN.matcher(text);
+        if (!matcher.matches()) {
+            return null;
+        }
+        String content = matcher.group(1).trim();
+        return content.length() >= 3 ? content : null;
+    }
+
+    private PendingTopic consumeValidPending(String thread) {
+        PendingTopic pending = pendingTelegramTopics.remove(thread);
+        if (pending == null || Instant.now().isAfter(pending.expiresAt())) {
+            return null;
+        }
+        return pending;
+    }
+
+    private void pruneExpiredPending() {
+        if (pendingTelegramTopics.size() <= MAX_PENDING_TOPICS) {
+            return;
+        }
+        Instant now = Instant.now();
+        pendingTelegramTopics.entrySet().removeIf(e -> now.isAfter(e.getValue().expiresAt()));
+    }
+
+    private String tryRagAnswer(String question) {
+        if (ragPipeline == null) {
+            return null;
+        }
         try {
             RagContracts.Draft draft = ragPipeline
-                    .customerAnswer(rawText, List.of(new RagContracts.Source("question", rawText)))
+                    .customerAnswer(question, List.of(new RagContracts.Source("question", question)))
                     .draft();
             if (draft == null) {
-                return false;
+                return null;
             }
             if (draft.decision() == RagContracts.Decision.ANSWER
                     && draft.citations() != null
@@ -229,23 +343,17 @@ public class SocialWebhookService {
                         .map(RagContracts.Evidence::articleCode)
                         .distinct()
                         .collect(Collectors.joining(", "));
-                String answerText = draft.text().trim()
-                        + "\n\n(Nguồn tham khảo: " + codes + ")"
-                        + "\nNếu cần nhân viên hỗ trợ thêm, hãy mô tả chi tiết vấn đề"
-                        + (channel == ChannelCode.TELEGRAM ? " hoặc chọn 'Gặp nhân viên'." : ".");
-                sendReplySafe(channel, recipientId, answerText);
-                return true;
+                return draft.text().trim() + "\n\n(Nguồn tham khảo: " + codes + ")";
             }
             if (draft.decision() == RagContracts.Decision.ASK_CLARIFICATION
                     && draft.text() != null
                     && !draft.text().isBlank()) {
-                sendReplySafe(channel, recipientId, draft.text().trim());
-                return true;
+                return draft.text().trim();
             }
         } catch (RuntimeException ex) {
-            log.warn("Social AI deflection failed for channel {}, falling back to ticket creation: {}", channel, ex.getClass().getSimpleName());
+            log.warn("Social AI deflection failed: {}", ex.getClass().getSimpleName());
         }
-        return false;
+        return null;
     }
 
     private void sendAutoAckIfCreated(ChannelCode channel, String recipientId, WebhookInboundResponse response) {
@@ -255,23 +363,28 @@ public class SocialWebhookService {
         if ("TICKET_CREATED".equals(response.action()) && response.ticketCode() != null && !response.ticketCode().isBlank()) {
             String ack = "Đã tiếp nhận yêu cầu hỗ trợ mã " + response.ticketCode()
                     + ". Nhân viên CellphoneHUST sẽ phản hồi bạn trong thời gian sớm nhất.";
-            sendReplySafe(channel, recipientId, ack);
+            if (channel == ChannelCode.TELEGRAM) {
+                sendTelegramSafe(recipientId, ack);
+            } else {
+                sendFacebookSafe(recipientId, ack);
+            }
         }
     }
 
-    private void sendReplySafe(ChannelCode channel, String recipientId, String text) {
-        if (channel == ChannelCode.TELEGRAM) {
-            sendTelegramSafe(recipientId, text);
-        } else {
-            sendFacebookSafe(recipientId, text);
-        }
-    }
-
-    private void sendTelegramMenuSafe(String chatId, String text) {
+    private void sendTelegramInlineSafe(String chatId, String text, List<List<InlineButton>> rows) {
         try {
-            providerClient.sendTelegramWithKeyboard(chatId, text, TELEGRAM_MENU_ROWS);
+            providerClient.sendTelegramInlineKeyboard(chatId, text, rows);
         } catch (RuntimeException ex) {
-            log.warn("Failed sending Telegram menu message: {}", ex.getClass().getSimpleName());
+            log.warn("Failed sending Telegram inline menu message: {}", ex.getClass().getSimpleName());
+        }
+    }
+
+    private void answerTelegramCallbackSafe(String callbackId, String text) {
+        if (providerClient == null) return;
+        try {
+            providerClient.answerTelegramCallback(callbackId, text);
+        } catch (RuntimeException ex) {
+            log.warn("Failed answering Telegram callback: {}", ex.getClass().getSimpleName());
         }
     }
 
@@ -289,6 +402,11 @@ public class SocialWebhookService {
         } catch (RuntimeException ex) {
             log.warn("Failed sending Facebook reply: {}", ex.getClass().getSimpleName());
         }
+    }
+
+    private static String truncate(String value, int maxLen) {
+        if (value.length() <= maxLen) return value;
+        return value.substring(0, maxLen).trim();
     }
 
     private static String normalizeVietnamese(String value) {

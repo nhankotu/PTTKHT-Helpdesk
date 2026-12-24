@@ -46,6 +46,8 @@ public class SocialProviderClient {
                 .filter(result -> result.path("message_id").isIntegralNumber()).isPresent();
     }
 
+    public record InlineButton(String text, String callbackData) {}
+
     public boolean sendTelegramWithKeyboard(String chat, String text, List<List<String>> rows) {
         if (rows == null || rows.isEmpty()) {
             return sendTelegram(chat, text);
@@ -63,6 +65,36 @@ public class SocialProviderClient {
                         "resize_keyboard", true
                 )))
                 .filter(result -> result.path("message_id").isIntegralNumber()).isPresent();
+    }
+
+    public boolean sendTelegramInlineKeyboard(String chat, String text, List<List<InlineButton>> rows) {
+        if (rows == null || rows.isEmpty()) {
+            return sendTelegram(chat, text);
+        }
+        if (!settings.telegramConfigured() || !SocialIntegrationSettings.numericId(chat)
+                || !validText(text, 4096)) return false;
+        List<List<Map<String, String>>> inlineKeyboard = rows.stream()
+                .map(row -> row.stream()
+                        .map(btn -> Map.of("text", btn.text(), "callback_data", btn.callbackData()))
+                        .toList())
+                .toList();
+        return telegram("sendMessage", Map.of(
+                "chat_id", chat,
+                "text", text,
+                "reply_markup", Map.of("inline_keyboard", inlineKeyboard)))
+                .filter(result -> result.path("message_id").isIntegralNumber()).isPresent();
+    }
+
+    public boolean answerTelegramCallback(String callbackQueryId, String text) {
+        if (!settings.telegramConfigured() || callbackQueryId == null || callbackQueryId.isBlank()) {
+            return false;
+        }
+        Map<String, Object> body = (text != null && !text.isBlank())
+                ? Map.of("callback_query_id", callbackQueryId, "text", text)
+                : Map.of("callback_query_id", callbackQueryId);
+        return request("https://api.telegram.org/bot" + settings.botToken() + "/answerCallbackQuery", null, body)
+                .filter(result -> result.path("ok").asBoolean(false))
+                .isPresent();
     }
 
     // These calls read provider identity and webhook status without sending a test message.
