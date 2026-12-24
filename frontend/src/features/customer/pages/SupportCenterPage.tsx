@@ -346,7 +346,7 @@ export function SupportCenterPage() {
               <Result
                 status="success"
                 title="Yêu cầu hỗ trợ đã được tiếp nhận!"
-                subTitle={`Mã yêu cầu: ${submittedResult.ticketCode ?? `#${submittedResult.requestId}`} · Trạng thái: ${INBOUND_STATUS_META[submittedResult.processStatus]?.label ?? submittedResult.processStatus}`}
+                subTitle={`Mã yêu cầu: ${submittedResult.ticketCode ?? `#${submittedResult.requestId}`} · Trạng thái: ${INBOUND_STATUS_META[submittedResult.processStatus]?.label ?? submittedResult.processStatus}. Bạn vui lòng chờ nhân viên CellphoneHUST phản hồi trong thời gian sớm nhất.`}
                 extra={[
                   submittedResult.ticketId &&
                   user?.roles?.includes("CUSTOMER") ? (

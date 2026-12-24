@@ -4,6 +4,7 @@ import com.helpdesk.common.exception.BusinessException;
 import com.helpdesk.common.exception.ErrorCode;
 import com.helpdesk.common.security.HelpdeskUserPrincipal;
 import com.helpdesk.modules.intake.dto.IntakeDtos.WebIntakeRequest;
+import com.helpdesk.modules.intake.dto.IntakeDtos.WebIntakeResponse;
 import com.helpdesk.modules.intake.service.IntakeService;
 import com.helpdesk.modules.store.StoreChatController.*;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -108,8 +109,9 @@ public class StoreChatService {
             Long ticket = null;
             String text = answer.text();
             if ("HANDOFF".equals(answer.kind()) && principal != null) {
-                ticket = createTicket(principal, conversation, recent, body.question(), answer.product());
-                text = "Đã chuyển yêu cầu cho bộ phận hỗ trợ. Bạn có thể nhắn tiếp tại đây.";
+                WebIntakeResponse created = createTicket(principal, conversation, recent, body.question(), answer.product());
+                ticket = created.ticketId();
+                text = handoffReply(created.ticketCode());
             }
             db.update("""
                 INSERT INTO store_chat_turn(owner_key,conversation_id,request_id,question,answer,product_id,outcome,citations,ticket_id,sent_ms)
@@ -121,15 +123,22 @@ public class StoreChatService {
         });
     }
 
-    private Long createTicket(HelpdeskUserPrincipal principal, String conversation, List<ChatTurn> recent,
-                              String question, String product) {
+    private static String handoffReply(String ticketCode) {
+        String codePart = (ticketCode != null && !ticketCode.isBlank()) ? " (mã " + ticketCode + ")" : "";
+        return "Đã chuyển yêu cầu" + codePart + " cho bộ phận hỗ trợ. Bạn vui lòng chờ nhân viên phản hồi hoặc nhắn bổ sung tại đây.";
+    }
+
+    private WebIntakeResponse createTicket(HelpdeskUserPrincipal principal, String conversation, List<ChatTurn> recent,
+                                           String question, String product) {
         String transcript = recent.stream().skip(Math.max(0, recent.size() - 6))
                 .map(t -> "Khách: " + t.question() + "\nAI: " + t.answer().substring(0, Math.min(t.answer().length(), 800)))
                 .collect(Collectors.joining("\n"));
         String description = question + (product == null ? "" : "\nMã sản phẩm: " + product) + "\n" + transcript;
         var request = new WebIntakeRequest("[Chat] " + question.substring(0, Math.min(question.length(), 240)),
                 description, null, null, List.of());
-        return Objects.requireNonNull(intake.submitWebRequest("chat-" + conversation, request, principal).ticketId());
+        WebIntakeResponse created = intake.submitWebRequest("chat-" + conversation, request, principal);
+        Objects.requireNonNull(created.ticketId());
+        return created;
     }
 
     /** Transfer only the explicitly selected, cookie-owned conversation after sign-in. */
@@ -148,9 +157,9 @@ public class StoreChatService {
             db.update("UPDATE store_chat_stream SET last_turn=(SELECT COALESCE(MAX(id),0) FROM store_chat_turn WHERE owner_key=?) WHERE owner_key=?", guest, guest);
             if ("HANDOFF".equals(current.outcome()) && clock.millis() - current.sentMs() < ChatContext.END) {
                 var recent = anonymous.turns().stream().filter(t -> t.id()!=current.id() && t.conversationId().equals(id.toString())).toList();
-                Long ticket = createTicket(principal, id.toString(), recent, current.question(), current.productId());
-                db.update("UPDATE store_chat_turn SET ticket_id=?,answer=? WHERE id=?", ticket,
-                        "Đã chuyển yêu cầu cho bộ phận hỗ trợ. Bạn có thể nhắn tiếp tại đây.", current.id());
+                WebIntakeResponse created = createTicket(principal, id.toString(), recent, current.question(), current.productId());
+                db.update("UPDATE store_chat_turn SET ticket_id=?,answer=? WHERE id=?", created.ticketId(),
+                        handoffReply(created.ticketCode()), current.id());
             }
             return history(user,null);
         });
