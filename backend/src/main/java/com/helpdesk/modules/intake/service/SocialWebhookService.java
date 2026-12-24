@@ -430,7 +430,7 @@ public class SocialWebhookService {
         }
         if ("TICKET_CREATED".equals(response.action()) && response.ticketCode() != null && !response.ticketCode().isBlank()) {
             String ack = "Đã tiếp nhận yêu cầu hỗ trợ mã " + response.ticketCode()
-                    + ". Nhân viên CellphoneHUST sẽ phản hồi bạn trong thời gian sớm nhất.";
+                    + ". Bạn vui lòng chờ nhân viên CellphoneHUST hỗ trợ phản hồi trong thời gian sớm nhất.";
             if (channel == ChannelCode.TELEGRAM) {
                 sendTelegramSafe(recipientId, ack);
             } else {

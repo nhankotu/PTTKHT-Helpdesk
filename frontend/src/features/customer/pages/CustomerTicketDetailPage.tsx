@@ -324,6 +324,24 @@ function CustomerTicketDetailContent() {
               />
             )}
 
+            {(ticket.status === "NEW" || ticket.status === "IN_PROGRESS") &&
+              !messagesQuery.isPending &&
+              !messagesQuery.error &&
+              !(messagesQuery.data ?? []).some(
+                (msg) => msg.senderType !== "CUSTOMER",
+              ) && (
+                <Alert
+                  type="info"
+                  showIcon
+                  title={
+                    ticket.status === "NEW"
+                      ? "Yêu cầu đã được chuyển tới bộ phận hỗ trợ."
+                      : "Nhân viên đang kiểm tra yêu cầu của bạn."
+                  }
+                  description="Bạn vui lòng chờ nhân viên CellphoneHUST hỗ trợ phản hồi trong thời gian sớm nhất. Bạn có thể gửi thêm thông tin hoặc tệp đính kèm bên dưới nếu cần."
+                />
+              )}
+
             <Card title="Hội thoại công khai">
               {messagesQuery.error ? (
                 <Alert
