@@ -1,5 +1,7 @@
 # Chủ đề 07 — Nền tảng Helpdesk đa kênh tích hợp AI
 
+**Chạy thử sản phẩm** · [Hướng dẫn cài đặt từ mã nguồn và tài khoản demo](docs/HUONG_DAN_CAI_DAT_VA_CHAY_THU.md)
+
 > Hồ sơ Phân tích, Thiết kế và Lộ trình Xây dựng Hệ thống — Học phần **Thiết kế & Xây dựng Phần mềm (TK&XD PM)**, học kỳ 20261.
 
 ## 1. Tổng quan bài toán & Mục tiêu
